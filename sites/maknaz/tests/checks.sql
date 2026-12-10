@@ -47,27 +47,33 @@ DO $$
 DECLARE n bigint;
 BEGIN
   -- مالك: عشرة قراء على وجهين
-  SELECT count(*) INTO n FROM wajh_overview o JOIN attributions a USING (wajh_id) WHERE o.from_key = '1:4:1';
-  IF n <> 10 THEN RAISE EXCEPTION 'مالك/ملك: % نسبة بدل 10', n; END IF;
+  SELECT count(*) INTO n FROM wajh_overview o JOIN attributions a USING (wajh_id) JOIN sources so ON so.id = a.source_id
+   WHERE o.from_key = '1:4:1' AND so.short_title = 'النشر';
+  IF n <> 10 THEN RAISE EXCEPTION 'مالك/ملك في النشر: % نسبة بدل 10', n; END IF;
+  -- والوجه واحد وإن تعددت مصادر نسبته
+  SELECT count(*) INTO n FROM wajh_overview WHERE from_key = '1:4:1';
+  IF n <> 2 THEN RAISE EXCEPTION 'مالك/ملك: % أوجه بدل 2', n; END IF;
 
-  -- كل رواية من العشرين لها وجه متواتر في كل موضع خلاف (بنفسها أو بقارئها)
+  -- كل رواية من العشرين لها وجه متواتر في كل موضع خلاف (بنفسها أو بقارئها)، في كل مصدر أدخل الموضع
   SELECT count(*) INTO n FROM (
-    SELECT s.id, rw.id
-    FROM spans s CROSS JOIN riwayat rw
-    WHERE EXISTS (SELECT 1 FROM wujuh w JOIN attributions a ON a.wajh_id = w.id WHERE w.span_id = s.id AND a.grade = 'mutawatir')
-      AND NOT EXISTS (
+    SELECT s.id, src.source_id, rw.id
+    FROM spans s
+    JOIN (SELECT DISTINCT w.span_id, a.source_id FROM wujuh w JOIN attributions a ON a.wajh_id = w.id
+          WHERE a.grade = 'mutawatir') src ON src.span_id = s.id
+    CROSS JOIN riwayat rw
+    WHERE NOT EXISTS (
         SELECT 1 FROM wujuh w JOIN attributions a ON a.wajh_id = w.id
-        WHERE w.span_id = s.id AND a.grade = 'mutawatir'
+        WHERE w.span_id = s.id AND a.grade = 'mutawatir' AND a.source_id = src.source_id
           AND (a.riwaya_id = rw.id OR (a.riwaya_id IS NULL AND a.person_id = rw.qari_id)))) x;
   IF n > 0 THEN RAISE EXCEPTION '% رواية/موضع بلا وجه', n; END IF;
 
   -- لا تُنسب رواية إلى وجهين في موضع واحد إلا «بخلف»
   SELECT count(*) INTO n FROM (
-    SELECT w.span_id, rw.id
+    SELECT w.span_id, a.source_id, rw.id
     FROM riwayat rw JOIN attributions a ON (a.riwaya_id = rw.id OR (a.riwaya_id IS NULL AND a.person_id = rw.qari_id))
     JOIN wujuh w ON w.id = a.wajh_id
     WHERE a.grade = 'mutawatir' AND NOT a.with_khulf AND a.tariq_id IS NULL
-    GROUP BY 1, 2 HAVING count(DISTINCT w.id) > 1) x;
+    GROUP BY 1, 2, 3 HAVING count(DISTINCT w.id) > 1) x;
   IF n > 0 THEN RAISE EXCEPTION '% رواية/موضع لها وجهان بلا «بخلف»', n; END IF;
 
   -- كل نسبة لها عبارة مصدر بموضعها

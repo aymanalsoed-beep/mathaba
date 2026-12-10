@@ -8,6 +8,11 @@ INSERT INTO sources (title, short_title, author, author_death_hijri, kind) VALUE
  ('حرز الأماني ووجه التهاني', 'الشاطبية', 'الشاطبي', 590, 'matn'),
  ('الدرة المضية في القراءات الثلاث المتممة للعشر', 'الدرة', 'ابن الجزري', 833, 'matn');
 
+-- عمدة الإدخال من طريقي الشاطبية والدرة (خزانة المعارف: الكتاب 57، الشاطبية 7754، الدرة 7749)
+INSERT INTO sources (title, short_title, author, author_death_hijri, kind, edition, publisher, year, khizana_book_id) VALUES
+ ('البدور الزاهرة في القراءات العشر المتواترة من طريقي الشاطبية والدرة', 'البدور الزاهرة', 'عبد الفتاح القاضي', 1403, 'kitab',
+  'الأولى', 'دار الكتاب العربي، بيروت', '1401هـ/1981م', '57');
+
 -- الأعلام: عَلَم واحد لكل شخص، وإن تكرر في جدول قراء مرقوم
 -- (name, full_name, aliases, roles)
 INSERT INTO persons (name, full_name, aliases, roles) VALUES

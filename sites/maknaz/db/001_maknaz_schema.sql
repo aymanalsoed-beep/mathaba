@@ -469,4 +469,12 @@ CREATE OR REPLACE FUNCTION hafs_text(k text) RETURNS text LANGUAGE sql STABLE AS
   WHERE wk.key = k
 $$;
 
+-- نص موضع يمتد على أكثر من كلمة في مصحف حفص
+CREATE OR REPLACE FUNCTION hafs_text(from_key text, to_key text) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT string_agg(maknaz.hafs_text(wk.key), ' ' ORDER BY wk.slot)
+  FROM maknaz.word_keys a JOIN maknaz.word_keys b ON b.key = to_key AND b.surah_no = a.surah_no
+  JOIN maknaz.word_keys wk ON wk.surah_no = a.surah_no AND wk.slot BETWEEN a.slot AND b.slot
+  WHERE a.key = from_key
+$$;
+
 COMMIT;

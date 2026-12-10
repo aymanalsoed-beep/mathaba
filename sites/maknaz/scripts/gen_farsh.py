@@ -2,7 +2,10 @@
 """يولّد ملف seed للفرش من ملف JSON في data/farsh/.
   scripts/gen_farsh.py data/farsh/002_baqarah_1.json
 عبارات المصدر تُقرأ بحروفها من ملفات data/ (السطر المذكور، والعدّ من 1)، وتُقابل قبل ذلك بأداة التحقق في خزانة المعارف.
+الموضع: "س:آ:ك" لكلمة، أو "س:آ:ك-س:آ:ك" لخلاف يمتد على أكثر من كلمة.
 الوجه: "hafs": true نصه من مصحف حفص في مرقوم، و"hafs_text": true نصه كحفص مع أنه وجه آخر (كالإشمام)، و"text" نص مكتوب.
+الوجه الواحد يُنسب من مصادر كثيرة: إن وُجد في الموضع وجه بالنص نفسه (وموافقة حفص نفسها) أُضيفت إليه النسبة ولم يُكرَّر.
+الشاهد: "shahid": رقم بيت في الطيبة، أو قائمة [["الشاطبية", 108], ["الدرة", 10]].
 النسبة: {"p": العَلَم} للقارئ، ومعه "qari" إذا كان راويًا، و"tariq" لطريق من طرق النشر، و"khulf" و"note"."""
 import json, sys, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -31,8 +34,13 @@ for item in spec['items']:
     bab = f"(SELECT id FROM abwab WHERE name = {q(item['bab'])})" if item.get('bab') else 'NULL'
     for key in item['keys']:
         out.append(f"-- {key}")
+        ks = key.split('-')
+        sp = f"span({', '.join(q(k) for k in ks)})"
         for w in item['wujuh']:
-            text = f"hafs_text({q(key)})" if (w.get('hafs') or w.get('hafs_text')) else q(w['text'])
+            text = f"hafs_text({', '.join(q(k) for k in ks)})" if (w.get('hafs') or w.get('hafs_text')) else q(w['text'])
+            hafs = 'true' if w.get('hafs') else 'false'
+            sh = w.get('shahid')
+            sh = [] if sh is None else [[w.get('shahid_source', 'الطيبة'), sh]] if isinstance(sh, int) else sh
             rows = []
             for a in w['who']:
                 riwaya = f"riwaya({q(a['qari'])}, {q(a['p'])})" if a.get('qari') else 'NULL::int'
@@ -40,14 +48,16 @@ for item in spec['items']:
                          if a.get('tariq') else 'NULL::int')
                 rows.append(f"(person({q(a['p'])}), {riwaya}, {tariq}, {'true' if a.get('khulf') else 'false'}, {q(a.get('note') or w.get('note'))}::text)")
             out.append(
-                f"WITH w AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) VALUES "
-                f"(span({q(key)}), {text}, {q(item['kind'])}, {bab}, {'true' if w.get('hafs') else 'false'}, {q(w['desc'])}) RETURNING id),\n"
+                f"WITH f AS (SELECT id FROM wujuh WHERE span_id = {sp} AND text = {text} AND is_hafs = {hafs} ORDER BY id LIMIT 1),\n"
+                f"     i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT "
+                f"{sp}, {text}, {q(item['kind'])}, {bab}, {hafs}, {q(w['desc'])} WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),\n"
+                f"     w AS (SELECT id FROM f UNION ALL SELECT id FROM i),\n"
                 f"     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)\n"
                 f"       SELECT w.id, v.p, v.r, v.t, {q(w.get('grade', 'mutawatir'))}, v.k, {src(t['source'])}, {st}, {q(t['volume'])}, {q(t['page'])}, v.n\n"
                 f"       FROM w CROSS JOIN (VALUES\n         " + ",\n         ".join(rows) + f"\n       ) v(p, r, t, k, n))\n"
-                + (f"INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv "
-                   f"ON mv.source_id = {src(w.get('shahid_source', 'الطيبة'))} AND mv.verse_no = {w['shahid']};"
-                   if w.get('shahid') else "SELECT 1 FROM w;"))
+                + (f"INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON "
+                   + " OR ".join(f"(mv.source_id = {src(a)} AND mv.verse_no = {n})" for a, n in sh) + ";"
+                   if sh else "SELECT 1 FROM w;"))
         out.append("")
 out.append(f"UPDATE source_texts SET notes = NULL WHERE notes LIKE {q(tag + ':%')};")
 (root / spec['out']).write_text('\n'.join(out) + '\n', encoding='utf-8')

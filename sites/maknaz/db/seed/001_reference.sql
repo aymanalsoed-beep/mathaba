@@ -46,3 +46,13 @@ SELECT p.id, r.id
 FROM quran.readers r
 JOIN persons p ON p.name = CASE r.name WHEN 'خلف العاشر' THEN 'خلف' ELSE r.name END
 WHERE r.role IN ('qari', 'rawi');
+
+-- الروايات العشرون: راوٍ عن قارئ، على ترتيب مرقوم
+INSERT INTO riwayat (qari_id, rawi_id, sort_order)
+SELECT pq.id, pr.id, r.sort_order
+FROM quran.readers r
+JOIN quran.readers q ON q.id = r.parent_id AND q.role = 'qari'
+JOIN person_marqum_readers mr ON mr.reader_id = r.id JOIN persons pr ON pr.id = mr.person_id
+JOIN person_marqum_readers mq ON mq.reader_id = q.id JOIN persons pq ON pq.id = mq.person_id
+WHERE r.role = 'rawi'
+ORDER BY r.sort_order;

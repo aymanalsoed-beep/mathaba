@@ -138,17 +138,31 @@ CREATE TABLE person_teachers (
 );
 COMMENT ON TABLE person_teachers IS 'من قرأ على من، لبناء شجرة السند في صفحة العَلَم';
 
+CREATE TABLE riwayat (
+    id          serial PRIMARY KEY,
+    qari_id     int NOT NULL REFERENCES persons(id),
+    rawi_id     int NOT NULL REFERENCES persons(id),
+    sort_order  int,
+    UNIQUE (qari_id, rawi_id),
+    CHECK (qari_id <> rawi_id)
+);
+COMMENT ON TABLE riwayat IS
+  'الرواية = راوٍ عن قارئ. لأن العَلَم الواحد قد يروي عن قارئين (الدوري عن أبي عمرو وعن الكسائي)، '
+  'فالطرق والقيود تُعلَّق على الرواية لا على الراوي وحده';
+
 CREATE TABLE turuq (
     id               serial PRIMARY KEY,
-    rawi_id          int NOT NULL REFERENCES persons(id),
+    riwaya_id        int NOT NULL REFERENCES riwayat(id),
     parent_id        int REFERENCES turuq(id),
     tariq_person_id  int REFERENCES persons(id),
     name             text NOT NULL,
     nashr_source_id  int REFERENCES sources(id),
+    source_text_id   bigint REFERENCES source_texts(id),
     nashr_notes      text,
     sort_order       int,
     notes            text
 );
+CREATE UNIQUE INDEX turuq_name ON turuq (riwaya_id, COALESCE(parent_id, 0), name);
 COMMENT ON TABLE turuq IS 'طرق الرواة كما في «النشر»: الطريق، ومن جاء عنه، والكتاب الذي أُسند منه. متدرجة (طريق تحت طريق)';
 
 -- ---------------------------------------------------------------------
@@ -201,6 +215,7 @@ CREATE TABLE attributions (
     id              bigserial PRIMARY KEY,
     wajh_id         bigint NOT NULL REFERENCES wujuh(id) ON DELETE CASCADE,
     person_id       int NOT NULL REFERENCES persons(id),
+    riwaya_id       int REFERENCES riwayat(id),
     tariq_id        int REFERENCES turuq(id),
     grade           text NOT NULL CHECK (grade IN ('mutawatir','sahih','shadh')),
     with_khulf      boolean NOT NULL DEFAULT false,
@@ -214,6 +229,7 @@ CREATE TABLE attributions (
 );
 CREATE INDEX attributions_wajh ON attributions (wajh_id);
 CREATE INDEX attributions_person ON attributions (person_id);
+COMMENT ON COLUMN attributions.riwaya_id IS 'إذا كانت النسبة إلى راوٍ: عن أي قارئ (يلزم للدوري). وتُترك للقارئ وللشاذ';
 COMMENT ON TABLE attributions IS
   'قلب المشروع: من قرأ بالوجه، ومن أي طريق، ودرجته، و«بخلف عنه»، وصيغة النسبة (قرأ/رُوي عنه/نُسب إليه)، ومصدرها بموضعه. '
   'اختلاف المصادر في النسبة صفوف متجاورة لكل مصدر';
@@ -277,9 +293,10 @@ ALTER TABLE shawahid ADD FOREIGN KEY (usul_rule_id) REFERENCES usul_rules(id);
 CREATE TABLE usul_rule_persons (
     rule_id     int NOT NULL REFERENCES usul_rules(id) ON DELETE CASCADE,
     person_id   int NOT NULL REFERENCES persons(id),
+    riwaya_id   int REFERENCES riwayat(id),
     tariq_id    int REFERENCES turuq(id),
     with_khulf  boolean NOT NULL DEFAULT false,
-    UNIQUE NULLS NOT DISTINCT (rule_id, person_id, tariq_id)
+    UNIQUE NULLS NOT DISTINCT (rule_id, person_id, riwaya_id, tariq_id)
 );
 
 CREATE TABLE rule_occurrences (
@@ -297,7 +314,7 @@ COMMENT ON TABLE rule_occurrences IS 'مواضع القاعدة في المصح�
 
 CREATE TABLE tahrir_constraints (
     id            serial PRIMARY KEY,
-    rawi_id       int NOT NULL REFERENCES persons(id),
+    riwaya_id     int NOT NULL REFERENCES riwayat(id),
     tariq_id      int REFERENCES turuq(id),
     a_wajh_id     bigint REFERENCES wujuh(id),
     a_rule_id     int REFERENCES usul_rules(id),
@@ -324,7 +341,7 @@ COMMENT ON TABLE tahrir_constraints IS
 
 CREATE TABLE recordings (
     id            serial PRIMARY KEY,
-    rawi_id       int REFERENCES persons(id),
+    riwaya_id     int REFERENCES riwayat(id),
     tariq_id      int REFERENCES turuq(id),
     reciter       text NOT NULL,
     surah_no      smallint NOT NULL REFERENCES quran.surahs(no),
@@ -378,7 +395,7 @@ END $$;
 DO $$
 DECLARE t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['persons','turuq','wujuh','attributions','tawjih','usul_rules','tahrir_constraints','source_texts'] LOOP
+  FOREACH t IN ARRAY ARRAY['persons','riwayat','turuq','wujuh','attributions','tawjih','usul_rules','tahrir_constraints','source_texts'] LOOP
     EXECUTE format('CREATE TRIGGER %I_log AFTER INSERT OR UPDATE OR DELETE ON maknaz.%I FOR EACH ROW EXECUTE FUNCTION maknaz.log_change()', t, t);
   END LOOP;
 END $$;
@@ -408,5 +425,48 @@ JOIN spans s ON s.id = w.span_id
 LEFT JOIN word_keys kf ON kf.surah_no = s.surah_no AND kf.slot = s.from_slot
 LEFT JOIN word_keys kt ON kt.surah_no = s.surah_no AND kt.slot = s.to_slot
 LEFT JOIN abwab b ON b.id = w.bab_id;
+
+-- ---------------------------------------------------------------------
+-- 12. مساعدات لملفات البيانات
+-- ---------------------------------------------------------------------
+
+-- رقم الرواية من اسمي القارئ والراوي، ورقم العَلَم من اسمه
+CREATE OR REPLACE FUNCTION riwaya(qari text, rawi text) RETURNS int LANGUAGE sql STABLE AS $$
+  SELECT rw.id FROM maknaz.riwayat rw
+  JOIN maknaz.persons q ON q.id = rw.qari_id AND q.name = qari
+  JOIN maknaz.persons r ON r.id = rw.rawi_id AND r.name = rawi
+$$;
+
+CREATE OR REPLACE FUNCTION person(n text) RETURNS int LANGUAGE sql STABLE AS $$
+  SELECT id FROM maknaz.persons WHERE name = n
+$$;
+
+-- موضع كلمة من معرّفها المشترك
+CREATE OR REPLACE FUNCTION word_slot(k text) RETURNS numeric LANGUAGE sql STABLE AS $$
+  SELECT slot FROM maknaz.word_keys WHERE key = k
+$$;
+
+-- موضع خلاف من كلمة إلى كلمة بالمعرّف المشترك (يُنشأ إن لم يوجد)
+CREATE OR REPLACE FUNCTION span(from_key text, to_key text DEFAULT NULL) RETURNS bigint LANGUAGE plpgsql AS $$
+DECLARE s smallint; a numeric; b numeric; r bigint;
+BEGIN
+  SELECT surah_no, slot INTO s, a FROM maknaz.word_keys WHERE key = from_key;
+  SELECT slot INTO b FROM maknaz.word_keys WHERE key = COALESCE(to_key, from_key) AND surah_no = s;
+  IF a IS NULL OR b IS NULL THEN RAISE EXCEPTION 'موضع غير معروف: % - %', from_key, to_key; END IF;
+  INSERT INTO maknaz.spans (surah_no, from_slot, to_slot) VALUES (s, a, b)
+  ON CONFLICT (surah_no, from_slot, to_slot) DO NOTHING;
+  SELECT id INTO r FROM maknaz.spans WHERE surah_no = s AND from_slot = a AND to_slot = b;
+  RETURN r;
+END $$;
+
+-- نص الكلمة في مصحف حفص من مرقوم
+CREATE OR REPLACE FUNCTION hafs_text(k text) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT wt.text FROM maknaz.word_keys wk
+  JOIN quran.words w ON w.surah_no = wk.surah_no AND w.slot = wk.slot
+  JOIN quran.word_text wt ON wt.word_id = w.id
+  JOIN quran.editions e ON e.id = wt.edition_id AND e.kind = 'digital'
+  JOIN quran.readers r ON r.id = e.rawi_id AND r.name = 'حفص'
+  WHERE wk.key = k
+$$;
 
 COMMIT;

@@ -23,7 +23,7 @@ pg_restore --no-owner -d "$DB" "$DUMP"
 echo "مخطط مكنز..."
 for f in db/[0-9]*.sql; do psql -v ON_ERROR_STOP=1 -q -d "$DB" -f "$f"; done
 psql -v ON_ERROR_STOP=1 -q -d "$DB" -c "SELECT maknaz.refresh_word_keys() AS word_keys"
-for f in db/seed/*.sql; do psql -v ON_ERROR_STOP=1 -q -d "$DB" -f "$f"; done
+for f in db/seed/*.sql; do psql -v ON_ERROR_STOP=1 -q -o /dev/null -d "$DB" -f "$f"; done
 
 echo "الفحوص..."
 psql -v ON_ERROR_STOP=1 -q -d "$DB" -f tests/checks.sql

@@ -91,6 +91,8 @@ dialog.choose::backdrop{background:rgba(35,40,79,.55)}
 .pq sup{font-size:10px}
 .pickb{background:var(--nili2);border:1px solid #4a5188;color:#fff;border-radius:8px;height:36px;padding:0 12px;cursor:pointer;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
 .lens-pick{padding:12px clamp(14px,3vw,32px);border-bottom:1px solid #4a5188;max-width:1280px;margin:0 auto;max-height:45vh;overflow:auto}
+.clr{background:none;border:1px dashed #6a71a8;color:var(--fay-l);border-radius:10px;padding:3px 12px;cursor:pointer}
+.seg .cnt{display:inline-block;min-width:18px;border-radius:9px;background:var(--fay-l);color:var(--nili);font-size:11px;line-height:18px;margin-inline-start:4px}
 .lnk{background:none;border:0;color:var(--nili2);text-decoration:underline;cursor:pointer;font-size:13px;font-weight:400;padding:0}
 
 /* لوحة الكلمة */

@@ -15,7 +15,24 @@ const MATN = {shatibiyya: 'الشاطبية', durra: 'الدرة', tayyiba: 'ا�
 const MATN_TARIQ = {shatibiyya: 'طريق الشاطبية (التيسير للداني)', durra: 'طريق الدرة (تحبير التيسير)'};
 // الروايات المختارة (اختيار القارئ يختار راوييه)، ومصحف العرض أولها مما له مصحف
 const SEL = () => META.riwayat.filter(r => S.rids.includes(r.id));
-const RW = () => { const x = SEL(); return x.find(r => r.ed) || x[0]; };
+// مصحف العرض وعدّه بحسب أمصار المختارين: إن اجتمعوا على مِصر واحد فمصحفه وعدّه،
+// وإن اختلفت أمصارهم، أو لم يُختر أحد، فالمصحف الكوفي (حفص) وعدّه، وتُعلَّم مواضع خلافهم
+const MISR = {'نافع': 'madani', 'أبو جعفر': 'madani', 'ابن كثير': 'makki', 'أبو عمرو': 'basri', 'يعقوب': 'basri',
+  'ابن عامر': 'shami', 'عاصم': 'kufi', 'حمزة': 'kufi', 'الكسائي': 'kufi', 'خلف': 'kufi'};
+const MISR_NAME = {madani: 'المدني', makki: 'المكي', basri: 'البصري', shami: 'الشامي', kufi: 'الكوفي'};
+const MISR_DEFAULT = {madani: 'قالون', makki: 'البزي', basri: 'الدوري', shami: 'حفص', kufi: 'حفص'};  // مصحف المِصر إن لم يكن للمختار مصحف
+const COUNT_NAME = {1: 'المدني الأول', 2: 'المدني الأخير', 3: 'المكي', 4: 'الشامي', 5: 'البصري', 6: 'الكوفي'};
+function MUSHAF() {
+  const sel = SEL(), misrs = new Set(sel.map(r => MISR[r.qari] || 'kufi'));
+  const hafs = META.riwayat.find(r => r.rawi === 'حفص');
+  if (misrs.size !== 1) return {r: hafs, count: 6, glyph: true, misr: 'kufi', mixed: sel.length > 0};
+  const m = [...misrs][0];
+  const def = META.riwayat.find(x => x.rawi === MISR_DEFAULT[m] && x.ed);
+  let r = m === 'shami' ? hafs : sel.find(x => x.id === def.id) || sel.find(x => x.ed) || def;
+  const count = m === 'madani' ? (sel.every(x => x.qari === 'أبو جعفر') ? 1 : 2) : {makki: 3, basri: 5, shami: 4, kufi: 6}[m];
+  return {r, count, glyph: r.ed === 1 && count === 6, misr: m, mixed: false};
+}
+const RW = () => { const M = MUSHAF(); return {...M.r, count: M.count}; };
 const rwName = r => `${r.rawi} عن ${r.qari}`;
 const spanOf = new Map();  // المعرّف -> موضع الخلاف
 // هل الوجه منسوب إلى الرواية المختارة: إلى راويها، أو إلى قارئها كله
@@ -39,6 +56,7 @@ const forSel = a => SEL().some(r => forRiwaya(a, r));
 function differs(k) {
   const sp = spanOf.get(k);
   if (!sp) return false;
+  if (!S.rids.length) return true;  // لم يُختر أحد: يُعلَّم الخلاف كله
   const reads = new Set();
   for (const r of SEL()) {
     const mine = wajhOf(sp, r);
@@ -134,7 +152,7 @@ async function renderMushaf() {
   syncNav();
   const sp = $('#mushaf');
   if (!sp.children.length) sp.innerHTML = '<div class="loading">جارٍ التحميل…</div>';
-  const r = RW(), glyph = !r.ed || r.ed === 1;  // خط الصفحة لحفص ولمن لا مصحف له بعد، وخط الرواية لغيرهما
+  const r = RW(), glyph = MUSHAF().glyph;  // خط الصفحة للكوفي بعدّه، وخط مصحف الرواية لغيره
   const [datas] = await Promise.all([
     Promise.all(pages.map(pageData)),
     glyph ? Promise.all(pages.map(pageFont)) : document.fonts.load(`20px 'rw-${r.font}'`, 'بسم'),
@@ -213,10 +231,10 @@ function baytHTML(b) {
 function spanHTML(sp0, d) {
   const sp = lensSpan(sp0), sel = SEL();
   // يُعرض من الأوجه ما قرأ به المختارون، ومن النسب نسبتهم وحدهم، إلا مع «إظهار الكل»
-  const shown = S.all ? sp.wujuh : sp.wujuh.map(w => ({...w, attrs: w.attrs.filter(forSel)})).filter(w => w.attrs.length);
+  const shown = S.all || !sel.length ? sp.wujuh : sp.wujuh.map(w => ({...w, attrs: w.attrs.filter(forSel)})).filter(w => w.attrs.length);
   let h = `<div class="lay"><h3>المتواتر <button class="lnk" data-all>${S.all ? 'المختارون فقط' : 'إظهار كل القراء'}</button></h3>`;
   if (sp.other) h += `<p class="note">لم يُدخل هذا الموضع من «${MATN_SRC[S.matn]}» بعد، والمعروض من مصدر آخر.</p>`;
-  if (!shown.length) h += `<p class="note">لم يُدخل بعد وجه ${sel.map(r => esc(r.rawi)).join(' ولا ')} في هذا الموضع.</p>`;
+  if (!shown.length && sel.length) h += `<p class="note">لم يُدخل بعد وجه ${sel.map(r => esc(r.rawi)).join(' ولا ')} في هذا الموضع.</p>`;
   else if (!S.all && !differs(sp0.keys[0])) h += `<p class="note">لا يخالف المختارون حفصًا هنا.</p>`;
   const verses = new Set(), texts = new Set();
   for (const w of shown) {
@@ -298,7 +316,7 @@ async function renderAyah(s, a) {
   const el = $('#ayah');
   if (!x) { el.innerHTML = '<div class="loading">لا توجد هذه الآية.</div>'; return; }
   for (const w of x.w) words.set(w[0], {h: w[1], x: w[2], t: w[3]});
-  const r = RW(), useRw = r.ed && r.ed !== 1;
+  const r = RW(), useRw = !MUSHAF().glyph;
   const keys = x.w.map(w => w[0]);
   const {d, spans} = await spansFor(keys);
   for (const sp of spans) for (const k of sp.keys) spanOf.set(k, sp);
@@ -308,7 +326,7 @@ async function renderAyah(s, a) {
   let h = `<div class="crumb"><a href="#p/${x.p}">المصحف، الصفحة ${ar(x.p)}</a><span>·</span><span>الجزء ${ar(juzOf(x.p))}</span></div>
     <h1>سورة ${esc(surahName(s))}، الآية ${ar(a)}</h1>
     <div class="atext"${useRw ? ` style="font-family:'rw-${r.font}'"` : ''}>${x.w.map(w => { const t = useRw ? textOf({h: w[1], t: w[3]}, r) : w[1]; return t == null ? '' : `<button class="w${differs(w[0]) ? ' x' + (w[2] || 'f') : ''}" data-k="${w[0]}">${esc(t)}</button>`; }).join(' ')} <span class="an">﴿${ar(a)}﴾</span></div>
-    <p class="muted">${useRw ? `بنص مصحف المجمع لرواية ${esc(rwName(r))}، وترقيم الآية على العدّ الكوفي.` : r.ed ? '' : `لا يتوفر بعدُ مصحف رواية ${esc(rwName(r))}، فيُعرض نص حفص وتُعلَّم مواضع الخلاف.`}</p>
+    <p class="muted">${esc(mushafLabel())}. ورقم الآية هنا على العدّ الكوفي.</p>
     <section><h2>الخلاف في الآية</h2>`;
   if (spans.length) for (const sp of spans) {
     const t = sp.keys.map(k => words.get(k)?.h || k).join(' ');
@@ -351,7 +369,7 @@ function pickerHTML() {
   return `<div class="pick">${qurra.map(q => {
     const on = q.rs.filter(r => S.rids.includes(r.id)).length;
     return `<div class="pq"><button type="button" class="qb${on === q.rs.length ? ' on' : on ? ' half' : ''}" data-q="${esc(q.name)}">${esc(q.name)}</button>${q.rs.map(r =>
-      `<button type="button" class="rb${S.rids.includes(r.id) ? ' on' : ''}" data-r="${r.id}">${esc(r.rawi)}${r.ed ? '' : '<sup>*</sup>'}</button>`).join('')}</div>`;
+      `<button type="button" class="rb${S.rids.includes(r.id) ? ' on' : ''}" data-r="${r.id}">${esc(r.rawi)}</button>`).join('')}</div>`;
   }).join('')}</div>`;
 }
 function selLabel() {
@@ -360,7 +378,14 @@ function selLabel() {
     const both = META.riwayat.filter(x => x.qari === r.qari && riwayatOf(S.matn).includes(x));
     if (both.every(x => S.rids.includes(x.id))) { if (!out.includes(r.qari)) out.push(r.qari); } else out.push(r.rawi);
   }
-  return out.join('، ');
+  return out.join('، ') || 'لا أحد (حفص)';
+}
+function mushafLabel() {
+  const M = MUSHAF();
+  if (!S.rids.length) return 'لم يُختر أحد: مصحف حفص على الأصل، وعدّه الكوفي، ومواضع الخلاف كلها معلَّمة';
+  if (M.mixed) return 'اختلفت أمصار المختارين: المصحف الكوفي (حفص) وعدّه، ومواضع خلافهم معلَّمة';
+  const by = M.misr === 'shami' ? 'لا يتوفر بعدُ مصحف شامي، فالنص نص حفص' : `بنص مصحف ${rwName(M.r)}`;
+  return `المصحف ${MISR_NAME[M.misr]} (${by})، والعدّ ${COUNT_NAME[M.count]}`;
 }
 function lensControls(pfx, inline) {
   const one = oneRid();
@@ -376,11 +401,11 @@ function bindPicker(root, onChange) {
     const ids = riwayatOf(S.matn).filter(r => r.qari === b.dataset.q).map(r => r.id);
     const all = ids.every(i => S.rids.includes(i));
     const next = all ? S.rids.filter(i => !ids.includes(i)) : [...new Set([...S.rids, ...ids])];
-    if (next.length) { S.rids = next; S.tariq = null; onChange(); }
+    S.rids = next; S.tariq = null; onChange();
   });
   root.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
     const i = +b.dataset.r, next = S.rids.includes(i) ? S.rids.filter(x => x !== i) : [...S.rids, i];
-    if (next.length) { S.rids = next; S.tariq = null; onChange(); }
+    S.rids = next; S.tariq = null; onChange();
   });
 }
 function bindLens(root, pfx, onChange) {
@@ -388,7 +413,6 @@ function bindLens(root, pfx, onChange) {
     S.matn = b.dataset.matn; S.tariq = null;
     const list = riwayatOf(S.matn).map(r => r.id);
     S.rids = S.rids.filter(i => list.includes(i));
-    if (!S.rids.length) { const q = riwayatOf(S.matn)[0].qari; S.rids = riwayatOf(S.matn).filter(r => r.qari === q).map(r => r.id); }
     onChange();
   });
   bindPicker(root, onChange);
@@ -399,10 +423,10 @@ function bindLens(root, pfx, onChange) {
 }
 function renderBar() {
   const bar = $('#lens'), r = RW(), lp = $('#lensPick'), open = lp ? !lp.hidden : false;
-  const noMushaf = SEL().filter(x => !x.ed);
+
   bar.innerHTML = `<div id="lensPick" class="lens-pick"${open ? '' : ' hidden'}>${pickerHTML()}</div>
     <div class="lens-in">${lensControls('b')}
-    <span class="lens-note">المصحف المعروض: ${esc(r.ed ? rwName(r) : 'حفص عن عاصم')}${noMushaf.length ? ` · * لا يتوفر بعدُ مصحف ${noMushaf.map(x => esc(x.rawi)).join('، ')}` : ''}</span></div>`;
+    <span class="lens-note">${esc(mushafLabel())}</span></div>`;
   const on = () => { saveLens(); renderBar(); applyLens(); };
   bindLens(bar.querySelector('.lens-in'), 'b', on);
   bindPicker(bar.querySelector('#lensPick'), on);

@@ -55,6 +55,31 @@ main{padding:18px clamp(8px,2vw,24px) 60px}
 .loading{padding:80px;text-align:center;color:var(--muted)}
 .pre .frame{opacity:.6}
 
+/* الرواية المختارة: ما تخالف فيه حفصًا */
+.w.dif{box-shadow:inset 0 -3px 0 var(--nili);color:var(--nili)}
+.tx .w{font-size:.92em}
+.tx .mk{color:var(--fay);font-size:.8em;margin:0 .1em}
+
+/* شريط العدسة */
+body{padding-bottom:84px}
+.lens{position:fixed;bottom:0;left:0;right:0;background:var(--nili);color:#fff;z-index:25;box-shadow:0 -6px 24px rgba(35,40,79,.18)}
+.lens-in{display:flex;align-items:flex-end;gap:10px 16px;flex-wrap:wrap;padding:8px clamp(14px,3vw,32px) 10px;max-width:1280px;margin:0 auto}
+.lens .fld select{max-width:240px}
+.seg{display:inline-flex;background:var(--nili2);border:1px solid #4a5188;border-radius:10px;padding:3px;gap:2px}
+.seg button{background:none;border:0;color:var(--fay-l);border-radius:7px;padding:3px 14px;cursor:pointer;height:30px}
+.seg button.on{background:var(--fay);color:var(--nili);font-weight:700}
+.fixed{font-size:14px;color:var(--fay-l);align-self:center}
+.lens-note{font-size:13px;color:var(--fay-l);align-self:center;flex-basis:100%}
+.lens-note:empty{display:none}
+dialog.choose{border:0;border-radius:18px;max-width:600px;width:calc(100vw - 24px);padding:22px 26px;box-shadow:0 20px 60px rgba(35,40,79,.3)}
+dialog.choose::backdrop{background:rgba(35,40,79,.55)}
+.ch-ctl{background:var(--nili);color:#fff;border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.ch-ctl .seg{flex-basis:100%;width:max-content}
+.ch-go{text-align:center;margin-top:16px}
+.ch-go .btn{font-size:17px;padding:8px 26px}
+.wajh.mine{background:#E9F7F5;border-color:var(--fay)}
+.tag.me{background:var(--fay);color:var(--nili);font-weight:700}
+
 /* لوحة الكلمة */
 .panel{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(440px,100vw);background:#fff;border-inline-start:1px solid var(--line);box-shadow:-12px 0 40px rgba(35,40,79,.12);z-index:30;overflow-y:auto;padding:20px 22px 40px}
 .panel .x{position:absolute;top:10px;inset-inline-start:12px;background:none;border:0;font-size:30px;line-height:1;cursor:pointer;color:var(--muted)}
@@ -122,6 +147,10 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
   .about-b{position:absolute;top:14px;inset-inline-end:14px}
   .pg{padding:8px 6px 6px}
   .frame{padding:4px 4px;min-height:auto}
+  .lens-in{gap:6px 10px;padding:6px 10px 8px}
+  .seg button{padding:3px 10px}
+  .lens .fld select{max-width:170px}
+  .fixed{font-size:12.5px}
   .panel{top:auto;max-height:78vh;width:100vw;border-radius:18px 18px 0 0;border-inline-start:0;border-top:1px solid var(--line)}
   .atext{font-size:27px;padding:12px 14px}
 }

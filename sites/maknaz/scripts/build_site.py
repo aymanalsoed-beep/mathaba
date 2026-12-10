@@ -14,6 +14,17 @@ import csv, io, json, os, re, shutil, subprocess, sys
 from collections import defaultdict
 
 # علامات الضبط تُحذف من أسماء السور في الواجهة لأن خطها لا يحمل علامات المصحف
+# مصاحف الروايات المتوفرة نصًّا في مرقوم: اسم الراوي -> (رقم الطبعة في مرقوم، ملف الخط، رقم العدّ)
+MARQUM_RIWAYAT = {('عاصم', 'حفص'): (1, 'hafs', 6), ('عاصم', 'شعبة'): (6, 'shubah', 6), ('نافع', 'قالون'): (2, 'qalun', 2),
+                  ('نافع', 'ورش'): (5, 'warsh', 2), ('ابن كثير', 'البزي'): (3, 'bazzi', 3),
+                  ('أبو عمرو', 'الدوري'): (4, 'duri', 5), ('أبو عمرو', 'السوسي'): (7, 'susi', 5)}
+KFGQPC = {'hafs': 'hafs/KFGQPC Hafs V30.ttf', 'shubah': 'shubah/KFGQPC Shubah V30.ttf', 'qalun': 'qalun/KFGQPC Qalun V30.ttf',
+          'warsh': 'warsh/KFGQPC Warsh V30.ttf', 'bazzi': 'bazzi/KFGQPC Bazzi V30.ttf', 'duri': 'duri/UthmanicDouri V20.ttf',
+          'susi': 'susi/KFGQPC Susi V30.ttf'}
+# المتون ومن تجمعهم: الشاطبية للسبعة، والدرة للثلاثة المتممة للعشرة، والطيبة للعشرة
+MATN_QURRA = {'shatibiyya': ['نافع', 'ابن كثير', 'أبو عمرو', 'ابن عامر', 'عاصم', 'حمزة', 'الكسائي'],
+              'durra': ['أبو جعفر', 'يعقوب', 'خلف']}
+MATN_SOURCE = {'shatibiyya': 'حرز الأماني', 'durra': 'الدرة المضية', 'tayyiba': 'طيبة النشر'}
 MARKS = re.compile('[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF]')
 
 
@@ -69,7 +80,7 @@ def khilaf(db):
         who = persons[int(pid)]
         r = riwayat.get(int(rid)) if rid else None
         order = r['order'] if r else qari_order.get(who, 99) * 10
-        w['attrs'].append({'who': who, 'qari': r['qari'] if r else None, 'level': 'rawi' if r else 'qari',
+        w['attrs'].append({'who': who, 'qari': r['qari'] if r else None, 'rid': int(rid) if rid else None, 'tid': int(tid) if tid else None, 'level': 'rawi' if r else 'qari',
                            'tariq': turuq.get(int(tid)) if tid else None, 'grade': grade, 'khulf': khulf == 't',
                            'mode': mode, 'src': int(sid), 'text': int(stid) if stid else None,
                            'vol': vol or None, 'page': page or None, 'notes': notes or None, 'o': order})
@@ -102,6 +113,21 @@ def khilaf(db):
     return by_surah, marks, sources
 
 
+def riwayat_meta(db):
+    persons = {int(i): n for i, n in q(db, 'SELECT id, name FROM maknaz.persons')}
+    out = []
+    for i, qa, ra, o in q(db, 'SELECT id, qari_id, rawi_id, sort_order FROM maknaz.riwayat ORDER BY sort_order'):
+        qari, rawi = persons[int(qa)], persons[int(ra)]
+        m = MARQUM_RIWAYAT.get((qari, rawi))
+        out.append({'id': int(i), 'qari': qari, 'rawi': rawi,
+                    'matn': next((k for k, v in MATN_QURRA.items() if qari in v), None),
+                    'ed': m[0] if m else None, 'font': m[1] if m else None, 'count': m[2] if m else 6})
+    turuq = defaultdict(list)
+    for i, rid, parent, name in q(db, 'SELECT id, riwaya_id, parent_id, name FROM maknaz.turuq ORDER BY riwaya_id, parent_id NULLS FIRST, sort_order, id'):
+        turuq[int(rid)].append({'id': int(i), 'name': name, 'parent': int(parent) if parent else None})
+    return out, turuq
+
+
 def main(db, marqum, out):
     web = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web')
     brand = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'brand')
@@ -115,6 +141,7 @@ def main(db, marqum, out):
                       'ON k.surah_no = w.surah_no AND k.slot = w.slot'):
         key[int(i)] = k
     by_surah, marks, sources = khilaf(db)
+    riwayat, turuq = riwayat_meta(db)
 
     mdata = os.path.join(marqum, 'web', 'data')
     mmeta = json.load(open(os.path.join(mdata, 'meta.json'), encoding='utf-8'))
@@ -130,13 +157,17 @@ def main(db, marqum, out):
                 if 'm' in w:
                     ks.append({'m': w['m'], 'g': w['g']}); continue
                 k = key.get(w['i'])
-                if not k or not w.get('g'): continue  # ليست في مصحف حفص أو موصولة بما قبلها
-                o = {'k': k, 'g': w['g'], 'h': w['h']}
+                if not k and not w.get('t'): continue
+                o = {'k': k, 'g': w.get('g'), 'h': w.get('h')} if k else {'g': None}
                 if k in marks: o['x'] = marks[k]
+                if w.get('t'): o['t'] = w['t']      # نص الكلمة في مصاحف الروايات إن خالف حفصًا
+                if w.get('e'): o['e'] = w['e']      # رأس آية في كل عدّ
+                if w.get('bas'): o['bas'] = 1
                 ks.append(o)
+                if not k: continue                  # كلمة ليست في مصحف حفص
                 s, a, _ = map(int, k.split(':'))
                 ay = ayat[s][a]
-                ay['w'].append([k, w['h']] + ([marks[k]] if k in marks else []))
+                ay['w'].append([k, w['h'], marks.get(k), w.get('t')])
                 if ay['p'] is None: ay['p'] = n
             line = {'t': 'a', 'k': ks}
             if L.get('c'): line['c'] = 1
@@ -155,6 +186,8 @@ def main(db, marqum, out):
                    for x in mmeta['surahs']],
         'juz': lay.get('juz_start'), 'pages': lay['pages'],
         'khilaf_surahs': sorted(by_surah), 'sources': sources,
+        'riwayat': riwayat, 'turuq': turuq,
+        'matn': {k: next((i for i, x in sources.items() if x['title'].startswith(v)), None) for k, v in MATN_SOURCE.items()},
         'counts': {'spans': sum(len(d['spans']) for d in by_surah.values()),
                    'wujuh': sum(len(sp['wujuh']) for d in by_surah.values() for sp in d['spans'])},
     }
@@ -166,6 +199,9 @@ def main(db, marqum, out):
     F = os.path.join(marqum, 'data', 'mushaf-data', 'qul', 'fonts')
     cache = os.environ.get('FONT_CACHE') or os.path.join(out, 'fonts')
     jobs = [(os.path.join(F, 'page-fonts', 'qpc-v2-1421-604-pages', f'p{n}.ttf'), f'pages/p{n}.woff2') for n in range(1, 605)]
+    K = os.path.join(marqum, 'data', 'mushaf-data', 'kfgqpc')
+    jobs += [(os.path.join(K, f), f'riwayat/{n}.woff2') for n, f in KFGQPC.items()]
+    os.makedirs(os.path.join(cache, 'riwayat'), exist_ok=True)
     jobs += [(os.path.join(F, 'other', 'quran-common.ttf'), 'quran-common.woff2'),
              (os.path.join(F, 'surah-names', 'surah-name-v2.ttf'), 'surah-name-v2.woff2')]
     os.makedirs(os.path.join(cache, 'pages'), exist_ok=True)

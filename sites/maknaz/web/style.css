@@ -62,7 +62,7 @@ main{padding:18px clamp(8px,2vw,24px) 60px}
 
 /* شريط العدسة */
 body{padding-bottom:84px}
-.lens{position:fixed;bottom:0;left:0;right:0;background:var(--nili);color:#fff;z-index:25;box-shadow:0 -6px 24px rgba(35,40,79,.18)}
+.lens{position:fixed;bottom:0;left:0;right:0;background:var(--nili);color:#fff;z-index:35;box-shadow:0 -6px 24px rgba(35,40,79,.18)}
 .lens-in{display:flex;align-items:flex-end;gap:10px 16px;flex-wrap:wrap;padding:8px clamp(14px,3vw,32px) 10px;max-width:1280px;margin:0 auto}
 .lens .fld select{max-width:240px}
 .seg{display:inline-flex;background:var(--nili2);border:1px solid #4a5188;border-radius:10px;padding:3px;gap:2px}
@@ -80,8 +80,21 @@ dialog.choose::backdrop{background:rgba(35,40,79,.55)}
 .wajh.mine{background:#E9F7F5;border-color:var(--fay)}
 .tag.me{background:var(--fay);color:var(--nili);font-weight:700}
 
+/* منتقي القراء والرواة */
+.pick{display:flex;flex-wrap:wrap;gap:8px 10px}
+.pq{display:inline-flex;align-items:stretch;border:1px solid #4a5188;border-radius:10px;overflow:hidden;background:var(--nili2)}
+.pq button{background:none;border:0;color:#fff;cursor:pointer;padding:3px 10px;font-size:15px}
+.pq .qb{font-weight:700;border-inline-end:1px solid #4a5188}
+.pq .rb{color:var(--fay-l);font-size:14px}
+.pq button.on{background:var(--fay);color:var(--nili)}
+.pq .qb.half{background:rgba(63,184,171,.35)}
+.pq sup{font-size:10px}
+.pickb{background:var(--nili2);border:1px solid #4a5188;color:#fff;border-radius:8px;height:36px;padding:0 12px;cursor:pointer;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+.lens-pick{padding:12px clamp(14px,3vw,32px);border-bottom:1px solid #4a5188;max-width:1280px;margin:0 auto;max-height:45vh;overflow:auto}
+.lnk{background:none;border:0;color:var(--nili2);text-decoration:underline;cursor:pointer;font-size:13px;font-weight:400;padding:0}
+
 /* لوحة الكلمة */
-.panel{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(440px,100vw);background:#fff;border-inline-start:1px solid var(--line);box-shadow:-12px 0 40px rgba(35,40,79,.12);z-index:30;overflow-y:auto;padding:20px 22px 40px}
+.panel{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(440px,100vw);background:#fff;border-inline-start:1px solid var(--line);box-shadow:-12px 0 40px rgba(35,40,79,.12);z-index:30;overflow-y:auto;padding:20px 22px 120px}
 .panel .x{position:absolute;top:10px;inset-inline-start:12px;background:none;border:0;font-size:30px;line-height:1;cursor:pointer;color:var(--muted)}
 .wh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:6px 0 4px}
 .wh .big{font-family:var(--quran);font-size:44px;line-height:1.6;color:var(--nili)}

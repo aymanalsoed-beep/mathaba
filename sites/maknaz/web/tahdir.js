@@ -15,9 +15,16 @@ const JAM_NOTE = {
   kalima: 'يُستوفى الخلاف عند كل كلمة بترتيب الرواة قبل المضي، ويندرج مع كل وجه من قرأ به.',
   murakkab: 'يُجمع بالوقف، ويُستوفى الخلاف القصير عند كلمته؛ فيُعرض ترتيب الوقف للآية ثم أوجه كل موضع بترتيبها.',
 };
+// كتب التحريرات المعتمدة في الخلاصة؛ قيودها تُدخل لاحقًا في tahrir_constraints، فتُخفى الأوجه الممتنعة بحسب المختار
+const TAHRIR = {
+  izmiri_umda: 'عمدة العرفان في تحرير أوجه القرآن — الإزميري (ت ١١٥٦هـ)',
+  izmiri_ithaf: 'تحرير النشر (إتحاف البررة بما سكت عنه نشر العشرة) — الإزميري',
+  mutawalli: 'الروض النضير في تحرير أوجه الكتاب المنير — المتولي (ت ١٣١٣هـ)',
+  jamzuri: 'الفتح الرحماني شرح كنز المعاني — الجمزوري (ت ١٢٠٩هـ)',
+};
 const T = {cfg: null, quiz: false, open: new Set(), lesson: null, seq: 0, res: null};
 const TK = {cur: 'maknaz.tahdir', saved: 'maknaz.tahdir.saved', khatma: 'maknaz.khatma'};
-const tdef = () => ({t: 'ifrad', ref: 'sh', r: [1], tq: null, seg: {k: 'rub', a: 1, b: 1}, m: 'waqf', f: 1, u: 1, ab: null, all: 0, pm: 1, n: {}, title: '', msg: ''});
+const tdef = () => ({t: 'ifrad', ref: 'sh', r: [1], tq: null, seg: {k: 'rub', a: 1, b: 1}, m: 'waqf', f: 1, u: 1, ab: null, all: 0, pm: 1, n: {}, title: '', msg: '', th: 0, thb: null});
 
 // ——— ترميز الإعداد في الرابط ———
 const b64e = s => { const b = new TextEncoder().encode(s); let x = ''; for (const c of b) x += String.fromCharCode(c); return btoa(x).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -195,7 +202,12 @@ function tFormHTML(c) {
     ${c.u ? `<details class="tab"><summary>أبواب الأصول (${c.ab ? ar(c.ab.length) + ' مختارة' : 'كلها'})</summary><div class="tchk">${ab.map(b =>
       `<label class="${T.res && !T.res.abwabHere.has(b) ? 'dim' : ''}"><input type="checkbox" data-ab="${esc(b)}" ${!c.ab || c.ab.includes(b) ? 'checked' : ''}> ${esc(b)}</label>`).join('')}</div>
       <p class="note">الباهت ما لا مواضع له في المقطع بعدُ. المُدخل من الأصول حتى الآن: ياءات الإضافة والزوائد، وما في باب «سورة أم القرآن»؛ وأبواب المد والإدغام والإمالة وغيرها لم تُدخل بعد.</p></details>` : ''}
-    <label class="tchk"><input type="checkbox" disabled> إخفاء الأوجه الممتنعة بحسب التحريرات <span class="muted">(حين تُدخل التحريرات)</span></label>
+  </div>
+  <div class="tcard"><h3><span class="n">${c.t === 'jam' ? '٧' : '٦'}</span>القراءة بالتحريرات</h3>
+    <div class="tseg sm"><button data-th="0" class="${c.th ? '' : 'on'}">بلا تحرير</button><button data-th="1" class="${c.th ? 'on' : ''}">بالتحريرات</button></div>
+    ${c.th ? `<label class="tfl">التحرير<select id="tThb"><option value="">اختر التحرير…</option>${Object.entries(TAHRIR).map(([k, v]) =>
+      `<option value="${k}"${c.thb === k ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
+      <p class="note">لم تُدخل قيود التحريرات بعد؛ فتُعرض الأوجه كلها الآن، وحين تُدخل يُخفى الممتنع على التحرير المختار مع سببه ومصدره.</p>` : ''}
   </div>`;
   return h;
 }
@@ -248,6 +260,9 @@ function tBind(root, c) {
     const upd = () => set(() => { const a = +v('#tD1').value; c.seg = {k: s.k, a, b: Math.max(a, +v('#tD2').value)}; });
     v('#tD1').onchange = upd; v('#tD2').onchange = upd;
   }
+  root.querySelectorAll('[data-th]').forEach(b => b.onclick = () => set(() => { c.th = +b.dataset.th; if (!c.th) c.thb = null; }));
+  const thb = root.querySelector('#tThb');
+  if (thb) thb.onchange = () => set(() => { c.thb = thb.value || null; });
   v('#tF').onchange = e => set(() => { c.f = e.target.checked ? 1 : 0; });
   v('#tU').onchange = e => set(() => { c.u = e.target.checked ? 1 : 0; });
   v('#tAll').onchange = e => set(() => { c.all = e.target.checked ? 1 : 0; });
@@ -307,6 +322,7 @@ function tResultHTML(c, res) {
   const lesson = T.lesson ? `<div class="tlesson"><b>درس من شيخك${c.title ? ': ' + esc(c.title) : ''}</b>${c.msg ? `<p>${esc(c.msg)}</p>` : ''}</div>` : '';
   let h = `${lesson}<div class="tsum"><h2>${c.t === 'ifrad' ? 'إفراد' : 'جمع ' + JAM[c.m]} ${esc(selLabelT(c))}</h2>
     <p class="muted">${esc(REF[c.ref].name)} · ${esc(segLabel(c))} · ${[c.f && 'الفرش', c.u && (c.ab ? 'الأصول (' + c.ab.join('، ') + ')' : 'الأصول')].filter(Boolean).join(' و') || 'لا شيء'}</p>
+    ${c.th ? `<p class="muted">${c.thb ? 'بتحرير ' + esc(TAHRIR[c.thb]) + ' (لم تُدخل قيوده بعد)' : 'بالتحريرات: لم يُختر تحرير بعد'}</p>` : ''}
     ${c.t === 'jam' ? `<p class="muted">ترتيب الأداء: ${tSel(c).map((r, i) => ar(i + 1) + '. ' + esc(rwShort(r, c))).join(' ')}</p>` : ''}</div>
     <div class="ttools">
       <button class="btn${T.quiz ? '' : ' o'}" id="tQuiz">${T.quiz ? 'أظهر كل الأوجه' : 'اختبرني'}</button>

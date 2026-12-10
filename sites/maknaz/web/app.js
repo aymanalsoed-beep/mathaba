@@ -21,7 +21,16 @@ const spanOf = new Map();  // المعرّف -> موضع الخلاف
 function tariqLine(id) { const t = (META.turuq[S.rid] || []), out = []; let x = t.find(y => y.id === id); while (x) { out.push(x.id); x = t.find(y => y.id === x.parent); } return out; }
 const tariqOk = a => !(S.matn === 'tayyiba' && S.tariq && a.tid) || tariqLine(S.tariq).includes(a.tid) || tariqLine(a.tid).includes(S.tariq);
 const forRiwaya = (a, r) => (a.rid === r.id || (a.level === 'qari' && a.who === r.qari)) && tariqOk(a);
-const wajhOf = (sp, r) => sp.wujuh.filter(w => w.attrs.some(a => forRiwaya(a, r)));
+// مصدر النسبة بحسب المتن: «البدور الزاهرة» للشاطبية والدرة، و«النشر» للطيبة
+const MATN_SRC = {shatibiyya: 'البدور الزاهرة', durra: 'البدور الزاهرة', tayyiba: 'النشر'};
+const srcIds = () => Object.entries(META.sources).filter(([, x]) => (x.short || '').startsWith(MATN_SRC[S.matn]) || x.title.startsWith(MATN_SRC[S.matn])).map(([i]) => +i);
+// الموضع كما يراه المتن المختار: نسب مصدره وحده، فإن لم يُدخل منه شيء عُرض ما في غيره
+function lensSpan(sp) {
+  const ids = srcIds();
+  const wujuh = sp.wujuh.map(w => ({...w, attrs: w.attrs.filter(a => ids.includes(a.src))})).filter(w => w.attrs.length);
+  return wujuh.length ? {...sp, wujuh, other: false} : {...sp, other: true};
+}
+const wajhOf = (sp, r) => lensSpan(sp).wujuh.filter(w => w.attrs.some(a => forRiwaya(a, r)));
 // تخالف الرواية المختارة حفصًا في هذه الكلمة؟
 function differs(k) {
   const sp = spanOf.get(k);
@@ -192,9 +201,10 @@ function baytHTML(b) {
     <div class="rumuz">${b.rumuz.map(r => `<span><b>${esc(r.ramz)}</b> ← ${esc(r.persons.join(' و'))}${r.khulf ? ' (بخلف)' : ''}</span>`).join('')}</div>
     <div class="src">${esc(src ? src.title : '')}، البيت ${ar(b.no)}</div>`;
 }
-function spanHTML(sp, d) {
-  const r = RW(), mine = new Set(wajhOf(sp, r).map(w => w.id));
+function spanHTML(sp0, d) {
+  const sp = lensSpan(sp0), r = RW(), mine = new Set(wajhOf(sp0, r).map(w => w.id));
   let h = '<div class="lay"><h3>المتواتر</h3>';
+  if (sp.other) h += `<p class="note">لم يُدخل هذا الموضع من «${MATN_SRC[S.matn]}» بعد، والمعروض من مصدر آخر.</p>`;
   if (!mine.size) h += `<p class="note">لم يُدخل بعد وجه ${esc(rwName(r))} في هذا الموضع.</p>`;
   const verses = new Set(), texts = new Set();
   for (const w of sp.wujuh) {

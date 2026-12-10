@@ -523,6 +523,13 @@ async function route() {
     renderTahdir(h.slice(2)); scrollTo(0, 0);
     return;
   }
+  const til = /^r(\/|$)/.test(h);
+  $('#tilawat').hidden = !til; if (til) $('#legend').hidden = true;
+  if (til) {  // فهرس المصاحف المرتلة (player.js)
+    S.view = 'tilawat'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
+    if (typeof Player !== 'undefined') Player.renderIndex(); scrollTo(0, 0);
+    return;
+  }
   if ((m = h.match(/^a\/(\d+)\/(\d+)$/))) {
     S.view = 'ayah'; $('#mushaf').hidden = true; $('#ayah').hidden = false;
     document.title = `سورة ${surahName(+m[1])} ${ar(m[2])} — مكنز`;

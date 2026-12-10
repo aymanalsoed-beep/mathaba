@@ -62,7 +62,7 @@ const Player = (() => {
     const it = item(P.cur);
     let t = `سورة ${surahName(P.s)}`;
     if (P.n) t += `، الآية ${ar(P.n)}`;
-    if (it && !P.c) t += it.timing ? ' · لم يطابق التوقيت عدّ الآي، فلا تظليل' : ' · لا توقيت لهذا المصحف، فلا تظليل';
+    if (it && !P.c) t += !it.timing ? ' · لا توقيت لهذا المصحف، فلا تظليل' : P.t ? ' · لم يطابق التوقيت عدّ الآي، فلا تظليل' : ' · تعذّر تحميل التوقيت، فلا تظليل';
     else if (it && P.c && P.c !== 6) t += ` · على العدّ ${COUNT_NAME[P.c]}`;
     return t;
   }
@@ -196,6 +196,63 @@ const Player = (() => {
     if (S.view === 'mushaf' && ay?.a[0]) go(ay.a[0].p);
   });
 
+  // ——— فهرس المصاحف المرتلة (#r) ———
+  const IX = {q: '', timed: false};
+  function card(it) {
+    const badges = [it.timing ? '<span class="rb-t">تظليل الآيات</span>' : '',
+      it.surahs ? `<span class="rb-p">${ar(it.surahs.length)} سورة</span>` : ''].join('');
+    return `<div class="rcard${it.id === P.cur ? ' cur' : ''}"><div class="rc-n">${esc(it.reciter)}</div>
+      <div class="rc-d">${esc([it.style, it.tariq].filter(Boolean).join(' · ') || 'مرتل')}</div>
+      <div class="rc-b">${badges}</div>
+      <button type="button" class="btn o rc-go" data-rec="${it.id}">استمع</button></div>`;
+  }
+  function renderIndex() {
+    const el = $('#tilawat');
+    document.title = 'المصاحف المرتلة — مكنز';
+    if (!P.ok) { el.innerHTML = '<div class="loading">لم يُحمَّل فهرس المصاحف المرتلة.</div>'; return; }
+    const q = IX.q.trim();
+    const ok = it => (!IX.timed || it.timing) && (!q || it.reciter.includes(q) || it.name.includes(q));
+    const items = P.items.filter(ok);
+    let h = `<div class="ix"><h1>المصاحف المرتلة</h1>
+      <p class="muted">${ar(P.items.length)} مصحفًا مرتلًا بالروايات من <a href="https://mp3quran.net/" target="_blank" rel="noopener">mp3quran</a>، تُشغَّل من خوادمه ولا تُنسخ. ما عليه «تظليل الآيات» تُظلَّل فيه الآية مع القراءة على عدّ روايته، ويُقلب المصحف معها.</p>
+      <div class="ix-f"><input id="ixQ" type="search" placeholder="ابحث باسم القارئ" value="${esc(IX.q)}">
+      <label><input type="checkbox" id="ixT"${IX.timed ? ' checked' : ''}> ما فيه تظليل الآيات فقط</label></div>`;
+    const qurra = [...new Set(META.riwayat.map(r => r.qari))];
+    for (const qari of qurra) {
+      const rs = META.riwayat.filter(r => r.qari === qari);
+      h += `<section class="ix-q"><h2>${esc(qari)}</h2>`;
+      for (const r of rs) {
+        const xs = items.filter(it => !it.jam && it.rid === r.id);
+        const all = P.items.filter(it => !it.jam && it.rid === r.id).length;
+        h += `<h3>رواية ${esc(r.rawi)} <small class="muted">${all ? ar(all) + ' مصحفًا' : ''}</small></h3>`;
+        h += xs.length ? `<div class="rgrid">${xs.map(card).join('')}</div>`
+          : `<div class="none">${all ? 'لا يطابق البحث شيئًا هنا.' : 'لا مصحف مرتلًا متاحًا لهذه الرواية بعد.'}</div>`;
+      }
+      h += '</section>';
+    }
+    const jam = items.filter(it => it.jam);
+    h += `<section class="ix-q"><h2>مصاحف الجمع</h2><p class="muted">يُقرأ فيها بأكثر من رواية في التلاوة الواحدة، ولا تُظلَّل فيها الآيات بعد.</p>
+      ${jam.length ? `<div class="rgrid">${jam.map(it => card({...it, style: [it.rawi ? `${it.rawi} عن ${it.qari}` : `رواة ${it.qari}`, it.style].filter(Boolean).join(' · ')})).join('')}</div>` : '<div class="none">لا شيء.</div>'}</section></div>`;
+    el.innerHTML = h;
+    const qi = $('#ixQ');
+    qi.oninput = () => { IX.q = qi.value; const pos = qi.selectionStart; renderIndex(); const n = $('#ixQ'); n.focus(); n.setSelectionRange(pos, pos); };
+    $('#ixT').onchange = e => { IX.timed = e.target.checked; renderIndex(); };
+    el.querySelectorAll('[data-rec]').forEach(b => b.onclick = () => listen(+b.dataset.rec));
+  }
+  // يختار المصحف ويشغّله من أول السورة الأولى التي فيه، على المصحف
+  async function listen(id) {
+    const it = item(id);
+    if (!it) return;
+    audio.pause(); P.s = null;
+    P.cur = id; localStorage.setItem('maknaz.rec', id);
+    if (!shown().includes(it)) P.all = true;
+    const s = it.surahs ? it.surahs[0] : 1;
+    const ay = await ayatOf(s);
+    location.hash = `#p/${ay?.a[0]?.p || 1}`;
+    render();
+    playKey(`${s}:1:1`);
+  }
+
   async function init() {
     const d = await getJSON('data/recitations.json');
     if (!d || !d.items?.length) return;
@@ -204,6 +261,7 @@ const Player = (() => {
     const saved = +localStorage.getItem('maknaz.rec');
     if (saved && item(saved)) P.cur = saved;
     render();
+    if (S.view === 'tilawat') renderIndex();
   }
-  return {init, render, paint: () => paint(), playKey, has: () => P.ok && !!P.cur};
+  return {init, render, renderIndex, paint: () => paint(), playKey, has: () => P.ok && !!P.cur};
 })();

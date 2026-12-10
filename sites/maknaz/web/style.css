@@ -170,7 +170,8 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
   .brand img{height:38px}
   .ctl{margin-inline-start:0;width:100%}
   .fld select{max-width:150px}
-  .about-b{position:absolute;top:14px;inset-inline-end:14px}
+  .tops{margin-inline-start:auto;gap:5px}
+  .tops .about-b{padding:0 7px;font-size:13.5px;height:32px}
   .pg{padding:8px 6px 6px}
   .frame{padding:4px 4px;min-height:auto}
   .lens-in{gap:6px 10px;padding:6px 10px 8px}
@@ -292,3 +293,24 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
   details.ibara:not([open]){display:none}
 }
 .tord,.twj,.trnd{list-style-type:arabic-indic}
+
+.tops{display:flex;gap:8px;flex-wrap:wrap}
+/* فهرس المصاحف المرتلة */
+.ix{max-width:1100px;margin:0 auto}
+.ix h1{color:var(--nili);margin:4px 0}
+.ix-f{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0 6px}
+.ix-f input[type=search]{border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:240px;font:inherit}
+.ix-f label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.ix-q h2{color:var(--nili);display:flex;align-items:center;gap:10px;margin:26px 0 4px;font-size:22px}
+.ix-q h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.ix-q h3{color:var(--nili2);margin:12px 0 6px;font-size:17px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.rcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.rcard.cur{border-color:var(--fay);box-shadow:0 0 0 2px var(--fay-l)}
+.rc-n{font-weight:700;color:var(--nili)}
+.rc-d{font-size:14px;color:var(--muted)}
+.rc-b{display:flex;gap:6px;flex-wrap:wrap;min-height:6px}
+.rc-b span{font-size:12px;border-radius:6px;padding:0 6px}
+.rb-t{background:#E9F7F5;color:#0F7F74}
+.rb-p{background:#FBF3E4;color:#8A5F12}
+.rc-go{margin-top:6px;align-self:flex-start}

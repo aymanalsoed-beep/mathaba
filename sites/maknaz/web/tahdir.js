@@ -201,7 +201,7 @@ function tFormHTML(c) {
     <label><input type="checkbox" id="tAll" ${c.all ? 'checked' : ''}> وما وافق فيه المختارون حفصًا</label></div>
     ${c.u ? `<details class="tab"><summary>أبواب الأصول (${c.ab ? ar(c.ab.length) + ' مختارة' : 'كلها'})</summary><div class="tchk">${ab.map(b =>
       `<label class="${T.res && !T.res.abwabHere.has(b) ? 'dim' : ''}"><input type="checkbox" data-ab="${esc(b)}" ${!c.ab || c.ab.includes(b) ? 'checked' : ''}> ${esc(b)}</label>`).join('')}</div>
-      <p class="note">الباهت ما لا مواضع له في المقطع بعدُ. المُدخل من الأصول حتى الآن: ياءات الإضافة والزوائد، وما في باب «سورة أم القرآن»؛ وأبواب المد والإدغام والإمالة وغيرها لم تُدخل بعد.</p></details>` : ''}
+      <p class="note">الباهت ما لا مواضع له في المقطع بعدُ. المُدخل من الأصول حتى الآن: ميم الجمع في القرآن كله، وياءات الإضافة والزوائد والصراط في الفاتحة والبقرة؛ وأبواب المد والإدغام والإمالة وغيرها لم تُدخل بعد.</p></details>` : ''}
   </div>
   <div class="tcard"><h3><span class="n">${c.t === 'jam' ? '٧' : '٦'}</span>القراءة بالتحريرات</h3>
     <div class="tseg sm"><button data-th="0" class="${c.th ? '' : 'on'}">بلا تحرير</button><button data-th="1" class="${c.th ? 'on' : ''}">بالتحريرات</button></div>
@@ -339,8 +339,8 @@ function tResultHTML(c, res) {
     <div class="tmushaf${c.pm ? '' : ' noprint'}" id="tMushaf"><div class="loading">جارٍ تحميل المصحف…</div></div>
     <section class="tlist"><h2>المواضع <small class="muted">${ar(res.mawadi.length)}</small></h2>`;
   if (!res.mawadi.length) {
-    const any = META.khilaf_surahs.some(s => s >= res.R.from[0] && s <= (res.R.to ? res.R.to[0] : 114));
-    h += `<div class="none">${any ? 'لا مواضع في هذا المقطع بحسب اختيارك.' : 'لم يُدخل خلاف هذا المقطع بعد. المدخل حتى الآن: ' + META.khilaf_surahs.map(x => 'سورة ' + surahName(x)).join('، ') + '.'}</div>`;
+    const any = (META.farsh_surahs || META.khilaf_surahs).some(s => s >= res.R.from[0] && s <= (res.R.to ? res.R.to[0] : 114));
+    h += `<div class="none">${any ? 'لا مواضع في هذا المقطع بحسب اختيارك.' : 'لم يُدخل فرش هذا المقطع بعد. المدخل حتى الآن: ' + (META.farsh_surahs || META.khilaf_surahs).map(x => 'سورة ' + surahName(x)).join('، ') + '.'}</div>`;
   } else if (c.t === 'jam' && c.m !== 'kalima') {
     let i = 0;
     for (const A of res.ayat) {
@@ -423,7 +423,7 @@ function tTools(c, res) {
   document.querySelectorAll('#tahdir [data-del]').forEach(b => b.onclick = () => {
     const L = tLoad(TK.saved, []); L.splice(+b.dataset.del, 1); tSave(TK.saved, L); tRun(false);
   });
-  document.querySelectorAll('#tahdir [data-rv]').forEach(b => b.onclick = () => { T.open.add(+b.dataset.rv); tRun(false); });
+  document.querySelectorAll('#tahdir [data-rv]').forEach(b => b.onclick = () => { T.open.add(isNaN(b.dataset.rv) ? b.dataset.rv : +b.dataset.rv); tRun(false); });
   document.querySelectorAll('#tahdir .tnote').forEach(t => {
     const grow = () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
     grow(); t.oninput = () => { grow(); const v2 = t.value.trim(); if (v2) c.n[t.dataset.n] = t.value; else delete c.n[t.dataset.n]; tPersist(); };

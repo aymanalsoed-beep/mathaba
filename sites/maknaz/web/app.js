@@ -83,7 +83,17 @@ const words = new Map();  // المعرّف -> {h, x}
 const getJSON = url => cache[url] ||= fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
 const pageData = n => getJSON(`data/pages/${n}.json`);
 const ayatOf = s => getJSON(`data/ayat/${s}.json`);
-const khilafOf = s => META.khilaf_surahs.includes(s) ? getJSON(`data/khilaf/${s}.json`) : Promise.resolve(null);
+// مواضع الأصول المطّردة تأتي مضغوطة (قالب لكل قاعدة، وأرقام الموضع وأوجهه ونصوصها) فتُبسط مواضعَ كغيرها،
+// وتُقدَّم على الفرش حتى يغلب الفرشُ في spanOf إذا اشتركا في كلمة
+const KH = {};
+const khilafOf = s => !META.khilaf_surahs.includes(s) ? Promise.resolve(null) : KH[s] ||= getJSON(`data/khilaf/${s}.json`).then(d => {
+  if (d?.occ) {
+    const us = d.occ.map(([id, r, keys, ids, texts]) => ({id, keys, notes: null, rule: r,
+      wujuh: d.rules[r].wujuh.map((w, i) => ({...w, id: ids[i], text: texts[i]}))}));
+    d.spans = [...us, ...d.spans]; delete d.occ;
+  }
+  return d;
+});
 const surahName = s => META.surahs[s - 1].name;
 
 function pageFont(n) {
@@ -299,7 +309,7 @@ async function openWord(k) {
   let h = `<div class="wh"><span class="big">${esc(w.h || '')}</span><span class="key">${k}</span></div>
     <div class="muted">سورة ${esc(surahName(s))}، الآية ${ar(a)}</div>`;
   if (spans.length) h += spans.map(sp => spanHTML(sp, d)).join('');
-  else h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا خلاف مسجّلًا في هذه الكلمة بعد. المدخل حتى الآن: ${META.khilaf_surahs.map(x => 'سورة ' + surahName(x)).join('، ')}.</div></div>`;
+  else h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا خلاف مسجّلًا في هذه الكلمة بعد. المدخل حتى الآن: ${(META.farsh_surahs || META.khilaf_surahs).map(x => 'سورة ' + surahName(x)).join('، ')}.</div></div>`;
   h += wordInMushafs(w);
   const issue = `${REPO}/issues/new?title=${encodeURIComponent('خطأ في ' + k)}&body=${encodeURIComponent('الكلمة: ' + (w.h || '') + ' (' + k + ')\nالرابط: ' + location.href + '\n\nالخطأ:\n')}`;
   h += `<div class="acts"><a class="btn" href="#a/${s}/${a}">صفحة الآية</a>${typeof Player !== 'undefined' && Player.has() ? '<button class="btn o" id="listen">استمع من هنا</button>' : ''}<button class="btn o" id="cite">نسخ للاستشهاد</button><a class="btn o" href="${issue}" target="_blank" rel="noopener">إبلاغ عن خطأ</a></div>`;
@@ -550,7 +560,7 @@ async function init() {
   $('#next').onclick = () => go(S.page + (innerWidth >= 1150 ? 2 : 1));
   $('#closeP').onclick = closePanel;
   $('#aboutB').onclick = () => $('#about').showModal();
-  $('#cover').textContent = `الخلاف المدخل: ${META.khilaf_surahs.map(x => 'سورة ' + surahName(x)).join('، ')} (${ar(META.counts.spans)} مواضع، ${ar(META.counts.wujuh)} أوجه، مسودة لم تُراجع)`;
+  $('#cover').textContent = `الخلاف المدخل: ${(META.farsh_surahs || META.khilaf_surahs).map(x => 'سورة ' + surahName(x)).join('، ')} (${ar(META.counts.spans)} مواضع، ${ar(META.counts.wujuh)} أوجه${META.counts.usul ? `، وميم الجمع في القرآن كله: ${ar(META.counts.usul)} موضعًا` : ''}، مسودة لم تُراجع)`;
   document.addEventListener('click', e => {
     const b = e.target.closest('.w[data-k]');
     if (b && S.view !== 'tahdir') { const k = b.dataset.k; history.replaceState(null, '', S.view === 'ayah' ? location.hash : `#w/${k}`); openWord(k); }

@@ -94,11 +94,23 @@ def khilaf(db):
     for vid, wid in q(db, 'SELECT matn_verse_id, wajh_id FROM maknaz.shawahid WHERE wajh_id IS NOT NULL ORDER BY id'):
         wujuh[int(wid)]['shawahid'].append(int(vid))
 
+    # مواضع الأصول المطّردة (rule_occurrences) كثيرة وأوجهها ونسبتها واحدة في القاعدة كلها، فتُكتب مضغوطة:
+    # قالب الأوجه مرة في كل سورة (rules)، ولكل موضع [رقمه، القاعدة، كلماته، أرقام أوجهه، نصوصها] في occ،
+    # وتبسطها الواجهة عند التحميل (app.js: khilafOf)
+    occ_rule = {int(sp): int(r) for r, sp in q(db, 'SELECT rule_id, span_id FROM maknaz.rule_occurrences')}
+    rule_title = {int(i): t for i, t in q(db, 'SELECT id, title FROM maknaz.usul_rules')}
     by_surah = defaultdict(lambda: {'spans': [], 'texts': {}, 'verses': {}})
     for sid, sp in sorted(spans.items()):
         if not sp['wujuh'] or not sp['keys']: continue
         d = by_surah[sp['s']]
-        d['spans'].append({'id': sid, 'keys': sp['keys'], 'notes': sp['notes'], 'wujuh': sp['wujuh']})
+        r = occ_rule.get(sid)
+        if r:
+            rules = d.setdefault('rules', {})
+            if r not in rules:
+                rules[r] = {'title': rule_title[r], 'wujuh': [{k: v for k, v in w.items() if k not in ('id', 'text')} for w in sp['wujuh']]}
+            d.setdefault('occ', []).append([sid, r, sp['keys'], [w['id'] for w in sp['wujuh']], [w['text'] for w in sp['wujuh']]])
+        else:
+            d['spans'].append({'id': sid, 'keys': sp['keys'], 'notes': sp['notes'], 'wujuh': sp['wujuh']})
         for w in sp['wujuh']:
             for a in w['attrs']:
                 if a['text']: d['texts'][a['text']] = all_texts[a['text']]
@@ -109,7 +121,7 @@ def khilaf(db):
         kinds = {w['kind'] for w in sp['wujuh']}
         if not kinds: continue
         for k in sp['keys']:
-            marks[k] = 'f' if 'farsh' in kinds else 'u'
+            marks[k] = 'f' if 'farsh' in kinds or marks.get(k) == 'f' else 'u'  # الفرش أولى بالتلوين
     return by_surah, marks, sources
 
 
@@ -216,12 +228,16 @@ def main(db, marqum, out):
                    for x in mmeta['surahs']],
         'juz': lay.get('juz_start'), 'pages': lay['pages'],
         'khilaf_surahs': sorted(by_surah), 'sources': sources,
+        'farsh_surahs': sorted(s for s, d in by_surah.items() if d['spans']),  # ما أُدخل فرشه موضعًا موضعًا
         'riwayat': riwayat, 'turuq': turuq,
         # لمنصة التحضير: أول كلمة في كل ربع وحزب وجزء (تقسيم المشارقة في مرقوم) وصفحتها، وأبواب الأصول
         'div': divisions(db, key, page_of),
-        'abwab': [n for _, n in q(db, 'SELECT id, name FROM maknaz.abwab WHERE parent_id IS NULL ORDER BY sort_order')],
+        # الأبواب وفروعها (كميم الجمع تحت «سورة أم القرآن») مرتبة: الباب ثم فروعه
+        'abwab': [n for n, in q(db, 'SELECT a.name FROM maknaz.abwab a LEFT JOIN maknaz.abwab p ON p.id = a.parent_id '
+                                    'ORDER BY COALESCE(p.sort_order, a.sort_order), a.parent_id IS NOT NULL, a.sort_order')],
         'matn': {k: next((i for i, x in sources.items() if x['title'].startswith(v)), None) for k, v in MATN_SOURCE.items()},
-        'counts': {'spans': sum(len(d['spans']) for d in by_surah.values()),
+        'counts': {'usul': sum(len(d.get('occ', [])) for d in by_surah.values()),
+                   'spans': sum(len(d['spans']) for d in by_surah.values()),
                    'wujuh': sum(len(sp['wujuh']) for d in by_surah.values() for sp in d['spans'])},
     }
     dump(os.path.join(out, 'data', 'meta.json'), meta)

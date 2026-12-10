@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""يولّد ملف seed لأصلٍ مطّرد من ملف JSON في data/usul/: القاعدة تُكتب مرة واحدة بعبارة مصدرها وشاهدها،
+وتُولَّد مواضعها في المصحف كله من نص حفص في القاعدة المبنية.
+  scripts/gen_usul.py <قاعدة البيانات> data/usul/040_mim_jam.json
+
+لكل قاعدة "match" اسم دالة تطابق في هذا الملف، تُرجع لكل موضع: (من كلمة، إلى كلمة، نص الوجه المخالف).
+وكل موضع يصير span بوجهين أو أكثر: وجه حفص ("hafs": true) ووجه القاعدة ("form": اسم صورة النص)،
+ولكل وجه من يقرأ به ("who")، كل نسبة بعبارة مصدرها ("text"). وتُسجَّل المواضع في rule_occurrences."""
+import csv, io, json, re, subprocess, sys, pathlib
+from collections import Counter
+
+root = pathlib.Path(__file__).resolve().parent.parent
+db, spec_path = sys.argv[1], sys.argv[2]
+spec = json.loads(pathlib.Path(spec_path).read_text(encoding='utf-8'))
+q = lambda s: 'NULL' if s is None else "'" + str(s).replace("'", "''") + "'"
+src = lambda name: f"(SELECT id FROM sources WHERE short_title = {q(name)})"
+tag = pathlib.Path(spec_path).stem
+
+
+def hafs_words():
+    sql = ("SELECT wk.key, wt.text FROM maknaz.word_keys wk JOIN quran.words w ON w.surah_no = wk.surah_no AND w.slot = wk.slot "
+           "JOIN quran.word_text wt ON wt.word_id = w.id JOIN quran.editions e ON e.id = wt.edition_id AND e.kind = 'digital' "
+           "JOIN quran.readers r ON r.id = e.rawi_id AND r.name = 'حفص' ORDER BY wk.surah_no, wk.slot")
+    out = subprocess.run(['psql', db, '-X', '-q', '-c', f"COPY ({sql}) TO STDOUT WITH CSV"], check=True, capture_output=True, text=True).stdout
+    return [(k, t) for k, t in csv.reader(io.StringIO(out))]
+
+
+# ——— المطابقات ———
+HAMZ = 'أإآءؤئ'
+# ميم الجمع الساكنة في آخر الكلمة: هُمْ وهِمْ، وكُمْ، وتُمْ (وقد تُشدَّد التاء: مِتُّمْ). والكاف والتاء المكسورتان
+# ليستا ضميرًا (يَخۡتِمۡ)
+MIM = re.compile('(?:\u0647[\u064F\u0650]|[\u0643\u062A]\u0651?\u064F)\u0645\u06E1$')
+
+
+def mim_jam(words, nxt):
+    """ميم الجمع الساكنة قبل متحرك في الآية نفسها. nxt: 'harf' قبل غير الهمز، 'hamz' قبل همز القطع.
+    ما كان في آخر الآية لا يُعدّ: الوقف عليه بالسكون للجميع، والصلة لا تكون إلا وصلًا."""
+    out = []
+    for i, (k, t) in enumerate(words[:-1]):
+        if not MIM.search(t): continue
+        k2, t2 = words[i + 1]
+        if k.split(':')[:2] != k2.split(':')[:2]: continue        # آخر الآية
+        if t2[0] == 'ٱ': continue                                   # قبل ساكن (همزة وصل)
+        if (t2[0] in HAMZ) != (nxt == 'hamz'): continue
+        out.append((k, k2, t[:-1] + 'ُو' + ' ' + t2))    # عَلَيۡهِمۡ ← عَلَيۡهِمُو
+    return out
+
+
+MATCH = {'mim_jam': mim_jam}
+
+words = hafs_words()
+out = [f"-- مولَّد بـ scripts/gen_usul.py من {spec_path} — لا يُحرَّر يدويًا", f"-- {spec['title']}",
+       "-- كل السجلات «مسودة» حتى تُراجع.", "SET search_path = maknaz, quran, public;", ""]
+for s in spec.get('sources', []):
+    out.append(f"INSERT INTO sources (title, short_title, author, author_death_hijri, kind, khizana_book_id) SELECT "
+               f"{q(s['title'])}, {q(s['short'])}, {q(s['author'])}, {s['death']}, {q(s['kind'])}, {q(s.get('khizana'))} "
+               f"WHERE NOT EXISTS (SELECT 1 FROM sources WHERE short_title = {q(s['short'])});")
+for b in spec.get('abwab', []):
+    out.append(f"INSERT INTO abwab (name, parent_id, sort_order) VALUES ({q(b['name'])}, (SELECT id FROM abwab WHERE name = {q(b['parent'])}), {b['sort']}) "
+               f"ON CONFLICT (name) DO NOTHING;")
+for k, t in spec['texts'].items():
+    text = (root / t['file']).read_text(encoding='utf-8').strip().split('\n')[t['line'] - 1]
+    out.append(f"INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES "
+               f"({src(t['source'])}, {q(t.get('volume'))}, {q(t['page'])}, {q(text)}, {q(tag + ':' + k)});")
+for v in spec.get('verses', []):
+    out.append(f"INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES "
+               f"({src(v['source'])}, {v['no']}, {q(v['sadr'])}, {q(v['ajuz'])}, {q(json.dumps(v['rumuz'], ensure_ascii=False))}) "
+               f"ON CONFLICT (source_id, verse_no) DO NOTHING;")
+out.append("")
+st = lambda key: f"(SELECT id FROM source_texts WHERE notes = {q(tag + ':' + key)})"
+report = []
+for ru in spec['rules']:
+    m = ru['match']
+    occ = MATCH[m['fn']](words, **m.get('args', {}))
+    report.append((ru['title'], len(occ), Counter(re.sub('[^ء-ي]', '', t.split(' ')[0])[-3:] for _, _, t in occ).most_common(8)))
+    t0 = spec['texts'][ru['text']]
+    out.append(f"-- {ru['title']}: {len(occ)} موضعًا")
+    out.append(f"INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES "
+               f"((SELECT id FROM abwab WHERE name = {q(ru['bab'])}), {q(ru['title'])}, {q(ru['rule'])}, "
+               f"{q(json.dumps(m, ensure_ascii=False))}, {src(t0['source'])}, {st(ru['text'])});")
+    rid = f"(SELECT id FROM usul_rules WHERE title = {q(ru['title'])})"
+    for w in ru['wujuh']:
+        if w.get('hafs'): continue
+        for a in w['who']:
+            riwaya = f"riwaya({q(a['qari'])}, {q(a['p'])})" if a.get('qari') else 'NULL'
+            out.append(f"INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ({rid}, person({q(a['p'])}), {riwaya}, {'true' if a.get('khulf') else 'false'});")
+    out.append("DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);")
+    for i in range(0, len(occ), 500):
+        out.append("INSERT INTO occ (k1, k2, t) VALUES\n  " + ",\n  ".join(f"({q(a)}, {q(b)}, {q(t)})" for a, b, t in occ[i:i + 500]) + ";")
+    out.append("UPDATE occ SET sid = span(k1, k2);")
+    # موضع فيه خلاف مُدخل من قبل (فرش على الكلمتين نفسيهما) لا تُضاف إليه القاعدة، ويُنبَّه عليه
+    out.append("DELETE FROM occ WHERE EXISTS (SELECT 1 FROM wujuh WHERE span_id = occ.sid);")
+    for w in sorted(ru['wujuh'], key=lambda w: not w.get('hafs')):    # وجه حفص أولًا ثم وجه القاعدة، بترتيب ثابت
+        text = 'hafs_text(o.k1, o.k2)' if w.get('hafs') else 'o.t'
+        rows = []
+        for a in w['who']:
+            riwaya = f"riwaya({q(a['qari'])}, {q(a['p'])})" if a.get('qari') else 'NULL::int'
+            # النسبة بعبارة مصدر ("text")، أو إلى مصدر بلا عبارة ("source") كالمتن فيما سكت عنه فهو على أصله
+            tt = spec['texts'][a['text']] if a.get('text') else {'source': a['source'], 'page': a.get('page')}
+            rows.append(f"(person({q(a['p'])}), {riwaya}, {'true' if a.get('khulf') else 'false'}, {src(tt['source'])}, "
+                        f"{st(a['text']) if a.get('text') else 'NULL::bigint'}, "
+                        f"{q(tt.get('volume'))}::text, {q(tt.get('page'))}::text, {q(a.get('note'))}::text)")
+        sh = w.get('shahid', [])
+        out.append(
+            f"WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, {text}, 'usul', "
+            f"(SELECT id FROM abwab WHERE name = {q(ru['bab'])}), {'true' if w.get('hafs') else 'false'}, {q(w['desc'])} FROM occ o ORDER BY o.sid RETURNING id),\n"
+            f"     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)\n"
+            f"       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i CROSS JOIN (VALUES\n         "
+            + ",\n         ".join(rows) + "\n       ) v(p, r, k, s, st, vol, pg, n))\n"
+            + (f"INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON "
+               + " OR ".join(f"(mv.source_id = {src(s)} AND mv.verse_no = {n})" for s, n in sh) + ";" if sh else "SELECT 1 FROM i;"))
+    out.append(f"INSERT INTO rule_occurrences (rule_id, span_id) SELECT {rid}, sid FROM occ;")
+    out.append("")
+out.append(f"UPDATE source_texts SET notes = NULL WHERE notes LIKE {q(tag + ':%')};")
+(root / spec['out']).write_text('\n'.join(out) + '\n', encoding='utf-8')
+for t, n, c in report: print(f"{t}: {n} موضعًا — {c}")
+print(spec['out'])

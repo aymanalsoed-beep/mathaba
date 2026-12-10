@@ -54,14 +54,20 @@ BEGIN
   SELECT count(*) INTO n FROM wajh_overview WHERE from_key = '1:4:1';
   IF n <> 2 THEN RAISE EXCEPTION 'مالك/ملك: % أوجه بدل 2', n; END IF;
 
-  -- كل رواية من العشرين لها وجه متواتر في كل موضع خلاف (بنفسها أو بقارئها)، في كل مصدر أدخل الموضع
+  -- كل رواية لها وجه متواتر في كل موضع خلاف (بنفسها أو بقارئها)، في كل مصدر أدخل الموضع.
+  -- والمصدر يُطالب بروايات القراء الذين ذكرهم في الموضع (فشرح الشاطبية بالسبعة، وشرح الدرة بالثلاثة)؛
+  -- ومصادر الخلاف كله («النشر» و«البدور الزاهرة») تُطالب بالعشرين
   SELECT count(*) INTO n FROM (
     SELECT s.id, src.source_id, rw.id
     FROM spans s
     JOIN (SELECT DISTINCT w.span_id, a.source_id FROM wujuh w JOIN attributions a ON a.wajh_id = w.id
           WHERE a.grade = 'mutawatir') src ON src.span_id = s.id
+    JOIN sources so ON so.id = src.source_id
     CROSS JOIN riwayat rw
-    WHERE NOT EXISTS (
+    WHERE (so.short_title IN ('النشر', 'البدور الزاهرة') OR EXISTS (
+        SELECT 1 FROM wujuh w JOIN attributions a ON a.wajh_id = w.id LEFT JOIN riwayat r2 ON r2.id = a.riwaya_id
+        WHERE w.span_id = s.id AND a.source_id = src.source_id AND COALESCE(r2.qari_id, a.person_id) = rw.qari_id))
+      AND NOT EXISTS (
         SELECT 1 FROM wujuh w JOIN attributions a ON a.wajh_id = w.id
         WHERE w.span_id = s.id AND a.grade = 'mutawatir' AND a.source_id = src.source_id
           AND (a.riwaya_id = rw.id OR (a.riwaya_id IS NULL AND a.person_id = rw.qari_id)))) x;

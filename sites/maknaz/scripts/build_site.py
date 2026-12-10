@@ -145,7 +145,8 @@ def main(db, marqum, out):
 
     mdata = os.path.join(marqum, 'web', 'data')
     mmeta = json.load(open(os.path.join(mdata, 'meta.json'), encoding='utf-8'))
-    ayat = defaultdict(lambda: defaultdict(lambda: {'w': [], 'p': None}))
+    ayat = defaultdict(lambda: defaultdict(lambda: {'w': [], 'p': None, 'z': []}))
+    last = None  # آخر آية، تُلحق بها الكلمة الزائدة في بعض المصاحف (مثل «من» التوبة 100 عند البزي)
     for n in range(1, 605):
         d = json.load(open(os.path.join(mdata, 'v2', f'{n}.json'), encoding='utf-8'))
         lines = []
@@ -164,8 +165,11 @@ def main(db, marqum, out):
                 if w.get('e'): o['e'] = w['e']      # رأس آية في كل عدّ
                 if w.get('bas'): o['bas'] = 1
                 ks.append(o)
-                if not k: continue                  # كلمة ليست في مصحف حفص
+                if not k:                           # كلمة ليست في مصحف حفص: z = [موضعها بين كلمات الآية، نصها في الروايات]
+                    if last: ayat[last[0]][last[1]]['z'].append([len(ayat[last[0]][last[1]]['w']), w['t']])
+                    continue
                 s, a, _ = map(int, k.split(':'))
+                last = (s, a)
                 ay = ayat[s][a]
                 ay['w'].append([k, w['h'], marks.get(k), w.get('t')])
                 if ay['p'] is None: ay['p'] = n
@@ -176,7 +180,8 @@ def main(db, marqum, out):
 
     for s, aa in ayat.items():
         dump(os.path.join(out, 'data', 'ayat', f'{s}.json'),
-             {'s': s, 'a': [{'n': a, 'p': v['p'], 'w': v['w']} for a, v in sorted(aa.items())]})
+             {'s': s, 'a': [{'n': a, 'p': v['p'], 'w': v['w'], **({'z': v['z']} if v['z'] else {})}
+                            for a, v in sorted(aa.items())]})
     for s, d in by_surah.items():
         dump(os.path.join(out, 'data', 'khilaf', f'{s}.json'), d)
 
@@ -199,9 +204,6 @@ def main(db, marqum, out):
     F = os.path.join(marqum, 'data', 'mushaf-data', 'qul', 'fonts')
     cache = os.environ.get('FONT_CACHE') or os.path.join(out, 'fonts')
     jobs = [(os.path.join(F, 'page-fonts', 'qpc-v2-1421-604-pages', f'p{n}.ttf'), f'pages/p{n}.woff2') for n in range(1, 605)]
-    K = os.path.join(marqum, 'data', 'mushaf-data', 'kfgqpc')
-    jobs += [(os.path.join(K, f), f'riwayat/{n}.woff2') for n, f in KFGQPC.items()]
-    os.makedirs(os.path.join(cache, 'riwayat'), exist_ok=True)
     jobs += [(os.path.join(F, 'other', 'quran-common.ttf'), 'quran-common.woff2'),
              (os.path.join(F, 'surah-names', 'surah-name-v2.ttf'), 'surah-name-v2.woff2')]
     os.makedirs(os.path.join(cache, 'pages'), exist_ok=True)
@@ -211,6 +213,12 @@ def main(db, marqum, out):
             f = TTFont(src); f.flavor = 'woff2'; f.save(dst)
     if os.path.abspath(cache) != os.path.abspath(os.path.join(out, 'fonts')):
         shutil.copytree(cache, os.path.join(out, 'fonts'), dirs_exist_ok=True)
+    # خطوط مصاحف الروايات تُنسخ كما هي (ttf) بلا تحويل: رخصة المجمع المضمّنة فيها تبيح الاستعمال والنسخ
+    # والتوزيع مجانًا، وتمنع تعديل الخط أو تغييره.
+    K = os.path.join(marqum, 'data', 'mushaf-data', 'kfgqpc')
+    os.makedirs(os.path.join(out, 'fonts', 'riwayat'), exist_ok=True)
+    for n, f in KFGQPC.items():
+        shutil.copy(os.path.join(K, f), os.path.join(out, 'fonts', 'riwayat', f'{n}.ttf'))
     open(os.path.join(out, '.nojekyll'), 'w').close()
     print(f"الموقع جاهز في {out}: {meta['counts']['spans']} موضع خلاف، {meta['counts']['wujuh']} وجه، "
           f"في {len(by_surah)} سورة.")

@@ -251,6 +251,7 @@ async function openWord(k) {
     <div class="muted">سورة ${esc(surahName(s))}، الآية ${ar(a)}</div>`;
   if (spans.length) h += spans.map(sp => spanHTML(sp, d)).join('');
   else h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا خلاف مسجّلًا في هذه الكلمة بعد. المدخل حتى الآن: ${META.khilaf_surahs.map(x => 'سورة ' + surahName(x)).join('، ')}.</div></div>`;
+  h += wordInMushafs(w);
   const issue = `${REPO}/issues/new?title=${encodeURIComponent('خطأ في ' + k)}&body=${encodeURIComponent('الكلمة: ' + (w.h || '') + ' (' + k + ')\nالرابط: ' + location.href + '\n\nالخطأ:\n')}`;
   h += `<div class="acts"><a class="btn" href="#a/${s}/${a}">صفحة الآية</a><button class="btn o" id="cite">نسخ للاستشهاد</button><a class="btn o" href="${issue}" target="_blank" rel="noopener">إبلاغ عن خطأ</a></div>`;
   $('#pbody').innerHTML = h;
@@ -290,7 +291,8 @@ async function renderAyah(s, a) {
     h += `<div class="mawdi"><h3>${esc(t)} <small class="muted" style="font-family:var(--ui);font-size:14px">${sp.keys.join('، ')}</small></h3>${spanHTML(sp, d)}</div>`;
   } else h += `<div class="none">لا خلاف مسجّلًا في هذه الآية بعد.</div>`;
   h += `</section>
-    <section><h2>قريبًا في صفحة الآية</h2><div class="none">الآية في مصاحف الروايات، ومواضعها في المتون وشروحها، والوقف، والتلاوات، والمظانّ.</div></section>
+    <section><h2>الآية في مصاحف الروايات</h2>${ayahInMushafs(x)}</section>
+    <section><h2>قريبًا في صفحة الآية</h2><div class="none">مواضعها في المتون وشروحها، والوقف، والتلاوات، والمظانّ.</div></section>
     <div class="anav">${prev ? `<a class="btn o" href="${prev}">› الآية السابقة</a>` : '<span></span>'}${next ? `<a class="btn o" href="${next}">الآية التالية ‹</a>` : ''}</div>`;
   el.innerHTML = h;
   scrollTo(0, 0);
@@ -357,6 +359,44 @@ function chooser() {
   dl.showModal();
 }
 
+// ——— مصاحف الروايات ———
+// مصاحف المجمع الرقمية المتوفرة في «مرقوم»، ويُجمع منها ما اتفق في كتابة الكلمة أو الآية
+const mushafs = () => META.riwayat.filter(r => r.ed);
+function groupMushafs(textFn) {
+  const g = new Map();
+  for (const r of mushafs()) { const t = textFn(r); if (!g.has(t)) g.set(t, []); g.get(t).push(r); }
+  return [...g];
+}
+// الفرق في الحروف لا في الضبط وحده: تُحذف علامات الضبط، وتُوحَّد صور ألف الوصل والياء المغربية
+const letters = t => t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0888-\u089F\u08CA-\u08FF\u0640]/g, '')
+  .replace(/[ٱ\u0870-\u0887]/g, 'ا').replace(/[ىے]/g, 'ي').replace(/ۓ/g, 'ئ');
+function wordInMushafs(w) {
+  const g = groupMushafs(r => textOf(w, r));
+  if (g.length < 2) return '';
+  return `<div class="lay"><h3>في مصاحف الروايات</h3><div class="rwg">${g.map(([t, rs]) =>
+    `<div class="rwr"><span class="rt" style="font-family:'rw-${rs[0].font}'">${t == null ? '<i class="muted">ليست في مصحفه</i>' : esc(t)}</span><span class="rn">${rs.map(r => esc(r.rawi)).join('، ')}</span></div>`).join('')}</div>
+    <div class="src">من مصاحف مجمع الملك فهد الرقمية بالروايات، عبر «مرقوم».</div></div>`;
+}
+// نص الآية (على حدودها في العدّ الكوفي) في كل مصحف، والمصاحف المتفقة مجموعة
+function ayahInMushafs(x) {
+  const toks = x.w.map(w => ({k: w[0], h: w[1], t: w[3]}));
+  for (const [i, t] of [...(x.z || [])].reverse()) toks.splice(i, 0, {k: null, h: null, t});
+  const txt = r => toks.map(w => textOf(w, r)).filter(t => t != null).join(' ');
+  const g = groupMushafs(txt);
+  let h = g.length === 1 ? '<div class="none">لا تختلف المصاحف في كتابة هذه الآية وضبطها.</div>' : '';
+  for (const [, rs] of g) {
+    const r = rs[0];
+    const body = toks.map(w => {
+      const t = textOf(w, r);
+      if (t == null) return '';
+      const d = !w.h || letters(t) !== letters(w.h);
+      return w.k ? `<button class="w${d ? ' dv' : ''}" data-k="${w.k}">${esc(t)}</button>` : `<span class="w0 dv" title="ليست في مصحف حفص">${esc(t)}</span>`;
+    }).filter(Boolean).join(' ');
+    h += `<div class="rwa"><div class="rn">${rs.map(x => esc(rwName(x))).join('، ')}</div><div class="rt" style="font-family:'rw-${r.font}'">${body}</div></div>`;
+  }
+  return h + '<div class="src">من مصاحف مجمع الملك فهد الرقمية بالروايات (عبر «مرقوم»). المنقوط ما خالف فيه المصحفُ حفصًا في حروفه لا في ضبطه وحده.</div>';
+}
+
 // ——— التوجيه ———
 async function route() {
   const h = decodeURIComponent(location.hash.slice(1));
@@ -389,7 +429,7 @@ async function init() {
   const st = document.createElement('style');
   st.textContent = `@font-face{font-family:"quran-common";src:url(fonts/quran-common.woff2) format("woff2");font-display:block}
 @font-face{font-family:"surah-name-v2";src:url(fonts/surah-name-v2.woff2) format("woff2");font-display:block}` +
-    META.riwayat.filter(r => r.font).map(r => `@font-face{font-family:"rw-${r.font}";src:url(fonts/riwayat/${r.font}.woff2) format("woff2");font-display:block}`).join('');
+    META.riwayat.filter(r => r.font).map(r => `@font-face{font-family:"rw-${r.font}";src:url(fonts/riwayat/${r.font}.ttf) format("truetype");font-display:block}`).join('');
   document.head.append(st);
   $('#surah').innerHTML = META.surahs.map(s => `<option value="${s.n}">${ar(s.n)}. ${esc(s.name)}</option>`).join('');
   $('#surah').onchange = e => go(META.surahs[e.target.value - 1].page);

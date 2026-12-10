@@ -172,6 +172,7 @@ async function renderMushaf() {
   sp.classList.toggle('two', pages.length > 1);
   sp.innerHTML = datas.map(d => pageHTML(d, glyph)).join('');
   sp.querySelectorAll('.pg').forEach(fit);
+  if (typeof Player !== 'undefined') Player.paint();
   // تحميل الصفحات المجاورة مسبقًا
   for (const p of [pages[0] - 1, pages[pages.length - 1] + 1]) if (p >= 1 && p <= META.pages) { pageData(p); if (glyph) pageFont(p); }
 }
@@ -301,10 +302,11 @@ async function openWord(k) {
   else h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا خلاف مسجّلًا في هذه الكلمة بعد. المدخل حتى الآن: ${META.khilaf_surahs.map(x => 'سورة ' + surahName(x)).join('، ')}.</div></div>`;
   h += wordInMushafs(w);
   const issue = `${REPO}/issues/new?title=${encodeURIComponent('خطأ في ' + k)}&body=${encodeURIComponent('الكلمة: ' + (w.h || '') + ' (' + k + ')\nالرابط: ' + location.href + '\n\nالخطأ:\n')}`;
-  h += `<div class="acts"><a class="btn" href="#a/${s}/${a}">صفحة الآية</a><button class="btn o" id="cite">نسخ للاستشهاد</button><a class="btn o" href="${issue}" target="_blank" rel="noopener">إبلاغ عن خطأ</a></div>`;
+  h += `<div class="acts"><a class="btn" href="#a/${s}/${a}">صفحة الآية</a>${typeof Player !== 'undefined' && Player.has() ? '<button class="btn o" id="listen">استمع من هنا</button>' : ''}<button class="btn o" id="cite">نسخ للاستشهاد</button><a class="btn o" href="${issue}" target="_blank" rel="noopener">إبلاغ عن خطأ</a></div>`;
   $('#pbody').innerHTML = h;
   $('#panel').hidden = false;
   $('#pbody').querySelectorAll('[data-all]').forEach(b => b.onclick = () => { S.all = !S.all; openWord(k); });
+  if ($('#listen')) $('#listen').onclick = () => Player.playKey(k);
   $('#cite').onclick = () => navigator.clipboard.writeText(citation(k, spans[0])).then(() => toast('نُسخ'));
 }
 function closePanel() {
@@ -344,6 +346,7 @@ async function renderAyah(s, a) {
     <section><h2>قريبًا في صفحة الآية</h2><div class="none">مواضعها في المتون وشروحها، والوقف، والتلاوات، والمظانّ.</div></section>
     <div class="anav">${prev ? `<a class="btn o" href="${prev}">› الآية السابقة</a>` : '<span></span>'}${next ? `<a class="btn o" href="${next}">الآية التالية ‹</a>` : ''}</div>`;
   el.innerHTML = h;
+  if (typeof Player !== 'undefined') Player.paint();
   scrollTo(0, 0);
 }
 
@@ -436,12 +439,13 @@ function bindLens(root, pfx, onChange) {
 function renderBar() {
   const bar = $('#lens'), r = RW(), lp = $('#lensPick'), open = lp ? !lp.hidden : false;
 
-  bar.innerHTML = `<div id="lensPick" class="lens-pick"${open ? '' : ' hidden'}>${pickerHTML()}</div>
+  $('#lensBody').innerHTML = `<div id="lensPick" class="lens-pick"${open ? '' : ' hidden'}>${pickerHTML()}</div>
     <div class="lens-in">${lensControls('b')}
     <span class="lens-note">${esc(mushafLabel())}</span></div>`;
   const on = () => { saveLens(); renderBar(); applyLens(); };
   bindLens(bar.querySelector('.lens-in'), 'b', on);
   bindPicker(bar.querySelector('#lensPick'), on);
+  if (typeof Player !== 'undefined') Player.render();  // المصاحف المرتلة تتبع المختارين
 }
 function applyLens() {
   if (S.view === 'ayah') route(); else renderMushaf();
@@ -564,5 +568,6 @@ async function init() {
   renderBar();
   route();
   if (!known && !location.hash.startsWith('#t')) chooser();
+  if (typeof Player !== 'undefined') Player.init();
 }
 init();

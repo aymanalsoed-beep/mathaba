@@ -156,6 +156,11 @@ def main(db, marqum, out):
     mmeta = json.load(open(os.path.join(mdata, 'meta.json'), encoding='utf-8'))
     ayat = defaultdict(lambda: defaultdict(lambda: {'w': [], 'p': None, 'q': None, 'z': []}))
     page_of = {}  # المعرّف -> صفحته، لحدود الأرباع والأحزاب في منصة التحضير
+    # بدايات الآي في كل عدّ: لكل سورة ولكل عدّ، موضع أول كلمة من كل آية بين كلمات السورة (بترتيبها)،
+    # ليُظلَّل مع التلاوة ما يقرؤه القارئ على عدّ روايته. البسملة التي لا تُعدّ آية تبقى قبل الآية الأولى.
+    starts = defaultdict(lambda: {c: [] for c in '123456'})
+    nwords = defaultdict(int)
+    pend = defaultdict(lambda: {c: True for c in '123456'})   # التالية أول آية جديدة في هذا العدّ
     last = None  # آخر آية، تُلحق بها الكلمة الزائدة في بعض المصاحف (مثل «من» التوبة 100 عند البزي)
     for n in range(1, 605):
         d = json.load(open(os.path.join(mdata, 'v2', f'{n}.json'), encoding='utf-8'))
@@ -180,6 +185,12 @@ def main(db, marqum, out):
                     continue
                 s, a, _ = map(int, k.split(':'))
                 last = (s, a)
+                e = w.get('e') or {}
+                for c in '123456':
+                    if pend[s][c] and not (w.get('bas') and not any(x.get('bas') and str(c) in (x.get('e') or {}) for x in L['k'])):
+                        starts[s][c].append(nwords[s]); pend[s][c] = False
+                    if c in e: pend[s][c] = True
+                nwords[s] += 1
                 ay = ayat[s][a]
                 ay['w'].append([k, w['h'], marks.get(k), w.get('t')])
                 if ay['p'] is None: ay['p'] = n
@@ -193,8 +204,9 @@ def main(db, marqum, out):
     for s, aa in ayat.items():
         dump(os.path.join(out, 'data', 'ayat', f'{s}.json'),
              {'s': s, 'a': [{'n': a, 'p': v['p'], 'w': v['w'], **({'q': v['q']} if v['q'] != v['p'] else {}),
-                            **({'z': v['z']} if v['z'] else {})}
-                            for a, v in sorted(aa.items())]})
+                             **({'z': v['z']} if v['z'] else {})}
+                            for a, v in sorted(aa.items())],
+              'c': starts[s]})
     for s, d in by_surah.items():
         dump(os.path.join(out, 'data', 'khilaf', f'{s}.json'), d)
 

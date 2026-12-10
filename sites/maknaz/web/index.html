@@ -39,7 +39,7 @@
   <section id="tahdir" hidden></section>
 </main>
 
-<footer id="lens" class="lens" aria-label="المتن والرواية"></footer>
+<footer id="lens" class="lens" aria-label="المتن والرواية والتلاوة"><div id="player" class="player" aria-label="المصاحف المرتلة"></div><div id="lensBody"></div></footer>
 
 <dialog id="choose" class="choose">
   <img src="brand/maknaz-lockup.svg" alt="مَكْنَز" class="about-logo">
@@ -57,11 +57,13 @@
   <p><b>مَكْنَز: القرآن كما تُلُقّي، قراءاتٍ وأداءً وسندًا.</b> أحد مواقع «مثابة» مع «مرقوم» (القرآن مكتوبًا) و«فسر» (لغته وتفسيره).</p>
   <p>المصحف هو الموقع: كل كلمة زر بمعرّفها المشترك (سورة:آية:كلمة)، يفتح ما في القاعدة من أوجه الخلاف فيها، ومن قرأ بكل وجه وطريقه، وعبارة المصدر بحروفها وموضعها، والشاهد من الطيبة.</p>
   <p>هذه المرحلة الأولى: المصحف بخط مجمع الملك فهد لكل صفحة (طبعة ١٤٢١هـ)، وصفحة الآية، ولوحة الكلمة. والخلاف المدخل حتى الآن سورة أم القرآن من «النشر»، وكله مسودة لم تُراجع بعد.</p>
+  <p class="muted">التلاوات من <a href="https://mp3quran.net/" target="_blank" rel="noopener">mp3quran</a>، تُشغَّل من خوادمه ولا تُنسخ.</p>
   <p class="muted">النص وخطوط الصفحات من مجمع الملك فهد لطباعة المصحف الشريف عبر QUL (tarteel.ai)، والتخطيط من قاعدة «مرقوم».</p>
   <form method="dialog"><button class="btn">حسنًا</button></form>
 </dialog>
 
 <script src="app.js"></script>
+<script src="player.js"></script>
 <script src="tahdir.js"></script>
 </body>
 </html>

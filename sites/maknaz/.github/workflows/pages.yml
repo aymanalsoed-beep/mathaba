@@ -28,6 +28,7 @@ jobs:
       PGUSER: postgres
       PGPASSWORD: postgres
       FONT_CACHE: ${{ github.workspace }}/.font-cache
+      TIMING_CACHE: ${{ github.workspace }}/.timing-cache
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
@@ -62,6 +63,20 @@ jobs:
         with:
           path: .font-cache
           key: qcf-v2-woff2-${{ steps.ref.outputs.sha }}
+      - name: توقيت الآيات المجلوب سابقًا
+        uses: actions/cache/restore@v4
+        with:
+          path: .timing-cache
+          key: mp3quran-timings-${{ github.run_id }}
+          restore-keys: mp3quran-timings-
+      - name: المصاحف المرتلة (فهرس mp3quran وتوقيت الآيات)
+        run: python3 scripts/fetch_recitations.py _site
+      - name: حفظ التوقيت
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .timing-cache
+          key: mp3quran-timings-${{ github.run_id }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

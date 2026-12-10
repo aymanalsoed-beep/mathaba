@@ -61,7 +61,7 @@ main{padding:18px clamp(8px,2vw,24px) 60px}
 .tx .mk{color:var(--fay);font-size:.8em;margin:0 .1em}
 
 /* شريط العدسة */
-body{padding-bottom:84px}
+body{padding-bottom:130px}
 .lens{position:fixed;bottom:0;left:0;right:0;background:var(--nili);color:#fff;z-index:35;box-shadow:0 -6px 24px rgba(35,40,79,.18)}
 .lens-in{display:flex;align-items:flex-end;gap:10px 16px;flex-wrap:wrap;padding:8px clamp(14px,3vw,32px) 10px;max-width:1280px;margin:0 auto}
 .lens .fld select{max-width:240px}
@@ -181,6 +181,17 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
   .atext{font-size:27px;padding:12px 14px}
 }
 
+/* المصاحف المرتلة */
+.w.pl{background:rgba(63,184,171,.32);box-shadow:inset 0 -2px 0 var(--fay)}
+.player:empty{display:none}
+.player{border-bottom:1px solid #4a5188}
+.pl-in{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:6px clamp(14px,3vw,32px);max-width:1280px;margin:0 auto}
+.pl-b{width:34px;height:32px;border-radius:8px;border:1px solid #4a5188;background:var(--nili2);color:#fff;cursor:pointer;font-size:18px;line-height:1}
+.pl-b.main{width:42px;background:var(--fay);color:var(--nili);border-color:var(--fay);font-size:16px}
+.pl-b:hover{border-color:var(--fay)}
+#plRec{background:var(--nili2);border:1px solid #4a5188;color:#fff;border-radius:8px;height:32px;padding:0 8px;max-width:min(360px,60vw)}
+.pl-all{font-size:13px;color:var(--fay-l);display:flex;align-items:center;gap:4px;cursor:pointer}
+.pl-st{font-size:13px;color:var(--fay-l)}
 /* منصة التحضير */
 .tah-b{text-decoration:none;display:inline-flex;align-items:center;margin-inline-start:0}
 .in-tahdir .ctl{visibility:hidden}

@@ -1,0 +1,8 @@
+---
+// الواجهة هي المصحف نفسه: تفتح على الصفحة الأولى.
+import { url } from '../lib/data';
+const to = url.mushaf(1);
+---
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8" /><meta http-equiv="refresh" content={`0;url=${to}`} /><link rel="canonical" href={to} /><title>مثابة</title></head>
+<body><a href={to}>افتح المصحف</a></body></html>

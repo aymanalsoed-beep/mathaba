@@ -1,0 +1,31 @@
+---
+// صفحة من مصحف المدينة بخط صفحتها. كل كلمة تحمل آيتها (data-a)، والنقر يفتح لوحة الآية.
+import { mushafPages, surahByNum, juzOfPage, hizbOfPage, ar, type MushafLine } from '../lib/data';
+interface Props { p: number; current?: boolean }
+const { p, current = false } = Astro.props;
+const page = mushafPages[p - 1];
+const pad = (n: number) => String(n).padStart(3, '0');
+// علامة نهاية الآية [0، رمز، رقم الآية] تأخذ سورة الكلمة التي قبلها
+let lastS = 1;
+for (const L of page.l) { if (L.t === 'a') { for (const t of L.k) if (t[0]) { lastS = Number(String(t[0]).split(':')[0]); break; } break; } if (L.t === 's') { lastS = L.s; break; } }
+const firstSurah = lastS;
+const lines = page.l.map((L: MushafLine) => {
+  if (L.t !== 'a') { if (L.t === 's') lastS = L.s; return L; }
+  return { ...L, k: L.k.map((t) => {
+    if (t[0] === 0) return { g: t[1], a: `${lastS}:${t[2]}`, mk: true };
+    const [s, a] = String(t[0]).split(':'); lastS = +s;
+    return { g: t[1], a: `${s}:${a}` };
+  }) };
+});
+---
+<article class={`pg${current ? ' cur' : ''}`} data-p={p}>
+  <div class="pg-h"><span>سورة {surahByNum.get(firstSurah)?.name}</span><span>الحزب {ar(hizbOfPage(p))} · الجزء {ar(juzOfPage(p))}</span></div>
+  <div class="frame" style={`font-family:'pg${p}'`}>
+    {lines.map((L: any) => {
+      if (L.t === 's') return <div class="ln hdr"><span class="fr">header</span><span class="nm">{`surah${pad(L.s)}`}</span></div>;
+      if (L.t === 'b') return <div class="ln bsm">﷽</div>;
+      return <div class={`ln${L.c ? ' c' : ''}`}>{L.k.map((t: any) => <span class={t.mk ? 'mk' : 'w'} data-a={t.a} data-p={p}>{t.g}</span>)}</div>;
+    })}
+  </div>
+  <div class="pg-f">{ar(p)}</div>
+</article>

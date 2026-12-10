@@ -1,0 +1,75 @@
+---
+// لوحة الآية: تُفتح بالنقر على أي كلمة، وتجمع في مكان واحد ما في المواقع الأربعة عن الآية،
+// مع رابط «المزيد» إلى الآية نفسها في الموقع المتخصص.
+import { surahs } from '../lib/data';
+import { SITES } from '../lib/sites';
+const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
+const sites = SITES.map(({ id, name, about, color }) => ({ id, name, about, color }));
+const links = Object.fromEntries(SITES.map((s) => [s.id, s.ayah]));
+const homes = Object.fromEntries(SITES.map((s) => [s.id, s.home]));
+---
+<aside class="panel" id="panel" aria-label="لوحة الآية" aria-hidden="true">
+  <div class="panel-h">
+    <h2 id="panel-t"></h2>
+    <button class="icon-btn" id="panel-x" type="button" aria-label="إغلاق">✕</button>
+  </div>
+  <div id="panel-b"></div>
+</aside>
+<script is:inline define:vars={{ names, sites, links, homes }}>
+  const AR = '٠١٢٣٤٥٦٧٨٩', ar = (n) => String(n).replace(/\d/g, (d) => AR[+d]);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const link = (id, s, a, p) => links[id].replace('{s}', s).replace('{a}', a).replace('{p}', p);
+  const panel = document.getElementById('panel');
+  const cache = {};
+  const getJSON = (u) => (cache[u] ??= fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+
+  // ما يُعرض من كل موقع. يقرأ من ملفات البيانات التي ينشرها الموقع نفسه، وما لم يتوفر يبقى رابطًا.
+  const fill = {
+    async maknaz(s, a) {
+      const d = await getJSON(`${homes.maknaz}data/khilaf/${s}.json`);
+      const spans = (d?.spans || []).filter((sp) => sp.keys.some((k) => k.startsWith(`${s}:${a}:`)));
+      if (!spans.length) return d ? 'لم يُدخَل في هذه الآية خلاف بعد.' : '';
+      return `${ar(spans.length)} ${spans.length > 2 && spans.length < 11 ? 'مواضع' : 'موضع'} خلاف: ` +
+        spans.map((sp) => sp.wujuh.map((w) => `<span class="q">${esc(w.text)}</span>`).join(' / ')).join('، ');
+    },
+  };
+
+  async function open(s, a, p) {
+    document.querySelectorAll('.on').forEach((w) => w.classList.remove('on'));
+    document.querySelectorAll(`[data-a="${s}:${a}"]`).forEach((w) => w.classList.add('on'));
+    document.getElementById('panel-t').textContent = `${names[s]} · الآية ${ar(a)}`;
+    const body = document.getElementById('panel-b');
+    body.innerHTML = sites.map((x) => `
+      <section class="site" style="--c:${x.color}" data-site="${x.id}">
+        <h3>${x.name} <small>${x.about}</small></h3>
+        <div class="body"></div>
+        <a class="more" href="${link(x.id, s, a, p)}">المزيد في ${x.name} ←</a>
+      </section>`).join('');
+    panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
+    history.replaceState(null, '', `#${s}:${a}`);
+    for (const x of sites) if (fill[x.id]) {
+      const el = body.querySelector(`[data-site="${x.id}"] .body`);
+      el.textContent = '…';
+      fill[x.id](s, a).then((h) => { el.innerHTML = h || ''; });
+    }
+  }
+  function close() {
+    panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true');
+    document.querySelectorAll('.on').forEach((w) => w.classList.remove('on'));
+    history.replaceState(null, '', location.pathname);
+  }
+  document.getElementById('panel-x').onclick = close;
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  document.addEventListener('click', (e) => {
+    const w = e.target.closest('.frame [data-a]');
+    if (!w) return;
+    const [s, a] = w.dataset.a.split(':').map(Number);
+    open(s, a, +w.dataset.p);
+  });
+  // فتح آية من الرابط: /صفحة/42/#2:255
+  const m = decodeURIComponent(location.hash).match(/^#(\d+):(\d+)$/);
+  if (m) {
+    const w = document.querySelector(`[data-a="${m[1]}:${m[2]}"]`);
+    if (w) { open(+m[1], +m[2], +w.dataset.p); w.scrollIntoView({ block: 'center' }); }
+  }
+</script>

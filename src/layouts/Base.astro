@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import { url } from '../lib/data';
+import { SITES, YAMAN } from '../lib/sites';
+interface Props { title?: string }
+const { title } = Astro.props;
+const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة علوم القرآن';
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content="مثابة: مصحف تفاعلي يجمع علوم القرآن في كل آية من مواقع مرقوم وفسر ومكنز وأفنان. من مشاريع يمن." />
+  <link rel="icon" href={url.asset('favicon.svg')} type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zain:wght@400;700;800&family=Amiri+Quran&family=Noto+Nastaliq+Urdu:wght@700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&text=%D9%A0%D9%A1%D9%A2%D9%A3%D9%A4%D9%A5%D9%A6%D9%A7%D9%A8%D9%A9%D9%AC&display=swap" />
+  <meta name="theme-color" content="#0F172A" />
+  <script is:inline>
+    (function () {
+      var t = localStorage.getItem('mathaba-theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+  <div class="yaman">
+    <div class="yaman-in">
+      <a href={YAMAN.url}>من مشاريع {YAMAN.name}</a>
+      <nav class="sites" aria-label="مواقع مثابة">
+        {SITES.map((s) => <a href={s.home}>{s.name}</a>)}
+      </nav>
+    </div>
+  </div>
+  <header class="hdr">
+    <div class="hdr-in">
+      <a class="brand" href={url.home()}>مثابة</a>
+      <span class="tag-line">انقر أي آية لترى ما قيل فيها في علوم القرآن</span>
+      <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الليلي">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </header>
+  <main><slot /></main>
+  <footer class="ftr">
+    <div class="ftr-in">
+      <span>مثابة وقفٌ لوجه الله، من مشاريع <a href={YAMAN.url}>{YAMAN.name}</a>.</span>
+      <span>نص القرآن وخطوط صفحاته من مجمع الملك فهد، وتخطيط الصفحات من QUL.</span>
+    </div>
+  </footer>
+  <script is:inline>
+    document.getElementById('theme').addEventListener('click', function () {
+      var t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+      localStorage.setItem('mathaba-theme', t);
+    });
+  </script>
+</body>
+</html>

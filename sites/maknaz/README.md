@@ -30,6 +30,7 @@ scripts/build.sh maknaz path.dump  # من نسخة محلية
 | `db/seed/002_abwab.sql` | أبواب الأصول على ترتيب الطيبة |
 | `db/seed/003_turuq_nashr.sql` | طرق «النشر» الثمانون بشجرتها وعبارة ابن الجزري (يولّدها `scripts/gen_turuq.py`) |
 | `db/seed/010_farsh_fatiha.sql` | الدفعة الأولى من الخلاف: سورة أم القرآن، بعبارة «النشر» وشاهد الطيبة |
+| `data/farsh/*.json` و`scripts/gen_farsh.py` | الفرش سورةً سورة: ملف JSON لكل دفعة، يولّد منه ملف `db/seed/01x_farsh_*.sql` |
 | `data/nashr/` | عبارات «النشر» بحروفها كما في خزانة المعارف، مقابَلة بأداة التحقق فيها |
 | `tests/checks.sql` | فحوص المعرّف والربط ومثال «مالك/ملك» |
 | `brand/` | الشعار المعتمد (SVG) |

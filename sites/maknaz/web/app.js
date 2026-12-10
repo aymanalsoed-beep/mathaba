@@ -501,6 +501,14 @@ function ayahInMushafs(x) {
 async function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   let m;
+  const tah = /^t(\/|$)/.test(h);
+  $('#tahdir').hidden = !tah; $('#lens').hidden = tah; $('#legend').hidden = tah;
+  document.body.classList.toggle('in-tahdir', tah);
+  if (tah) {  // منصة التحضير (tahdir.js)
+    S.view = 'tahdir'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
+    renderTahdir(h.slice(2)); scrollTo(0, 0);
+    return;
+  }
   if ((m = h.match(/^a\/(\d+)\/(\d+)$/))) {
     S.view = 'ayah'; $('#mushaf').hidden = true; $('#ayah').hidden = false;
     document.title = `سورة ${surahName(+m[1])} ${ar(m[2])} — مكنز`;
@@ -541,7 +549,7 @@ async function init() {
   $('#cover').textContent = `الخلاف المدخل: ${META.khilaf_surahs.map(x => 'سورة ' + surahName(x)).join('، ')} (${ar(META.counts.spans)} مواضع، ${ar(META.counts.wujuh)} أوجه، مسودة لم تُراجع)`;
   document.addEventListener('click', e => {
     const b = e.target.closest('.w[data-k]');
-    if (b) { const k = b.dataset.k; history.replaceState(null, '', S.view === 'ayah' ? location.hash : `#w/${k}`); openWord(k); }
+    if (b && S.view !== 'tahdir') { const k = b.dataset.k; history.replaceState(null, '', S.view === 'ayah' ? location.hash : `#w/${k}`); openWord(k); }
   });
   document.addEventListener('keydown', e => {
     if (e.target.matches('input,select')) return;
@@ -555,6 +563,6 @@ async function init() {
   const known = loadLens();
   renderBar();
   route();
-  if (!known) chooser();
+  if (!known && !location.hash.startsWith('#t')) chooser();
 }
 init();

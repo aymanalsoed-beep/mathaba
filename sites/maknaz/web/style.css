@@ -180,3 +180,104 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
   .panel{top:auto;max-height:78vh;width:100vw;border-radius:18px 18px 0 0;border-inline-start:0;border-top:1px solid var(--line)}
   .atext{font-size:27px;padding:12px 14px}
 }
+
+/* منصة التحضير */
+.tah-b{text-decoration:none;display:inline-flex;align-items:center;margin-inline-start:0}
+.in-tahdir .ctl{visibility:hidden}
+.tah{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:22px;max-width:1400px;margin:0 auto;align-items:start}
+.tah-form{position:sticky;top:76px;max-height:calc(100vh - 90px);overflow:auto;padding-inline-end:4px}
+.tah-form h1{margin:0 0 10px;font-size:26px;color:var(--nili)}
+.tcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.tcard h3{margin:0 0 8px;font-size:16px;color:var(--nili);display:flex;align-items:center;gap:8px}
+.tcard h3 .n{width:24px;height:24px;border-radius:50%;background:var(--fay);color:var(--nili);display:inline-grid;place-items:center;font-size:14px}
+.tseg{display:flex;flex-wrap:wrap;gap:6px}
+.tseg button{flex:1;min-width:max-content;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.3}
+.tseg button small{font-size:12px;color:var(--muted)}
+.tseg button.on{background:var(--nili);border-color:var(--nili);color:#fff}
+.tseg button.on small{color:var(--fay-l)}
+.tseg.sm button{padding:4px 8px}
+.tpre{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:14px}
+.tpre button{background:none;border:1px solid var(--line);border-radius:8px;padding:1px 10px;cursor:pointer}
+.tpick{gap:6px}
+.tpick .pq{border-color:var(--line);background:var(--paper)}
+.tpick .pq button,.tpick .qn{color:var(--nili);padding:3px 9px;font-size:15px}
+.tpick .qn{font-weight:700;border-inline-end:1px solid var(--line);display:inline-flex;align-items:center}
+.tpick .pq .qb{border-color:var(--line)}
+.tpick .pq .rb{color:var(--nili2)}
+.tpick .pq button.on{background:var(--fay);color:var(--nili)}
+.tfl{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:2px}
+.tfl select,.tfl input,.tfl textarea{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:#fff;min-height:34px;max-width:100%}
+.tfl input[type=number]{width:80px}
+.tcard .tfl{margin-top:8px}
+.trow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.trow .tfl{margin:0}
+.trow select{max-width:200px}
+.tchk{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}
+.tchk label.dim{opacity:.5}
+.tab{margin-top:8px}
+.tab summary{cursor:pointer;font-size:14px;color:var(--nili2)}
+.tab .tchk{flex-direction:column;margin-top:6px;font-size:14px}
+.tord{margin:0;padding-inline-start:24px}
+.tord li{padding:2px 0}
+.tord li span{display:inline-block;min-width:150px}
+.tord button{background:none;border:1px solid var(--line);border-radius:6px;cursor:pointer;margin-inline-start:4px;width:28px;line-height:20px}
+.tord button:disabled{opacity:.3;cursor:default}
+.tah-out{min-width:0}
+.tsum h2{margin:0;color:var(--nili);font-size:24px}
+.tsum p{margin:2px 0}
+.tlesson{background:#E9F7F5;border:1px solid var(--fay);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.tlesson p{margin:4px 0 0;white-space:pre-wrap}
+.ttools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.tsave{display:inline-flex;gap:4px}
+.tsave input{border:1px solid var(--line);border-radius:8px;padding:4px 8px;width:150px}
+.tteach{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.tteach textarea{width:100%}
+.turl{direction:ltr;font-size:12px;word-break:break-all;color:var(--muted)}
+.tmushaf{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:8px 0 18px}
+.tmushaf .pg{width:min(100%,520px)}
+.tmushaf .w.out{opacity:.28}
+.tmushaf .note{flex-basis:100%;text-align:center}
+.tlist h2{font-size:20px;color:var(--nili);display:flex;align-items:center;gap:10px;margin:18px 0 10px}
+.tlist h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.tay h3{margin:16px 0 6px;color:var(--nili2);font-size:17px}
+.trnd{background:#fff;border:1px dashed var(--fay);border-radius:12px;padding:8px 14px 8px 14px;padding-inline-start:34px;margin:0 0 10px;font-family:var(--quran);font-size:19px;line-height:2}
+.trnd b{font-family:var(--ui);font-size:15px;color:var(--nili)}
+.tmd{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px;transition:box-shadow .3s}
+.tmd.hl{box-shadow:0 0 0 3px var(--fay)}
+.tmd header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.tmd .no{background:var(--nili);color:#fff;border-radius:8px;padding:0 8px;font-size:14px}
+.tmd .loc{font-family:var(--quran);font-size:24px;color:var(--nili);text-decoration:none}
+.twj{margin:6px 0 0;padding-inline-start:26px}
+.twj.one{list-style:none;padding:0}
+.twj li{padding:2px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.twj li::marker{color:var(--fay);font-weight:700}
+.twj .qt,.qt.sm{font-family:var(--quran);font-size:26px;color:var(--nili);line-height:1.6}
+.qt.sm{font-size:21px}
+.twj .ds{color:var(--muted);font-size:14.5px}
+.twj .who{margin:0}
+.twj li.hafs .qt{color:var(--muted)}
+.tmd .ibara{margin:8px 0 0}
+.tmd .bayt{font-size:19px}
+.tnote{width:100%;margin-top:8px;border:1px dashed var(--line);border-radius:8px;padding:4px 8px;font:inherit;font-size:15px;resize:none;background:var(--paper)}
+.tnote:placeholder-shown{opacity:.7}
+.reveal{margin-top:8px}
+.tsaved{padding-inline-start:20px}
+.tbar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--fay)}
+@media (max-width:900px){
+  .tah{grid-template-columns:1fr}
+  .tah-form{position:static;max-height:none}
+}
+@media print{
+  .top,.legend,.lens,.panel,.noprint,.ttools,.tteach,.reveal{display:none!important}
+  body{background:#fff}
+  main{padding:0}
+  .tah{display:block}
+  .tmd,.tay h3{break-inside:avoid}
+  .tmd{border-color:#bbb}
+  .tnote{border:0;padding:0;background:none}
+  .tnote:placeholder-shown{display:none}
+  .tmushaf .pg{break-after:page;box-shadow:none}
+  details.ibara:not([open]){display:none}
+}
+.tord,.twj,.trnd{list-style-type:arabic-indic}

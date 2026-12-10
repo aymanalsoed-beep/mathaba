@@ -128,6 +128,15 @@ def riwayat_meta(db):
     return out, turuq
 
 
+def divisions(db, key, page_of):
+    out = defaultdict(list)
+    for unit, n, wid in q(db, "SELECT d.unit, d.number, d.start_word_id FROM quran.divisions d JOIN quran.division_schemes s "
+                              "ON s.id = d.scheme_id WHERE s.name LIKE 'أجزاء وأحزاب وأرباع%' AND d.unit IN ('rub', 'hizb', 'juz') ORDER BY d.unit, d.number"):
+        k = key.get(int(wid))
+        if k: out[unit].append([k, page_of.get(k)])
+    return out
+
+
 def main(db, marqum, out):
     web = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web')
     brand = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'brand')
@@ -145,7 +154,8 @@ def main(db, marqum, out):
 
     mdata = os.path.join(marqum, 'web', 'data')
     mmeta = json.load(open(os.path.join(mdata, 'meta.json'), encoding='utf-8'))
-    ayat = defaultdict(lambda: defaultdict(lambda: {'w': [], 'p': None, 'z': []}))
+    ayat = defaultdict(lambda: defaultdict(lambda: {'w': [], 'p': None, 'q': None, 'z': []}))
+    page_of = {}  # المعرّف -> صفحته، لحدود الأرباع والأحزاب في منصة التحضير
     last = None  # آخر آية، تُلحق بها الكلمة الزائدة في بعض المصاحف (مثل «من» التوبة 100 عند البزي)
     for n in range(1, 605):
         d = json.load(open(os.path.join(mdata, 'v2', f'{n}.json'), encoding='utf-8'))
@@ -173,6 +183,8 @@ def main(db, marqum, out):
                 ay = ayat[s][a]
                 ay['w'].append([k, w['h'], marks.get(k), w.get('t')])
                 if ay['p'] is None: ay['p'] = n
+                ay['q'] = n
+                page_of[k] = n
             line = {'t': 'a', 'k': ks}
             if L.get('c'): line['c'] = 1
             lines.append(line)
@@ -180,7 +192,8 @@ def main(db, marqum, out):
 
     for s, aa in ayat.items():
         dump(os.path.join(out, 'data', 'ayat', f'{s}.json'),
-             {'s': s, 'a': [{'n': a, 'p': v['p'], 'w': v['w'], **({'z': v['z']} if v['z'] else {})}
+             {'s': s, 'a': [{'n': a, 'p': v['p'], 'w': v['w'], **({'q': v['q']} if v['q'] != v['p'] else {}),
+                            **({'z': v['z']} if v['z'] else {})}
                             for a, v in sorted(aa.items())]})
     for s, d in by_surah.items():
         dump(os.path.join(out, 'data', 'khilaf', f'{s}.json'), d)
@@ -192,6 +205,9 @@ def main(db, marqum, out):
         'juz': lay.get('juz_start'), 'pages': lay['pages'],
         'khilaf_surahs': sorted(by_surah), 'sources': sources,
         'riwayat': riwayat, 'turuq': turuq,
+        # لمنصة التحضير: أول كلمة في كل ربع وحزب وجزء (تقسيم المشارقة في مرقوم) وصفحتها، وأبواب الأصول
+        'div': divisions(db, key, page_of),
+        'abwab': [n for _, n in q(db, 'SELECT id, name FROM maknaz.abwab WHERE parent_id IS NULL ORDER BY sort_order')],
         'matn': {k: next((i for i, x in sources.items() if x['title'].startswith(v)), None) for k, v in MATN_SOURCE.items()},
         'counts': {'spans': sum(len(d['spans']) for d in by_surah.values()),
                    'wujuh': sum(len(sp['wujuh']) for d in by_surah.values() for sp in d['spans'])},

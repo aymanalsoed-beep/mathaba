@@ -30,6 +30,7 @@ jobs:
       FONT_CACHE: ${{ github.workspace }}/.font-cache
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
       - name: قراءة نسخة مرقوم المثبّتة
         id: ref
         run: echo "sha=$(cat MARQUM_REF)" >> "$GITHUB_OUTPUT"
@@ -48,13 +49,19 @@ jobs:
       - name: بناء القاعدة
         run: scripts/build.sh maknaz .marqum/data/marqum.dump
       - name: خطوط الصفحات (woff2) من الذاكرة المؤقتة
-        uses: actions/cache@v4
+        id: fonts
+        uses: actions/cache/restore@v4
         with:
           path: .font-cache
           key: qcf-v2-woff2-${{ steps.ref.outputs.sha }}
       - name: توليد الموقع
         run: python3 scripts/build_site.py maknaz .marqum _site
-      - uses: actions/configure-pages@v5
+      - name: حفظ الخطوط المحوّلة
+        if: always() && steps.fonts.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .font-cache
+          key: qcf-v2-woff2-${{ steps.ref.outputs.sha }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

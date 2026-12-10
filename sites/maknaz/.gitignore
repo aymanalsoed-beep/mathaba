@@ -1,2 +1,4 @@
 *.dump
 _site/
+.marqum/
+.font-cache/

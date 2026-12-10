@@ -1,0 +1,186 @@
+"""يولّد موقع مكنز الثابت من قاعدة البيانات.
+
+المصحف: صفحات مصحف المدينة (طبعة 1421، خط QCF v2) من بيانات موقع مرقوم المولّدة
+(web/data/v2/{n}.json فيها رموز كل كلمة ورؤوس الآي وأنواع الأسطر)، وتُبدَّل فيها
+أرقام كلمات مرقوم بالمعرّف المشترك سورة:آية:كلمة من maknaz.word_keys.
+الخلاف: من مخطط maknaz (الأوجه والنسبة والعبارات والشواهد) لكل سورة فيها خلاف.
+
+الاستعمال:
+  python3 scripts/build_site.py <قاعدة البيانات> <مجلد مرقوم> <مجلد الإخراج>
+مثال:
+  python3 scripts/build_site.py maknaz ../marqum _site
+"""
+import csv, io, json, os, re, shutil, subprocess, sys
+from collections import defaultdict
+
+# علامات الضبط تُحذف من أسماء السور في الواجهة لأن خطها لا يحمل علامات المصحف
+MARKS = re.compile('[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF]')
+
+
+def q(db, sql):
+    out = subprocess.run(['psql', db, '-X', '-q', '-c', f"COPY ({sql}) TO STDOUT WITH CSV"],
+                         check=True, capture_output=True, text=True).stdout
+    return list(csv.reader(io.StringIO(out)))
+
+
+def dump(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
+
+
+def khilaf(db):
+    """الخلاف لكل سورة: المواضع وأوجهها ونسبتها وعبارات المصادر والشواهد."""
+    key_of = {}  # (surah, slot) -> key
+    for s, sl, k in q(db, 'SELECT surah_no, slot, key FROM maknaz.word_keys'):
+        key_of[(int(s), float(sl))] = k
+    slots = defaultdict(list)
+    for s, sl in key_of: slots[s].append(sl)
+    for s in slots: slots[s].sort()
+
+    abwab = {int(i): n for i, n in q(db, 'SELECT id, name FROM maknaz.abwab')}
+    sources = {int(i): {'title': t, 'short': st or t, 'author': a, 'death': int(d) if d else None}
+               for i, t, st, a, d in q(db, 'SELECT id, title, short_title, author, author_death_hijri FROM maknaz.sources')}
+    persons = {int(i): n for i, n in q(db, 'SELECT id, name FROM maknaz.persons')}
+    riwayat = {int(i): {'qari': persons[int(qa)], 'rawi': persons[int(ra)], 'order': int(o or 0)}
+               for i, qa, ra, o in q(db, 'SELECT id, qari_id, rawi_id, sort_order FROM maknaz.riwayat')}
+    qari_order = {}
+    for r in riwayat.values(): qari_order.setdefault(r['qari'], r['order'] // 10)
+    turuq = {int(i): n for i, n in q(db, 'SELECT id, name FROM maknaz.turuq')}
+
+    spans = {}
+    for i, s, a, b, notes in q(db, 'SELECT id, surah_no, from_slot, to_slot, notes FROM maknaz.spans'):
+        s, a, b = int(s), float(a), float(b)
+        keys = [key_of[(s, x)] for x in slots[s] if a <= x <= b and (s, x) in key_of]
+        spans[int(i)] = {'s': s, 'keys': keys, 'notes': notes or None, 'wujuh': []}
+    wujuh = {}
+    for i, sp, t, kind, bab, desc, hafs, st in q(db, 'SELECT id, span_id, text, kind, bab_id, description, is_hafs, status '
+                                                   'FROM maknaz.wujuh ORDER BY span_id, is_hafs DESC, id'):
+        w = {'id': int(i), 'text': t, 'kind': kind, 'bab': abwab.get(int(bab)) if bab else None,
+             'desc': desc or None, 'hafs': hafs == 't', 'status': st, 'attrs': [], 'shawahid': []}
+        wujuh[int(i)] = w
+        spans[int(sp)]['wujuh'].append(w)
+    texts, verses = defaultdict(dict), defaultdict(dict)
+    rows = q(db, 'SELECT wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, mode, source_id, source_text_id, '
+                 'volume, page, status, notes FROM maknaz.attributions ORDER BY id')
+    used_texts = set()
+    for wid, pid, rid, tid, grade, khulf, mode, sid, stid, vol, page, st, notes in rows:
+        w = wujuh[int(wid)]
+        who = persons[int(pid)]
+        r = riwayat.get(int(rid)) if rid else None
+        order = r['order'] if r else qari_order.get(who, 99) * 10
+        w['attrs'].append({'who': who, 'qari': r['qari'] if r else None, 'level': 'rawi' if r else 'qari',
+                           'tariq': turuq.get(int(tid)) if tid else None, 'grade': grade, 'khulf': khulf == 't',
+                           'mode': mode, 'src': int(sid), 'text': int(stid) if stid else None,
+                           'vol': vol or None, 'page': page or None, 'notes': notes or None, 'o': order})
+        if stid: used_texts.add(int(stid))
+    for w in wujuh.values(): w['attrs'].sort(key=lambda a: (a['o'], a['level'] != 'qari'))
+    all_texts = {int(i): {'src': int(s), 'vol': v or None, 'page': p or None, 'text': t, 'url': u or None}
+                 for i, s, v, p, t, u in q(db, 'SELECT id, source_id, volume, page, text, url FROM maknaz.source_texts')}
+    matn = {}
+    for i, s, n, sadr, ajuz, rumuz in q(db, 'SELECT id, source_id, verse_no, sadr, ajuz, rumuz FROM maknaz.matn_verses'):
+        matn[int(i)] = {'src': int(s), 'no': int(n), 'sadr': sadr, 'ajuz': ajuz, 'rumuz': json.loads(rumuz) if rumuz else []}
+    for vid, wid in q(db, 'SELECT matn_verse_id, wajh_id FROM maknaz.shawahid WHERE wajh_id IS NOT NULL ORDER BY id'):
+        wujuh[int(wid)]['shawahid'].append(int(vid))
+
+    by_surah = defaultdict(lambda: {'spans': [], 'texts': {}, 'verses': {}})
+    for sid, sp in sorted(spans.items()):
+        if not sp['wujuh'] or not sp['keys']: continue
+        d = by_surah[sp['s']]
+        d['spans'].append({'id': sid, 'keys': sp['keys'], 'notes': sp['notes'], 'wujuh': sp['wujuh']})
+        for w in sp['wujuh']:
+            for a in w['attrs']:
+                if a['text']: d['texts'][a['text']] = all_texts[a['text']]
+            for v in w['shawahid']: d['verses'][v] = matn[v]
+    # نوع الخلاف في كل كلمة لتلوين المصحف: f فرش، u أصول
+    marks = {}
+    for sp in spans.values():
+        kinds = {w['kind'] for w in sp['wujuh']}
+        if not kinds: continue
+        for k in sp['keys']:
+            marks[k] = 'f' if 'farsh' in kinds else 'u'
+    return by_surah, marks, sources
+
+
+def main(db, marqum, out):
+    web = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web')
+    brand = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'brand')
+    if os.path.exists(out): shutil.rmtree(out)
+    shutil.copytree(web, out)
+    shutil.copytree(brand, os.path.join(out, 'brand'))
+    shutil.copy(os.path.join(brand, 'maknaz-favicon.svg'), os.path.join(out, 'favicon.svg'))
+
+    key = {}
+    for i, k in q(db, 'SELECT w.id, k.key FROM quran.words w JOIN maknaz.word_keys k '
+                      'ON k.surah_no = w.surah_no AND k.slot = w.slot'):
+        key[int(i)] = k
+    by_surah, marks, sources = khilaf(db)
+
+    mdata = os.path.join(marqum, 'web', 'data')
+    mmeta = json.load(open(os.path.join(mdata, 'meta.json'), encoding='utf-8'))
+    ayat = defaultdict(lambda: defaultdict(lambda: {'w': [], 'p': None}))
+    for n in range(1, 605):
+        d = json.load(open(os.path.join(mdata, 'v2', f'{n}.json'), encoding='utf-8'))
+        lines = []
+        for L in d['l']:
+            if L['t'] in ('s', 'b'):
+                lines.append({k: v for k, v in L.items()}); continue
+            ks = []
+            for w in L['k']:
+                if 'm' in w:
+                    ks.append({'m': w['m'], 'g': w['g']}); continue
+                k = key.get(w['i'])
+                if not k or not w.get('g'): continue  # ليست في مصحف حفص أو موصولة بما قبلها
+                o = {'k': k, 'g': w['g'], 'h': w['h']}
+                if k in marks: o['x'] = marks[k]
+                ks.append(o)
+                s, a, _ = map(int, k.split(':'))
+                ay = ayat[s][a]
+                ay['w'].append([k, w['h']] + ([marks[k]] if k in marks else []))
+                if ay['p'] is None: ay['p'] = n
+            line = {'t': 'a', 'k': ks}
+            if L.get('c'): line['c'] = 1
+            lines.append(line)
+        dump(os.path.join(out, 'data', 'pages', f'{n}.json'), {'p': n, 'l': lines})
+
+    for s, aa in ayat.items():
+        dump(os.path.join(out, 'data', 'ayat', f'{s}.json'),
+             {'s': s, 'a': [{'n': a, 'p': v['p'], 'w': v['w']} for a, v in sorted(aa.items())]})
+    for s, d in by_surah.items():
+        dump(os.path.join(out, 'data', 'khilaf', f'{s}.json'), d)
+
+    lay = mmeta['layouts']['v2']
+    meta = {
+        'surahs': [{'n': x['n'], 'name': MARKS.sub('', x['name']), 'ayat': x['ayat']['6'], 'page': lay['surah_start'][str(x['n'])]}
+                   for x in mmeta['surahs']],
+        'juz': lay.get('juz_start'), 'pages': lay['pages'],
+        'khilaf_surahs': sorted(by_surah), 'sources': sources,
+        'counts': {'spans': sum(len(d['spans']) for d in by_surah.values()),
+                   'wujuh': sum(len(sp['wujuh']) for d in by_surah.values() for sp in d['spans'])},
+    }
+    dump(os.path.join(out, 'data', 'meta.json'), meta)
+
+    # الخطوط: خط كل صفحة (QCF v2) بصيغة woff2، وترويسة السورة والبسملة واسمها.
+    # التحويل بطيء (دقائق)، فيُحفظ في مجلد FONT_CACHE إن عُيّن ولا يُعاد ما وُجد فيه.
+    from fontTools.ttLib import TTFont
+    F = os.path.join(marqum, 'data', 'mushaf-data', 'qul', 'fonts')
+    cache = os.environ.get('FONT_CACHE') or os.path.join(out, 'fonts')
+    jobs = [(os.path.join(F, 'page-fonts', 'qpc-v2-1421-604-pages', f'p{n}.ttf'), f'pages/p{n}.woff2') for n in range(1, 605)]
+    jobs += [(os.path.join(F, 'other', 'quran-common.ttf'), 'quran-common.woff2'),
+             (os.path.join(F, 'surah-names', 'surah-name-v2.ttf'), 'surah-name-v2.woff2')]
+    os.makedirs(os.path.join(cache, 'pages'), exist_ok=True)
+    for src, rel in jobs:
+        dst = os.path.join(cache, rel)
+        if not os.path.exists(dst):
+            f = TTFont(src); f.flavor = 'woff2'; f.save(dst)
+    if os.path.abspath(cache) != os.path.abspath(os.path.join(out, 'fonts')):
+        shutil.copytree(cache, os.path.join(out, 'fonts'), dirs_exist_ok=True)
+    open(os.path.join(out, '.nojekyll'), 'w').close()
+    print(f"الموقع جاهز في {out}: {meta['counts']['spans']} موضع خلاف، {meta['counts']['wujuh']} وجه، "
+          f"في {len(by_surah)} سورة.")
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 4:
+        sys.exit(__doc__)
+    main(*sys.argv[1:])

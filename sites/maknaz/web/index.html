@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مَكْنَز — القرآن كما تُلُقّي</title>
+<meta name="description" content="مكنز: القرآن كما تُلُقّي، قراءاتٍ وأداءً وسندًا. المصحف بخط مجمع الملك فهد، وكل كلمة تفتح خلافها ومن قرأ به ومصدره.">
+<meta name="theme-color" content="#23284F">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Zain:wght@300;400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#p/1" aria-label="مكنز: الصفحة الأولى"><img src="brand/maknaz-lockup-on-dark.svg" alt="مَكْنَز"></a>
+  <nav class="ctl" aria-label="التنقل في المصحف">
+    <label class="fld">السورة<select id="surah"></select></label>
+    <label class="fld">الصفحة<input id="page" type="number" min="1" max="604" inputmode="numeric"></label>
+    <div class="nbs">
+      <button class="nb" id="prev" title="الصفحة السابقة" aria-label="الصفحة السابقة">›</button>
+      <button class="nb" id="next" title="الصفحة التالية" aria-label="الصفحة التالية">‹</button>
+    </div>
+  </nav>
+  <button class="about-b" id="aboutB">عن مكنز</button>
+</header>
+
+<div class="legend" id="legend">
+  <span><i class="sw f"></i>خلاف فرش</span>
+  <span><i class="sw u"></i>خلاف في الأصول</span>
+  <span class="muted" id="cover"></span>
+</div>
+
+<main id="view">
+  <section id="mushaf" class="spread"></section>
+  <section id="ayah" class="ayah-v" hidden></section>
+</main>
+
+<aside id="panel" class="panel" aria-live="polite" hidden>
+  <button class="x" id="closeP" aria-label="إغلاق">×</button>
+  <div id="pbody"></div>
+</aside>
+
+<dialog id="about">
+  <img src="brand/maknaz-lockup.svg" alt="مَكْنَز" class="about-logo">
+  <p><b>مَكْنَز: القرآن كما تُلُقّي، قراءاتٍ وأداءً وسندًا.</b> أحد مواقع «مثابة» مع «مرقوم» (القرآن مكتوبًا) و«فسر» (لغته وتفسيره).</p>
+  <p>المصحف هو الموقع: كل كلمة زر بمعرّفها المشترك (سورة:آية:كلمة)، يفتح ما في القاعدة من أوجه الخلاف فيها، ومن قرأ بكل وجه وطريقه، وعبارة المصدر بحروفها وموضعها، والشاهد من الطيبة.</p>
+  <p>هذه المرحلة الأولى: المصحف بخط مجمع الملك فهد لكل صفحة (طبعة ١٤٢١هـ)، وصفحة الآية، ولوحة الكلمة. والخلاف المدخل حتى الآن سورة أم القرآن من «النشر»، وكله مسودة لم تُراجع بعد.</p>
+  <p class="muted">النص وخطوط الصفحات من مجمع الملك فهد لطباعة المصحف الشريف عبر QUL (tarteel.ai)، والتخطيط من قاعدة «مرقوم».</p>
+  <form method="dialog"><button class="btn">حسنًا</button></form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

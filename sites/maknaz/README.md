@@ -21,6 +21,21 @@ scripts/build.sh maknaz path.dump  # من نسخة محلية
 
 يحتاج PostgreSQL 15 فما فوق. ويشغّله GitHub عند كل تعديل (`.github/workflows/build-db.yml`).
 
+## الموقع
+
+واجهة مكنز صفحات ثابتة في `web/`، وبياناتها ملفات JSON يولّدها `scripts/build_site.py` من القاعدة:
+
+- `data/pages/{n}.json` صفحات مصحف المدينة (طبعة 1421) برموز خط QCF v2، وكل كلمة بمعرّفها `سورة:آية:كلمة` ونوع الخلاف فيها إن وُجد. التخطيط ورؤوس الآي من بيانات موقع مرقوم المولّدة.
+- `data/ayat/{s}.json` نص كل آية كلمةً كلمة، وصفحتها.
+- `data/khilaf/{s}.json` مواضع الخلاف في السورة: الأوجه ونسبتها، وعبارات المصادر بحروفها، والشواهد.
+- `fonts/` خطوط الصفحات محوّلة إلى woff2.
+
+```sh
+python3 scripts/build_site.py maknaz ../marqum _site   # يحتاج fonttools وbrotli
+```
+
+ويبنيه GitHub وينشره على GitHub Pages عند كل دمج في main (`.github/workflows/pages.yml`). روابطه: `#p/5` صفحة، و`#a/1/4` صفحة الآية، و`#w/1:4:1` الكلمة ولوحتها.
+
 ## الملفات
 
 | الملف | المحتوى |

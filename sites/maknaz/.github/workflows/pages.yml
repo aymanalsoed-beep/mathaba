@@ -1,0 +1,69 @@
+# يبني القاعدة ويولّد منها موقع مكنز الثابت وينشره على GitHub Pages عند كل دمج في main
+name: نشر الموقع
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'brand/**', 'db/**', 'data/**', 'scripts/**', 'MARQUM_REF', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      FONT_CACHE: ${{ github.workspace }}/.font-cache
+    steps:
+      - uses: actions/checkout@v4
+      - name: قراءة نسخة مرقوم المثبّتة
+        id: ref
+        run: echo "sha=$(cat MARQUM_REF)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: aymanalsoed-beep/marqum
+          ref: ${{ steps.ref.outputs.sha }}
+          path: .marqum
+      - name: أدوات Postgres 17 وfonttools
+        run: |
+          sudo apt-get install -y -q postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+          pip install -q fonttools brotli
+      - name: بناء القاعدة
+        run: scripts/build.sh maknaz .marqum/data/marqum.dump
+      - name: خطوط الصفحات (woff2) من الذاكرة المؤقتة
+        uses: actions/cache@v4
+        with:
+          path: .font-cache
+          key: qcf-v2-woff2-${{ steps.ref.outputs.sha }}
+      - name: توليد الموقع
+        run: python3 scripts/build_site.py maknaz .marqum _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -12,13 +12,14 @@ const REF = {
 };
 const SEGK = {ayat: 'آيات', page: 'صفحات', rub: 'ربع', hizb: 'حزب', juz: 'جزء'};
 // أنواع الجمع كما في منظومة أنواع الجمع (عن «غنية الطلبة»)؛ والتناسب ترتيب للأوجه لا طريقة مستقلة
-const JAM = {ghayth: 'غيث النفع', waqf: 'بالوقف', harf: 'بالحرف', jazari: 'ابن الجزري', ayah: 'بالآية', mutlaq: 'المطلق'};
+const JAM = {ghayth: 'غيث النفع', waqf: 'بالوقف', harf: 'بالحرف', jazari: 'ابن الجزري', ayah: 'بالآية', mutlaq: 'المطلق', shumus: 'الشموس النيرات'};
 const JAM_NOTE = {
   ghayth: 'المقروء به اليوم: يقرأ للأول حتى الوقف، ثم يعطف من بعده من موضع خلافه إلى الوقف، الأقرب إلى الوقف فالأقرب، ويندرج مع كل قارئ من وافقه. ثم يبدأ المقطع التالي بالأول.',
   waqf: 'طريقة الشاميين: يقرأ للأول حتى الوقف، ثم يعيد المقطع من أوله لمن بعده بترتيبهم حتى يستوفي الخلاف.',
   harf: 'طريقة أكثر المصريين والمغاربة: يقرأ حتى كلمة الخلاف فيكررها لكل قارئ بترتيبه حتى يستوفيها، ثم يمضي (ويعيد ما يتم به المعنى).',
   jazari: 'جمع «الماهر المقتدر»: كغيث النفع، لكن المقطع التالي يبدأ بآخر من وقف عليه، لا بالأول.',
   ayah: 'يعيد الآية كاملة لكل قارئ بترتيبه؛ فتنفصل الآيات ويسلم من التركيب.',
+  shumus: 'على طريقة «الشموس النيرات»: المقطع إلى الوقف، ويُكتب لكل قراءة سطر يبدأ من أول كلمة تخالف فيها السطرَ الذي قبله ويمضي إلى الوقف، وبعده من يقرأ به؛ ومن وافق غيره جُمع معه في سطره. وتتكرر الرواية بأوجهها (قالون بالإسكان ثم بالصلة).',
   mutlaq: 'يبدأ بمن شاء ويعطف من شاء بشرط حسن الوقف والأداء وعدم التركيب؛ ويُعرض هنا بترتيبك على طريقة غيث النفع.',
 };
 // علامات الوقف التي ينتهي عندها المقطع في عرض الجمع: صلى، قلى، ج، م (ولا المعانقة ولا السكت)
@@ -266,6 +267,14 @@ function jamSteps(c, order, n) {
   if (!order.length) return [];
   const steps = [{x: order[0], from: 0, diff: []}], done = [order[0]], left = order.slice(1);
   const firstDiff = (a, b) => { for (let j = 0; j < n; j++) if (a.vec[j] !== b.vec[j]) return j; return n; };
+  if (c.m === 'shumus') {
+    for (let i = 1; i < order.length; i++) {
+      const x = order[i], ref = order[i - 1], from = firstDiff(x, ref), diff = [];
+      for (let j = from; j < n; j++) if (x.vec[j] !== ref.vec[j]) diff.push(j);
+      steps.push({x, from, diff, ref});
+    }
+    return steps;
+  }
   while (left.length) {
     let pick = 0, from = 0;
     if (['ghayth', 'jazari', 'mutlaq'].includes(c.m)) {
@@ -282,6 +291,50 @@ function jamSteps(c, order, n) {
   return steps;
 }
 const readName = (x, c) => rwShort(x.r, c) + (x.tag ? ` (${x.tag})` : '');
+// سطور «الشموس النيرات»: نص المقطع من موضع العطف إلى الوقف بقراءة السطر، والكلمات المختلف فيها ملوّنة، ثم القراء
+function shumusHTML(c, res, S) {
+  // لكل كلمة: موضع الفرش الذي يبدأ بها، وموضع الأصل (ميم الجمع كلمتان: الميم وما بعدها، فتؤخذ الأولى)
+  const F = new Map(), U = new Map(), skip = new Set();
+  S.mds.forEach((md, j) => { const k = md.sp.keys[0]; if (md.kind.kind === 'farsh') { F.set(k, j); md.sp.keys.slice(1).forEach(x => skip.add(x)); } else U.set(k, j); });
+  const hide = T.quiz && !S.mds.every(md => T.open.has(md.sp.id));
+  const silah = t => t.replace(/\u0645\u06E1$/, '\u0645\u064F\u0648');
+  const line = (st, i) => {
+    const x = st.x, start = i ? Math.max(0, S.keys.indexOf(S.mds[st.from]?.sp.keys[0])) : 0;
+    const ws = [];
+    for (const k of S.keys.slice(start)) {
+      if (skip.has(k)) continue;
+      const jf = F.get(k), ju = U.get(k);
+      if (jf === undefined && ju === undefined) { ws.push(esc(res.words.get(k) || '')); continue; }
+      let ts = jf !== undefined ? x.ws[jf].map(w => w.text || S.mds[jf].text) : [res.words.get(k) || ''];
+      let off = jf !== undefined && x.ws[jf].some(w => !w.hafs), kind = off ? 'f' : '';
+      if (ju !== undefined) {
+        const lu = x.ws[ju];
+        if (lu.some(w => !w.hafs)) {
+          const forms = lu.map(w => w.hafs ? null : (w.text || '').split(' ')[0]);
+          ts = ts.flatMap(t => forms.map(f => f === null ? t : (jf !== undefined ? silah(t) : f)));
+          if (!off) kind = 'u';
+          off = true;
+        }
+      }
+      const ch = st.diff.includes(jf) || st.diff.includes(ju);
+      ws.push(`<span class="sw${off ? ' ' + kind : ''}${ch ? ' ch' : ''}">${esc([...new Set(ts)].join(' / '))}</span>`);
+    }
+    return `<li><span class="qt">${ws.join(' ')}</span><b class="who">: ${hide ? '…' : whoNames([x, ...x.with], c)}.</b></li>`;
+  };
+  return `<ol class="tshumus">${S.steps.map(line).join('')}</ol>` + (hide ? `<button class="btn o reveal" data-rvs="${S.mds.map(md => md.sp.id).join(',')}">اكشف</button>` : '');
+}
+// أسماء السطر: إذا اجتمع راويا قارئ بلا وجه مخصوص ذُكر القارئ
+function whoNames(xs, c) {
+  const out = [], used = new Set();
+  for (const x of xs) {
+    if (used.has(x)) continue;
+    const mates = META.riwayat.filter(r => r.qari === x.r.qari);
+    const both = !x.tag && mates.length > 1 && mates.every(m => xs.some(y => y.r.id === m.id && !y.tag));
+    if (both) { xs.filter(y => y.r.qari === x.r.qari && !y.tag).forEach(y => used.add(y)); out.push(x.r.qari); }
+    else { used.add(x); out.push(readName(x, c)); }
+  }
+  return out.map(esc).join('، ');
+}
 function jamHTML(c, res) {
   const segs = res.segs.filter(S => S.mds.length);
   if (!segs.length) return '';
@@ -292,7 +345,9 @@ function jamHTML(c, res) {
     h += `<div class="tseg-j"><h3><span class="qt">${esc(words)}</span> <small class="muted">${esc(surahName(S.s))} ${ar(S.a)}${S.end ? '' : ' (إلى الوقف)'}</small></h3>
       <div class="tsharh"><b>المواضع:</b> ${S.mds.map((md, j) => `<span class="tpos"><i>${ar(j + 1)}</i> <span class="qt">${esc(md.text)}</span>: ${md.groups.map(g =>
         `${esc(wLabel(g.w))} <small>(${g.rs.map(x => esc(rwShort(x.r, c)) + (x.khulf ? ' بخلف' : '')).join('، ')})</small>`).join(' · ')} <span class="tag ${md.kind.kind === 'farsh' ? 'f' : 'u'}">${md.kind.kind === 'farsh' ? 'فرش' : esc(md.kind.bab || 'أصل')}</span>${T.quiz ? '' : tqHTML(md, c)}</span>`).join('')}</div>`;
-    if (c.m === 'harf') {
+    if (c.m === 'shumus') {
+      h += shumusHTML(c, res, S);
+    } else if (c.m === 'harf') {
       h += `<ol class="tsteps">${S.mds.map(md => `<li><b class="qt">${esc(md.text)}</b>: ${md.groups.map(g => `${esc(g.rs.map(x => rwShort(x.r, c)).join('، '))} ${T.quiz && !T.open.has(md.sp.id) ? '…' : '<span class="qt">' + esc(g.w.text) + '</span>'}`).join('؛ ثم ')}</li>`).join('')}</ol>`;
     } else if (S.steps.length < 2) {
       h += `<p class="tstep1"><b>${esc(readName(S.steps[0].x, c))}</b> ومعه كل المختارين.</p>`;

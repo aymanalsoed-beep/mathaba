@@ -1,7 +1,9 @@
 'use strict';
-// مكنز: منصة التحضير للقراءة على الشيوخ (إفرادًا وجمعًا، أصولًا وفرشًا).
+// مكنز: تحضير القراءة على الشيوخ (إفرادًا وجمعًا، أصولًا وفرشًا).
 // تعتمد على app.js (META، وpageHTML، وfit، وbaytHTML، وsrcIds، وlensSpan…) وعلى ملفات الخلاف نفسها.
 // الإعداد كله في كائن واحد يُحفظ في المتصفح، ويُرسل رابطًا (وضع المعلم): #t/<إعداد مرمّز>
+// طرق العرض ثلاث: قائمة الكلمات المخالفة، والمصحف بالمخالف وحده، و(في الجمع) عرض الجمع مقطعًا مقطعًا
+// على طريقة كتب الجمع («إتحاف المهرة» و«فريدة الدهر»): المواضع مرقّمة، ثم القراءة بترتيبها ومن يندرج مع كل قارئ.
 
 const REF = {
   sh: {name: 'الشاطبية', m: r => r.matn === 'shatibiyya' ? 'shatibiyya' : null},
@@ -9,12 +11,18 @@ const REF = {
   ty: {name: 'الطيبة', m: () => 'tayyiba'},
 };
 const SEGK = {ayat: 'آيات', page: 'صفحات', rub: 'ربع', hizb: 'حزب', juz: 'جزء'};
-const JAM = {waqf: 'بالوقف', kalima: 'بالكلمة', murakkab: 'المركّب'};
+// أنواع الجمع كما في منظومة أنواع الجمع (عن «غنية الطلبة»)؛ والتناسب ترتيب للأوجه لا طريقة مستقلة
+const JAM = {ghayth: 'غيث النفع', waqf: 'بالوقف', harf: 'بالحرف', jazari: 'ابن الجزري', ayah: 'بالآية', mutlaq: 'المطلق'};
 const JAM_NOTE = {
-  waqf: 'يقرأ الأول في ترتيبك الآية إلى الوقف، ثم يُعاد المقطع لمن خالفه بترتيبهم، ويندرج مع كل واحد من وافقه في الآية كلها.',
-  kalima: 'يُستوفى الخلاف عند كل كلمة بترتيب الرواة قبل المضي، ويندرج مع كل وجه من قرأ به.',
-  murakkab: 'يُجمع بالوقف، ويُستوفى الخلاف القصير عند كلمته؛ فيُعرض ترتيب الوقف للآية ثم أوجه كل موضع بترتيبها.',
+  ghayth: 'المقروء به اليوم: يقرأ للأول حتى الوقف، ثم يعطف من بعده من موضع خلافه إلى الوقف، الأقرب إلى الوقف فالأقرب، ويندرج مع كل قارئ من وافقه. ثم يبدأ المقطع التالي بالأول.',
+  waqf: 'طريقة الشاميين: يقرأ للأول حتى الوقف، ثم يعيد المقطع من أوله لمن بعده بترتيبهم حتى يستوفي الخلاف.',
+  harf: 'طريقة أكثر المصريين والمغاربة: يقرأ حتى كلمة الخلاف فيكررها لكل قارئ بترتيبه حتى يستوفيها، ثم يمضي (ويعيد ما يتم به المعنى).',
+  jazari: 'جمع «الماهر المقتدر»: كغيث النفع، لكن المقطع التالي يبدأ بآخر من وقف عليه، لا بالأول.',
+  ayah: 'يعيد الآية كاملة لكل قارئ بترتيبه؛ فتنفصل الآيات ويسلم من التركيب.',
+  mutlaq: 'يبدأ بمن شاء ويعطف من شاء بشرط حسن الوقف والأداء وعدم التركيب؛ ويُعرض هنا بترتيبك على طريقة غيث النفع.',
 };
+// علامات الوقف التي ينتهي عندها المقطع في عرض الجمع: صلى، قلى، ج، م (ولا المعانقة ولا السكت)
+const T_WAQF = /[ۖۗۚۘ]/;
 // كتب التحريرات المعتمدة في الخلاصة؛ قيودها تُدخل لاحقًا في tahrir_constraints، فتُخفى الأوجه الممتنعة بحسب المختار
 const TAHRIR = {
   izmiri_umda: 'عمدة العرفان في تحرير أوجه القرآن — الإزميري (ت ١١٥٦هـ)',
@@ -22,9 +30,11 @@ const TAHRIR = {
   mutawalli: 'الروض النضير في تحرير أوجه الكتاب المنير — المتولي (ت ١٣١٣هـ)',
   jamzuri: 'الفتح الرحماني شرح كنز المعاني — الجمزوري (ت ١٢٠٩هـ)',
 };
+const VIEW = {list: 'الكلمات المخالفة', mushaf: 'المصحف', jam: 'عرض الجمع'};
 const T = {cfg: null, quiz: false, open: new Set(), lesson: null, seq: 0, res: null};
 const TK = {cur: 'maknaz.tahdir', saved: 'maknaz.tahdir.saved', khatma: 'maknaz.khatma'};
-const tdef = () => ({t: 'ifrad', ref: 'sh', r: [1], tq: null, seg: {k: 'rub', a: 1, b: 1}, m: 'waqf', f: 1, u: 1, ab: null, all: 0, pm: 1, n: {}, title: '', msg: '', th: 0, thb: null});
+const tdef = () => ({t: 'ifrad', ref: 'sh', r: [1], tq: null, seg: {k: 'rub', a: 1, b: 1}, m: 'ghayth', sb: 'waqf', v: null,
+  f: 1, u: 1, ab: null, all: 0, pm: 1, n: {}, pick: {}, title: '', msg: '', th: 0, thb: null});
 
 // ——— ترميز الإعداد في الرابط ———
 const b64e = s => { const b = new TextEncoder().encode(s); let x = ''; for (const c of b) x += String.fromCharCode(c); return btoa(x).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -34,10 +44,15 @@ const tSave = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 function tFix(c) {
   c = {...tdef(), ...c};
   if (!REF[c.ref]) c.ref = 'sh';
+  if (c.m === 'kalima') c.m = 'harf';
+  if (!JAM[c.m]) c.m = 'ghayth';
   const ok = new Set(tRiwayat(c.ref).map(r => r.id));
   c.r = (c.r || []).filter(i => ok.has(i));
   if (!c.r.length) c.r = [tRiwayat(c.ref)[0].id];
-  if (c.t === 'ifrad') c.r = c.r.slice(0, 1);
+  // الإفراد: راوٍ واحد، أو قارئ واحد براوييه
+  if (c.t === 'ifrad') { const q = META.riwayat.find(r => r.id === c.r[0]).qari; c.r = c.r.filter(i => META.riwayat.find(r => r.id === i).qari === q); }
+  if (!VIEW[c.v] || (c.v === 'jam' && c.r.length < 2)) c.v = c.t === 'jam' && c.r.length > 1 ? 'jam' : 'list';
+  c.pick ||= {};
   return c;
 }
 
@@ -48,13 +63,20 @@ const tOneTariq = c => c.ref === 'ty' && c.r.length === 1 && c.tq;
 function tLine(rid, id) { const t = META.turuq[rid] || [], out = []; let x = t.find(y => y.id === id); while (x) { out.push(x.id); x = t.find(y => y.id === x.parent); } return out; }
 const tMatch = (a, r, c) => (a.rid === r.id || (a.level === 'qari' && a.who === r.qari)) &&
   (!(tOneTariq(c) && a.tid) || tLine(r.id, c.tq).includes(a.tid) || tLine(r.id, a.tid).includes(c.tq));
-// أوجه الراوي في الموضع: من مصدر مرجعه («البدور» للشاطبية والدرة، «النشر» للطيبة)، فإن لم يُدخل الموضع منه فمن غيره
-function tWujuh(sp, r, c) {
+const tKind = sp => { const w = sp.wujuh.find(x => x.kind === 'farsh') || sp.wujuh[0]; return {kind: w.kind, bab: w.kind === 'farsh' ? null : w.bab}; };
+const wLabel = w => w.desc || w.text;
+// مجموعة الخلف: ما يختار فيه الطالب وجهًا للراوي. الأصل بابه كله (كميم الجمع لقالون)، والفرش كلمته
+const khGroup = sp => { const k = tKind(sp); return k.kind === 'usul' ? 'b:' + k.bab : 's:' + sp.id; };
+// أوجه الراوي في الموضع: من مصدر مرجعه («البدور» للشاطبية والدرة، «النشر» للطيبة)، فإن لم يُدخل الموضع منه فمن غيره.
+// وإن اختار الطالب للراوي وجهًا من وجهيه في هذا الباب أو الكلمة اقتصر عليه
+function tWujuh(sp, r, c, raw) {
   const ids = srcIds(r.m), entered = !lensSpan(sp, r.m).other;
-  return sp.wujuh.filter(w => w.attrs.some(a => tMatch(a, r, c) && (!entered || ids.includes(a.src))));
+  const ws = sp.wujuh.filter(w => w.attrs.some(a => tMatch(a, r, c) && (!entered || ids.includes(a.src))));
+  const p = !raw && ws.length > 1 && c.pick[r.id]?.[khGroup(sp)];
+  const f = p ? ws.filter(w => wLabel(w) === p) : ws;
+  return f.length ? f : ws;
 }
 const tAttr = (w, r, c) => w.attrs.find(a => tMatch(a, r, c));
-const tKind = sp => { const w = sp.wujuh.find(x => x.kind === 'farsh') || sp.wujuh[0]; return {kind: w.kind, bab: w.kind === 'farsh' ? null : w.bab}; };
 const GEN = {'أبو عمرو': 'أبي عمرو', 'أبو جعفر': 'أبي جعفر'};  // القارئ مجرورًا بعد «عن»
 const rwShort = (r, c) => c.r.length > 1 && META.riwayat.filter(x => x.rawi === r.rawi).length > 1 ? `${r.rawi} عن ${GEN[r.qari] || r.qari}` : r.rawi;
 
@@ -104,24 +126,35 @@ function selLabelT(c) {
   return t;
 }
 
-// ——— الحساب: مواضع المقطع وأوجه المختارين وترتيب الأداء ———
+// ——— الحساب: مواضع المقطع وأوجه المختارين ———
 async function tCompute(c) {
   const R = await tRange(c.seg), sel = tSel(c);
-  const s1 = R.from[0], s2 = R.to ? (R.to[1] === 0 && R.to[2] === 0 ? R.to[0] : R.to[0]) : 114;
+  const s1 = R.from[0], s2 = R.to ? R.to[0] : 114;
   const surahs = META.khilaf_surahs.filter(s => s >= s1 && s <= s2);
-  const ds = {}, words = new Map();
-  for (const s of surahs) {
-    ds[s] = await khilafOf(s);
+  const ds = {}, words = new Map(), ayahWords = new Map();
+  for (let s = s1; s <= s2; s++) {
     const ay = await ayatOf(s);
-    for (const x of ay?.a || []) for (const w of x.w) words.set(w[0], w[1]);
+    for (const x of ay?.a || []) {
+      const ks = x.w.map(w => w[0]).filter(k => inR(k, R));
+      if (ks.length) ayahWords.set(`${s}:${x.n}`, ks);
+      for (const w of x.w) words.set(w[0], w[1]);
+    }
   }
-  const mawadi = [], abwabHere = new Set();
+  for (const s of surahs) ds[s] = await khilafOf(s);
+  const mawadi = [], abwabHere = new Set(), kh = {};  // kh: مجموعات الخلف لكل راوٍ في المقطع
   for (const s of surahs) {
     for (const sp of ds[s]?.spans || []) {
       if (!sp.keys.some(k => inR(k, R))) continue;
       const kd = tKind(sp);
       abwabHere.add(kd.kind === 'farsh' ? 'فرش' : kd.bab);
       if (kd.kind === 'farsh' ? !c.f : !(c.u && (!c.ab || c.ab.includes(kd.bab)))) continue;
+      for (const r of sel) {
+        const all = tWujuh(sp, r, c, true);
+        if (all.length > 1) {
+          const g = khGroup(sp), G = ((kh[r.id] ||= {})[g] ||= {key: g, label: kd.kind === 'usul' ? kd.bab : sp.keys.map(k => words.get(k) || k).join(' '), opts: []});
+          for (const w of all) if (!G.opts.includes(wLabel(w))) G.opts.push(wLabel(w));
+        }
+      }
       const read = sel.map(r => ({r, ws: tWujuh(sp, r, c)}));
       const keys = new Set(read.filter(x => x.ws.length).map(x => x.ws.map(w => w.id).join(',')));
       const offHafs = read.some(x => x.ws.some(w => !w.hafs));
@@ -136,57 +169,149 @@ async function tCompute(c) {
     }
   }
   mawadi.sort((x, y) => kcmp(kv(x.sp.keys[0]), kv(y.sp.keys[0])));
-  // الجمع بالوقف: في كل آية يُقسم الرواة بقراءتهم للآية كلها، ويتقدم من سبق في ترتيب الشيخ
-  const ayat = [];
-  for (const md of mawadi) {
-    let A = ayat[ayat.length - 1];
-    if (!A || A.s !== md.s || A.a !== md.a) ayat.push(A = {s: md.s, a: md.a, mds: []});
-    A.mds.push(md);
-  }
-  for (const A of ayat) {
-    const rounds = [];
-    for (const r of sel) {
-      const vec = A.mds.map(md => md.read.find(x => x.r.id === r.id).ws.map(w => w.id).join('|')).join(';');
-      let g = rounds.find(x => x.vec === vec);
-      if (!g) rounds.push(g = {vec, rs: [], ws: A.mds.map(md => md.read.find(x => x.r.id === r.id).ws)});
-      g.rs.push(r);
-    }
-    A.rounds = rounds;
-  }
-  return {R, sel, mawadi, ayat, abwabHere};
+  const segs = c.r.length > 1 ? jamSegments(c, mawadi, ayahWords, words) : [];
+  return {R, sel, mawadi, segs, abwabHere, kh, words};
 }
 
-// ——— الواجهة ———
-function tFormHTML(c) {
+// ——— عرض الجمع ———
+// المقاطع: الآية، أو ما بين علامات الوقف فيها (كما تُقسم كتب الجمع)؛ ولا يُعرض من المقاطع إلا ما فيه خلاف
+function jamSegments(c, mawadi, ayahWords, words) {
+  const byWaqf = c.sb === 'waqf' && c.m !== 'ayah';
+  const segs = [];
+  for (const [ak, ks] of ayahWords) {
+    let cur = [];
+    const parts = [];
+    ks.forEach((k, i) => { cur.push(k); if ((byWaqf && T_WAQF.test(words.get(k) || '') && i < ks.length - 1) || i === ks.length - 1) { parts.push(cur); cur = []; } });
+    const [s, a] = ak.split(':').map(Number);
+    for (const p of parts) {
+      const set = new Set(p), mds = mawadi.filter(md => set.has(md.sp.keys[0]));
+      segs.push({s, a, keys: p, mds, end: p[p.length - 1] === ks[ks.length - 1]});
+    }
+  }
+  // القراءات: كل راوٍ، وإن بقي له خلف في المقطع فلكل وجه قراءة (قالون بالصلة، قالون بالإسكان)
+  const sel = tSel(c);
+  let last = null;  // لجمع ابن الجزري: آخر من وقف عليه
+  for (const S of segs) {
+    if (!S.mds.length) continue;
+    const reads = [];
+    for (const r of sel) {
+      const per = S.mds.map(md => md.read.find(x => x.r.id === r.id).ws);
+      // مجموعات الخلف الباقية في هذا المقطع، ولكل مجموعة أوجهها؛ والقراءات حاصل اختياراتها (أربع على الأكثر)
+      const G = [];
+      S.mds.forEach((md, j) => { if (per[j].length > 1) { const g = khGroup(md.sp); let x = G.find(y => y.g === g); if (!x) G.push(x = {g, opts: []}); for (const w of per[j]) if (!x.opts.includes(wLabel(w))) x.opts.push(wLabel(w)); } });
+      let combos = [[]];
+      for (const x of G) combos = combos.flatMap(cb => x.opts.map(o => [...cb, o])).slice(0, 4);
+      for (const cb of combos) {
+        const pick = Object.fromEntries(G.map((x, i) => [x.g, cb[i]]));
+        const ws = per.map((l, j) => { if (l.length < 2) return l; const p = pick[khGroup(S.mds[j].sp)]; const f = l.filter(w => wLabel(w) === p); return f.length ? f : l; });
+        reads.push({r, ws, vec: ws.map(l => l.map(w => w.id).join('|')), tag: cb.join('، ')});
+      }
+    }
+    // القراءات المتطابقة تندرج في أسبقها
+    const uniq = [];
+    for (const x of reads) { const u = uniq.find(y => y.vec.join(';') === x.vec.join(';')); if (u) u.with.push(x); else uniq.push({...x, with: []}); }
+    let order = uniq;
+    if (c.m === 'jazari' && last) { const i = order.findIndex(x => x.r.id === last.r.id && x.tag === last.tag); if (i > 0) order = [order[i], ...order.slice(0, i), ...order.slice(i + 1)]; }
+    S.steps = jamSteps(c, order, S.mds.length);
+    S.reads = uniq;
+    last = S.steps[S.steps.length - 1]?.x || null;
+  }
+  return segs;
+}
+// خطوات القراءة في المقطع: الأول يقرأ كله، ثم لكل قراءة موضع العطف (أول موضع تخالف فيه ما قُرئ)؛
+// في غيث النفع وابن الجزري والمطلق: الأقرب إلى الوقف فالأقرب، وفي الوقف والآية: من أول المقطع بالترتيب
+function jamSteps(c, order, n) {
+  if (!order.length) return [];
+  const steps = [{x: order[0], from: 0, diff: []}], done = [order[0]], left = order.slice(1);
+  const firstDiff = (a, b) => { for (let j = 0; j < n; j++) if (a.vec[j] !== b.vec[j]) return j; return n; };
+  while (left.length) {
+    let pick = 0, from = 0;
+    if (['ghayth', 'jazari', 'mutlaq'].includes(c.m)) {
+      let best = -1;
+      left.forEach((x, i) => { const f = Math.max(...done.map(d => firstDiff(x, d))); if (f > best) { best = f; pick = i; } });
+      from = best;
+    }
+    const x = left.splice(pick, 1)[0];
+    const ref = done.reduce((b, d) => firstDiff(x, d) > firstDiff(x, b) ? d : b, done[0]);
+    const diff = []; for (let j = from; j < n; j++) if (x.vec[j] !== ref.vec[j]) diff.push(j);
+    steps.push({x, from, diff, ref});
+    done.push(x);
+  }
+  return steps;
+}
+const readName = (x, c) => rwShort(x.r, c) + (x.tag ? ` (${x.tag})` : '');
+function jamHTML(c, res) {
+  const segs = res.segs.filter(S => S.mds.length);
+  if (!segs.length) return '';
+  let h = `<p class="note">${esc(JAM_NOTE[c.m])}</p>`, n = 0;
+  for (const S of segs) {
+    const words = S.keys.map(k => res.words.get(k) || '').join(' ');
+    const ws = S.mds.map(md => md.groups.map(g => g.w));
+    h += `<div class="tseg-j"><h3><span class="qt">${esc(words)}</span> <small class="muted">${esc(surahName(S.s))} ${ar(S.a)}${S.end ? '' : ' (إلى الوقف)'}</small></h3>
+      <div class="tsharh"><b>المواضع:</b> ${S.mds.map((md, j) => `<span class="tpos"><i>${ar(j + 1)}</i> <span class="qt">${esc(md.text)}</span>: ${md.groups.map(g =>
+        `${esc(wLabel(g.w))} <small>(${g.rs.map(x => esc(rwShort(x.r, c)) + (x.khulf ? ' بخلف' : '')).join('، ')})</small>`).join(' · ')} <span class="tag ${md.kind.kind === 'farsh' ? 'f' : 'u'}">${md.kind.kind === 'farsh' ? 'فرش' : esc(md.kind.bab || 'أصل')}</span></span>`).join('')}</div>`;
+    if (c.m === 'harf') {
+      h += `<ol class="tsteps">${S.mds.map(md => `<li><b class="qt">${esc(md.text)}</b>: ${md.groups.map(g => `${esc(g.rs.map(x => rwShort(x.r, c)).join('، '))} ${T.quiz && !T.open.has(md.sp.id) ? '…' : '<span class="qt">' + esc(g.w.text) + '</span>'}`).join('؛ ثم ')}</li>`).join('')}</ol>`;
+    } else if (S.steps.length < 2) {
+      h += `<p class="tstep1"><b>${esc(readName(S.steps[0].x, c))}</b> ومعه كل المختارين.</p>`;
+    } else {
+      const hide = T.quiz && !S.mds.every(md => T.open.has(md.sp.id));
+      h += `<ol class="tsteps">${S.steps.map((st, i) => {
+        const x = st.x, w = x.with.length ? ` <span class="muted">واندرج: ${x.with.map(y => esc(readName(y, c))).join('، ')}</span>` : '';
+        if (!i) return `<li><b>${esc(readName(x, c))}</b>${w}</li>`;
+        const back = c.m === 'waqf' || c.m === 'ayah' ? 'يعيد المقطع' : `يعطف من <span class="qt">${esc(S.mds[st.from]?.text || '')}</span>`;
+        const what = hide ? '…' : st.diff.map(j => `<span class="qt">${esc(x.ws[j].map(v => v.text).join(' / '))}</span> <small>(${esc(x.ws[j].map(wLabel).join(' / '))})</small>`).join('، ');
+        return `<li><b>${esc(readName(x, c))}</b> <span class="muted">${back}:</span> ${what}${w}</li>`;
+      }).join('')}</ol>`;
+      if (hide) h += `<button class="btn o reveal" data-rvs="${S.mds.map(md => md.sp.id).join(',')}">اكشف</button>`;
+    }
+    h += '</div>';
+    n++;
+  }
+  return h;
+}
+
+// ——— الواجهة: الاختيارات ———
+function tFormHTML(c, res) {
   const rs = tRiwayat(c.ref), qurra = [];
   for (const r of rs) { let q = qurra.find(x => x.name === r.qari); if (!q) qurra.push(q = {name: r.qari, rs: []}); q.rs.push(r); }
   const sel = tSel(c);
-  let h = `<div class="tcard"><h3><span class="n">١</span>النوع</h3><div class="tseg">
-      <button data-t="ifrad" class="${c.t === 'ifrad' ? 'on' : ''}">إفراد<small>رواية واحدة أو طريق</small></button>
-      <button data-t="jam" class="${c.t === 'jam' ? 'on' : ''}">جمع<small>روايتان فأكثر، قراءة، السبع، العشر</small></button></div></div>
-    <div class="tcard"><h3><span class="n">٢</span>المرجع</h3><div class="tseg">${Object.entries(REF).map(([k, v]) =>
+  let n = 0; const N = () => ar(++n);
+  let h = `<div class="tcard"><h3><span class="n">${N()}</span>النوع</h3><div class="tseg">
+      <button data-t="ifrad" class="${c.t === 'ifrad' ? 'on' : ''}">إفراد<small>قارئ أو راوٍ أو طريق</small></button>
+      <button data-t="jam" class="${c.t === 'jam' ? 'on' : ''}">جمع<small>روايتان فأكثر، السبع، العشر</small></button></div></div>
+    <div class="tcard"><h3><span class="n">${N()}</span>المرجع</h3><div class="tseg">${Object.entries(REF).map(([k, v]) =>
       `<button data-ref="${k}" class="${c.ref === k ? 'on' : ''}">${v.name}</button>`).join('')}</div>
       <p class="note">${c.ref === 'ty' ? 'الأوجه من «النشر»، وما لم يُدخل منه بعدُ يُعرض من «البدور الزاهرة» مع التنبيه.' : 'الأوجه من «البدور الزاهرة» للقاضي، والشاهد من ' + (c.ref === 'sh' ? 'الشاطبية' : 'الشاطبية والدرة') + '.'}</p></div>
-    <div class="tcard"><h3><span class="n">٣</span>${c.t === 'ifrad' ? 'الرواية' : 'الرواة'}</h3>
+    <div class="tcard"><h3><span class="n">${N()}</span>${c.t === 'ifrad' ? 'القارئ أو الراوي' : 'الرواة'}</h3>
       ${c.t === 'jam' ? `<div class="tpre"><span class="muted">اختيار سريع:</span>
         <button data-pre="7">السبع</button>${c.ref !== 'sh' ? '<button data-pre="10">العشر</button>' : ''}<button data-pre="0">إلغاء الكل</button></div>` : ''}
-      <div class="pick tpick">${qurra.map(q => `<div class="pq">${c.t === 'jam' ? `<button type="button" class="qb${q.rs.every(r => c.r.includes(r.id)) ? ' on' : q.rs.some(r => c.r.includes(r.id)) ? ' half' : ''}" data-tq="${esc(q.name)}">${esc(q.name)}</button>` : `<span class="qn">${esc(q.name)}</span>`}${q.rs.map(r =>
+      <div class="pick tpick">${qurra.map(q => `<div class="pq"><button type="button" class="qb${q.rs.every(r => c.r.includes(r.id)) ? ' on' : q.rs.some(r => c.r.includes(r.id)) ? ' half' : ''}" data-tq="${esc(q.name)}">${esc(q.name)}</button>${q.rs.map(r =>
         `<button type="button" class="rb${c.r.includes(r.id) ? ' on' : ''}" data-tr="${r.id}">${esc(r.rawi)}</button>`).join('')}</div>`).join('')}</div>
       ${c.ref === 'ty' && c.r.length === 1 ? `<label class="tfl">الطريق<select id="tTq">${turuqOptions(c.r[0])}</select></label>` : ''}
       ${c.ref !== 'ty' ? `<p class="note">${c.ref === 'sh' ? 'طريق الشاطبية (التيسير للداني)' : 'طريق الشاطبية (التيسير)، وللثلاثة طريق الدرة (تحبير التيسير)'}؛ ولورش فيها طريق الأزرق.</p>` : ''}
     </div>`;
+  // الأوجه: ما للراوي فيه وجهان في المقطع، يختار الطالب ما يقرأ به
+  const khs = sel.filter(r => res?.kh[r.id]);
+  if (khs.length) {
+    h += `<div class="tcard"><h3><span class="n">${N()}</span>الأوجه</h3><p class="note">ما للراوي فيه أكثر من وجه في هذا المقطع: اختر ما تقرأ به، أو اتركه بالوجهين.</p>
+      ${khs.map(r => `<div class="tkh"><b>${esc(rwShort(r, c))}</b>${Object.values(res.kh[r.id]).map(G => `<label class="tfl">${esc(G.label)}<select data-pk="${r.id}" data-g="${esc(G.key)}">
+        <option value="">${G.opts.length > 2 ? 'الأوجه كلها' : 'الوجهان'}</option>${G.opts.map(o => `<option${c.pick[r.id]?.[G.key] === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`).join('')}</div>`).join('')}</div>`;
+  }
   if (c.t === 'jam') {
-    h += `<div class="tcard"><h3><span class="n">٤</span>طريقة الجمع وترتيب الرواة</h3>
-      <div class="tseg">${Object.entries(JAM).map(([k, v]) => `<button data-m="${k}" class="${c.m === k ? 'on' : ''}">${v}</button>`).join('')}</div>
+    h += `<div class="tcard"><h3><span class="n">${N()}</span>طريقة الجمع وترتيب الرواة</h3>
+      <div class="tseg sm">${Object.entries(JAM).map(([k, v]) => `<button data-m="${k}" class="${c.m === k ? 'on' : ''}">${v}</button>`).join('')}</div>
       <p class="note">${JAM_NOTE[c.m]}</p>
+      ${c.m !== 'ayah' && c.m !== 'harf' ? `<div class="tseg sm" style="margin-top:6px"><button data-sb="waqf" class="${c.sb === 'waqf' ? 'on' : ''}">المقطع إلى علامة الوقف</button><button data-sb="ayah" class="${c.sb === 'ayah' ? 'on' : ''}">المقطع الآية كاملة</button></div>` : ''}
+      <label class="tchk"><input type="checkbox" disabled> التناسب: الأدنى ثم الأعلى (القصر ثم المد، الفتح ثم التقليل ثم الإمالة) <span class="muted">حين تُدخل أبوابها</span></label>
       <p class="muted" style="margin:10px 0 4px">رتّب الرواة كما يقدّمهم شيخك:</p>
       <ol class="tord">${sel.map((r, i) => `<li><span>${esc(rwShort(r, {r: [1, 2]}))}</span><button data-up="${i}" ${i ? '' : 'disabled'} aria-label="قدّم">▲</button><button data-dn="${i}" ${i < sel.length - 1 ? '' : 'disabled'} aria-label="أخّر">▼</button><button data-rm="${r.id}" aria-label="احذف">×</button></li>`).join('')}</ol>
       <button class="lnk" data-reset>الترتيب المعهود (ترتيب الشاطبية والدرة)</button></div>`;
   }
-  const s = c.seg, n = c.t === 'jam' ? '٥' : '٤';
+  const s = c.seg;
   const opts = (k) => (META.div[k] || []).map((_, i) => `<option value="${i + 1}">${esc(divLabel(k, i + 1))}</option>`).join('');
   const sOpts = META.surahs.map(x => `<option value="${x.n}">${ar(x.n)}. ${esc(x.name)}</option>`).join('');
-  h += `<div class="tcard"><h3><span class="n">${n}</span>المقطع</h3>
+  h += `<div class="tcard"><h3><span class="n">${N()}</span>المقطع</h3>
     <div class="tseg sm">${Object.entries(SEGK).map(([k, v]) => `<button data-sk="${k}" class="${s.k === k ? 'on' : ''}">${v}</button>`).join('')}</div>
     <div class="trow">${s.k === 'ayat'
       ? `<label class="tfl">من سورة<select id="tS1">${sOpts}</select></label><label class="tfl">الآية<input id="tA1" type="number" min="1" value="${s.a[1]}"></label>
@@ -195,15 +320,15 @@ function tFormHTML(c) {
       ? `<label class="tfl">من الصفحة<input id="tP1" type="number" min="1" max="604" value="${s.a}"></label><label class="tfl">إلى الصفحة<input id="tP2" type="number" min="1" max="604" value="${s.b}"></label>`
       : `<label class="tfl">من ال${SEGK[s.k]}<select id="tD1">${opts(s.k)}</select></label><label class="tfl">إلى ال${SEGK[s.k]}<select id="tD2">${opts(s.k)}</select></label>`}</div></div>`;
   const ab = META.abwab || [];
-  h += `<div class="tcard"><h3><span class="n">${c.t === 'jam' ? '٦' : '٥'}</span>ما يُعرض</h3>
+  h += `<div class="tcard"><h3><span class="n">${N()}</span>ما يُعرض</h3>
     <div class="tchk"><label><input type="checkbox" id="tF" ${c.f ? 'checked' : ''}> الفرش</label>
     <label><input type="checkbox" id="tU" ${c.u ? 'checked' : ''}> الأصول</label>
     <label><input type="checkbox" id="tAll" ${c.all ? 'checked' : ''}> وما وافق فيه المختارون حفصًا</label></div>
     ${c.u ? `<details class="tab"><summary>أبواب الأصول (${c.ab ? ar(c.ab.length) + ' مختارة' : 'كلها'})</summary><div class="tchk">${ab.map(b =>
-      `<label class="${T.res && !T.res.abwabHere.has(b) ? 'dim' : ''}"><input type="checkbox" data-ab="${esc(b)}" ${!c.ab || c.ab.includes(b) ? 'checked' : ''}> ${esc(b)}</label>`).join('')}</div>
-      <p class="note">الباهت ما لا مواضع له في المقطع بعدُ. المُدخل من الأصول حتى الآن: ميم الجمع في القرآن كله، وياءات الإضافة والزوائد والصراط في الفاتحة والبقرة؛ وأبواب المد والإدغام والإمالة وغيرها لم تُدخل بعد.</p></details>` : ''}
+      `<label class="${res && !res.abwabHere.has(b) ? 'dim' : ''}"><input type="checkbox" data-ab="${esc(b)}" ${!c.ab || c.ab.includes(b) ? 'checked' : ''}> ${esc(b)}</label>`).join('')}</div>
+      <p class="note">الباهت ما لا مواضع له في المقطع بعدُ. المُدخل من الأصول حتى الآن: ميم الجمع في القرآن كله، وياءات الإضافة والزوائد والصراط؛ وأبواب المد والإدغام والإمالة وغيرها لم تُدخل بعد.</p></details>` : ''}
   </div>
-  <div class="tcard"><h3><span class="n">${c.t === 'jam' ? '٧' : '٦'}</span>القراءة بالتحريرات</h3>
+  <div class="tcard"><h3><span class="n">${N()}</span>القراءة بالتحريرات</h3>
     <div class="tseg sm"><button data-th="0" class="${c.th ? '' : 'on'}">بلا تحرير</button><button data-th="1" class="${c.th ? 'on' : ''}">بالتحريرات</button></div>
     ${c.th ? `<label class="tfl">التحرير<select id="tThb"><option value="">اختر التحرير…</option>${Object.entries(TAHRIR).map(([k, v]) =>
       `<option value="${k}"${c.thb === k ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
@@ -212,8 +337,8 @@ function tFormHTML(c) {
   return h;
 }
 function tBind(root, c) {
-  const set = (fn, form = true) => { fn(); T.cfg = tFix(T.cfg); tPersist(); tRun(form); };
-  root.querySelectorAll('[data-t]').forEach(b => b.onclick = () => set(() => { c.t = b.dataset.t; }));
+  const set = (fn) => { fn(); T.cfg = tFix(T.cfg); tPersist(); tRun(true); };
+  root.querySelectorAll('[data-t]').forEach(b => b.onclick = () => set(() => { c.t = b.dataset.t; c.v = null; }));
   root.querySelectorAll('[data-ref]').forEach(b => b.onclick = () => set(() => { c.ref = b.dataset.ref; c.tq = null; }));
   root.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => set(() => {
     const id = +b.dataset.tr; c.tq = null;
@@ -221,15 +346,22 @@ function tBind(root, c) {
   }));
   root.querySelectorAll('[data-tq]').forEach(b => b.onclick = () => set(() => {
     const ids = tRiwayat(c.ref).filter(r => r.qari === b.dataset.tq).map(r => r.id), all = ids.every(i => c.r.includes(i));
-    c.r = all ? c.r.filter(i => !ids.includes(i)) : [...c.r, ...ids.filter(i => !c.r.includes(i))]; c.tq = null;
+    if (c.t === 'ifrad') c.r = ids;  // إفراد القارئ براوييه
+    else c.r = all ? c.r.filter(i => !ids.includes(i)) : [...c.r, ...ids.filter(i => !c.r.includes(i))];
+    c.tq = null;
   }));
   root.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => set(() => {
     const n = +b.dataset.pre; c.tq = null;
     c.r = n === 0 ? [] : tRiwayat(c.ref).filter(r => n === 10 || r.matn === 'shatibiyya').map(r => r.id);
   }));
+  root.querySelectorAll('[data-pk]').forEach(s => s.onchange = () => set(() => {
+    const p = (c.pick[s.dataset.pk] ||= {});
+    if (s.value) p[s.dataset.g] = s.value; else delete p[s.dataset.g];
+  }));
   const tq = root.querySelector('#tTq');
   if (tq) { tq.value = c.tq || ''; tq.onchange = () => set(() => { c.tq = tq.value ? +tq.value : null; }); }
   root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => set(() => { c.m = b.dataset.m; }));
+  root.querySelectorAll('[data-sb]').forEach(b => b.onclick = () => set(() => { c.sb = b.dataset.sb; }));
   const mv = (i, d) => { const r = [...c.r]; [r[i], r[i + d]] = [r[i + d], r[i]]; c.r = r; };
   root.querySelectorAll('[data-up]').forEach(b => b.onclick = () => set(() => mv(+b.dataset.up, -1)));
   root.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => set(() => mv(+b.dataset.dn, 1)));
@@ -273,87 +405,84 @@ function tBind(root, c) {
 }
 function tPersist() { tSave(TK.cur, T.cfg); }
 
-// الأوجه في الموضع بترتيب الأداء، ومع كل وجه من يقرأ به من المختارين وحدهم
-function groupsHTML(md, c) {
-  const jam = c.r.length > 1;
-  return `<ol class="twj${jam ? '' : ' one'}">${md.groups.map(g => `<li class="${g.w.hafs ? 'hafs' : ''}">
-    <span class="qt">${esc(g.w.text)}</span>${g.w.desc ? `<span class="ds">${esc(g.w.desc)}</span>` : ''}
-    <span class="who">${g.rs.map(x => `<span class="p">${esc(rwShort(x.r, c))}${x.khulf ? ' <small>بخلف</small>' : ''}</span>`).join('')}</span>
-    ${g.w.hafs && !jam ? '' : g.w.hafs ? '<span class="tag">حفص</span>' : ''}</li>`).join('')}</ol>`;
+// ——— الكلمات المخالفة ———
+// في الإفراد براوٍ واحد: قراءته وحدها وما يقرأ به حفص؛ وفي غيره: كل وجه ومن يقرأ به من المختارين وحدهم
+// (فإفراد ابن كثير يبيّن أن «السراط» لقنبل، وأن البزي موافق لحفص)
+function readingHTML(md, c) {
+  const one = c.r.length === 1, hafs = md.sp.wujuh.find(w => w.hafs);
+  const gs = one ? md.groups.filter(g => g.rs.length) : md.groups;
+  let h = gs.map(g => `<span class="trd${g.w.hafs ? ' hafs' : ''}"><span class="qt">${esc(g.w.text)}</span>${g.w.desc ? ` <small>${esc(g.w.desc)}</small>` : ''}${one ? (g.rs[0]?.khulf ? ' <small>بخلف</small>' : '') :
+    ` <span class="who">${g.rs.map(x => `<span class="p">${esc(rwShort(x.r, c))}${x.khulf ? ' <small>بخلف</small>' : ''}</span>`).join('')}${g.w.hafs ? '<span class="tag">كحفص</span>' : ''}</span>`}</span>`).join('');
+  if (one && hafs && !gs.some(g => g.w.id === hafs.id)) h += ` <span class="muted">وحفص: «${esc(hafs.text)}»</span>`;
+  return h;
 }
-function mawdiHTML(md, i, c) {
-  const k = md.sp.keys[0], [s, a] = kv(k), kd = md.kind;
+function detailHTML(md, c) {
   const sel = tSel(c), msrc = [...new Set(sel.map(r => META.matn[r.m]))];
   const vs = [...new Set(md.groups.flatMap(g => g.w.shawahid))].map(v => md.d.verses[v]).filter(b => b && msrc.includes(b.src));
   const texts = new Set();
   for (const g of md.groups) for (const x of g.rs) for (const at of g.w.attrs) if (tMatch(at, x.r, c) && at.text) texts.add(at.text);
-  const hid = T.quiz && !T.open.has(md.sp.id);
-  let h = `<article class="tmd" id="md-${md.sp.id}">
-    <header><span class="no">${ar(i + 1)}</span><a class="loc" href="#w/${k}">«${esc(md.text)}»</a>
-      <span class="muted">${esc(surahName(s))} ${ar(a)}</span>
-      <span class="tag ${kd.kind === 'farsh' ? 'f' : 'u'}">${kd.kind === 'farsh' ? 'فرش' : 'أصل: ' + esc(kd.bab || '')}</span>
-      ${md.groups.some(g => g.w.status === 'draft') ? '<span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span>' : ''}</header>`;
-  if (hid) h += `<button class="btn o reveal" data-rv="${md.sp.id}">اكشف الأوجه</button>`;
-  else {
-    if (c.t === 'ifrad') {
-      const mine = md.groups.filter(g => g.rs.length), hafs = md.sp.wujuh.find(w => w.hafs);
-      h += groupsHTML({...md, groups: mine}, c);
-      if (hafs && !mine.some(g => g.w.id === hafs.id)) h += `<p class="note">وحفص: <span class="qt sm">${esc(hafs.text)}</span>${hafs.desc ? ' (' + esc(hafs.desc) + ')' : ''}</p>`;
-    } else h += groupsHTML(md, c);
-    if (md.missing.length) h += `<p class="note">لم يُدخل بعدُ وجه ${md.missing.map(r => esc(rwShort(r, c))).join(' ولا ')} في هذا الموضع.</p>`;
-    if (c.ref === 'ty' && lensSpan(md.sp, 'tayyiba').other) h += `<p class="note">لم يُدخل هذا الموضع من «النشر» بعد؛ المعروض من «البدور الزاهرة».</p>`;
-    if (vs.length) h += `<details class="ibara" open><summary>الشاهد</summary>${vs.map(baytHTML).join('')}</details>`;
-    for (const t of texts) {
-      const x = md.d.texts[t], src = x && META.sources[x.src];
-      if (x) h += `<details class="ibara"><summary>عبارة ${esc(src ? src.short || src.title : '')} ${x.vol ? 'ج' + arS(x.vol) + '/' : ''}ص${arS(x.page || '')}</summary><p>${esc(x.text)}</p></details>`;
-    }
+  let h = '';
+  if (md.missing.length) h += `<p class="note">لم يُدخل بعدُ وجه ${md.missing.map(r => esc(rwShort(r, c))).join(' ولا ')} في هذا الموضع.</p>`;
+  if (c.ref === 'ty' && lensSpan(md.sp, 'tayyiba').other) h += `<p class="note">لم يُدخل هذا الموضع من «النشر» بعد؛ المعروض من «البدور الزاهرة».</p>`;
+  h += vs.map(baytHTML).join('');
+  for (const t of texts) {
+    const x = md.d.texts[t], src = x && META.sources[x.src];
+    if (x) h += `<details class="ibara"><summary>عبارة ${esc(src ? src.short || src.title : '')} ${x.vol ? 'ج' + arS(x.vol) + '/' : ''}ص${arS(x.page || '')}</summary><p>${esc(x.text)}</p></details>`;
   }
-  h += `<textarea class="tnote" data-n="${md.sp.id}" rows="1" placeholder="ملاحظتك أو ملاحظة الشيخ">${esc(c.n[md.sp.id] || '')}</textarea></article>`;
-  return h;
+  return h + `<textarea class="tnote" data-n="${md.sp.id}" rows="1" placeholder="ملاحظتك أو ملاحظة الشيخ">${esc(c.n[md.sp.id] || '')}</textarea>`;
 }
-function roundsHTML(A, c) {
-  if (A.rounds.length < 2 && c.r.length > 1) return `<p class="note">يندرج المختارون كلهم في هذه الآية بقراءة واحدة.</p>`;
-  if (c.r.length < 2) return '';
-  if (T.quiz && !A.mds.every(md => T.open.has(md.sp.id))) return `<p class="note">ترتيب الأداء بالوقف: ${ar(A.rounds.length)} مرات. اكشف المواضع لتراه.</p>`;
-  return `<ol class="trnd">${A.rounds.map(g => `<li><b>${g.rs.map(r => esc(rwShort(r, c))).join('، ')}</b>: ${A.mds.map((md, j) =>
-    `«${esc(g.ws[j].map(w => w.text).join(' / ') || '—')}»`).join('، ')}</li>`).join('')}</ol>`;
+function listHTML(c, res) {
+  return `<div class="tlst">${res.mawadi.map((md, i) => {
+    const k = md.sp.keys[0], hid = T.quiz && !T.open.has(md.sp.id), kd = md.kind;
+    return `<details class="tli" id="md-${md.sp.id}"><summary>
+      <span class="no">${ar(i + 1)}</span>
+      <span class="loc"><a href="#w/${k}" class="qt">${esc(md.text)}</a><small class="muted">${esc(surahName(md.s))} ${ar(md.a)}</small></span>
+      <span class="rd">${hid ? `<button class="lnk" data-rv="${md.sp.id}">اكشف</button>` : readingHTML(md, c)}</span>
+      <span class="tag ${kd.kind === 'farsh' ? 'f' : 'u'}">${kd.kind === 'farsh' ? 'فرش' : esc(kd.bab || 'أصل')}</span></summary>
+      <div class="tdet">${hid ? '' : detailHTML(md, c)}</div></details>`;
+  }).join('')}</div>`;
 }
+
+// ——— النتيجة ———
 function tResultHTML(c, res) {
   const lesson = T.lesson ? `<div class="tlesson"><b>درس من شيخك${c.title ? ': ' + esc(c.title) : ''}</b>${c.msg ? `<p>${esc(c.msg)}</p>` : ''}</div>` : '';
+  const picks = tSel(c).flatMap(r => Object.entries(c.pick[r.id] || {}).map(([g, o]) => `${rwShort(r, c)}: ${g.startsWith('b:') ? g.slice(2) + ' ' : ''}${o}`));
   let h = `${lesson}<div class="tsum"><h2>${c.t === 'ifrad' ? 'إفراد' : 'جمع ' + JAM[c.m]} ${esc(selLabelT(c))}</h2>
     <p class="muted">${esc(REF[c.ref].name)} · ${esc(segLabel(c))} · ${[c.f && 'الفرش', c.u && (c.ab ? 'الأصول (' + c.ab.join('، ') + ')' : 'الأصول')].filter(Boolean).join(' و') || 'لا شيء'}</p>
+    ${picks.length ? `<p class="muted">الأوجه المختارة: ${esc(picks.join('؛ '))}</p>` : ''}
     ${c.th ? `<p class="muted">${c.thb ? 'بتحرير ' + esc(TAHRIR[c.thb]) + ' (لم تُدخل قيوده بعد)' : 'بالتحريرات: لم يُختر تحرير بعد'}</p>` : ''}
-    ${c.t === 'jam' ? `<p class="muted">ترتيب الأداء: ${tSel(c).map((r, i) => ar(i + 1) + '. ' + esc(rwShort(r, c))).join(' ')}</p>` : ''}</div>
+    ${c.r.length > 1 ? `<p class="muted">ترتيب الأداء: ${tSel(c).map((r, i) => ar(i + 1) + '. ' + esc(rwShort(r, c))).join(' ')}</p>` : ''}</div>
     <div class="ttools">
+      <div class="tseg sm tview">${Object.entries(VIEW).filter(([k]) => k !== 'jam' || c.r.length > 1).map(([k, v]) => `<button data-v="${k}" class="${c.v === k ? 'on' : ''}">${v}</button>`).join('')}</div>
       <button class="btn${T.quiz ? '' : ' o'}" id="tQuiz">${T.quiz ? 'أظهر كل الأوجه' : 'اختبرني'}</button>
       <button class="btn o" id="tPrint">طباعة أو PDF</button>
       <span class="tsave"><input id="tName" placeholder="اسم التحضير" value="${esc(c.title || '')}"><button class="btn o" id="tSaveB">حفظ</button></span>
       <button class="btn o" id="tTeach">وضع المعلم: رابط الدرس</button>
       <button class="btn o" id="tDone">سجّلته مقروءًا</button>
-      <label class="tchk pm"><input type="checkbox" id="tPm" ${c.pm ? 'checked' : ''}> المصحف في الطباعة</label>
     </div>
     <div id="tTeachBox" class="tteach" hidden>
       <p class="muted">يرسل المعلم المقطع وترتيب الجمع وملاحظاته لطلابه برابط واحد يفتح عندهم هذا التحضير كما هو.</p>
       <label class="tfl">رسالة للطلاب<textarea id="tMsg" rows="2">${esc(c.msg || '')}</textarea></label>
-      <div><button class="btn" id="tCopy">انسخ رابط الدرس</button></div></div>
-    <div class="tmushaf${c.pm ? '' : ' noprint'}" id="tMushaf"><div class="loading">جارٍ تحميل المصحف…</div></div>
-    <section class="tlist"><h2>المواضع <small class="muted">${ar(res.mawadi.length)}</small></h2>`;
+      <div><button class="btn" id="tCopy">انسخ رابط الدرس</button></div></div>`;
   if (!res.mawadi.length) {
     const any = (META.farsh_surahs || META.khilaf_surahs).some(s => s >= res.R.from[0] && s <= (res.R.to ? res.R.to[0] : 114));
     h += `<div class="none">${any ? 'لا مواضع في هذا المقطع بحسب اختيارك.' : 'لم يُدخل فرش هذا المقطع بعد. المدخل حتى الآن: ' + (META.farsh_surahs || META.khilaf_surahs).map(x => 'سورة ' + surahName(x)).join('، ') + '.'}</div>`;
-  } else if (c.t === 'jam' && c.m !== 'kalima') {
-    let i = 0;
-    for (const A of res.ayat) {
-      h += `<div class="tay"><h3>${esc(surahName(A.s))} ${ar(A.a)}</h3>${roundsHTML(A, c)}${A.mds.map(md => mawdiHTML(md, i++, c)).join('')}</div>`;
-    }
-  } else h += res.mawadi.map((md, i) => mawdiHTML(md, i, c)).join('');
-  h += '</section>' + khatmaHTML(c) + savedHTML();
+  } else if (c.v === 'mushaf') {
+    h += `<p class="note noprint">لا يُلوَّن في المصحف إلا ما خالف فيه المختارون حفصًا${c.r.length > 1 ? ' أو اختلفوا فيه' : ''}؛ اضغط الكلمة لترى من يقرأ بماذا.</p>
+      <div class="tmushaf" id="tMushaf"><div class="loading">جارٍ تحميل المصحف…</div></div><div id="tPop" class="tpop" hidden></div>`;
+  } else if (c.v === 'jam') {
+    h += `<section class="tlist"><h2>عرض الجمع</h2>${jamHTML(c, res)}</section>`;
+  } else {
+    h += `<section class="tlist"><h2>الكلمات المخالفة <small class="muted">${ar(res.mawadi.length)}</small></h2>${listHTML(c, res)}</section>`;
+  }
+  h += khatmaHTML(c) + savedHTML();
   return h;
 }
 
-// ——— المصحف الملوّن للمقطع ———
+// ——— المصحف بالمخالف وحده ———
 async function tMushaf(c, res, my) {
   const el = $('#tMushaf');
+  if (!el) return;
   const sv = {picks: S.picks, tariq: S.tariq, matn: S.matn};
   const swap = () => { S.picks = tSel(c).map(r => pk(r.m, r.id)); S.tariq = tOneTariq(c) || null; S.matn = c.ref === 'ty' ? 'tayyiba' : 'shatibiyya'; };
   const back = () => Object.assign(S, sv);
@@ -364,20 +493,23 @@ async function tMushaf(c, res, my) {
   await Promise.all([glyph ? Promise.all(pages.map(pageFont)) : document.fonts.load(`20px 'rw-${r.font}'`, 'بسم'),
     document.fonts.load('20px "quran-common"', 'header'), document.fonts.load('20px "surah-name-v2"', 'surah001')]);
   if (my !== T.seq) return;
-  for (const md of res.mawadi) for (const k of md.sp.keys) spanOf.set(k, md.sp);
+  const shown = new Map();
+  for (const md of res.mawadi) md.sp.keys.forEach((k, i) => {
+    // موضع الأصل كلمتان (الميم وما بعدها): يُلوَّن الأول وحده
+    if (md.kind.kind !== 'farsh' && i > 0) return;
+    if (!shown.has(k) || md.kind.kind === 'farsh') shown.set(k, md); spanOf.set(k, md.sp);
+  });
   const keep = datas.filter(d => d && d.l.some(L => (L.k || []).some(w => w.k && inR(w.k, res.R))));
   swap(); const html = keep.map(d => pageHTML(d, glyph)).join(''); back();
   el.innerHTML = html + (res.R.p2 > p2 ? `<p class="note">يُعرض من المصحف أول ${ar(pages.length)} صفحة من المقطع.</p>` : '');
-  el.classList.toggle('two', keep.length > 1 && innerWidth >= 1150);
-  const shown = new Map(res.mawadi.map(md => [md.sp.id, md]));
   el.querySelectorAll('.w[data-k]').forEach(b => {
-    const k = b.dataset.k;
-    if (!inR(k, res.R)) { b.classList.add('out'); b.classList.remove('xf', 'xu'); return; }
-    const sp = spanOf.get(k), md = sp && shown.get(sp.id);
+    const k = b.dataset.k, md = shown.get(k);
     b.classList.remove('xf', 'xu', 'on');
-    if (md) b.classList.add(md.kind.kind === 'farsh' ? 'xf' : 'xu');
+    if (!inR(k, res.R)) { b.classList.add('out'); return; }
+    if (md) { b.classList.add(md.kind.kind === 'farsh' ? 'xf' : 'xu'); b.dataset.md = md.sp.id; }
   });
   el.querySelectorAll('.pg').forEach(fit);
+  T.shown = shown;
 }
 
 // ——— الحفظ ومتابعة الختمة ———
@@ -398,9 +530,9 @@ function khatmaHTML(c) {
 }
 function tTools(c, res) {
   const v = id => document.getElementById(id);
+  document.querySelectorAll('#tahdir [data-v]').forEach(b => b.onclick = () => { c.v = b.dataset.v; tPersist(); tRun(false); });
   v('tQuiz').onclick = () => { T.quiz = !T.quiz; T.open.clear(); tRun(false); };
   v('tPrint').onclick = () => print();
-  v('tPm').onchange = e => { c.pm = e.target.checked ? 1 : 0; tPersist(); $('#tMushaf').classList.toggle('noprint', !c.pm); };
   v('tSaveB').onclick = () => {
     const name = v('tName').value.trim() || segLabel(c);
     c.title = name;
@@ -423,7 +555,9 @@ function tTools(c, res) {
   document.querySelectorAll('#tahdir [data-del]').forEach(b => b.onclick = () => {
     const L = tLoad(TK.saved, []); L.splice(+b.dataset.del, 1); tSave(TK.saved, L); tRun(false);
   });
-  document.querySelectorAll('#tahdir [data-rv]').forEach(b => b.onclick = () => { T.open.add(isNaN(b.dataset.rv) ? b.dataset.rv : +b.dataset.rv); tRun(false); });
+  const sid = x => isNaN(x) ? x : +x;
+  document.querySelectorAll('#tahdir [data-rv]').forEach(b => b.onclick = e => { e.preventDefault(); T.open.add(sid(b.dataset.rv)); tRun(false); });
+  document.querySelectorAll('#tahdir [data-rvs]').forEach(b => b.onclick = () => { b.dataset.rvs.split(',').forEach(x => T.open.add(sid(x))); tRun(false); });
   document.querySelectorAll('#tahdir .tnote').forEach(t => {
     const grow = () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
     grow(); t.oninput = () => { grow(); const v2 = t.value.trim(); if (v2) c.n[t.dataset.n] = t.value; else delete c.n[t.dataset.n]; tPersist(); };
@@ -438,10 +572,10 @@ async function tRun(form = true) {
   const res = await tCompute(c);
   if (my !== T.seq) return;
   T.res = res;
-  if (form) { const f = root.querySelector('.tah-form'); f.innerHTML = `<h1>التحضير</h1>${tFormHTML(c)}`; tBind(f, c); }
+  if (form) { const f = root.querySelector('.tah-form'), fy = f.scrollTop; f.innerHTML = `<h1>تحضير القراءة</h1>${tFormHTML(c, res)}`; tBind(f, c); f.scrollTop = fy; }
   root.querySelector('.tah-out').innerHTML = tResultHTML(c, res);
   tTools(c, res);
-  if (!form) scrollTo(0, y);
+  scrollTo(0, y);
   tMushaf(c, res, my);
 }
 function renderTahdir(arg) {
@@ -452,13 +586,23 @@ function renderTahdir(arg) {
   if (!arg) tPersist();
   T.quiz = false; T.open.clear();
   $('#tahdir').innerHTML = '';
-  document.title = 'التحضير — مكنز';
+  document.title = 'تحضير القراءة — مكنز';
   tRun(true);
 }
-// الضغط على كلمة في مصحف المقطع ينقل إلى موضعها في القائمة
+// الضغط على كلمة في مصحف المقطع يُظهر قراءات المختارين فيها
 document.addEventListener('click', e => {
-  const b = e.target.closest('#tMushaf .w[data-k]');
-  if (!b) return;
-  const sp = spanOf.get(b.dataset.k), el = sp && document.getElementById('md-' + sp.id);
-  if (el) { el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.classList.add('hl'); setTimeout(() => el.classList.remove('hl'), 1400); }
+  const pop = $('#tPop');
+  const b = e.target.closest('#tMushaf .w[data-md]');
+  if (!b) { if (pop && !e.target.closest('#tPop')) pop.hidden = true; return; }
+  const md = T.res?.mawadi.find(m => String(m.sp.id) === b.dataset.md);
+  if (!md || !pop) return;
+  pop.innerHTML = `<div class="tph"><b class="qt">${esc(md.text)}</b> <small class="muted">${esc(surahName(md.s))} ${ar(md.a)}</small>
+    <span class="tag ${md.kind.kind === 'farsh' ? 'f' : 'u'}">${md.kind.kind === 'farsh' ? 'فرش' : esc(md.kind.bab || 'أصل')}</span></div>
+    <div>${T.quiz ? '<span class="muted">اختبرني: تذكّر قراءتها ثم اضغط مرة أخرى خارج البطاقة.</span>' : readingHTML(md, T.cfg)}</div>
+    <a class="lnk" href="#w/${md.sp.keys[0]}">لوحة الكلمة</a>`;
+  const r = b.getBoundingClientRect();
+  pop.hidden = false;
+  pop.style.top = Math.min(innerHeight - pop.offsetHeight - 8, r.bottom + 6) + 'px';
+  pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left + r.width / 2 - pop.offsetWidth / 2)) + 'px';
 });
+addEventListener('scroll', () => { const p = $('#tPop'); if (p && !p.hidden) p.hidden = true; }, {passive: true});

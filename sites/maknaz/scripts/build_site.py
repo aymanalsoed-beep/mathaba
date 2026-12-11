@@ -115,6 +115,45 @@ def khilaf(db):
             for a in w['attrs']:
                 if a['text']: d['texts'][a['text']] = all_texts[a['text']]
             for v in w['shawahid']: d['verses'][v] = matn[v]
+    # أثر القراءات في الوقف والابتداء: لكل موضع وقف أحكامه، ولكل حكم أوجهه وقراؤه (روايات):
+    # أوجه الموضع الواحد بدائل، والمواضع المختلفة تجتمع (تقاطع)
+    wajh_span = {int(i): int(sp) for i, sp in q(db, 'SELECT id, span_id FROM maknaz.wujuh')}
+    rids_of_qari = defaultdict(set)
+    for i, r in riwayat.items(): rids_of_qari[r['qari']].add(i)
+    def wajh_rids(wid):
+        out = set()
+        for a in wujuh[wid]['attrs']:
+            out |= {a['rid']} if a['rid'] else rids_of_qari.get(a['who'], set())
+        return out
+    jw = defaultdict(list)
+    for jid, wid in q(db, 'SELECT judgment_id, wajh_id FROM maknaz.waqf_judgment_wujuh ORDER BY judgment_id, wajh_id'):
+        jw[int(jid)].append(int(wid))
+    points = {}
+    for pid, s, sl in q(db, 'SELECT id, surah_no, slot FROM maknaz.waqf_points'):
+        points[int(pid)] = {'s': int(s), 'o': float(sl), 'k': key_of[(int(s), float(sl))], 'j': []}
+    for jid, pid, g, g2, cond, mw, sid, stid, vol, page, st, notes in q(db,
+            'SELECT j.id, j.point_id, j.grade, j.grade_alt, j.condition, j.muanaqa_with, j.source_id, j.source_text_id, j.volume, j.page, j.status, j.notes '
+            'FROM maknaz.waqf_judgments j JOIN maknaz.sources s ON s.id = j.source_id ORDER BY j.point_id, s.author_death_hijri NULLS LAST, j.id'):
+        ws = jw.get(int(jid), [])
+        by_span = defaultdict(set)
+        for w in ws: by_span[wajh_span[w]] |= wajh_rids(w)
+        rids = set.intersection(*by_span.values()) if by_span else None
+        j = {'g': g, 'src': int(sid), 'w': ws}
+        if g2: j['g2'] = g2
+        if cond: j['c'] = cond
+        if notes: j['n'] = notes
+        if mw: j['m'] = points[int(mw)]['k'] if int(mw) in points else None
+        if vol: j['vol'] = vol
+        if page: j['page'] = page
+        if stid: j['text'] = int(stid)
+        if st != 'draft': j['st'] = st
+        if rids is not None: j['r'] = sorted(rids)
+        points[int(pid)]['j'].append(j)
+    for pt in sorted(points.values(), key=lambda x: (x['s'], x['o'])):
+        d = by_surah[pt['s']]
+        d.setdefault('waqf', []).append({'k': pt['k'], 'j': pt['j']})
+        for j in pt['j']:
+            if 'text' in j: d['texts'][j['text']] = all_texts[j['text']]
     # نوع الخلاف في كل كلمة لتلوين المصحف: f فرش، u أصول
     marks = {}
     for sp in spans.values():
@@ -236,7 +275,9 @@ def main(db, marqum, out):
         'abwab': [n for n, in q(db, 'SELECT a.name FROM maknaz.abwab a LEFT JOIN maknaz.abwab p ON p.id = a.parent_id '
                                     'ORDER BY COALESCE(p.sort_order, a.sort_order), a.parent_id IS NOT NULL, a.sort_order')],
         'matn': {k: next((i for i, x in sources.items() if x['title'].startswith(v)), None) for k, v in MATN_SOURCE.items()},
-        'counts': {'usul': sum(len(d.get('occ', [])) for d in by_surah.values()),
+        'waqf_surahs': sorted(s for s, d in by_surah.items() if d.get('waqf')),
+        'counts': {'waqf': sum(len(d.get('waqf', [])) for d in by_surah.values()),
+                   'usul': sum(len(d.get('occ', [])) for d in by_surah.values()),
                    'spans': sum(len(d['spans']) for d in by_surah.values()),
                    'wujuh': sum(len(sp['wujuh']) for d in by_surah.values() for sp in d['spans'])},
     }

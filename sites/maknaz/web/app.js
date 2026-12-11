@@ -8,6 +8,10 @@ const REPO = 'https://github.com/aymanalsoed-beep/maknaz';
 const GRADE = {mutawatir: 'متواترة', sahih: 'صحيحة', shadhdh: 'شاذة'};
 const MODE = {qara: 'قرأ به', ruwiya: 'رُوي عنه', nusiba: 'نُسب إليه'};
 const KIND = {farsh: ['فرش', 'f'], usul: ['أصول', 'u']};
+// درجات الوقف بمصطلح مصادرها، وعلامات المصحف
+const WAQF = {kamil: 'كامل', tam: 'تام', kafi: 'كافٍ', hasan: 'حسن', salih: 'صالح', jaiz: 'جائز', mafhum: 'مفهوم', waqf: 'وقف',
+  naqis: 'ناقص', qabih: 'قبيح', la_waqf: 'لا يوقف عليه', lazim: 'لازم', mamnu: 'ممنوع', wasl_awla: 'الوصل أولى', waqf_awla: 'الوقف أولى', muanaqa: 'معانقة'};
+const WAQF_NO = new Set(['naqis', 'qabih', 'la_waqf', 'mamnu']);
 
 let META;
 const S = {page: 1, sel: null, view: 'mushaf', matn: 'shatibiyya', picks: ['shatibiyya:10'], tariq: null, all: false};
@@ -38,6 +42,15 @@ function MUSHAF() {
 const RW = () => { const M = MUSHAF(); return {...M.r, count: M.count}; };
 const rwName = r => `${r.rawi} عن ${r.qari}`;
 const spanOf = new Map();  // المعرّف -> موضع الخلاف
+const waqfOf = new Map();  // المعرّف -> موضع وقف يتغير حكمه بالقراءة
+// هل يختلف حكم الوقف على الكلمة بين المختارين، أو بينهم وبين حفص: بصمة كل رواية = أحكام المصادر التي تشملها
+function waqfDiffers(k) {
+  const pt = waqfOf.get(k);
+  if (!pt || !S.picks.length) return false;
+  const sig = rid => pt.j.filter(j => !j.r || j.r.includes(rid)).map(j => j.src + ':' + j.g).join();
+  const hafs = META.riwayat.find(r => r.rawi === 'حفص')?.id, sigs = new Set(RIDS().map(sig));
+  return sigs.size > 1 || !sigs.has(sig(hafs));
+}
 // هل الوجه منسوب إلى الرواية المختارة: إلى راويها، أو إلى قارئها كله
 // ومع الطيبة إن اختير طريق: تُستبعد النسبة إلى طريق آخر (يُقبل الطريق نفسه وأصله وفروعه)
 // الطريق يُختار حين يكون في الطيبة راوٍ واحد مختار
@@ -114,6 +127,7 @@ function lineHTML(L, glyph) {
     if (w.k) words.set(w.k, w);
     const cls = ['w'];
     if (w.k && differs(w.k)) cls.push('x' + (w.x || 'f'));
+    if (w.k && waqfDiffers(w.k)) cls.push('wq');
     if (w.k && S.sel === w.k) cls.push('on');
     const attr = w.k ? `data-k="${w.k}" title="${esc(w.h)} (${w.k})"` : '';
     if (glyph) {
@@ -177,7 +191,10 @@ async function renderMushaf() {
   if (datas.some(d => !d)) { sp.innerHTML = '<div class="loading">تعذّر تحميل الصفحة. حاول مرة أخرى.</div>'; return; }
   // مواضع الخلاف في السور التي على الصفحة، لتلوين ما تخالف فيه الرواية حفصًا
   const ss = new Set(datas.flatMap(d => d.l.flatMap(L => (L.k || []).filter(w => w.k).map(w => surahOfKey(w.k)))));
-  for (const s of ss) { const kd = await khilafOf(s); if (kd) for (const sp of kd.spans) for (const k of sp.keys) spanOf.set(k, sp); }
+  for (const s of ss) {
+    const kd = await khilafOf(s);
+    if (kd) { for (const sp of kd.spans) for (const k of sp.keys) spanOf.set(k, sp); for (const pt of kd.waqf || []) waqfOf.set(pt.k, pt); }
+  }
   if (my !== seq) return;
   sp.classList.toggle('two', pages.length > 1);
   sp.innerHTML = datas.map(d => pageHTML(d, glyph)).join('');
@@ -288,6 +305,42 @@ function spanHTML(sp0, d) {
   }
   return h;
 }
+// الروايات بأسماء القراء حين تجتمع روايتا القارئ، وإلا بأسماء الرواة
+function ridsLabel(rids) {
+  const byQ = {}, done = new Set(), out = [];
+  for (const r of META.riwayat) (byQ[r.qari] ||= []).push(r.id);
+  for (const r of META.riwayat) {
+    if (!rids.includes(r.id) || done.has(r.id)) continue;
+    const all = byQ[r.qari];
+    if (all.every(x => rids.includes(x))) { out.push(`<span class="p q">${esc(r.qari)}</span>`); all.forEach(x => done.add(x)); }
+    else { out.push(`<span class="p">${esc(r.rawi)}</span>`); done.add(r.id); }
+  }
+  return out.join('');
+}
+// أثر القراءات في الوقف والابتداء: مواضع الوقف على هذه الكلمات، أو التي يتوقف حكمها على وجه فيها
+function waqfHTML(keys, d) {
+  if (!d?.waqf?.length) return '';
+  const set = new Set(keys), wsp = new Map();
+  for (const sp of d.spans) for (const w of sp.wujuh) wsp.set(w.id, sp);
+  const pts = d.waqf.filter(pt => set.has(pt.k) || pt.j.some(j => j.w.some(id => wsp.get(id)?.keys.some(x => set.has(x)))));
+  if (!pts.length) return '';
+  const sel = RIDS();
+  let h = '<div class="lay"><h3>الأثر في الوقف والابتداء</h3>';
+  for (const pt of pts) {
+    h += `<div class="wqp"><div class="wqh">الوقف على «${esc(words.get(pt.k)?.h || pt.k)}» <a class="key" href="#w/${pt.k}">${pt.k}</a></div>`;
+    for (const j of pt.j) {
+      const mine = sel.length && (!j.r || j.r.some(r => sel.includes(r)));
+      const x = j.text && d.texts[j.text];
+      h += `<div class="wqj${mine ? ' mine' : ''}${WAQF_NO.has(j.g) ? ' no' : ''}">
+        <div><span class="g">${esc(WAQF[j.g] || j.g)}${j.g2 ? ' أو ' + esc(WAQF[j.g2] || j.g2) : ''}</span> <span class="c">${esc(j.c || '')}</span></div>
+        <div class="who">${j.r ? ridsLabel(j.r) : '<span class="muted">على القراءات كلها</span>'}</div>
+        <div class="src">${esc(srcLabel(j.src, j.vol, j.page))}${j.n ? ' · ' + esc(j.n) : ''} ${j.st ? '' : '<span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span>'}</div>
+        ${x ? `<details class="ibara"><summary>عبارة ${esc(META.sources[j.src]?.short || '')}</summary><p>${esc(x.text)}</p></details>` : ''}</div>`;
+    }
+    h += '</div>';
+  }
+  return h + '</div>';
+}
 function citation(k, sp) {
   const [s, a] = k.split(':');
   let t = `«${words.get(k)?.h || k}» (${surahName(+s)} ${ar(a)})`;
@@ -309,7 +362,8 @@ async function openWord(k) {
   let h = `<div class="wh"><span class="big">${esc(w.h || '')}</span><span class="key">${k}</span></div>
     <div class="muted">سورة ${esc(surahName(s))}، الآية ${ar(a)}</div>`;
   if (spans.length) h += spans.map(sp => spanHTML(sp, d)).join('');
-  else h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا خلاف مسجّلًا في هذه الكلمة بعد. المدخل حتى الآن: ${(META.farsh_surahs || META.khilaf_surahs).map(x => 'سورة ' + surahName(x)).join('، ')}.</div></div>`;
+  if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
+  if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا خلاف مسجّلًا في هذه الكلمة بعد. المدخل حتى الآن: ${(META.farsh_surahs || META.khilaf_surahs).map(x => 'سورة ' + surahName(x)).join('، ')}.</div></div>`;
   h += wordInMushafs(w);
   const issue = `${REPO}/issues/new?title=${encodeURIComponent('خطأ في ' + k)}&body=${encodeURIComponent('الكلمة: ' + (w.h || '') + ' (' + k + ')\nالرابط: ' + location.href + '\n\nالخطأ:\n')}`;
   h += `<div class="acts"><a class="btn" href="#a/${s}/${a}">صفحة الآية</a>${typeof Player !== 'undefined' && Player.has() ? '<button class="btn o" id="listen">استمع من هنا</button>' : ''}<button class="btn o" id="cite">نسخ للاستشهاد</button><a class="btn o" href="${issue}" target="_blank" rel="noopener">إبلاغ عن خطأ</a></div>`;
@@ -339,12 +393,13 @@ async function renderAyah(s, a) {
   const keys = x.w.map(w => w[0]);
   const {d, spans} = await spansFor(keys);
   for (const sp of spans) for (const k of sp.keys) spanOf.set(k, sp);
+  for (const pt of d?.waqf || []) waqfOf.set(pt.k, pt);
   const total = META.surahs[s - 1].ayat;
   const prev = a > 1 ? `#a/${s}/${a - 1}` : s > 1 ? `#a/${s - 1}/${META.surahs[s - 2].ayat}` : null;
   const next = a < total ? `#a/${s}/${a + 1}` : s < 114 ? `#a/${s + 1}/1` : null;
   let h = `<div class="crumb"><a href="#p/${x.p}">المصحف، الصفحة ${ar(x.p)}</a><span>·</span><span>الجزء ${ar(juzOf(x.p))}</span></div>
     <h1>سورة ${esc(surahName(s))}، الآية ${ar(a)}</h1>
-    <div class="atext"${useRw ? ` style="font-family:'rw-${r.font}'"` : ''}>${x.w.map(w => { const t = useRw ? textOf({h: w[1], t: w[3]}, r) : w[1]; return t == null ? '' : `<button class="w${differs(w[0]) ? ' x' + (w[2] || 'f') : ''}" data-k="${w[0]}">${esc(t)}</button>`; }).join(' ')} <span class="an">﴿${ar(a)}﴾</span></div>
+    <div class="atext"${useRw ? ` style="font-family:'rw-${r.font}'"` : ''}>${x.w.map(w => { const t = useRw ? textOf({h: w[1], t: w[3]}, r) : w[1]; return t == null ? '' : `<button class="w${differs(w[0]) ? ' x' + (w[2] || 'f') : ''}${waqfDiffers(w[0]) ? ' wq' : ''}" data-k="${w[0]}">${esc(t)}</button>`; }).join(' ')} <span class="an">﴿${ar(a)}﴾</span></div>
     <p class="muted">${esc(mushafLabel())}. ورقم الآية هنا على العدّ الكوفي.</p>
     <section><h2>الخلاف في الآية</h2>`;
   if (spans.length) for (const sp of spans) {
@@ -353,7 +408,8 @@ async function renderAyah(s, a) {
   } else h += `<div class="none">لا خلاف مسجّلًا في هذه الآية بعد.</div>`;
   h += `</section>
     <section><h2>الآية في مصاحف الروايات</h2>${ayahInMushafs(x)}</section>
-    <section><h2>قريبًا في صفحة الآية</h2><div class="none">مواضعها في المتون وشروحها، والوقف، والتلاوات، والمظانّ.</div></section>
+    <section><h2>أثر القراءات في الوقف والابتداء</h2>${waqfHTML(keys, d) || `<div class="none">لا موضع وقف يتغير بالقراءة مسجّلًا في هذه الآية بعد.${META.waqf_surahs?.length ? ' المدخل حتى الآن: ' + META.waqf_surahs.map(x => 'سورة ' + surahName(x)).join('، ') + '.' : ''}</div>`}</section>
+    <section><h2>قريبًا في صفحة الآية</h2><div class="none">مواضعها في المتون وشروحها، والتلاوات، والمظانّ.</div></section>
     <div class="anav">${prev ? `<a class="btn o" href="${prev}">› الآية السابقة</a>` : '<span></span>'}${next ? `<a class="btn o" href="${next}">الآية التالية ‹</a>` : ''}</div>`;
   el.innerHTML = h;
   if (typeof Player !== 'undefined') Player.paint();

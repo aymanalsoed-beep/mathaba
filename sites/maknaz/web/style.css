@@ -314,3 +314,17 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .rb-t{background:#E9F7F5;color:#0F7F74}
 .rb-p{background:#FBF3E4;color:#8A5F12}
 .rc-go{margin-top:6px;align-self:flex-start}
+/* أثر القراءات في الوقف والابتداء */
+.w.wq{position:relative}
+.w.wq::after{content:"";position:absolute;top:.05em;inset-inline-end:-.12em;width:.3em;height:.3em;border-radius:50%;background:#A4472F;box-shadow:0 0 0 1.5px var(--page,#fff)}
+.wqp{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px;background:var(--paper)}
+.wqh{font-weight:700;color:var(--nili);margin-bottom:6px}
+.wqh .key{font-weight:400;font-size:.85em;margin-inline-start:6px}
+.wqj{border-top:1px dashed var(--line);padding:8px 0}
+.wqj:first-of-type{border-top:0}
+.wqj .g{display:inline-block;font-weight:700;color:#0F7F74;background:#E9F7F5;border-radius:6px;padding:0 8px}
+.wqj.no .g{color:#A4472F;background:#F8ECE8}
+.wqj.mine{background:#E9F7F5;margin:0 -8px;padding:8px;border-radius:8px}
+.wqj .c{color:var(--nili2)}
+.wqj .who{margin:4px 0}
+.sw.wq{background:#A4472F;width:9px;height:9px;border-radius:50%;vertical-align:1px}

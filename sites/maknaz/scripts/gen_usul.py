@@ -46,7 +46,20 @@ def mim_jam(words, nxt):
     return out
 
 
-MATCH = {'mim_jam': mim_jam}
+# هاء «هو» و«هي» بعد الواو والفاء واللام: وَهُوَ فَهُوَ لَهُوَ وَهِيَ فَهِيَ لَهِيَ (الشاطبية 449)
+HUWA = re.compile('^([\u0648\u0641\u0644]\u064E)\u0647([\u064F\u0650])([\u0648\u064A]\u064E)([\u06D6-\u06DC]?)$')
+
+
+def ha_huwa(words):
+    """الموضع كلمة واحدة، والوجه المخالف بسكون الهاء: وَهُوَ ← وَهۡوَ."""
+    out = []
+    for k, t in words:
+        m = HUWA.match(t)
+        if m: out.append((k, k, m.group(1) + 'ه\u06E1' + m.group(3) + m.group(4)))
+    return out
+
+
+MATCH = {'mim_jam': mim_jam, 'ha_huwa': ha_huwa}
 
 words = hafs_words()
 out = [f"-- مولَّد بـ scripts/gen_usul.py من {spec_path} — لا يُحرَّر يدويًا", f"-- {spec['title']}",
@@ -90,6 +103,9 @@ for ru in spec['rules']:
     out.append("UPDATE occ SET sid = span(k1, k2);")
     # موضع فيه خلاف مُدخل من قبل (فرش على الكلمتين نفسيهما) لا تُضاف إليه القاعدة، ويُنبَّه عليه
     out.append("DELETE FROM occ WHERE EXISTS (SELECT 1 FROM wujuh WHERE span_id = occ.sid);")
+    if ru.get('skip_overlap'):    # ولا ما دخل في موضع فرش أوسع (كلمات متتالية)
+        out.append("DELETE FROM occ o USING spans s1, spans s2 WHERE s1.id = o.sid AND s2.surah_no = s1.surah_no AND s2.id <> s1.id "
+                   "AND s2.from_slot <= s1.to_slot AND s2.to_slot >= s1.from_slot AND EXISTS (SELECT 1 FROM wujuh w WHERE w.span_id = s2.id AND w.kind = 'farsh');")
     for w in sorted(ru['wujuh'], key=lambda w: not w.get('hafs')):    # وجه حفص أولًا ثم وجه القاعدة، بترتيب ثابت
         text = 'hafs_text(o.k1, o.k2)' if w.get('hafs') else 'o.t'
         rows = []

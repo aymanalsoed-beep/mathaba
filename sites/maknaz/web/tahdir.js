@@ -165,7 +165,7 @@ async function tCompute(c) {
       for (const x of read) for (const w of x.ws) if (!order.includes(w)) order.push(w);
       const groups = order.map(w => ({w, rs: read.filter(x => x.ws.includes(w)).map(x => ({r: x.r, khulf: x.ws.length > 1 || !!tAttr(w, x.r, c)?.khulf}))}));
       const [ss, aa] = kv(sp.keys[0]);
-      mawadi.push({sp, d: ds[s], s: ss, a: aa, kind: kd, groups, read, missing, text: sp.keys.map(k => words.get(k) || k).join(' ')});
+      mawadi.push({sp, d: ds[s], s: ss, a: aa, kind: kd, groups, read, missing, diff: offHafs || keys.size > 1, text: sp.keys.map(k => words.get(k) || k).join(' ')});
     }
   }
   mawadi.sort((x, y) => kcmp(kv(x.sp.keys[0]), kv(y.sp.keys[0])));
@@ -536,7 +536,8 @@ async function tMushaf(c, res, my) {
     document.fonts.load('20px "quran-common"', 'header'), document.fonts.load('20px "surah-name-v2"', 'surah001')]);
   if (my !== T.seq) return;
   const shown = new Map();
-  for (const md of res.mawadi) md.sp.keys.forEach((k, i) => {
+  // المصحف لا يلوّن إلا ما خالف فيه المختارون حفصًا أو اختلفوا فيه، ولو اختير «وما وافق فيه المختارون حفصًا»
+  for (const md of res.mawadi) if (md.diff) md.sp.keys.forEach((k, i) => {
     // موضع الأصل كلمتان (الميم وما بعدها): يُلوَّن الأول وحده
     if (md.kind.kind !== 'farsh' && i > 0) return;
     if (!shown.has(k) || md.kind.kind === 'farsh') shown.set(k, md); spanOf.set(k, md.sp);

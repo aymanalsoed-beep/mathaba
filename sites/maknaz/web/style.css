@@ -386,3 +386,4 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .tshumus .qt{font-family:var(--quran);font-size:22px}
 .tshumus .sw.f{color:#c0392b}.tshumus .sw.u{color:#7a4fa3}.tshumus .sw.ch{text-decoration:underline dotted}
 .tshumus .who{color:#5b4a8b;font-weight:500;margin-inline-start:6px}
+.tshm{font-size:15px;margin:6px 0}.tshm a{white-space:nowrap}

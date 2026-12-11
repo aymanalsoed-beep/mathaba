@@ -541,6 +541,23 @@ function listHTML(c, res) {
 }
 
 // ——— النتيجة ———
+// مقاطع «الشموس النيرات» على يوتيوب لأرباع المقطع (ملف web/shumus.json، أرسل روابطه أيمن)
+async function tShumus(res) {
+  const el = $('#tShm');
+  if (!el) return;
+  T.shm ||= await fetch('shumus.json').then(r => r.ok ? r.json() : null).catch(() => null);
+  const S = T.shm, L = META.div?.rub || [];
+  if (!S || !L.length) return;
+  let i = 0, j = L.length - 1;
+  L.forEach(([k], n) => { if (kcmp(kv(k), res.R.from) <= 0) i = n; if (res.R.to && kcmp(kv(k), res.R.to) < 0) j = n; });
+  if (!res.R.to) j = L.length - 1;
+  const yt = id => `https://www.youtube.com/watch?v=${id}`;
+  const items = [];
+  if (res.R.from[0] === 1 && S.fatiha) items.push(`<a href="${yt(S.fatiha)}" target="_blank" rel="noopener">الفاتحة</a>`);
+  for (let n = i + 1; n <= j + 1 && items.length < 24; n++)
+    items.push(S.rub[n] ? `<a href="${yt(S.rub[n])}" target="_blank" rel="noopener">الربع ${ar(n)}</a>` : `<span class="muted">الربع ${ar(n)} (غير متاح)</span>`);
+  el.innerHTML = `<b>اسمع الجمع في «الشموس النيرات»</b> <small class="muted">(العشر الصغرى، يوتيوب)</small>: ${items.join(' · ')}${j + 1 - i > 24 ? ' …' : ''}`;
+}
 function tResultHTML(c, res) {
   const lesson = T.lesson ? `<div class="tlesson"><b>درس من شيخك${c.title ? ': ' + esc(c.title) : ''}</b>${c.msg ? `<p>${esc(c.msg)}</p>` : ''}</div>` : '';
   const picks = tSel(c).flatMap(r => Object.entries(c.pick[r.id] || {}).map(([g, o]) => `${rwShort(r, c)}: ${g.startsWith('b:') ? g.slice(2) + ' ' : ''}${o}`));
@@ -549,6 +566,7 @@ function tResultHTML(c, res) {
     ${picks.length ? `<p class="muted">الأوجه المختارة: ${esc(picks.join('؛ '))}</p>` : ''}
     ${c.th ? `<p class="muted">${c.thb ? 'بتحرير ' + esc(TAHRIR[c.thb]) + ' (لم تُدخل قيوده بعد)' : 'بالتحريرات: لم يُختر تحرير بعد'}</p>` : ''}
     ${c.r.length > 1 ? `<p class="muted">ترتيب الأداء: ${tSel(c).map((r, i) => ar(i + 1) + '. ' + esc(rwShort(r, c))).join(' ')}</p>` : ''}</div>
+    <p id="tShm" class="tshm noprint"></p>
     <div class="ttools">
       <div class="tseg sm tview">${Object.entries(VIEW).filter(([k]) => k !== 'jam' || c.r.length > 1).map(([k, v]) => `<button data-v="${k}" class="${c.v === k ? 'on' : ''}">${v}</button>`).join('')}</div>
       <button class="btn${T.quiz ? '' : ' o'}" id="tQuiz">${T.quiz ? 'أظهر كل الأوجه' : 'اختبرني'}</button>
@@ -673,6 +691,7 @@ async function tRun(form = true) {
   if (form) { const f = root.querySelector('.tah-form'), fy = f.scrollTop; f.innerHTML = `<h1>تحضير القراءة</h1>${tFormHTML(c, res)}`; tBind(f, c); f.scrollTop = fy; }
   root.querySelector('.tah-out').innerHTML = tResultHTML(c, res);
   tTools(c, res);
+  tShumus(res);
   scrollTo(0, y);
   tMushaf(c, res, my);
 }

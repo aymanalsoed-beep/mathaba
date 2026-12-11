@@ -93,3 +93,29 @@ BEGIN
   IF (SELECT count(*) FROM change_log WHERE table_name = 'attributions') < 10
     THEN RAISE EXCEPTION 'سجل التعديلات لا يعمل'; END IF;
 END $$;
+
+-- مكتبة المتون
+DO $$
+DECLARE n int;
+BEGIN
+  SET LOCAL search_path = maknaz, quran, public;
+  -- البيت في باب من متنه، ورقمه داخل مدى الباب
+  SELECT count(*) INTO n FROM matn_verses mv JOIN matn_sections ms ON ms.id = mv.section_id
+   WHERE ms.source_id <> mv.source_id OR mv.verse_no NOT BETWEEN ms.verse_from AND ms.verse_to;
+  IF n > 0 THEN RAISE EXCEPTION '% بيت خارج مدى بابه', n; END IF;
+  -- أبواب المتن الواحد لا تتداخل في مستوى واحد
+  SELECT count(*) INTO n FROM matn_sections a JOIN matn_sections b
+    ON a.source_id = b.source_id AND a.id < b.id AND a.parent_id IS NOT DISTINCT FROM b.parent_id
+   AND a.verse_from <= b.verse_to AND b.verse_from <= a.verse_to;
+  IF n > 0 THEN RAISE EXCEPTION '% بابان متداخلان في متن', n; END IF;
+  -- مقطع الشرح على متن هو أصل شرحه (مباشرة أو عبر شرح تُحشّى عليه)، والحاشية على مقطع من أصلها
+  SELECT count(*) INTO n FROM sharh_segments g JOIN sources s ON s.id = g.source_id
+   WHERE g.matn_source_id NOT IN (s.parent_source_id, (SELECT parent_source_id FROM sources WHERE id = s.parent_source_id));
+  IF n > 0 THEN RAISE EXCEPTION '% مقطع شرح على غير متنه', n; END IF;
+  SELECT count(*) INTO n FROM sharh_segments g JOIN sharh_segments p ON p.id = g.parent_segment_id
+   JOIN sources s ON s.id = g.source_id WHERE p.source_id <> s.parent_source_id;
+  IF n > 0 THEN RAISE EXCEPTION '% حاشية على مقطع من غير أصلها', n; END IF;
+  -- التحفة كاملة: 61 بيتًا
+  IF (SELECT count(*) FROM matn_verses mv JOIN sources s ON s.id = mv.source_id WHERE s.short_title = 'التحفة') <> 61
+    THEN RAISE EXCEPTION 'أبيات التحفة ليست 61'; END IF;
+END $$;

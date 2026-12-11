@@ -39,7 +39,7 @@ BEGIN
   SELECT count(*) INTO n FROM turuq WHERE source_text_id IS NULL;
   IF n > 0 THEN RAISE EXCEPTION '% طريق بلا عبارة مصدر', n; END IF;
 
-  IF (SELECT count(*) FROM abwab WHERE parent_id IS NULL) <> 24 THEN RAISE EXCEPTION 'عدد الأبواب تغيّر'; END IF;
+  IF (SELECT count(*) FROM abwab WHERE parent_id IS NULL AND name <> 'التجويد') <> 24 THEN RAISE EXCEPTION 'عدد الأبواب تغيّر'; END IF;
 END $$;
 
 -- الفرش: سورة أم القرآن
@@ -118,6 +118,29 @@ BEGIN
   -- التحفة كاملة: 61 بيتًا
   IF (SELECT count(*) FROM matn_verses mv JOIN sources s ON s.id = mv.source_id WHERE s.short_title = 'التحفة') <> 61
     THEN RAISE EXCEPTION 'أبيات التحفة ليست 61'; END IF;
+END $$;
+
+-- التجويد (حفص): كل حكم قاعدة تحت باب «التجويد»، ولها مواضع، ولا أوجه على مواضعها من قِبلها
+DO $$
+DECLARE n bigint;
+BEGIN
+  SELECT count(*) INTO n FROM usul_rules WHERE conditions ? 'tajweed';
+  IF n < 18 THEN RAISE EXCEPTION 'أحكام التجويد % بدل 18', n; END IF;
+  SELECT count(*) INTO n FROM usul_rules r WHERE conditions ? 'tajweed'
+     AND NOT EXISTS (SELECT 1 FROM rule_occurrences o WHERE o.rule_id = r.id);
+  IF n > 0 THEN RAISE EXCEPTION '% حكم تجويد بلا مواضع', n; END IF;
+  SELECT count(*) INTO n FROM usul_rules r JOIN abwab b ON b.id = r.bab_id LEFT JOIN abwab p ON p.id = b.parent_id
+   WHERE r.conditions ? 'tajweed' AND COALESCE(p.name, b.name) <> 'التجويد';
+  IF n > 0 THEN RAISE EXCEPTION '% حكم تجويد خارج باب التجويد', n; END IF;
+  -- «الرحمن» في الفاتحة: همزة وصل، ولام شمسية، ومد طبيعي
+  SELECT count(*) INTO n FROM rule_occurrences o JOIN usul_rules r ON r.id = o.rule_id JOIN spans s ON s.id = o.span_id
+    JOIN word_keys k ON k.surah_no = s.surah_no AND k.slot = s.from_slot
+   WHERE k.key = '1:1:3' AND r.conditions->>'tajweed' IN ('ham_wasl', 'laam_shamsiyah', 'madda_normal');
+  IF n <> 3 THEN RAISE EXCEPTION 'أحكام «الرحمن» (1:1:3): % بدل 3', n; END IF;
+  -- المد اللازم في «الم» أول البقرة
+  IF NOT EXISTS (SELECT 1 FROM rule_occurrences o JOIN usul_rules r ON r.id = o.rule_id JOIN spans s ON s.id = o.span_id
+    JOIN word_keys k ON k.surah_no = s.surah_no AND k.slot = s.from_slot WHERE k.key = '2:1:1' AND r.conditions->>'tajweed' = 'madda_necessary')
+    THEN RAISE EXCEPTION 'لا مد لازم في «الم» (2:1:1)'; END IF;
 END $$;
 
 -- أثر القراءات في الوقف والابتداء

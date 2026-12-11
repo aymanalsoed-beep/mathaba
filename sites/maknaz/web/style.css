@@ -29,6 +29,22 @@ a{color:var(--nili2)}
 .legend{display:flex;gap:6px 20px;flex-wrap:wrap;align-items:center;padding:8px clamp(14px,3vw,32px);font-size:14.5px;border-bottom:1px solid var(--line);background:#fff}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:6px}
 .sw.f{background:var(--farsh)} .sw.u{background:var(--usul)}
+.tjb{background:#fff;border:1px solid var(--line);color:var(--nili);border-radius:999px;padding:2px 14px;cursor:pointer;font:inherit;font-weight:700}
+.tjb:hover{border-color:var(--fay)} .tjb.on{background:var(--nili);border-color:var(--nili);color:#fff}
+/* أحكام التجويد */
+.tjw{font-family:'rw-hafs',var(--quran);font-size:34px;line-height:1.9;text-align:center;margin:4px 0 8px}
+.tjr{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:#fff}
+.tjr p{margin:6px 0}
+.tjc{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.tjk{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;text-decoration:none;color:var(--ink)}
+.tjk:hover{border-color:var(--fay)} .tjk .d{font-size:14.5px;color:var(--muted)}
+.tjs{color:var(--muted);max-width:320px;margin:6px 0 10px}
+.tjs select{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.tjlist{display:flex;flex-wrap:wrap;gap:6px 10px;font-family:'rw-hafs',var(--quran);font-size:26px;line-height:1.8}
+.tjlist a{text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px;background:#fff}
+.tjlist a:hover{border-color:var(--fay)} .tjlist small{font-family:var(--ui);font-size:12px;color:var(--muted);margin-inline-start:4px}
+/* مصحف التجويد: ألوان الأحكام من الخط، فلا يُغيَّر لون الكلمة، ويبقى تظليل الخلاف خلفية */
+.frame.tj .w.xf,.frame.tj .w.xu{color:inherit}
 
 /* المصحف */
 main{padding:18px clamp(8px,2vw,24px) 60px}

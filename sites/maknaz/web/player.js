@@ -27,6 +27,9 @@ const Player = (() => {
     if (!P.ok) { el.innerHTML = ''; return; }
     const list = shown();
     if (!audio.paused && P.cur && !list.includes(item(P.cur))) list.unshift(item(P.cur));
+    // مع مصحف التجويد يُقدَّم المصحف المعلّم أو المجوّد (بتظليل) ما لم يختر المستعمل مصحفًا
+    const tj = S.tajweed && !localStorage.getItem('maknaz.rec') && list.find(x => x.timing && /معلم|مجود/.test(x.style || ''));
+    if (tj && P.cur !== tj.id && audio.paused) P.cur = tj.id;
     if (!list.some(x => x.id === P.cur)) P.cur = (list[0] || {}).id || null;
     const groups = new Map();
     for (const it of list) {

@@ -54,7 +54,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .font-cache
-          key: qcf-v2-woff2-${{ steps.ref.outputs.sha }}
+          restore-keys: qcf-v2-woff2-${{ steps.ref.outputs.sha }}
+          key: qcf-v2-v4-woff2-${{ steps.ref.outputs.sha }}
       - name: توليد الموقع
         run: python3 scripts/build_site.py maknaz .marqum _site
       - name: حفظ الخطوط المحوّلة
@@ -62,7 +63,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .font-cache
-          key: qcf-v2-woff2-${{ steps.ref.outputs.sha }}
+          key: qcf-v2-v4-woff2-${{ steps.ref.outputs.sha }}
       - name: توقيت الآيات المجلوب سابقًا
         uses: actions/cache/restore@v4
         with:

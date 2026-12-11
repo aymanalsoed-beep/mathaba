@@ -97,7 +97,9 @@ def khilaf(db):
     # مواضع الأصول المطّردة (rule_occurrences) كثيرة وأوجهها ونسبتها واحدة في القاعدة كلها، فتُكتب مضغوطة:
     # قالب الأوجه مرة في كل سورة (rules)، ولكل موضع [رقمه، القاعدة، كلماته، أرقام أوجهه، نصوصها] في occ،
     # وتبسطها الواجهة عند التحميل (app.js: khilafOf)
-    occ_rule = {int(sp): int(r) for r, sp in q(db, 'SELECT rule_id, span_id FROM maknaz.rule_occurrences')}
+    # (أحكام التجويد مواضع بلا أوجه، تُكتب في ملفات التجويد وحدها: tajweed())
+    occ_rule = {int(sp): int(r) for r, sp in q(db, "SELECT o.rule_id, o.span_id FROM maknaz.rule_occurrences o "
+                                                   "JOIN maknaz.usul_rules r ON r.id = o.rule_id WHERE NOT r.conditions ? 'tajweed'")}
     rule_title = {int(i): t for i, t in q(db, 'SELECT id, title FROM maknaz.usul_rules')}
     by_surah = defaultdict(lambda: {'spans': [], 'texts': {}, 'verses': {}})
     for sid, sp in sorted(spans.items()):
@@ -162,6 +164,47 @@ def khilaf(db):
         for k in sp['keys']:
             marks[k] = 'f' if 'farsh' in kinds or marks.get(k) == 'f' else 'u'  # الفرش أولى بالتلوين
     return by_surah, marks, sources
+
+
+def tajweed(db, marqum, out):
+    """أحكام التجويد لحفص: الأحكام بأبوابها وشواهدها في meta، ولكل سورة الكلمات التي فيها حكم بنصها الموسوم
+    (data/tajweed/{s}.json: المعرّف -> [[نص، رقم الحكم أو 0]...])، ولكل حكم مواضعه (data/tajweed/r{id}.json)."""
+    rules = []
+    for i, cls, color, t, rule, bab, parent in q(db, "SELECT r.id, r.conditions->>'tajweed', r.conditions->>'color', r.title, r.rule, b.name, p.name "
+                                                 "FROM maknaz.usul_rules r JOIN maknaz.abwab b ON b.id = r.bab_id LEFT JOIN maknaz.abwab p ON p.id = b.parent_id "
+                                                 "WHERE r.conditions ? 'tajweed' ORDER BY b.sort_order, r.id"):
+        rules.append({'id': int(i), 'cls': cls, 'color': color, 'title': t, 'rule': rule, 'bab': bab, 'verses': []})
+    if not rules: return None
+    by_cls = {r['cls']: r for r in rules}
+    by_id = {r['id']: r for r in rules}
+    for rid, src, n, sadr, ajuz in q(db, 'SELECT s.usul_rule_id, v.source_id, v.verse_no, v.sadr, v.ajuz FROM maknaz.shawahid s '
+                                         'JOIN maknaz.matn_verses v ON v.id = s.matn_verse_id WHERE s.usul_rule_id IS NOT NULL ORDER BY v.source_id, v.verse_no'):
+        if int(rid) in by_id: by_id[int(rid)]['verses'].append({'src': int(src), 'no': int(n), 'sadr': sadr, 'ajuz': ajuz, 'rumuz': []})
+    occ = defaultdict(set)   # المعرّف -> أرقام أحكامه، من القاعدة
+    per_rule = defaultdict(list)
+    for rid, k in q(db, "SELECT o.rule_id, k.key FROM maknaz.rule_occurrences o JOIN maknaz.usul_rules r ON r.id = o.rule_id "
+                        "JOIN maknaz.spans s ON s.id = o.span_id JOIN maknaz.word_keys k ON k.surah_no = s.surah_no AND k.slot = s.from_slot "
+                        "WHERE r.conditions ? 'tajweed' ORDER BY k.surah_no, k.slot"):
+        occ[k].add(int(rid)); per_rule[int(rid)].append(k)
+    tagged = json.load(open(os.path.join(marqum, 'data', 'mushaf-data', 'qul', 'text-word', 'qpc-hafs-tajweed-wbw.json'), encoding='utf-8'))
+    tag = re.compile(r'<rule class=([a-z_]+)>(.*?)</rule>')
+    surahs = defaultdict(dict)
+    for k, ids in occ.items():
+        t, segs, pos = tagged[k]['text'], [], 0
+        for m in tag.finditer(t):
+            if m.start() > pos: segs.append([t[pos:m.start()], 0])
+            r = by_cls.get(m.group(1))
+            segs.append([m.group(2), r['id'] if r and r['id'] in ids else 0])
+            pos = m.end()
+        if pos < len(t): segs.append([t[pos:], 0])
+        # أحكام يولّدها مكنز (لا وسم لها في نص QUL): تُلحق بلا نص، فتظهر في قائمة أحكام الكلمة
+        segs += [['', i] for i in sorted(ids - {x[1] for x in segs})]
+        surahs[int(k.split(':')[0])][k] = segs
+    for s_, d in surahs.items(): dump(os.path.join(out, 'data', 'tajweed', f'{s_}.json'), d)
+    for r in rules:
+        r['n'] = len(per_rule[r['id']])
+        dump(os.path.join(out, 'data', 'tajweed', f"r{r['id']}.json"), per_rule[r['id']])
+    return rules
 
 
 def riwayat_meta(db):
@@ -272,8 +315,11 @@ def main(db, marqum, out):
         # لمنصة التحضير: أول كلمة في كل ربع وحزب وجزء (تقسيم المشارقة في مرقوم) وصفحتها، وأبواب الأصول
         'div': divisions(db, key, page_of),
         # الأبواب وفروعها (كميم الجمع تحت «سورة أم القرآن») مرتبة: الباب ثم فروعه
-        'abwab': [n for n, in q(db, 'SELECT a.name FROM maknaz.abwab a LEFT JOIN maknaz.abwab p ON p.id = a.parent_id '
-                                    'ORDER BY COALESCE(p.sort_order, a.sort_order), a.parent_id IS NOT NULL, a.sort_order')],
+        'abwab': [n for n, in q(db, "SELECT a.name FROM maknaz.abwab a LEFT JOIN maknaz.abwab p ON p.id = a.parent_id "
+                                    "WHERE 'التجويد' NOT IN (a.name, COALESCE(p.name, '')) "
+                                    "ORDER BY COALESCE(p.sort_order, a.sort_order), a.parent_id IS NOT NULL, a.sort_order")],
+        # أحكام التجويد لحفص بأبوابها وتعريفها ولونها وعدد مواضعها وشواهدها (مصحف التجويد ولوحة الكلمة وصفحة #j)
+        'tajweed': tajweed(db, marqum, out),
         'matn': {k: next((i for i, x in sources.items() if x['title'].startswith(v)), None) for k, v in MATN_SOURCE.items()},
         'waqf_surahs': sorted(s for s, d in by_surah.items() if d.get('waqf')),
         'counts': {'waqf': sum(len(d.get('waqf', [])) for d in by_surah.values()),
@@ -296,6 +342,15 @@ def main(db, marqum, out):
         dst = os.path.join(cache, rel)
         if not os.path.exists(dst):
             f = TTFont(src); f.flavor = 'woff2'; f.save(dst)
+    # مصحف التجويد الملوّن: خطوط صفحات المجمع الملوّنة (QCF v4، طبقات ألوان COLR/CPAL) بصيغة woff2 كخطوط v2،
+    # والضغط لا يمس الجداول (تبقى طبقات الألوان ولوحاتها)
+    import zipfile
+    os.makedirs(os.path.join(cache, 'tajweed'), exist_ok=True)
+    with zipfile.ZipFile(os.path.join(F, 'page-fonts', 'qpc-v4-tajweed-color-604-pages.zip')) as z:
+        for n in range(1, 605):
+            dst = os.path.join(cache, 'tajweed', f'p{n}.woff2')
+            if not os.path.exists(dst):
+                f = TTFont(io.BytesIO(z.read(f'p{n}.ttf'))); f.flavor = 'woff2'; f.save(dst)
     if os.path.abspath(cache) != os.path.abspath(os.path.join(out, 'fonts')):
         shutil.copytree(cache, os.path.join(out, 'fonts'), dirs_exist_ok=True)
     # خطوط مصاحف الروايات تُنسخ كما هي (ttf) بلا تحويل: رخصة المجمع المضمّنة فيها تبيح الاستعمال والنسخ

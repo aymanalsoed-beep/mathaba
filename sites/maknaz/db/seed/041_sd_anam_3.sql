@@ -728,7 +728,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('6:135:11') AND text = 'ي�
          (person('الكسائي'), NULL::int, NULL::int, false, NULL::text),
          (person('خلف'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
-INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 668) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 111);
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 668);
 
 -- 6:136:12
 WITH f AS (SELECT id FROM wujuh WHERE span_id = span('6:136:12') AND text = hafs_text('6:136:12') AND is_hafs = true ORDER BY id LIMIT 1),

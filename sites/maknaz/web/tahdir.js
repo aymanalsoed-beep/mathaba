@@ -169,8 +169,50 @@ async function tCompute(c) {
     }
   }
   mawadi.sort((x, y) => kcmp(kv(x.sp.keys[0]), kv(y.sp.keys[0])));
+  tTaqyid(c, sel, mawadi, ds, words);
   const segs = c.r.length > 1 ? jamSegments(c, mawadi, ayahWords, words) : [];
   return {R, sel, mawadi, segs, abwabHere, kh, words};
+}
+
+// ——— تقييد المتشابه: كلمة قريبة تشبهها ويختلف فيها المختارون عمّا هنا ———
+// مثل «إني أمرت» (الزمر ١١: يفتحها نافع وأبو جعفر) و«إني أخاف» (الزمر ١٣: يفتحها معهما ابن كثير وأبو عمرو)
+const TQ_NEAR = 10, TQ_YA = 3;
+const tqNorm = t => { let x = (t || '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه'); if (x.length > 3 && /^[وف]/.test(x)) x = x.slice(1); return x; };
+function tqWho(sp, sel, c) {
+  // لكل وجه غير وجه حفص: من يقرأ به من المختارين
+  const m = new Map();
+  for (const r of sel) for (const w of tWujuh(sp, r, c)) if (!w.hafs) { const k = w.desc || w.text; (m.get(k) || m.set(k, {w, rs: []}).get(k)).rs.push(r); }
+  return [...m.values()];
+}
+const tqSig = (who, sel) => sel.map(r => who.filter(g => g.rs.includes(r)).map(g => g.w.desc || g.w.text).sort().join('+')).join('|');
+function tTaqyid(c, sel, mawadi, ds, words) {
+  const textOf = sp => sp.keys.map(k => words.get(k) || '').join(' ');
+  for (const md of mawadi) {
+    const kd = md.kind, ya = kd.bab === 'ياءات الإضافة' || kd.bab === 'ياءات الزوائد';
+    if (kd.kind !== 'farsh' && !ya) continue;
+    const norm = tqNorm(textOf(md.sp)), mine = tqWho(md.sp, sel, c), sig = tqSig(mine, sel), out = [];
+    for (const sp of ds[md.s]?.spans || []) {
+      if (sp.id === md.sp.id) continue;
+      const [s2, a2] = kv(sp.keys[0]), da = Math.abs(a2 - md.a), k2 = tKind(sp);
+      if (da > TQ_NEAR) continue;
+      const same = tqNorm(textOf(sp)) === norm, sameBab = ya && k2.bab === kd.bab && da <= TQ_YA;
+      if (!same && !sameBab) continue;
+      if (!same && sp.keys.join() === md.sp.keys.join()) continue;
+      const who = tqWho(sp, sel, c);
+      if (tqSig(who, sel) === sig) continue;
+      // سياق الكلمة: هي وما بعدها
+      const [ss, aa, ww] = kv(sp.keys[0]), next = words.get(`${ss}:${aa}:${ww + sp.keys.length}`);
+      out.push({sp, s: s2, a: a2, text: textOf(sp) + (next ? ' ' + next : ''), who, same});
+    }
+    if (out.length) md.tq = out.sort((x, y) => Math.abs(x.a - md.a) - Math.abs(y.a - md.a)).slice(0, 3);
+  }
+}
+function tqHTML(md, c) {
+  if (!md.tq) return '';
+  const names = rs => rs.map(r => esc(rwShort(r, c))).join('، ');
+  return `<div class="tqy">${md.tq.map(t => `<p><b>قيّد:</b> وفي <a href="#w/${t.sp.keys[0]}" class="qt">${esc(t.text)}</a> <small class="muted">(${esc(surahName(t.s))} ${ar(t.a)})</small> ${
+    t.who.length ? t.who.map(g => `${esc(g.w.desc || g.w.text)}: ${names(g.rs)}`).join('؛ ') + (sel => { const rest = sel.filter(r => !t.who.some(g => g.rs.some(x => x.id === r.id))); return rest.length ? `؛ و${names(rest)} كحفص` : ''; })(tSel(c))
+    : 'يقرأ ' + (c.r.length > 1 ? 'المختارون' : esc(rwShort(tSel(c)[0], c))) + ' كحفص'}.</p>`).join('')}</div>`;
 }
 
 // ——— عرض الجمع ———
@@ -249,7 +291,7 @@ function jamHTML(c, res) {
     const ws = S.mds.map(md => md.groups.map(g => g.w));
     h += `<div class="tseg-j"><h3><span class="qt">${esc(words)}</span> <small class="muted">${esc(surahName(S.s))} ${ar(S.a)}${S.end ? '' : ' (إلى الوقف)'}</small></h3>
       <div class="tsharh"><b>المواضع:</b> ${S.mds.map((md, j) => `<span class="tpos"><i>${ar(j + 1)}</i> <span class="qt">${esc(md.text)}</span>: ${md.groups.map(g =>
-        `${esc(wLabel(g.w))} <small>(${g.rs.map(x => esc(rwShort(x.r, c)) + (x.khulf ? ' بخلف' : '')).join('، ')})</small>`).join(' · ')} <span class="tag ${md.kind.kind === 'farsh' ? 'f' : 'u'}">${md.kind.kind === 'farsh' ? 'فرش' : esc(md.kind.bab || 'أصل')}</span></span>`).join('')}</div>`;
+        `${esc(wLabel(g.w))} <small>(${g.rs.map(x => esc(rwShort(x.r, c)) + (x.khulf ? ' بخلف' : '')).join('، ')})</small>`).join(' · ')} <span class="tag ${md.kind.kind === 'farsh' ? 'f' : 'u'}">${md.kind.kind === 'farsh' ? 'فرش' : esc(md.kind.bab || 'أصل')}</span>${T.quiz ? '' : tqHTML(md, c)}</span>`).join('')}</div>`;
     if (c.m === 'harf') {
       h += `<ol class="tsteps">${S.mds.map(md => `<li><b class="qt">${esc(md.text)}</b>: ${md.groups.map(g => `${esc(g.rs.map(x => rwShort(x.r, c)).join('، '))} ${T.quiz && !T.open.has(md.sp.id) ? '…' : '<span class="qt">' + esc(g.w.text) + '</span>'}`).join('؛ ثم ')}</li>`).join('')}</ol>`;
     } else if (S.steps.length < 2) {
@@ -437,7 +479,7 @@ function listHTML(c, res) {
     return `<details class="tli" id="md-${md.sp.id}"><summary>
       <span class="no">${ar(i + 1)}</span>
       <span class="loc"><a href="#w/${k}" class="qt">${esc(md.text)}</a><small class="muted">${esc(surahName(md.s))} ${ar(md.a)}</small></span>
-      <span class="rd">${hid ? `<button class="lnk" data-rv="${md.sp.id}">اكشف</button>` : readingHTML(md, c)}</span>
+      <span class="rd">${hid ? `<button class="lnk" data-rv="${md.sp.id}">اكشف</button>` : readingHTML(md, c) + tqHTML(md, c)}</span>
       <span class="tag ${kd.kind === 'farsh' ? 'f' : 'u'}">${kd.kind === 'farsh' ? 'فرش' : esc(kd.bab || 'أصل')}</span></summary>
       <div class="tdet">${hid ? '' : detailHTML(md, c)}</div></details>`;
   }).join('')}</div>`;
@@ -598,7 +640,7 @@ document.addEventListener('click', e => {
   if (!md || !pop) return;
   pop.innerHTML = `<div class="tph"><b class="qt">${esc(md.text)}</b> <small class="muted">${esc(surahName(md.s))} ${ar(md.a)}</small>
     <span class="tag ${md.kind.kind === 'farsh' ? 'f' : 'u'}">${md.kind.kind === 'farsh' ? 'فرش' : esc(md.kind.bab || 'أصل')}</span></div>
-    <div>${T.quiz ? '<span class="muted">اختبرني: تذكّر قراءتها ثم اضغط مرة أخرى خارج البطاقة.</span>' : readingHTML(md, T.cfg)}</div>
+    <div>${T.quiz ? '<span class="muted">اختبرني: تذكّر قراءتها ثم اضغط مرة أخرى خارج البطاقة.</span>' : readingHTML(md, T.cfg) + tqHTML(md, T.cfg)}</div>
     <a class="lnk" href="#w/${md.sp.keys[0]}">لوحة الكلمة</a>`;
   const r = b.getBoundingClientRect();
   pop.hidden = false;

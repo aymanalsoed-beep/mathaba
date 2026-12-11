@@ -379,3 +379,5 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 @media print{.tli{break-inside:avoid}.tli .tdet{display:block}.tpop{display:none}}
 .tli .qt,.trd .qt,.tseg-j .qt,.tph .qt{font-family:var(--quran);color:var(--nili)}
 .tli .loc .qt{font-size:24px}.trd .qt,.tsharh .qt,.tsteps .qt,.tph .qt{font-size:22px}
+.tqy{font-size:14px;color:#80591a;background:var(--usul-bg);border-radius:8px;padding:2px 8px;margin-top:4px}
+.tqy p{margin:2px 0}.tqy .qt{font-size:19px;text-decoration:none}

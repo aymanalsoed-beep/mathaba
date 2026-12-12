@@ -330,6 +330,33 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .rb-t{background:#E9F7F5;color:#0F7F74}
 .rb-p{background:#FBF3E4;color:#8A5F12}
 .rc-go{margin-top:6px;align-self:flex-start}
+
+/* مكتبة المتون */
+.mt-wrap{max-width:860px;margin:0 auto;padding:18px clamp(14px,3vw,32px) 120px}
+.mt-h{font-size:28px;color:var(--nili);margin:6px 0}
+.mt-sci{font-size:20px;color:var(--nili2);margin:22px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.mt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.mt-card{display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.mt-card:hover{border-color:var(--fay)}
+.mt-card b{font-size:18px;color:var(--nili)}
+.mt-sh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;font-size:15px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:20px;padding:2px 10px;cursor:pointer}
+.mt-cat{margin:8px 0 12px;font-size:15px}.mt-cat summary{cursor:pointer;color:var(--nili2)}.mt-cat li{margin:6px 0}
+.mt-toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;margin:10px 0 4px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.mt-sec{font-size:19px;color:var(--fay);margin:26px 0 8px;text-align:center}
+.mt-v{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px dashed var(--line);scroll-margin-top:80px}
+.mt-n{min-width:2.2em;color:var(--muted);text-decoration:none;font-size:14px}
+.mt-b{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;font-family:var(--quran);font-size:20px;line-height:2;color:var(--nili)}
+.mt-b span:last-child{text-align:left}
+@media (max-width:640px){.mt-b{grid-template-columns:1fr}.mt-b span:last-child{text-align:right;padding-right:1.5em}}
+.mt-loc{font-size:14px;margin:0 2.8em 4px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.mt-loc a.tag{text-decoration:none}
+.mt-seg{margin:4px 2.8em 8px 0;background:#fff;border:1px solid var(--line);border-inline-start:3px solid var(--fay);border-radius:8px;padding:6px 12px;font-size:16px}
+.mt-seg summary{cursor:pointer;color:var(--nili2)}
+.mt-seg p{margin:6px 0}
+.mt-hash{margin:8px 1em 0 0;padding:6px 10px;background:var(--paper);border-radius:6px;font-size:15px}
+.mt-gap{text-align:center;color:var(--muted)}
+
 /* أثر القراءات في الوقف والابتداء */
 .w.wq{position:relative}
 .w.wq::after{content:"";position:absolute;top:.05em;inset-inline-end:-.12em;width:.3em;height:.3em;border-radius:50%;background:#A4472F;box-shadow:0 0 0 1.5px var(--page,#fff)}

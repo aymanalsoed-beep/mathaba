@@ -636,11 +636,19 @@ async function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   let m;
   const tah = /^t(\/|$)/.test(h);
-  $('#tahdir').hidden = !tah; $('#lens').hidden = tah; $('#legend').hidden = tah; $('#tajweed').hidden = true;
+  $('#tahdir').hidden = !tah; $('#lens').hidden = tah; $('#legend').hidden = tah; $('#tajweed').hidden = true; $('#mutun').hidden = true;
   document.body.classList.toggle('in-tahdir', tah);
   if (tah) {  // منصة التحضير (tahdir.js)
     S.view = 'tahdir'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
     renderTahdir(h.slice(2)); scrollTo(0, 0);
+    return;
+  }
+  const mt = /^m(\/|$)/.test(h);
+  $('#mutun').hidden = !mt;
+  if (mt) {  // مكتبة المتون (mutun.js)
+    S.view = 'mutun'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
+    $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true;
+    await Mutun.render(h.slice(2)); if (!/^m\/\d+\/\d+$/.test(h)) scrollTo(0, 0);
     return;
   }
   const tjv = /^j(\/|$)/.test(h);
@@ -714,7 +722,7 @@ async function init() {
   renderBar();
   renderLegend();
   route();
-  if (!known && !location.hash.startsWith('#t')) chooser();
+  if (!known && !/^#(t|m)(\/|$)/.test(location.hash)) chooser();
   if (typeof Player !== 'undefined') Player.init();
 }
 init();

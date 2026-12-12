@@ -231,6 +231,63 @@ def divisions(db, key, page_of):
     return out
 
 
+def mutun(db, out):
+    """مكتبة المتون: data/mutun/index.json (المتون وشروحها) و data/mutun/{id}.json (الأبواب والأبيات والشروح والمواضع)."""
+    S = {int(i): {'id': int(i), 'title': t, 'short': st or t, 'author': a, 'death': int(d) if d else None, 'kind': k,
+                  'science': sc, 'parent': int(pa) if pa else None, 'jami': j == 't', 'url': u, 'notes': n}
+         for i, t, st, a, d, k, sc, pa, j, u, n in q(db, 'SELECT id, title, short_title, author, author_death_hijri, kind, science, '
+                                                       'parent_source_id, is_jami, url, notes FROM maknaz.sources')}
+    nseg = {int(s): int(c) for s, c in q(db, 'SELECT source_id, count(*) FROM maknaz.sharh_segments GROUP BY 1')}
+    nver = {int(s): int(c) for s, c in q(db, 'SELECT source_id, count(*) FROM maknaz.matn_verses GROUP BY 1')}
+
+    def root(i):  # المتن الذي يرجع إليه الشرح أو الحاشية
+        while S[i]['parent'] and S[i]['kind'] != 'matn': i = S[i]['parent']
+        return i
+    idx = []
+    for i, m in sorted(S.items()):
+        if m['kind'] != 'matn' or not nver.get(i): continue
+        sh = [dict(x, segs=nseg.get(x['id'], 0)) for j, x in sorted(S.items())
+              if x['kind'] in ('sharh', 'hashiya') and x['parent'] and root(j) == i]
+        idx.append(dict(m, verses=nver[i], shuruh=sh))
+    sec_order = {'tajwid': 0, 'qiraat': 1}
+    idx.sort(key=lambda m: (sec_order.get(m['science'], 9), m['id']))
+    dump(os.path.join(out, 'data', 'mutun', 'index.json'), idx)
+
+    rules = {}  # قاعدة: عنوانها وعدد مواضعها وأوائلها
+    for r, t, n, ks in q(db, "SELECT r.id, r.title, count(o.span_id), (array_agg(wk.key ORDER BY o.span_id))[1:40] "
+                             "FROM maknaz.usul_rules r LEFT JOIN maknaz.rule_occurrences o ON o.rule_id = r.id AND o.origin <> 'excluded' "
+                             "LEFT JOIN maknaz.spans sp ON sp.id = o.span_id "
+                             "LEFT JOIN maknaz.word_keys wk ON wk.surah_no = sp.surah_no AND wk.slot = sp.from_slot GROUP BY r.id, r.title"):
+        rules[int(r)] = {'t': t, 'n': int(n), 'k': [k for k in ks.strip('{}').split(',') if k and k != 'NULL']}
+    for m in idx:
+        i = m['id']
+        secs = [{'id': int(a), 'p': int(b) if b else None, 't': t, 'f': int(f), 'to': int(to)} for a, b, t, f, to in
+                q(db, f'SELECT id, parent_id, title, verse_from, verse_to FROM maknaz.matn_sections WHERE source_id = {i} ORDER BY sort_order')]
+        vs = [{'n': int(n), 's': sa, 'a': aj, 'r': json.loads(r) if r else None} for n, sa, aj, r in
+              q(db, f'SELECT verse_no, sadr, ajuz, rumuz FROM maknaz.matn_verses WHERE source_id = {i} ORDER BY verse_no')]
+        by_n = {v['n']: v for v in vs}
+        for n, kind, ref, t, cnt in q(db, f"""
+            SELECT mv.verse_no, 'w', wk.key, NULL, NULL FROM maknaz.shawahid sh JOIN maknaz.matn_verses mv ON mv.id = sh.matn_verse_id
+              JOIN maknaz.wujuh w ON w.id = sh.wajh_id JOIN maknaz.spans sp ON sp.id = w.span_id
+              JOIN maknaz.word_keys wk ON wk.surah_no = sp.surah_no AND wk.slot = sp.from_slot WHERE mv.source_id = {i}
+            UNION SELECT mv.verse_no, 'r', sh.usul_rule_id::text, NULL, NULL FROM maknaz.shawahid sh JOIN maknaz.matn_verses mv ON mv.id = sh.matn_verse_id
+              WHERE mv.source_id = {i} AND sh.usul_rule_id IS NOT NULL
+            UNION SELECT mv.verse_no, 'k', wk.key, NULL, NULL FROM maknaz.shawahid sh JOIN maknaz.matn_verses mv ON mv.id = sh.matn_verse_id
+              JOIN maknaz.spans sp ON sp.id = sh.span_id JOIN maknaz.word_keys wk ON wk.surah_no = sp.surah_no AND wk.slot = sp.from_slot
+              WHERE mv.source_id = {i}"""):
+            v = by_n[int(n)]
+            if kind == 'r': v.setdefault('rules', []).append(rules[int(ref)])
+            else: v.setdefault('keys', []).append(ref)
+        for v in vs:
+            if v.get('keys'): v['keys'] = sorted(set(v['keys']), key=lambda k: tuple(map(int, k.split(':'))))
+        segs = [{'id': int(a), 'src': int(b), 'f': int(f), 't': int(t), 'l': l or None, 'par': int(pa) if pa else None,
+                 'pg': pg, 'x': x} for a, b, f, t, l, pa, pg, x in
+                q(db, f'SELECT id, source_id, verse_from, verse_to, lafz, parent_segment_id, page, text FROM maknaz.sharh_segments '
+                      f'WHERE matn_source_id = {i} ORDER BY source_id, sort_order')]
+        dump(os.path.join(out, 'data', 'mutun', f'{i}.json'), {'id': i, 'sections': secs, 'verses': vs, 'segs': segs})
+    return len(idx)
+
+
 def main(db, marqum, out):
     web = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web')
     brand = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'brand')
@@ -327,6 +384,7 @@ def main(db, marqum, out):
                    'spans': sum(len(d['spans']) for d in by_surah.values()),
                    'wujuh': sum(len(sp['wujuh']) for d in by_surah.values() for sp in d['spans'])},
     }
+    meta['mutun'] = mutun(db, out)
     dump(os.path.join(out, 'data', 'meta.json'), meta)
 
     # الخطوط: خط كل صفحة (QCF v2) بصيغة woff2، وترويسة السورة والبسملة واسمها.

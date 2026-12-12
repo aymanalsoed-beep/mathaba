@@ -50,3 +50,22 @@ npm run build    # الموقع الثابت في dist/
 - ملفات المجمع وQUL الخام في مرقوم (`data/mushaf-data/`، نحو 680 م.ب، منها خطوط الصفحات) لم تُنقل، فهي تبقى في مستودع مرقوم ويجلبها البناء منه كما يفعل فسر ومثابة اليوم. وأُزيلت من تاريخ النسخة المنقولة أيضًا حتى لا يتضخم المستودع.
 - سير العمل في `sites/*/.github/` لا يعمل من هنا، لأن GitHub لا يقرأ إلا `.github/` في جذر المستودع.
 - خطة الدمج: [مثابة الموحّدة: جرد المواقع الأربعة وخطة الدمج](https://claude.ai/artifact/XaNPe6y7xT6ATi7X3NdkgS).
+
+## النواة (المرحلة 2)
+
+النواة هي قاعدة مرقوم نفسها، ومعرّف الكلمة المشترك بين الأقسام `سورة:آية:كلمة` على مصحف حفص والعدّ الكوفي (77,432 كلمة).
+
+| الملف | المحتوى |
+|---|---|
+| `db/core/001_core.sql` | مخطط `core`: جدول `word_keys` (نُقل من مكنز) ودالة تحديثه، وعرض `hafs_words` بنص حفص لكل مفتاح. يُحمَّل بعد قاعدة مرقوم |
+| `data/core/words.tsv` | قائمة الكلمات المرجعية: المفتاح، وموضع الكلمة في مرقوم، ورقمها في قاعدته، ونصها. يولّدها `scripts/core/export_words.sh` |
+| `scripts/core/check_words.py` | يطابق كلمات مرقوم وفسر وأفنان وصفحات المصحف على النواة، ويفشل عند أي اختلاف. يعمل في كل طلب دمج (`.github/workflows/core-check.yml`) |
+| `data/core/books.json` | جدول الكتب الموحّد من الأقسام الأربعة، بمفتاح كل كتاب في كل قسم. يولّده `scripts/core/build_books.py` |
+
+```sh
+createdb mathaba && pg_restore --no-owner -d mathaba sites/marqum/data/marqum.dump
+psql -d mathaba -f db/core/001_core.sql
+scripts/core/export_words.sh mathaba     # بعد كل تحديث لنسخة مرقوم
+python3 -I scripts/core/check_words.py
+python3 -I scripts/core/build_books.py
+```

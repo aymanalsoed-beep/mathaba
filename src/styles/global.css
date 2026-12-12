@@ -79,3 +79,23 @@ a { color: inherit; text-underline-offset: 4px; }
 .site .body .q { font-family: "Amiri Quran", serif; font-size: 20px; }
 .site .more { font-size: 15px; font-weight: 700; color: var(--c); }
 :root[data-theme="dark"] .site { --c: #f8f7f4 !important; }
+
+/* اللوحة: ألواح الأقسام، وصفحة الآية */
+.panel-link { font-size: 15px; font-weight: 700; margin-inline-start: auto; }
+.panel-link + .icon-btn { margin-inline-start: 8px; }
+.lenses { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.lens { border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; background: none; color: var(--c); font: inherit; font-weight: 700; cursor: pointer; }
+.lens[aria-selected="true"] { background: var(--c); color: #fff; border-color: var(--c); }
+:root[data-theme="dark"] .lens { --c: #f8f7f4 !important; }
+:root[data-theme="dark"] .lens[aria-selected="true"] { color: #0F172A; }
+.site ul { margin: 6px 0; padding-inline-start: 20px; }
+.mini { width: 100%; border-collapse: collapse; font-size: 15px; }
+.mini td { padding: 2px 6px; border-bottom: 1px solid var(--line); }
+.mini .q { font-family: "Amiri Quran", serif; font-size: 19px; }
+.muted { color: var(--ink-muted); }
+.panel.inline { position: static; transform: none; visibility: visible; width: auto; box-shadow: none; border: 0; padding: 0; background: none; overflow: visible; }
+.ayah-page { max-width: 760px; margin: 0 auto; padding: 16px; }
+.ayah-nav { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; margin-bottom: 16px; }
+.ayah-h { font-size: 22px; text-align: center; }
+.ayah-text { font-family: 'hafs', "Amiri Quran", serif; font-size: 30px; line-height: 2.1; text-align: center; margin: 12px 0 24px; }
+.ayah-no { white-space: nowrap; }

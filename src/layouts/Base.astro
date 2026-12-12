@@ -1,9 +1,9 @@
 ---
 import '../styles/global.css';
-import { url } from '../lib/data';
-import { SITES, YAMAN } from '../lib/sites';
-interface Props { title?: string }
-const { title } = Astro.props;
+import { url } from '../../packages/mushaf/lib/data';
+import { SITES, YAMAN } from '../../packages/mushaf/lib/sites';
+interface Props { title?: string; description?: string }
+const { title, description = 'مثابة: مصحف تفاعلي يجمع علوم القرآن في كل آية من مواقع مرقوم وفسر ومكنز وأفنان. من مشاريع يمن.' } = Astro.props;
 const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة علوم القرآن';
 ---
 <!doctype html>
@@ -12,7 +12,7 @@ const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة �
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{fullTitle}</title>
-  <meta name="description" content="مثابة: مصحف تفاعلي يجمع علوم القرآن في كل آية من مواقع مرقوم وفسر ومكنز وأفنان. من مشاريع يمن." />
+  <meta name="description" content={description} />
   <link rel="icon" href={url.asset('favicon.svg')} type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -40,6 +40,8 @@ const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة �
     <div class="hdr-in">
       <a class="brand" href={url.home()}>مثابة</a>
       <span class="tag-line">انقر أي آية لترى ما قيل فيها في علوم القرآن</span>
+      <!-- مكان محجوز لزر الحساب الموحّد (packages/auth)، يُملأ حين ينتقل الموقع إلى نطاق واحد -->
+      <div class="account" id="account"></div>
       <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الليلي">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>

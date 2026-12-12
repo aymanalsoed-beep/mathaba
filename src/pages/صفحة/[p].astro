@@ -1,9 +1,9 @@
 ---
 // المصحف بالصفحات: وجهان متقابلان على الشاشة العريضة، وصفحة واحدة على الجوال.
 import Base from '../../layouts/Base.astro';
-import MushafPage from '../../components/MushafPage.astro';
-import AyahPanel from '../../components/AyahPanel.astro';
-import { mushafPages, mushafEdition, surahs, surahStart, juzStart, juzOfPage, url, ar } from '../../lib/data';
+import MushafPage from '../../../packages/mushaf/components/MushafPage.astro';
+import AyahPanel from '../../../packages/mushaf/components/AyahPanel.astro';
+import { mushafPages, mushafEdition, surahs, surahStart, juzStart, juzOfPage, url, ar } from '../../../packages/mushaf/lib/data';
 export function getStaticPaths() {
   return mushafPages.map((x) => ({ params: { p: String(x.p) } }));
 }

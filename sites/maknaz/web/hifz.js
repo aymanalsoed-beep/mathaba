@@ -23,7 +23,7 @@ const Hifz = (() => {
 
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const def = () => ({m: 'tuhfa', a: 1, b: 61, n: 3, days: [1, 1, 1, 1, 1, 0, 1], start: today(), mode: 'hifz',
-    rk: 2, ru: 'd', rv: 10, fin: 0, off: 'rest', who: '', ct: '', cn: 100});
+    rk: 2, ru: 'd', rv: 10, fin: 0, off: 'rest', who: '', ct: '', cn: 100, pv: ''});
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   const enc = s => { let x = ''; for (const c of new TextEncoder().encode(s)) x += String.fromCharCode(c); return btoa(x).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -66,49 +66,95 @@ const Hifz = (() => {
     if (!MODE[c.mode]) c.mode = 'hifz';
     if (!['d', 'v'].includes(c.ru)) c.ru = 'd';
     if (!['rest', 'review'].includes(c.off)) c.off = 'rest';
+    c.pv = String(c.pv || '').slice(0, 300);
     return c;
   }
 
+  // ——— المحفوظ السابق: نص مثل «١-٤٠، ٦٠-٧٥» يُحوَّل إلى مقاطع مرتبة مدمجة ———
+  const latin = t => String(t || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  function ranges(t, N) {
+    const out = [];
+    for (const part of latin(t).split(/[,،؛;\s]+/)) {
+      const m = part.match(/^(\d+)(?:[-–—إلى]+(\d+))?$/);
+      if (!m) continue;
+      let x = +m[1], y = +(m[2] || m[1]); if (x > y) [x, y] = [y, x];
+      x = Math.max(1, x); y = Math.min(N, y);
+      if (x <= y) out.push([x, y]);
+    }
+    return merge(out);
+  }
+  function merge(rs) {
+    const o = [];
+    for (const r of rs.filter(r => r && r[0] <= r[1]).map(r => [...r]).sort((p, q) => p[0] - q[0])) {
+      const l = o[o.length - 1];
+      if (l && r[0] <= l[1] + 1) l[1] = Math.max(l[1], r[1]); else o.push(r);
+    }
+    return o;
+  }
+  const minus = (rs, cut) => { if (!cut) return rs; const o = []; for (const [x, y] of rs) { if (y < cut[0] || x > cut[1]) o.push([x, y]); else { if (x < cut[0]) o.push([x, cut[0] - 1]); if (y > cut[1]) o.push([cut[1] + 1, y]); } } return o; };
+  const inR = (rs, v) => rs.some(([x, y]) => v >= x && v <= y);
+  const size = rs => rs.reduce((t, [x, y]) => t + y - x + 1, 0);
+  // يأخذ من المقاطع rs مقدار amount بيتًا بدءًا من أول بيت >= from (ويعود إلى أولها إن جاوز آخرها)؛ يرجع [المقاطع المأخوذة، البيت التالي]
+  function take(rs, from, amount) {
+    if (!rs.length || !amount) return [null, from];
+    let i = rs.findIndex(([, y]) => y >= from);
+    if (i < 0) { i = 0; from = rs[0][0]; }
+    let v = Math.max(from, rs[i][0]), left = amount;
+    const got = [];
+    while (left > 0 && i < rs.length) {
+      const y = Math.min(rs[i][1], v + left - 1);
+      got.push([v, y]); left -= y - v + 1;
+      if (y < rs[i][1]) { v = y + 1; break; }
+      i++; v = i < rs.length ? rs[i][0] : Infinity;
+    }
+    return [got, v];
+  }
+
   // ——— توليد الخطة ———
-  // الجديد: من حيث انتهى بالأمس بمقدار اليوم. الربط: ما قبل الجديد مباشرة (آخر كذا يومًا أو كذا بيتًا).
-  // المراجعة: من أول المحفوظ إلى ما قبل الربط، بمقدارها كل يوم، تدور عليه دورًا بعد دور.
-  // الأيام المستثناة: راحة، أو مراجعة وحدها. وبعد الإتمام ختمة تثبيت للنطاق كله إن طُلبت.
+  // الجديد: من حيث انتهى بالأمس بمقدار اليوم. الربط: ما قبل الجديد مباشرة مما حُفظ (آخر كذا يومًا أو كذا بيتًا)، ويشمل المحفوظ السابق المتصل به.
+  // المراجعة: المحفوظ كله (السابق، ولو خارج نطاق الخطة، وما حُفظ في الخطة) عدا الربط وجديد اليوم، بمقدارها كل يوم، تدور عليه دورًا بعد دور.
+  // الأيام المستثناة: راحة، أو مراجعة وحدها. وبعد الإتمام ختمة تثبيت للمحفوظ كله إن طُلبت.
   function build(c) {
-    const rows = [], lessons = [];
-    let mem = c.a - 1, rp = c.a, fp = c.a, d = new Date(c.start + 'T12:00:00'), guard = 0, lesson = 0;
-    const rev = (end, amount) => {  // مقطع المراجعة من الدور على [a, end]
-      if (end < c.a || !amount) return null;
-      if (rp > end || rp < c.a) rp = c.a;
-      const r = [rp, Math.min(rp + amount - 1, end)];
-      rp = r[1] + 1;
-      return r;
-    };
+    const rows = [], lessons = [], pv = ranges(c.pv, total(c));
+    let mem = c.a - 1, rp = 1, fp = 1, d = new Date(c.start + 'T12:00:00'), guard = 0, lesson = 0;
+    // المحفوظ إلى الآن: السابق مع ما حُفظ في الخطة
+    const memo = () => merge([...pv, mem >= c.a ? [c.a, mem] : null]);
+    const rev = (pool, amount) => { const [r, nx] = take(pool, rp, amount); rp = nx; return r; };
     while (guard++ < 4000) {
+      while (mem < c.b && inR(pv, mem + 1)) mem++;  // ما حُفظ سابقًا داخل النطاق يُتخطّى
       const study = !!c.days[d.getDay()], date = new Date(d);
       d.setDate(d.getDate() + 1);
       if (mem < c.b) {
         if (!study) {
-          if (c.off === 'review' && mem >= c.a) { const r = rev(mem, c.rv || c.n * 3); if (r) rows.push({date, rest: true, rev: r}); }
+          if (c.off === 'review') { const r = rev(memo(), c.rv || c.n * 3); if (r) rows.push({date, rest: true, rev: r}); }
           continue;
         }
-        const nw = [mem + 1, Math.min(mem + c.n, c.b)];
+        const from = mem + 1;  // الجديد لا يدخل فيه محفوظ سابق: يقف قبله
+        let to = from;
+        while (to < c.b && to - from + 1 < c.n && !inR(pv, to + 1)) to++;
+        const nw = [from, to], M = memo();
         let rb = null;
-        if (c.rk && nw[0] > c.a) {
-          const from = c.ru === 'v' ? Math.max(c.a, nw[0] - c.rk) : (lessons[Math.max(0, lessons.length - c.rk)] || [c.a])[0];
-          rb = [from, nw[0] - 1];
+        if (c.rk) {  // الربط: يرجع من قبل الجديد ما دام محفوظًا متصلًا، بمقدار الربط
+          const want = c.ru === 'v' ? c.rk : lessons.slice(-c.rk).reduce((t, l) => t + l[1] - l[0] + 1, 0) + Math.max(0, c.rk - lessons.length) * c.n;
+          let x = from - 1, k2 = 0;
+          while (x >= 1 && inR(M, x) && k2 < want) { x--; k2++; }
+          if (k2) rb = [x + 1, from - 1];
         }
-        const r = rev((rb ? rb[0] : nw[0]) - 1, c.rv);
+        const r = rev(minus(minus(M, rb), nw), c.rv);
         rows.push({date, lesson: ++lesson, nw, rb, rev: r});
-        lessons.push(nw); mem = nw[1];
+        lessons.push(nw); mem = to;
         continue;
       }
-      if (!c.fin || fp > c.b) break;
+      if (!c.fin) break;
       if (!study) continue;
-      const f = [fp, Math.min(fp + c.fin - 1, c.b)];
-      rows.push({date, fin: f}); fp = f[1] + 1;
+      const all = merge([...pv, [c.a, c.b]]);
+      if (fp > all[all.length - 1][1]) break;
+      const [f, nx] = take(all, fp, c.fin);
+      rows.push({date, fin: f}); fp = nx;
+      if (nx === Infinity || nx <= f[0][0]) break;
     }
     const study = rows.filter(r => r.nw).length;
-    return {rows, study, end: rows.length ? rows[rows.length - 1].date : null, cap: guard >= 4000};
+    return {rows, study, end: rows.length ? rows[rows.length - 1].date : null, cap: guard >= 4000, pv};
   }
 
   // ——— التاريخ ———
@@ -117,7 +163,7 @@ const Hifz = (() => {
   const fmtG = new Intl.DateTimeFormat('ar-u-nu-arab', {day: 'numeric', month: 'numeric'});
   const fmtGY = new Intl.DateTimeFormat('ar-u-nu-arab', {day: 'numeric', month: 'long', year: 'numeric'});
   const dayOf = d => DAYS[d.getDay()];
-  const rng = r => r ? (r[0] === r[1] ? ar(r[0]) : `${ar(r[0])} – ${ar(r[1])}`) : '—';
+  const rng = r => !r || !r.length ? '—' : Array.isArray(r[0]) ? r.map(rng).join('، ') : r[0] === r[1] ? ar(r[0]) : `${ar(r[0])} – ${ar(r[1])}`;
   const cnt = r => r ? r[1] - r[0] + 1 : 0;
   const hash = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
   const planKey = c => hash(JSON.stringify({...c, who: ''}));
@@ -148,6 +194,10 @@ const Hifz = (() => {
     <div class="tcard"><h3><span class="n">٢</span>النطاق</h3>
       <div class="hz-row"><label>من البيت ${num('a', c.a, 1, N)}</label><label>إلى البيت ${num('b', c.b, 1, N)}</label></div>
       <div class="tpre"><button type="button" data-all>المتن كله (${ar(N)})</button></div>
+      <label class="hz-l">المحفوظ السابق <span class="muted">(اختياري) أرقام الأبيات المحفوظة من قبل، مثل: ١-٤٠، ٦٠-٧٥</span>
+        <input data-f="pv" value="${esc(c.pv)}" placeholder="لا شيء"></label>
+      ${c.pv ? `<p class="muted hz-d">${(() => { const r = ranges(c.pv, N); return r.length ? `محفوظ: ${rng(r)} (${cn(size(r), BAYT)})، يدخل في المراجعة والربط، وما وقع منه في النطاق لا يُحفظ من جديد.` : 'لم تُفهم الأرقام.'; })()}</p>
+        <div class="tpre"><button type="button" data-after>ابدأ الخطة بعد المحفوظ</button></div>` : ''}
     </div>
     <div class="tcard"><h3><span class="n">٣</span>المقدار اليومي والأيام</h3>
       <label class="hz-l">${MODE[c.mode].nw} كل يوم ${num('n', c.n, 1, 200)} <span class="muted">بيتًا</span></label>
@@ -161,7 +211,7 @@ const Hifz = (() => {
       <div class="hz-row"><label>آخر ${num('rk', c.rk, 0, 500)}</label>${seg('ru', {d: 'أيام', v: 'أبيات'}, c.ru)}</div>
     </div>
     <div class="tcard"><h3><span class="n">٥</span>المراجعة</h3>
-      <p class="muted">من أول المحفوظ إلى ما قبل الربط، تدور عليه كل يوم بمقدارها حتى تستوفيه ثم تعود إلى أوله.</p>
+      <p class="muted">على المحفوظ كله (السابق وما حُفظ في الخطة) عدا الربط، تدور عليه كل يوم بمقدارها حتى تستوفيه ثم تعود إلى أوله.</p>
       <label class="hz-l">كل يوم ${num('rv', c.rv, 0, 2000)} <span class="muted">بيتًا (٠ = بلا مراجعة)</span></label>
       <label class="hz-l">ختمة تثبيت بعد الإتمام ${num('fin', c.fin, 0, 2000)} <span class="muted">بيتًا كل يوم (٠ = بلا ختمة)</span></label>
     </div>
@@ -172,7 +222,8 @@ const Hifz = (() => {
 
   function summary(c, p) {
     const days = c.days.map((x, i) => x ? null : DAYS[i]).filter(Boolean);
-    return `${MODE[c.mode].nw}: ${cn(cnt([c.a, c.b]), BAYT)} (${rng([c.a, c.b])})، ${cn(c.n, BAYT)} كل يوم` +
+    const pv = p.pv || [];
+    return (pv.length ? `المحفوظ السابق: ${rng(pv)} · ` : '') + `${MODE[c.mode].nw}: ${rng([c.a, c.b])}، ${cn(c.n, BAYT)} كل يوم` +
       ` · ${days.length ? 'إلا ' + days.join(' و') : 'كل الأيام'}` +
       (c.rk ? ` · الربط: ${c.ru === 'd' ? 'ما حُفظ في آخر ' + cn(c.rk, YAWM).replace('يومان', 'يومين').replace('يوم واحد', 'يوم') : 'آخر ' + cn(c.rk, BAYT).replace('بيتان', 'بيتين')}` : ' · بلا ربط') +
       (c.rv ? ` · المراجعة: ${cn(c.rv, BAYT)} كل يوم` : ' · بلا مراجعة') +
@@ -182,7 +233,7 @@ const Hifz = (() => {
 
   function sheetHTML(c, p, tx, done) {
     const secAt = tx ? Object.fromEntries(tx.sec.map(s => [s.f, s.t])) : {};
-    const secIn = r => { if (!r) return ''; const t = []; for (let i = r[0]; i <= r[1]; i++) if (secAt[i]) t.push(secAt[i]); return t.length ? `<div class="hz-sec">${t.map(esc).join(' · ')}</div>` : ''; };
+    const secIn = r => { if (!r) return ''; const t = []; for (const [x, y] of Array.isArray(r[0]) ? r : [r]) for (let i = x; i <= y; i++) if (secAt[i]) t.push(secAt[i]); return t.length ? `<div class="hz-sec">${t.map(esc).join(' · ')}</div>` : ''; };
     const first = r => tx && r && tx.v[r[0]] ? `<div class="hz-v">${esc(tx.v[r[0]].s)}</div>` : '';
     let h = `<div class="hz-sheet" id="hzSheet">
       <header class="hz-hd"><img src="brand/maknaz-lockup.svg" alt="مكنز"><div><h2>خطة ${MODE[c.mode].t} «${esc(title(c))}»</h2>
@@ -263,6 +314,11 @@ const Hifz = (() => {
     });
     f.querySelectorAll('input[data-f]').forEach(i => i.onchange = () => {
       const v = i.type === 'number' ? +i.value : i.value;
+      if (i.dataset.f === 'pv') {  // يُعاد رسم النموذج لتظهر قراءة المحفوظ؛ وإن وقع أول النطاق فيه نُقل إلى ما بعده
+        const r = ranges(v, total(H.cfg)); let a = H.cfg.a;
+        for (const [x, y] of r) if (a >= x && a <= y) a = y + 1;
+        H.cfg = fix({...H.cfg, pv: v, a: Math.min(a, H.cfg.b)}); save(K.cur, H.cfg); draw(true); return;
+      }
       set(i.dataset.f, v, false);
       // لا يُعاد رسم النموذج (فيضيع ضغطٌ على زر بعد الكتابة)، وإنما تُصحَّح القيم في الحقول
       const N = total(H.cfg);
@@ -272,6 +328,8 @@ const Hifz = (() => {
     });
     f.querySelectorAll('[data-day]').forEach(i => i.onchange = () => { const d = [...H.cfg.days]; d[+i.dataset.day] = i.checked ? 1 : 0; set('days', d, true); });
     f.querySelectorAll('[data-days]').forEach(b => b.onclick = () => set('days', [...b.dataset.days].map(Number), true));
+    const af = f.querySelector('[data-after]');
+    if (af) af.onclick = () => { const r = ranges(H.cfg.pv, total(H.cfg)); if (r.length) { H.cfg = fix({...H.cfg, a: Math.min(r[r.length - 1][1] + 1, total(H.cfg)), b: total(H.cfg)}); save(K.cur, H.cfg); draw(true); } };
     f.querySelector('[data-all]').onclick = () => { H.cfg = fix({...H.cfg, a: 1, b: total(H.cfg)}); save(K.cur, H.cfg); draw(true); };
   }
 

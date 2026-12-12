@@ -32,6 +32,13 @@ jobs:
         env:
           BASE: /
           SITE: https://mathaba.aaas.sa
+      - name: أقسام مثابة المنقولة (فسر وأفنان) تحت /فسر/ و/أفنان/
+        run: python3 scripts/sections/build.py
+        env:
+          BASE: /
+          SITE: https://mathaba.aaas.sa
+      - name: حجم الموقع (حد GitHub Pages ١ جيجابايت)
+        run: du -sh --apparent-size dist && find dist -type f | wc -l
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

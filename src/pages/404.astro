@@ -1,0 +1,27 @@
+---
+// صفحة 404 الوحيدة على GitHub Pages: توجّه ما يخص الأقسام المنقولة (فسر وأفنان) إلى قسمه.
+// - صفحة خُففت من البناء (كلمات فسر، صفحات كتب أفنان): تُحوَّل إلى الموقع الأصلي للقسم.
+// - غير ذلك داخل قسم: تُعرض صفحة 404 الخاصة به (وفيها ما يبنيه القسم في المتصفح).
+// الخريطة يكتبها scripts/sections/build.py في sections.json.
+import Base from '../layouts/Base.astro';
+import { url } from '../../packages/mushaf/lib/data';
+---
+<Base title="الصفحة غير موجودة">
+  <div class="ayah-page" id="nf" data-map={url.asset('sections.json')}>
+    <h1 class="ayah-h">الصفحة غير موجودة</h1>
+    <p style="text-align:center"><a href={url.home()}>العودة إلى المصحف</a></p>
+  </div>
+  <script is:inline>
+    (async () => {
+      const path = decodeURI(location.pathname);
+      const map = await fetch(document.getElementById('nf').dataset.map).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+      const sec = map.find((s) => path.startsWith(s.prefix));
+      if (!sec) return;
+      if (sec.slim.some((p) => path.startsWith(p))) { location.replace(sec.origin + path.slice(sec.prefix.length) + location.search + location.hash); return; }
+      const r = await fetch(sec.prefix + '404.html');
+      if (!r.ok) return;
+      const html = await r.text();
+      document.open(); document.write(html); document.close();
+    })();
+  </script>
+</Base>

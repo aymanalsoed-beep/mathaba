@@ -130,3 +130,14 @@ a { color: inherit; text-underline-offset: 4px; }
 :root[data-theme="dark"] .nr { --c: #f8f7f4 !important; }
 .nmore { font-size: 14px; font-weight: 700; }
 @media (max-width: 640px) { .nr { grid-template-columns: 1fr auto; } .nr > div { grid-column: 1 / -1; grid-row: 2; } }
+/* لمحات الآية فوق تبويبات الأقسام */
+.lamahat:empty { display: none; }
+.lamahat { margin-bottom: 14px; display: grid; gap: 8px; }
+.lamahat-n { font-size: 14px; color: var(--ink-muted); margin: 0; }
+.lamha { border-inline-start: 3px solid var(--c); background: color-mix(in srgb, var(--c) 6%, transparent); border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+.lamha:hover { background: color-mix(in srgb, var(--c) 11%, transparent); }
+.lamha p { margin: 2px 0; font-size: 15px; line-height: 1.8; }
+.lamha-s { color: var(--c); font-size: 13px; }
+.lamha small { font-size: 12px; }
+.lamha .draft { border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; color: #b45309; }
+:root[data-theme="dark"] .lamha { --c: #cbd5e1 !important; }

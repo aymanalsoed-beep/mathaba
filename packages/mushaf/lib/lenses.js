@@ -149,3 +149,55 @@ export const marks = {
     return set;
   },
 };
+
+// ——— لمحات الآية: سطر من كل قسم فوق التبويبات، يشوّق القارئ إلى المزيد ———
+// الوقف والإعراب والآثار من ملف مثابة المولَّد وقت البناء (scripts/lamahat/build.py)،
+// وأفنان والقراءات من ملفات قسميهما مباشرة. كل لمحة منسوبة إلى مصدرها، ولا يُعرض ما لم يُدخل.
+const WAQF = { 'م': 'وقف لازم', '∴': 'وقف تعانق', 'قلى': 'الوقف أولى', 'ج': 'وقف جائز', 'صلى': 'الوصل أولى' };
+const pl = (n, one, few, many, two) => (n === 1 ? one : plural(n, one, few, many, two));
+const q = (t) => `<span class="q">﴿${esc(t)}﴾</span>`;
+const short = (t, n = 4) => { const w = String(t).split(/\s+/); return w.length > n ? w.slice(0, n).join(' ') + '…' : t; };
+const card = (id, html, src) => `<div class="lamha" data-lens="${id}" style="--c:${site[id].color}"><b class="lamha-s">${site[id].name}</b>` +
+  `<p>${html}</p>${src ? `<small class="muted">${src}</small>` : ''}</div>`;
+
+export async function lamahat(base, s, a) {
+  const [L, af, kh] = await Promise.all([getJSON(`${base}data/lamahat/${s}.json`), getJSON(`${site.afnan.home}data/a/${s}.json`),
+    getJSON(`${site.maknaz.home}data/khilaf/${s}.json`)]);
+  const d = L?.ayat?.[a] || {}, chips = [], cards = [];
+  const W = d.waqf;
+  if (W?.q) {
+    cards.push(card('marqum', `الوقف على ${q(W.q.w)} <b>${esc(W.q.g)}</b> عند ${esc(W.q.b)}: «${esc(W.q.q)}»`, `${esc(W.q.b)}${W.q.d ? ` (ت ${ar(W.q.d)}هـ)` : ''}، ${esc(W.q.l)}`));
+  } else if (W?.signs?.length) {
+    const [g, w] = W.signs[0];
+    let h = `${W.signs.length > 1 ? `في الآية ${pl(W.signs.length, 'علامة وقف', 'علامات وقف', 'علامة وقف', 'علامتا وقف')}، أقواها` : 'فيها'} «${g}» <b>(${WAQF[g]})</b> على ${q(w)}`;
+    if (W.diff?.length) h += `، ويختلف الوقف على ${q(W.diff[0][0])} بين مصاحف الروايات`;
+    cards.push(card('marqum', h + '.', 'علامات الوقف في مصاحف مجمع الملك فهد'));
+  } else if (W?.diff?.length) cards.push(card('marqum', `يختلف الوقف على ${q(W.diff[0][0])} بين مصاحف الروايات.`, 'علامات الوقف في مصاحف مجمع الملك فهد'));
+  if (W?.signs?.length) chips.push(pl(W.signs.length, 'موضع وقف', 'مواضع وقف', 'موضع وقف', 'موضعا وقف'));
+  const I = d.irab;
+  if (I) {
+    const h = I.k ? `في إعراب ${q(short(I.w))} ${I.k === 2 ? 'وجهان، أولهما' : `${ar(I.k)} أوجه، أولها`}: ${esc(I.o[0])}` : `${q(short(I.w))}: ${esc(I.t)}`;
+    cards.push(card('fasr', h + (I.multi > 1 ? ` <span class="muted">وفي الآية ${pl(I.multi - 1, 'موضع آخر', 'مواضع أخرى', 'موضعًا آخر', 'موضعان آخران')} ${I.multi === 2 ? 'فيه' : 'فيها'} خلاف.</span>` : ''), esc(I.b)));
+    chips.push(I.multi ? `إعراب فيه ${pl(I.multi, 'موضع خلاف', 'مواضع خلاف', 'موضع خلاف', 'موضعا خلاف')}` : 'إعراب مفصّل');
+  }
+  const A = d.athar;
+  if (A?.s) {
+    const who = `${esc(A.s)}${A.d ? ` (ت ${ar(A.d)}هـ)` : ''}`;
+    cards.push(card('fasr', `${A.qal ? `قال ${who}` : `أثر عن ${who}`}: «${esc(A.x)}»`, A.src?.length ? `أخرجه ${A.src.map(esc).join(' و')}` : ''));
+  }
+  if (A?.n) chips.push(pl(A.n, 'أثر', 'آثار', 'أثرًا', 'أثران'));
+  if (d.durr) chips.push(`${pl(d.durr, 'رواية', 'روايات', 'رواية', 'روايتان')} في الدر المنثور`);
+  const sp = (kh?.spans || []).filter((x) => x.keys.some((k) => k.startsWith(`${s}:${a}:`)));
+  if (sp.length) {
+    cards.push(card('maknaz', `بين القراء خلاف ${sp.length === 1 ? 'في' : `في ${pl(sp.length, 'موضع', 'مواضع', 'موضعًا', 'موضعين')}، منها`}: ${sp[0].wujuh.map((w) => `<span class="q">${esc(w.text)}</span>`).join(' / ')}`));
+    chips.push(pl(sp.length, 'موضع قراءات', 'مواضع قراءات', 'موضع قراءات', 'موضعا قراءات'));
+  }
+  const E = af?.ayat?.[a] || [];
+  if (E.length) {
+    const e = E[0];
+    cards.push(card('afnan', `<b>${esc(e.k)}</b>: ${esc(e.title)}${e.summary ? ` <span class="muted">${esc(String(e.summary).slice(0, 140))}${String(e.summary).length > 140 ? '…' : ''}</span>` : ''}${e.status === 'draft' ? ' <small class="draft">مسودة</small>' : ''}`));
+    chips.push(pl(E.length, 'مدخل في علوم القرآن', 'مداخل في علوم القرآن', 'مدخلًا في علوم القرآن', 'مدخلان في علوم القرآن'));
+  }
+  if (!cards.length) return '';
+  return `<p class="lamahat-n">في هذه الآية: ${chips.join('، ')}</p>${cards.join('')}`;
+}

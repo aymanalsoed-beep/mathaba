@@ -17,6 +17,7 @@ const base = url.home();
     {!ayah && <a class="panel-link" id="panel-page" href="#">صفحة الآية</a>}
     {!ayah && <button class="icon-btn" id="panel-x" type="button" aria-label="إغلاق">✕</button>}
   </div>
+  <div class="lamahat" id="panel-l" aria-live="polite"></div>
   <div class="lenses" role="tablist">
     {sites.map((x) => <button type="button" role="tab" class="lens" data-lens={x.id} style={`--c:${x.color}`}>{x.name}</button>)}
   </div>
@@ -24,7 +25,7 @@ const base = url.home();
 </aside>
 <script>
   // سكربت واحد مشترك تحزمه Astro مرة واحدة لكل الصفحات.
-  import { sites, site, byName, fill, ar } from '../lib/lenses.js';
+  import { sites, site, byName, fill, ar, lamahat } from '../lib/lenses.js';
   import SURAHS from '../data/surahs.json';
   const panel = document.getElementById('panel');
   const base = panel.dataset.base;
@@ -62,7 +63,18 @@ const base = url.home();
     panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
     if (!inlineAyah) history.replaceState(null, '', `#${s}:${a}`);
     render();
+    // لمحات الآية: النقر على لمحة ينقل إلى تبويب قسمها
+    const box = document.getElementById('panel-l');
+    box.innerHTML = '';
+    lamahat(base, s, a).then((h) => { if (cur && cur.s === s && cur.a === a) box.innerHTML = h; });
   }
+
+  document.getElementById('panel-l').addEventListener('click', (e) => {
+    const c = e.target.closest('.lamha');
+    if (!c || !site[c.dataset.lens]) return;
+    lens = c.dataset.lens; localStorage.setItem('mathaba-lens', lens); render();
+    document.querySelector('.lenses')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
 
   document.querySelectorAll('.lens').forEach((b) => b.addEventListener('click', () => {
     lens = b.dataset.lens; localStorage.setItem('mathaba-lens', lens); render();

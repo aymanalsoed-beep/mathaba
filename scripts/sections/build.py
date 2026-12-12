@@ -5,8 +5,7 @@
 ويُعالَج ثلاث معالجات:
   1. الشريط العلوي المشترك (من مشاريع يمن ← مثابة ← الأقسام) يُحقن في أول كل صفحة.
   2. خطوط صفحات المصحف تُقرأ من مجلد مثابة المشترك /fonts/pages/ بدل نسخة لكل قسم.
-  3. التخفيف (SLIM): الصفحات الثقيلة التي لا يتسع لها GitHub Pages الآن تُحذف، ويحوّل 404.html
-     طالبها إلى الموقع الأصلي للقسم. يزول هذا حين ننتقل إلى استضافة أوسع أو تُعرض من البيانات.
+صفحة 404 لكل قسم تبقى في مجلده، ويعرضها Cloudflare لكل رابط مفقود تحته (not_found_handling).
 الاستعمال: BASE=/ python3 scripts/sections/build.py
 """
 import json, os, re, shutil, subprocess, sys
@@ -17,9 +16,9 @@ DIST = ROOT / 'dist'
 BASE = os.environ.get('BASE', '/').rstrip('/') + '/'
 
 SECTIONS = [
-    # المعرّف، المسار في مثابة، الموقع الأصلي، والمجلدات المخففة (نمط glob داخل ناتج القسم)
-    {'id': 'fasr', 'path': 'فسر', 'origin': 'https://aymanalsoed-beep.github.io/fasr/', 'slim': ['كلمة/*']},
-    {'id': 'afnan', 'path': 'أفنان', 'origin': 'https://aymanalsoed-beep.github.io/afnan/', 'slim': ['كتاب/*/*/']},
+    # المعرّف، والمسار في مثابة، والموقع الأصلي (تحوّل إليه روابطه القديمة في المرحلة الثامنة)
+    {'id': 'fasr', 'path': 'فسر', 'origin': 'https://aymanalsoed-beep.github.io/fasr/'},
+    {'id': 'afnan', 'path': 'أفنان', 'origin': 'https://aymanalsoed-beep.github.io/afnan/'},
 ]
 only = sys.argv[1:]
 
@@ -52,11 +51,6 @@ def build(sec):
         shutil.rmtree(out)
     shutil.copytree(src / 'dist', out)
 
-    removed = 0
-    for pat in sec['slim']:
-        for p in list(out.glob(pat)):
-            if p.is_dir():
-                removed += sum(1 for _ in p.rglob('*.html')); shutil.rmtree(p)
     shutil.rmtree(out / 'fonts' / 'pages', ignore_errors=True)
 
     bar = BAR.replace('{links}', sites_links(sec['path']))
@@ -68,16 +62,20 @@ def build(sec):
         t2 = fonts_from.sub(lambda m: f"{BASE}fonts/pages/p{m.group(1)}.ttf')", t2)
         if t2 != t:
             f.write_text(t2, 'utf-8'); n += 1
-    print(f"{sec['path']}: {n} صفحة، وخُفّف {removed}", flush=True)
-    return {'prefix': base, 'origin': sec['origin'], 'slim': [base + re.sub(r'[/*]+$', '', p.split('*')[0]) + '/' for p in sec['slim']]}
+    print(f"{sec['path']}: {n} صفحة", flush=True)
 
 
 def main():
     if not DIST.exists():
         sys.exit('ابنِ مثابة أولًا (npm run build)')
-    routes = [build(s) for s in SECTIONS if not only or s['id'] in only]
-    # خريطة 404: ما خُفّف يُحوَّل إلى الموقع الأصلي، وما سواه يُعرض بصفحة 404 الخاصة بقسمه
-    (DIST / 'sections.json').write_text(json.dumps(routes, ensure_ascii=False), 'utf-8')
+    for s in SECTIONS:
+        if not only or s['id'] in only:
+            build(s)
+    files = sum(1 for f in DIST.rglob('*') if f.is_file())
+    size = sum(f.stat().st_size for f in DIST.rglob('*') if f.is_file())
+    print(f'dist: {files} ملف، {size / 2**20:.0f} م.ب (حد Cloudflare للخطة المدفوعة ١٠٠ ألف ملف)')
+    if files > 100_000:
+        sys.exit('عدد الملفات تجاوز حد Cloudflare')
 
 
 main()

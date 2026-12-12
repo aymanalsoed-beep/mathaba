@@ -18,13 +18,21 @@ const { book, placeholder = 'ابحث في النص…' } = Astro.props;
     async function run() {
       var q = norm(input.value.trim());
       if (q.length < 2) { out.innerHTML = ''; return; }
-      try { pf = pf || await import(base + 'pagefind/pagefind.js'); }
+      try { if (!pf) { pf = await import(base + 'pagefind/pagefind.js'); await pf.options({ baseUrl: '/' }); } } // الروابط في الفهرس كاملة المسار
       catch (e) { out.innerHTML = '<p class="meta">البحث غير متاح في هذه النسخة (يُبنى فهرسه مع نشر الموقع).</p>'; return; }
       var r = await pf.search(q, book ? { filters: { book: book } } : {});
-      var items = await Promise.all(r.results.slice(0, 20).map(function (x) { return x.data(); }));
-      out.innerHTML = items.length
-        ? '<p class="meta">' + r.results.length.toLocaleString('ar') + ' صفحة</p><ol>' + items.map(function (d) {
-            return '<li><a href="' + d.url + '"><b>' + (d.meta.title || '') + '</b></a><div class="ex">' + d.excerpt + '</div></li>';
+      // كل نتيجة قطعة من صفحات كتاب، وفيها الصفحات المطابقة (sub_results) بروابطها في القارئ
+      var items = await Promise.all(r.results.slice(0, 12).map(function (x) { return x.data(); }));
+      var hl = '?q=' + encodeURIComponent(input.value.trim()) + '#';
+      var pages = [];
+      items.forEach(function (d) {
+        (d.sub_results || []).filter(function (s) { return s.url.indexOf('#') > 0; }).slice(0, 4).forEach(function (s) {
+          pages.push({ url: s.url.replace(/\?c=[^#]*#/, hl), title: (d.meta.title || '') + ' · ' + s.title, excerpt: s.excerpt });
+        });
+      });
+      out.innerHTML = pages.length
+        ? '<ol>' + pages.slice(0, 20).map(function (d) {
+            return '<li><a href="' + d.url + '"><b>' + d.title + '</b></a><div class="ex">' + d.excerpt + '</div></li>';
           }).join('') + '</ol>'
         : '<p class="meta">لا نتائج.</p>';
     }

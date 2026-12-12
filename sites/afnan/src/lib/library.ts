@@ -3,7 +3,9 @@ import path from 'node:path';
 import { books, ar, url } from './data';
 
 // المكتبة: نصوص كتب المصادر كاملة (content/library/<key>/)، ينزّلها scripts/fetch_books.py.
-// كل صفحة لها رابط ثابت بترقيم الطبعة: /كتاب/<key>/ج<الجزء>/ص<الصفحة>/
+// لكل كتاب صفحة واحدة (/كتاب/<key>/) فيها فهرسه وقارئه؛ والصفحة برابط ثابت بترقيم الطبعة: /كتاب/<key>/#ج<الجزء>/ص<الصفحة>
+// يقرأ القارئ نص الصفحة من /data/lib/<key>/<الجزء>-<القطعة>.json (كل قطعة CHUNK صفحة)، فلا يُبنى ملف لكل صفحة.
+// والروابط القديمة /كتاب/<key>/ج<الجزء>/ص<الصفحة>/ تحوّلها صفحة 404 إلى الرابط الجديد.
 
 export type LibPage = { p: string; t: string };
 export type LibVolume = { v: string; n: number; first: string; last: string };
@@ -39,8 +41,20 @@ const BASE = url.home();
 export const libUrl = {
   index: () => `${BASE}كتاب/`,
   book: (key: string) => `${BASE}كتاب/${key}/`,
-  page: (key: string, v: string, p: string) => `${BASE}كتاب/${key}/ج${v}/ص${p}/`,
+  page: (key: string, v: string, p: string) => `${BASE}كتاب/${key}/#ج${v}/ص${p}`,
+  data: (key: string, f: string) => `${BASE}data/lib/${key}/${f}.json`,
 };
+
+/** عدد الصفحات في كل ملف من ملفات القارئ. */
+export const CHUNK = 50;
+/** ملفات القارئ لكتاب: ملف لكل CHUNK صفحة من كل جزء، اسمه <الجزء>-<رقم القطعة>. */
+export function chunks(m: LibMeta) {
+  return m.volumes.flatMap(({ v }) => {
+    const all = volume(m.key, v), out: { f: string; pages: LibPage[] }[] = [];
+    for (let i = 0; i * CHUNK < all.length; i++) out.push({ f: `${v}-${i}`, pages: all.slice(i * CHUNK, (i + 1) * CHUNK) });
+    return out;
+  });
+}
 
 /** الأرقام المشرقية إلى غربية: «ج٢/ص١٠٦» = «ج2/ص106». */
 const western = (s: string) => s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
@@ -48,7 +62,7 @@ const western = (s: string) => s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥
 /**
  * يحوّل موضع النقل (loc) إلى رابط صفحته في القارئ، إن كان الكتاب مُدخلًا والصفحة موجودة.
  * الصيغ: «ج2/ص106»، «ج30/ص407-408»، «ج8-ب/ص7»، «ص45» (كتاب ذو جزء واحد).
- * يضاف إليه مقطع النص (#:~:text=) فيُظلَّل النقل في المتصفحات التي تدعمه.
+ * يضاف إليه أول كلمات النقل (?q=) فيظلّلها القارئ في الصفحة.
  */
 export function locHref(key: string, loc?: string, quote?: string): string | undefined {
   const m = libByKey.get(key);
@@ -57,37 +71,9 @@ export function locHref(key: string, loc?: string, quote?: string): string | und
   if (!x) return;
   const v = x[1] ?? (m.volumes.length === 1 ? m.volumes[0].v : undefined);
   if (!v || !hasPage(key, v, x[2])) return;
-  let h = libUrl.page(key, v, x[2]);
+  const h = libUrl.page(key, v, x[2]);
   const words = quote?.replace(/[«»…"]/g, ' ').trim().split(/\s+/).slice(0, 5).join(' ');
-  if (words) h += `#:~:text=${encodeURIComponent(words)}`;
-  return h;
-}
-
-/** نص الصفحة إلى فقرات وعناوين؛ وتُميَّز الآيات بين ﴿ ﴾. يُرجع HTML آمنًا. */
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-export function pageHtml(t: string): string {
-  // ما بعد سطر «---» حواشي المؤلف نفسه (في الكتب التي لا محقق لطبعتها)
-  const [body, notes] = t.split(/\n---\n/, 2);
-  const lines = (s: string) => s.split('\n').filter((l) => l.trim());
-  const main = lines(body).map((l) => {
-    if (l.startsWith('## ')) return `<h2 class="bk-h">${esc(l.slice(3))}</h2>`;
-    return `<p>${esc(l).replace(/﴿[^﴾]*﴾/g, (q) => `<span class="bk-q">${q}</span>`)}</p>`;
-  }).join('');
-  if (!notes) return main;
-  return main + `<aside class="bk-notes" aria-label="حواشي المؤلف">${lines(notes).map((l) => `<p>${esc(l)}</p>`).join('')}</aside>`;
-}
-
-/** صفحات الكتاب كلها بالترتيب، مع عنوان الفصل الذي تقع فيه كل صفحة. */
-export function allPages(m: LibMeta) {
-  const heads = new Map<string, LibToc>(); // آخر عنوان في كل صفحة
-  for (const x of m.toc) heads.set(`${x.v}/${x.p}`, x);
-  const out: { v: string; p: string; t: string; sec?: LibToc }[] = [];
-  let sec: LibToc | undefined;
-  for (const { v } of m.volumes) for (const pg of volume(m.key, v)) {
-    sec = heads.get(`${v}/${pg.p}`) ?? sec;
-    out.push({ v, p: pg.p, t: pg.t, sec });
-  }
-  return out;
+  return words ? h.replace('#', `?q=${encodeURIComponent(words)}#`) : h;
 }
 
 export const volName = (m: LibMeta, v: string) => m.volumes.length === 1 ? '' : `ج${ar(v)}`;

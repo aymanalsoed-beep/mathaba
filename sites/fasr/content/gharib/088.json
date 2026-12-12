@@ -1,0 +1,690 @@
+[
+ {
+  "id": "88-1-4",
+  "lafz": "ٱلۡغَٰشِيَةِ",
+  "root": "غ-ش-و",
+  "locations": [
+   "88:1:4"
+  ],
+  "degree": 2,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "ibn_qutayba_gharib",
+    "loc": "ص525",
+    "text": "القيامة؛ لأنها تغشاهم.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص342",
+    "text": "القيامة لأنها تغشاهم.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "القيامة تغشى الناس بأهوالها.",
+    "voice": "own",
+    "verified": "auto",
+    "note": "تفسيرٌ لقوله: «ٱلۡغَٰشِيَةِ»."
+   }
+  ]
+ },
+ {
+  "id": "88-2-3",
+  "lafz": "خَٰشِعَةٌ",
+  "root": "خ-ش-ع",
+  "locations": [
+   "88:2:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "ذليلة منكسرة.",
+    "voice": "own",
+    "verified": "auto",
+    "note": "تفسيرٌ لقوله: «خَٰشِعَةٌ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص283",
+    "text": "الخشوع: الضراعة، وأكثر ما يستعمل الخشوع فيما يوجد على الجوارح.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "88-3-2",
+  "lafz": "نَّاصِبَةࣱ",
+  "root": "ن-ص-ب",
+  "locations": [
+   "88:3:2"
+  ],
+  "degree": 1,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "samin_umda",
+    "loc": "ج4/ص181",
+    "text": "أي تعبانة مجتهدة في العبادة.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "مجهدة بالعمل والتعب في النار.",
+    "voice": "own",
+    "verified": "auto",
+    "note": "تفسيرٌ لقوله: «عَامِلَةࣱ نَّاصِبَةࣱ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص807",
+    "text": "نصب الشيء: وضعه وضعا ناتئا كنصب الرمح",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "88-4-1",
+  "lafz": "تَصۡلَىٰ نَارًا",
+  "root": "ص-ل-ي",
+  "locations": [
+   "88:4:1",
+   "88:4:2"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "تدخل نارا، وتقاسي حرها.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "88-4-3",
+  "lafz": "حَامِيَةࣰ",
+  "root": "ح-م-ي",
+  "locations": [
+   "88:4:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "شديدة التوهج.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "88-5-4",
+  "lafz": "ءَانِيَةࣲ",
+  "root": "أ-ن-ي",
+  "locations": [
+   "88:5:4"
+  ],
+  "degree": 3,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "yazidi_gharib",
+    "loc": "ص430",
+    "text": "حارّة مثل آن .",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "sijistani_nuzha",
+    "loc": "ص341",
+    "text": "عين آنية: قد انتهى حرها.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص342",
+    "text": "أي قد انتهى حرها [زه] بلغة بربر.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "شديدة الحرارة.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "88-6-6",
+  "lafz": "ضَرِيعࣲ",
+  "root": "ض-ر-ع",
+  "locations": [
+   "88:6:6"
+  ],
+  "degree": 4,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "abu_ubayda_majaz",
+    "loc": "ج2/ص296",
+    "text": "الضريع عند العرب الشبرق شجر..",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "yazidi_gharib",
+    "loc": "ص430",
+    "text": "ذكروا أنه يبيس الشجر وقالوا الضريع نبت يقال له الشبرق وذكروا أنّ بعض البحار يقذف في كلّ سنة ورقا ليست له قوّة .",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_qutayba_gharib",
+    "loc": "ص525",
+    "text": "نبت [يكون] بالحجاز، يقال لرطبه الشبرق.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص342",
+    "text": "هو نبت [73/ ب] بالحجاز يقال لرطبه الشبرق.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "نبت خبيث ذي شوك، لا ترعاه الدواب.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص506",
+    "text": "الضرع: ضرع الناقة، والشاة",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "88-9-1",
+  "lafz": "لِّسَعۡيِهَا",
+  "root": "س-ع-ي",
+  "locations": [
+   "88:9:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "لعملها بالطاعة في الدنيا.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "88-11-4",
+  "lafz": "لَٰغِيَةࣰ",
+  "root": "ل-غ-و",
+  "locations": [
+   "88:11:4"
+  ],
+  "degree": 3,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "abu_ubayda_majaz",
+    "loc": "ج2/ص296",
+    "text": "لا تسمع فيها لغوا..",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_qutayba_gharib",
+    "loc": "ص525",
+    "text": "أي قائلة لغوا؛ ويكون اللغو بعينه.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص342",
+    "text": "لغو. ويقال: لاغية فاعلة لغوا.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "لا كلمة لغو واحدة، ولا نفسا تلغو وتهذي.",
+    "voice": "own",
+    "verified": "auto",
+    "note": "تفسيرٌ لقوله: «لَٰغِيَةࣰ»."
+   }
+  ]
+ },
+ {
+  "id": "88-12-3",
+  "lafz": "جَارِيَةࣱ",
+  "root": "ج-ر-ي",
+  "locations": [
+   "88:12:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "متدفقة بالماء.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص192",
+    "text": "م. والجرامة: رديء التمر المجروم",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "88-14-1",
+  "lafz": "وَأَكۡوَابࣱ",
+  "root": "ك-و-ب",
+  "locations": [
+   "88:14:1"
+  ],
+  "degree": 1,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "yazidi_gharib",
+    "loc": "ص430",
+    "text": "أباريق لا آذان لها واحدها كوب .",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص728",
+    "text": "الكوب: قدح لا عروة له، وجمعه أكواب.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "88-14-2",
+  "lafz": "مَّوۡضُوعَةࣱ",
+  "root": "و-ض-ع",
+  "locations": [
+   "88:14:2"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "معدة للشاربين.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "88-15-1",
+  "lafz": "وَنَمَارِقُ",
+  "root": "ن-م-ر-ق",
+  "locations": [
+   "88:15:1"
+  ],
+  "degree": 4,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "abu_ubayda_majaz",
+    "loc": "ج2/ص296",
+    "text": "واحدها نمرقة وهى الوسائد..",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "yazidi_gharib",
+    "loc": "ص430",
+    "text": "واحدها نمرقة وهي الوسادة .",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "sijistani_nuzha",
+    "loc": "ص470",
+    "text": "نمارق: وسائد. واحدها نمرقة ونمرقة.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص342",
+    "text": "وسائد، واحدها نمرقة ونمرقة.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "وسائد.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "88-16-2",
+  "lafz": "مَبۡثُوثَةٌ",
+  "root": "ب-ث-ث",
+  "locations": [
+   "88:16:2"
+  ],
+  "degree": 5,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "abu_ubayda_majaz",
+    "loc": "ج2/ص296",
+    "text": "الزرابي البسط واحدتها زربية وزربى، والزرابي فى لغة أخرى: الشوى ذكيت..",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "yazidi_gharib",
+    "loc": "ص430",
+    "text": "البسط وقال بعضهم الشواذكين .",
+    "voice": "own",
+    "verified": "auto",
+    "note": "تفسيرٌ لقوله: «وَزَرَابِيُّ»."
+   },
+   {
+    "book": "ibn_qutayba_gharib",
+    "loc": "ص525",
+    "text": "كثيرة متفرقة [في المجالس].",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "sijistani_nuzha",
+    "loc": "ص254",
+    "text": "زرابي مبثوثة: الزرابي الطنافس المخملة، واحدها زريبة. والزرابي / البسط أيضا.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "sijistani_nuzha",
+    "loc": "ص254",
+    "text": "ومبثوثة: مفرقة كثيرة في كل مجالسهم.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص342",
+    "text": "هي الطنافس المحملة، واحدها زربية، بلغة هذيل.",
+    "voice": "own",
+    "verified": "auto",
+    "note": "تفسيرٌ لقوله: «وَزَرَابِيُّ»."
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص342–343",
+    "text": "أي مفرقة كثيرة في كل مجالسهم.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "بسط كثيرة مفروشة.",
+    "voice": "own",
+    "verified": "auto",
+    "note": "تفسيرٌ لقوله: «وَزَرَابِيُّ مَبۡثُوثَةٌ»."
+   }
+  ]
+ },
+ {
+  "id": "88-19-3",
+  "lafz": "كَيۡفَ نُصِبَتۡ",
+  "root": "ك-ي-ف",
+  "locations": [
+   "88:19:3",
+   "88:19:4"
+  ],
+  "degree": 1,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "abu_ubayda_majaz",
+    "loc": "ج2/ص296",
+    "text": "رفعت..",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص730",
+    "text": "كيف: لفظ يسأل به عما يصح أن يقال فيه: شبيه وغير شبيه",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "88-20-4",
+  "lafz": "سُطِحَتۡ",
+  "root": "س-ط-ح",
+  "locations": [
+   "88:20:4"
+  ],
+  "degree": 4,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "abu_ubayda_majaz",
+    "loc": "ج2/ص296",
+    "text": "بسطت، يقال: جبل مسطح، إذا كان فى أعلاه استواء..",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_qutayba_gharib",
+    "loc": "ص525",
+    "text": "أي بسطت.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "samin_umda",
+    "loc": "ج2/ص197",
+    "text": "أي بسطت واتسعت",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص343",
+    "text": "بسطت.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "بسطت، ومهدت.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص409",
+    "text": "السطح: أعلى البيت.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "88-22-3",
+  "lafz": "بِمُصَيۡطِرٍ",
+  "root": "س-ط-ر",
+  "locations": [
+   "88:22:3"
+  ],
+  "degree": 4,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "abu_ubayda_majaz",
+    "loc": "ج2/ص296",
+    "text": "بمتسلط، يقال: تسيطرت علينا، ولم نجد على تقديرها إلا مبيطر",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "yazidi_gharib",
+    "loc": "ص430",
+    "text": "مسلّط ، يقال تسيطرت علينا .",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_qutayba_gharib",
+    "loc": "ص525",
+    "text": "أي بمسلط.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص343",
+    "text": "أي بمسلط. وقيل: نزلت الآية قبل أن يؤمر بالقتال ثم نسخه الأمر بالقتال.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "بمتسلط تكرههم على الإيمان.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص409",
+    "text": "السطر والسطر: الصف من الكتابة",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "88-25-3",
+  "lafz": "إِيَابَهُمۡ",
+  "root": "أ-و-ب",
+  "locations": [
+   "88:25:3"
+  ],
+  "degree": 2,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "ibn_qutayba_gharib",
+    "loc": "ص525–526",
+    "text": "رجوعهم.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص343",
+    "text": "رجوعهم.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص401",
+    "text": "مرجعهم بعد الموت.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص97",
+    "text": "الأوب: ضرب من الرجوع، وذلك أن الأوب لا يقال إلا في الحيوان الذي له إرادة",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ }
+]

@@ -3,6 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import MushafPage from '../../../packages/mushaf/components/MushafPage.astro';
 import AyahPanel from '../../../packages/mushaf/components/AyahPanel.astro';
+import Views from '../../../packages/mushaf/components/Views.astro';
 import { mushafPages, mushafEdition, surahs, surahStart, juzStart, juzOfPage, url, ar } from '../../../packages/mushaf/lib/data';
 export function getStaticPaths() {
   return mushafPages.map((x) => ({ params: { p: String(x.p) } }));
@@ -23,6 +24,7 @@ const surahOfPage = (() => { let s = 1; for (const x of surahs) if (surahStart[x
     <label>الصفحة <input id="m-page" type="number" min="1" max={max} value={p} inputmode="numeric" /></label>
     <a class="nb" href={p > 1 ? url.mushaf(Math.max(1, right - 1)) : undefined} rel="prev" aria-label="الوجه السابق" data-go="prev">›</a>
   </div>
+  <Views pages={pair} />
   <div class="spread">
     {pair.map((x) => <MushafPage p={x} current={x === p} />)}
   </div>

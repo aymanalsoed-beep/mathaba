@@ -18,8 +18,8 @@ const Mutun = (() => {
       h += `<h2 class="mt-sci">${SCI[sci]}</h2><div class="mt-cards">`;
       for (const m of ms) {
         const withText = m.shuruh.filter(s => s.segs), cat = m.shuruh.filter(s => !s.segs);
-        h += `<a class="mt-card" href="#m/${m.id}"><b>${esc(m.title)}</b><span class="muted">${who(m)}</span>
-          <span>${ar(m.verses)} بيتًا مدخلًا${withText.length ? ` · ${ar(withText.length)} ${withText.length > 1 ? 'شروح' : 'شرح'} بنصها` : ''}${cat.length ? ` · ${ar(cat.length)} في الفهرس` : ''}</span></a>`;
+        h += `<div class="mt-cardw"><a class="mt-card" href="#m/${m.id}"><b>${esc(m.title)}</b><span class="muted">${who(m)}</span>
+          <span>${ar(m.verses)} بيتًا مدخلًا${withText.length ? ` · ${ar(withText.length)} ${withText.length > 1 ? 'شروح' : 'شرح'} بنصها` : ''}${cat.length ? ` · ${ar(cat.length)} في الفهرس` : ''}</span></a><a class="btn o mt-hz" href="#h/${m.id}">احفظه / أتقنه</a></div>`;
       }
       h += '</div>';
     }
@@ -41,7 +41,8 @@ const Mutun = (() => {
     const secAt = Object.fromEntries(d.sections.map(s => [s.f, s]));
 
     let h = `<div class="mt-wrap"><div class="crumb"><a href="#m">المتون</a><span>·</span><span>${SCI[m.science] || ''}</span></div>
-      <h1 class="mt-h">${esc(m.title)}</h1><div class="muted">${who(m)}${m.notes ? ` — ${esc(m.notes)}` : ''}</div>`;
+      <h1 class="mt-h">${esc(m.title)}</h1><div class="muted">${who(m)}${m.notes ? ` — ${esc(m.notes)}` : ''}</div>
+      <p><a class="btn o" href="#h/${m.id}">احفظه / أتقنه</a></p>`;
     if (withText.length) h += `<div class="mt-sh"><span>الشروح الظاهرة:</span>${withText.map(s =>
       `<label class="chip"><input type="checkbox" data-s="${s.id}"${shown.has(s.id) ? ' checked' : ''}> ${esc(s.short)}</label>`).join('')}</div>`;
     const cat = m.shuruh.filter(s => !s.segs);

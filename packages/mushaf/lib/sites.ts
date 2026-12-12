@@ -2,6 +2,9 @@
 // فإذا انتقل موقع إلى نطاق يمن (aaas.sa) يُغيَّر سطره هنا فقط.
 export const YAMAN = { name: 'يمن', url: 'https://aaas.sa/' };
 
+// الأقسام المنقولة إلى مثابة تُبنى تحت مسارها فيها (scripts/sections/build.py)، فروابطها داخلية.
+const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
 export type Site = {
   id: 'marqum' | 'fasr' | 'maknaz' | 'afnan';
   name: string;
@@ -21,8 +24,8 @@ export const SITES: Site[] = [
   {
     id: 'fasr', name: 'فسر', color: '#1E40AF',
     about: 'لغة القرآن وتفسيره: الغريب والجذور والإعراب والبلاغة',
-    home: 'https://aymanalsoed-beep.github.io/fasr/',
-    ayah: 'https://aymanalsoed-beep.github.io/fasr/آية/{s}/{a}/',
+    home: `${B}فسر/`,
+    ayah: `${B}فسر/آية/{s}/{a}/`,
   },
   {
     id: 'maknaz', name: 'مكنز', color: '#047857',
@@ -33,7 +36,7 @@ export const SITES: Site[] = [
   {
     id: 'afnan', name: 'أفنان', color: '#1F4D3A',
     about: 'علوم القرآن: أسباب النزول والمكي والمدني والناسخ والمنسوخ والمناسبات',
-    home: 'https://aymanalsoed-beep.github.io/afnan/',
-    ayah: 'https://aymanalsoed-beep.github.io/afnan/سورة/{s}/#a{a}',
+    home: `${B}أفنان/`,
+    ayah: `${B}أفنان/سورة/{s}/#a{a}`,
   },
 ];

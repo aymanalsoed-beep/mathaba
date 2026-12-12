@@ -40,6 +40,8 @@ const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة �
     <div class="hdr-in">
       <a class="brand" href={url.home()}>مثابة</a>
       <span class="tag-line">انقر أي آية لترى ما قيل فيها في علوم القرآن</span>
+      <!-- مكان محجوز لزر الحساب الموحّد (packages/auth)، يُملأ حين ينتقل الموقع إلى نطاق واحد -->
+      <div class="account" id="account"></div>
       <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الليلي">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>

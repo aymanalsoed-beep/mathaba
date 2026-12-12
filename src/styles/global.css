@@ -79,3 +79,47 @@ a { color: inherit; text-underline-offset: 4px; }
 .site .body .q { font-family: "Amiri Quran", serif; font-size: 20px; }
 .site .more { font-size: 15px; font-weight: 700; color: var(--c); }
 :root[data-theme="dark"] .site { --c: #f8f7f4 !important; }
+
+/* الحساب والفوائد */
+.acct { position: relative; margin-inline-start: auto; }
+.acct + .icon-btn { margin-inline-start: 0; }
+.acct-btn, .btn { font: inherit; font-size: 16px; font-weight: 700; border: 1px solid var(--ink); background: var(--ink); color: var(--surface); border-radius: 8px; padding: 4px 14px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.wide { width: 100%; padding: 8px; }
+.acct-btn { background: var(--surface-raised); color: var(--ink); border-color: var(--line); height: 40px; }
+.acct-menu { position: absolute; inset-inline-end: 0; top: 46px; background: var(--surface-raised); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(15, 23, 42, .15); display: flex; flex-direction: column; min-width: 160px; z-index: 30; }
+.acct-menu a, .acct-menu button { padding: 8px 14px; text-decoration: none; font: inherit; font-size: 16px; background: none; border: 0; text-align: start; color: var(--ink); cursor: pointer; }
+.acct-menu a:hover, .acct-menu button:hover { background: var(--mark); }
+.dlg { margin: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-raised); color: var(--ink); width: min(620px, 94vw); padding: 20px 24px; max-height: 92vh; }
+.dlg::backdrop { background: rgba(15, 23, 42, .45); }
+.dlg h2 { font-size: 22px; margin-bottom: 8px; }
+.dlg-x { float: inline-end; } .dlg-x button { border: 0; background: none; font-size: 20px; cursor: pointer; color: var(--ink); }
+.dlg .or { text-align: center; color: var(--ink-muted); font-size: 15px; margin: 12px 0 6px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
+.row.end { justify-content: flex-end; }
+.fform { display: flex; flex-direction: column; gap: 10px; }
+.fform label { display: flex; flex-direction: column; font-size: 15px; color: var(--ink-muted); gap: 2px; flex: 1; }
+.fform label.rad { flex-direction: row; align-items: center; gap: 6px; flex: 0; white-space: nowrap; color: var(--ink); }
+.fform label.sm { flex: 0 0 6em; }
+.fform fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px 10px; }
+.fform legend { font-size: 15px; font-weight: 700; padding: 0 4px; }
+.dlg input:not([type=radio]), .dlg select, .dlg textarea, .card input { font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; flex: 1; min-width: 0; }
+.dlg textarea { resize: vertical; line-height: 1.8; }
+[hidden] { display: none !important; }
+.fawaid { --c: #7c4a03; }
+.fd { border-top: 1px dashed var(--line); padding: 4px 0; }
+.fd summary { cursor: pointer; font-weight: 700; }
+.fd p { margin: 4px 0; }
+.fd-m { font-size: 14px; color: var(--ink-muted); }
+.fawaid .btn { margin-top: 6px; font-size: 15px; }
+.page-w { max-width: 820px; margin: 0 auto; }
+.page-w h1 { font-size: 28px; margin-bottom: 8px; }
+.card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-raised); padding: 12px 16px; margin: 12px 0; }
+.card header { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.card p { margin: 6px 0; }
+.card .q, .fd .q { font-family: "Amiri Quran", serif; }
+.badge { font-size: 14px; border: 1px solid var(--line); border-radius: 99px; padding: 0 10px; white-space: nowrap; }
+.st-published .badge { border-color: #15803d; color: #15803d; }
+.st-rejected .badge { border-color: #b91c1c; color: #b91c1c; }
+.note { color: #b91c1c; font-size: 15px; }
+.toast { position: fixed; bottom: 20px; inset-inline: 0; margin: 0 auto; width: fit-content; max-width: 90vw; background: var(--ink); color: var(--surface); padding: 8px 18px; border-radius: 8px; z-index: 50; }

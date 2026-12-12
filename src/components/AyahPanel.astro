@@ -15,6 +15,40 @@ const homes = Object.fromEntries(SITES.map((s) => [s.id, s.home]));
   </div>
   <div id="panel-b"></div>
 </aside>
+<script>
+  // قسم «الفوائد» في لوحة الآية: فوائد الزوار المقبولة، وزر «أضف فائدة».
+  import * as F from '../scripts/fawaid';
+  if (F.enabled) {
+    let last = '';
+    const render = async (s: number, a: number) => {
+      const body = document.getElementById('panel-b')!;
+      let sec = body.querySelector<HTMLElement>('.fawaid');
+      if (!sec) {
+        sec = document.createElement('section');
+        sec.className = 'site fawaid';
+        body.append(sec);
+      }
+      const key = `${s}:${a}`; last = key;
+      sec.innerHTML = `<h3>الفوائد <small>ما قيّده أهل العلم والطلب على هذه الآية</small></h3><div class="body">…</div>
+        <button class="btn" type="button" data-add-faida="${key}">أضف فائدة</button>`;
+      const out = sec.querySelector('.body')!;
+      try {
+        const list = await F.published(s, a);
+        if (last !== key) return;
+        out.innerHTML = list.length ? list.map((f) => `
+          <details class="fd"><summary>${F.esc(f.title)}${f.from === 0 ? ' <small>(في السورة)</small>' : ''}</summary>
+            ${F.bodyHtml(f.body)}
+            <p class="fd-m">${F.esc(f.author)} · ${F.esc(F.sourceText(f.source))} · ${F.SITE_NAMES[f.site]}</p>
+          </details>`).join('') : 'لم تُنشر على هذه الآية فائدة بعد.';
+      } catch (e) { out.textContent = 'تعذّر جلب الفوائد: ' + F.errText(e); }
+    };
+    document.addEventListener('mathaba:ayah', (e) => { const { s, a } = (e as CustomEvent).detail; render(s, a); });
+    document.addEventListener('mathaba:faida-sent', () => { if (last) render(...(last.split(':').map(Number) as [number, number])); });
+    // اللوحة فُتحت من الرابط قبل تحميل هذا الملف
+    const m = decodeURIComponent(location.hash).match(/^#(\d+):(\d+)$/);
+    if (m && document.getElementById('panel')!.classList.contains('open')) render(+m[1], +m[2]);
+  }
+</script>
 <script is:inline define:vars={{ names, sites, links, homes }}>
   const AR = '٠١٢٣٤٥٦٧٨٩', ar = (n) => String(n).replace(/\d/g, (d) => AR[+d]);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -47,6 +81,7 @@ const homes = Object.fromEntries(SITES.map((s) => [s.id, s.home]));
       </section>`).join('');
     panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
     history.replaceState(null, '', `#${s}:${a}`);
+    document.dispatchEvent(new CustomEvent('mathaba:ayah', { detail: { s, a } }));
     for (const x of sites) if (fill[x.id]) {
       const el = body.querySelector(`[data-site="${x.id}"] .body`);
       el.textContent = '…';

@@ -1,0 +1,42 @@
+---
+// «فوائدي»: ما أضافه صاحب الحساب وحالة كل فائدة.
+import Base from '../layouts/Base.astro';
+import { surahs, url } from '../lib/data';
+const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
+---
+<Base title="فوائدي">
+  <div class="page-w" id="mine" data-names={JSON.stringify(names)} data-mushaf={url.mushaf(1)}>
+    <h1>فوائدي</h1>
+    <p class="meta" id="mine-msg">…</p>
+    <div id="mine-list"></div>
+  </div>
+  <script>
+    import * as F from '../scripts/fawaid';
+    const root = document.getElementById('mine')!;
+    const names = JSON.parse(root.dataset.names!);
+    const msg = document.getElementById('mine-msg')!, list = document.getElementById('mine-list')!;
+    async function load() {
+      if (!F.enabled) { msg.textContent = 'الحسابات لم تُفعَّل بعد.'; return; }
+      if (!F.user()) { msg.innerHTML = 'سجّل الدخول من أعلى الصفحة لترى فوائدك.'; list.innerHTML = ''; return; }
+      msg.textContent = '…';
+      try {
+        const rows = await F.mine();
+        msg.textContent = rows.length ? `${F.ar(rows.length)} فائدة.` : 'لم تضف فائدة بعد. افتح أي آية في المصحف واضغط «أضف فائدة».';
+        list.innerHTML = rows.map((f) => `
+          <article class="card st-${f.status}">
+            <header><strong>${F.esc(f.title)}</strong><span class="badge">${F.STATUS[f.status!]}</span></header>
+            <p class="meta">${F.esc(F.place(f, names))} · ${F.SITE_NAMES[f.site]} · ${F.esc(F.sourceText(f.source))}</p>
+            ${F.bodyHtml(f.body)}
+            ${f.status === 'rejected' && f.note ? `<p class="note">ملاحظة المراجع: ${F.esc(f.note)}</p>` : ''}
+            ${f.status !== 'published' ? `<button class="btn ghost" data-del="${f.id}">حذف</button>` : ''}
+          </article>`).join('');
+      } catch (e) { msg.textContent = F.errText(e); }
+    }
+    list.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-del]');
+      if (!b || !confirm('حذف هذه الفائدة؟')) return;
+      try { await F.removeMine(b.dataset.del!); load(); } catch (err) { F.alertMsg(F.errText(err)); }
+    });
+    F.onUser(() => load());
+  </script>
+</Base>

@@ -1,0 +1,54 @@
+---
+// مراجعة الفوائد قبل نشرها. لا تظهر محتوياتها إلا لمن في مجموعة admins.
+import Base from '../layouts/Base.astro';
+import { surahs, url } from '../lib/data';
+const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
+---
+<Base title="مراجعة الفوائد">
+  <div class="page-w" id="rev" data-names={JSON.stringify(names)}>
+    <h1>مراجعة الفوائد</h1>
+    <p class="meta" id="rev-msg">…</p>
+    <div id="rev-list"></div>
+  </div>
+  <script>
+    import * as F from '../scripts/fawaid';
+    const names = JSON.parse(document.getElementById('rev')!.dataset.names!);
+    const msg = document.getElementById('rev-msg')!, list = document.getElementById('rev-list')!;
+    let rows: F.Faida[] = [];
+    async function load() {
+      if (!F.enabled) { msg.textContent = 'الحسابات لم تُفعَّل بعد.'; return; }
+      const u = F.user();
+      if (!u) { msg.textContent = 'سجّل الدخول أولًا.'; list.innerHTML = ''; return; }
+      if (!F.isAdmin()) {
+        msg.innerHTML = `هذه الصفحة للمشرفين. ليصير الحساب مشرفًا يُنشأ له مستند في Firestore في مجموعة <code>admins</code> معرّفه: <code dir="ltr">${F.esc(u.uid)}</code>`;
+        list.innerHTML = ''; return;
+      }
+      msg.textContent = '…';
+      try {
+        rows = await F.pending();
+        msg.textContent = rows.length ? `${F.ar(rows.length)} فائدة تنتظر المراجعة.` : 'لا شيء ينتظر المراجعة.';
+        list.innerHTML = rows.map((f, i) => `
+          <article class="card">
+            <header><strong>${F.esc(f.title)}</strong><span class="badge">${F.SITE_NAMES[f.site]}</span></header>
+            <p class="meta">${F.esc(F.place(f, names))} · ${F.esc(f.author)} · ${F.esc(F.sourceText(f.source))}</p>
+            ${F.bodyHtml(f.body)}
+            <div class="row">
+              <button class="btn" data-ok="${i}">قبول ونشر</button>
+              <input placeholder="سبب عدم القبول (يراه الكاتب)" data-note="${i}" />
+              <button class="btn ghost" data-no="${i}">عدم القبول</button>
+            </div>
+          </article>`).join('');
+      } catch (e) { msg.textContent = F.errText(e); }
+    }
+    list.addEventListener('click', async (e) => {
+      const t = e.target as HTMLElement, ok = t.dataset.ok, no = t.dataset.no;
+      if (ok == null && no == null) return;
+      try {
+        if (ok != null) await F.approve(rows[+ok]);
+        else await F.reject(rows[+no!], (list.querySelector<HTMLInputElement>(`[data-note="${no}"]`)!).value.trim());
+        load();
+      } catch (err) { F.alertMsg(F.errText(err)); }
+    });
+    F.onUser(() => load());
+  </script>
+</Base>

@@ -32,4 +32,5 @@ export const url = {
   home: () => `${BASE}/`,
   mushaf: (p: number) => `${BASE}/صفحة/${p}/`,
   asset: (p: string) => `${BASE}/${p}`,
+  page: (name: string) => `${BASE}/${name}/`,
 };

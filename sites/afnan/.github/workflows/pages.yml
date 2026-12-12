@@ -1,0 +1,49 @@
+# ينشر موقع أفنان على GitHub Pages عند كل دمج في main
+name: نشر الموقع
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: خطوط صفحات المصحف (QPC V2) من مستودع مرقوم، محوّلة إلى woff2
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/aymanalsoed-beep/marqum.git /tmp/marqum
+          git -C /tmp/marqum sparse-checkout set data/mushaf-data/qul/fonts/page-fonts/qpc-v2-1421-604-pages
+          pip install fonttools brotli
+          python3 scripts/mushaf_fonts.py /tmp/marqum/data/mushaf-data/qul/fonts/page-fonts/qpc-v2-1421-604-pages public/fonts/pages
+          ls public/fonts/pages | wc -l
+      - run: npm run build
+        env:
+          BASE: /afnan/
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

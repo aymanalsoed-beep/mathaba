@@ -1,0 +1,917 @@
+[
+ {
+  "id": "71-4-7",
+  "lafz": "أَجَلࣲ مُّسَمًّىۚ",
+  "root": "أ-ج-ل",
+  "locations": [
+   "71:4:7",
+   "71:4:8"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "وقت مقدر في علم الله تعالى.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص65",
+    "text": "الأجل: المدة المضروبة للشيء، قال تعالى: لتبلغوا أجلا مسمى [غافر/ 67]، أيما الأجلين قضيت [القصص/ 28].",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-4-10",
+  "lafz": "أَجَلَ",
+  "root": "أ-ج-ل",
+  "locations": [
+   "71:4:10"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "وقت مجيء عذابه.",
+    "voice": "own",
+    "verified": "auto",
+    "note": "تفسيرٌ لقوله: «أَجَلَ ٱللَّهِ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص65",
+    "text": "الأجل: المدة المضروبة للشيء، قال تعالى: لتبلغوا أجلا مسمى [غافر/ 67]، أيما الأجلين قضيت [القصص/ 28].",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-7-10",
+  "lafz": "وَٱسۡتَغۡشَوۡاْ ثِيَابَهُمۡ",
+  "root": "غ-ش-و",
+  "locations": [
+   "71:7:10",
+   "71:7:11"
+  ],
+  "degree": 2,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "sijistani_nuzha",
+    "loc": "ص112",
+    "text": "استغشوا ثيابهم: تغطوا بها].",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص323",
+    "text": "تغطوا بها.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "تغطوا بها؛ مبالغة في كراهيتي.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-7-12",
+  "lafz": "وَأَصَرُّواْ",
+  "root": "ص-ر-ر",
+  "locations": [
+   "71:7:12"
+  ],
+  "degree": 3,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "abu_ubayda_majaz",
+    "loc": "ج2/ص271",
+    "text": "أقاموا عليه..",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "yazidi_gharib",
+    "loc": "ص395",
+    "text": "أقاموا عليه .",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص323",
+    "text": "أقاموا على المعصية.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "أقاموا على كفرهم.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-7-13",
+  "lafz": "وَٱسۡتَكۡبَرُواْ ٱسۡتِكۡبَارࣰا",
+  "root": "ك-ب-ر",
+  "locations": [
+   "71:7:13",
+   "71:7:14"
+  ],
+  "degree": 1,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "samin_umda",
+    "loc": "ج3/ص367",
+    "text": "أي واستكبر",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص696",
+    "text": "الكبير والصغير من الأسماء المتضايفة التي تقال عند اعتبار بعضها ببعض",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-9-3",
+  "lafz": "أَعۡلَنتُ",
+  "root": "ع-ل-ن",
+  "locations": [
+   "71:9:3"
+  ],
+  "degree": 2,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص582",
+    "text": "أي: سرا و",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "samin_umda",
+    "loc": "ج3/ص116",
+    "text": "أي أظهرت.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "رفعت صوتي داعيا.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص582",
+    "text": "العلانية: ضد السر، وأكثر ما يقال ذلك في المعاني دون الأعيان، يقال: علن كذا، وأعلنته أنا.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-11-2",
+  "lafz": "ٱلسَّمَآءَ",
+  "root": "س-م-و",
+  "locations": [
+   "71:11:2"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "المطر.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-11-4",
+  "lafz": "مِّدۡرَارࣰا",
+  "root": "د-ر-ر",
+  "locations": [
+   "71:11:4"
+  ],
+  "degree": 1,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص323",
+    "text": "أي دارة يعني عند الحاجة إلى المطر، لا أن تدر ليلا ونهارا، ومدرارا للمبالغة.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "متتابعا، غزيرا.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-12-6",
+  "lafz": "جَنَّٰتࣲ",
+  "root": "ج-ن-ن",
+  "locations": [
+   "71:12:6"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "بساتين.",
+    "voice": "own",
+    "verified": "auto",
+    "note": "تفسيرٌ لقوله: «جَنَّٰتࣲ»."
+   }
+  ]
+ },
+ {
+  "id": "71-13-4",
+  "lafz": "تَرۡجُونَ لِلَّهِ وَقَارࣰا",
+  "root": "ر-ج-و",
+  "locations": [
+   "71:13:4",
+   "71:13:5",
+   "71:13:6"
+  ],
+  "degree": 5,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "abu_ubayda_majaz",
+    "loc": "ج2/ص271",
+    "text": "لا تخافون لله وقارا..",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "yazidi_gharib",
+    "loc": "ص395",
+    "text": "لا تبالون .",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "yazidi_gharib",
+    "loc": "ص395",
+    "text": "أي عظمة .",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_qutayba_gharib",
+    "loc": "ص487",
+    "text": "أي لا تخافون له عظمة.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "sijistani_nuzha",
+    "loc": "ص158",
+    "text": "ترجون لله وقارا: تخافون لله جل وعز عظمة.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص323",
+    "text": "تخافون لله عظمة.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "لا تخافون عظمة الله.",
+    "voice": "own",
+    "verified": "auto",
+    "note": "تفسيرٌ لقوله: «لَا تَرۡجُونَ لِلَّهِ وَقَارࣰا»."
+   }
+  ]
+ },
+ {
+  "id": "71-14-3",
+  "lafz": "أَطۡوَارًا",
+  "root": "ط-و-ر",
+  "locations": [
+   "71:14:3"
+  ],
+  "degree": 4,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "abu_ubayda_majaz",
+    "loc": "ج2/ص271",
+    "text": "طورا كذا وطورا كذا..",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "yazidi_gharib",
+    "loc": "ص395",
+    "text": "أقدارا نطفة ثمّ علقة ثمّ مضغة ثم عظما . يقال عدا فلان طوره أي قدره .",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_qutayba_gharib",
+    "loc": "ص487",
+    "text": "أي ضروبا؛ يقال: نطفة، ثم علقة، ثم مضغة، ثم عظما.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص323",
+    "text": "ضروبا وأحوالا: نطفا ثم علقا ثم مضغا ثم عظاما.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "على مراحل مختلفة: نطفة، ثم علقة، وهكذا.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص528",
+    "text": "طوار الدار وطواره: ما امتد منها من البناء، يقال: عدا فلان طوره، أي: تجاوز حده، ولا أطور به، أي: لا أقرب فناءه.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-15-8",
+  "lafz": "طِبَاقࣰا",
+  "root": "ط-ب-ق",
+  "locations": [
+   "71:15:8"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "متطابقة بعضها فوق بعض.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص516",
+    "text": "المطابقة من الأسماء المتضايفة",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-16-7",
+  "lafz": "سِرَاجࣰا",
+  "root": "س-ر-ج",
+  "locations": [
+   "71:16:7"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "مصباحا مضيئا، وفيه حرارة، كالسراج.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-17-2",
+  "lafz": "أَنۢبَتَكُم",
+  "root": "ن-ب-ت",
+  "locations": [
+   "71:17:2"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "أنشأ أصلكم.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص787",
+    "text": "النبت والنبات: ما يخرج من الأرض من الناميات",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-19-5",
+  "lafz": "بِسَاطࣰا",
+  "root": "ب-س-ط",
+  "locations": [
+   "71:19:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "ممهدة.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص122",
+    "text": "بسط الشيء: نشره وتوسيعه، فتارة يتصور منه الأمران",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-20-3",
+  "lafz": "سُبُلࣰا",
+  "root": "س-ب-ل",
+  "locations": [
+   "71:20:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "طرقا.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص395",
+    "text": "السبيل: الطريق الذي فيه سهولة",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-20-4",
+  "lafz": "فِجَاجࣰا",
+  "root": "ف-ج-ج",
+  "locations": [
+   "71:20:4"
+  ],
+  "degree": 1,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "yazidi_gharib",
+    "loc": "ص395",
+    "text": "طرقا . واحدها فجّ .",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص366",
+    "text": "واسعة.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص625",
+    "text": "الفج: شقة يكتنفها جبلان، ويستعمل في الطريق الواسع",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-22-3",
+  "lafz": "كُبَّارࣰا",
+  "root": "ك-ب-ر",
+  "locations": [
+   "71:22:3"
+  ],
+  "degree": 4,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "abu_ubayda_majaz",
+    "loc": "ج2/ص271",
+    "text": "مجازها: كبيرا، والعرب قد تحول لفظ «كبير» إلى فعال مخففة ويثقلون ليكون أشد فالكبار أشد من الكبار وكذلك جمال جميل لأنه أشد مبالغة..",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "yazidi_gharib",
+    "loc": "ص395",
+    "text": "المعنى كبير . يقال كبير وكبّار .",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_qutayba_gharib",
+    "loc": "ص487",
+    "text": "أي كبيرا. يقال: كبير وكبار وكبار؛ كما يقال: طويل وطوال وطوال.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص323",
+    "text": "كبيرا.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص367",
+    "text": "عظيما.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص696",
+    "text": "الكبير والصغير من الأسماء المتضايفة التي تقال عند اعتبار بعضها ببعض",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-23-3",
+  "lafz": "تَذَرُنَّ",
+  "root": "و-ذ-ر",
+  "locations": [
+   "71:23:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص367",
+    "text": "لا تتركن.",
+    "voice": "own",
+    "verified": "auto",
+    "note": "تفسيرٌ لقوله: «لَا تَذَرُنَّ»."
+   }
+  ]
+ },
+ {
+  "id": "71-23-7",
+  "lafz": "وَدࣰّا سُوَاعࣰا وَنَسۡرࣰا",
+  "root": "و-د-د",
+  "locations": [
+   "71:23:7",
+   "71:23:9",
+   "71:23:13"
+  ],
+  "degree": 4,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "abu_ubayda_majaz",
+    "loc": "ج2/ص271",
+    "text": "أسماء آلهة أصنام لبعض العرب فى الجاهلية..",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "yazidi_gharib",
+    "loc": "ص396",
+    "text": "يعني أصناما كانت لهم في الجاهلية .",
+    "voice": "own",
+    "verified": "auto",
+    "note": "تفسيرٌ لقوله: «وَلَا تَذَرُنَّ وَدࣰّا وَلَا سُوَاعࣰا وَلَا يَغُوثَ وَيَعُوقَ وَنَسۡرࣰا»."
+   },
+   {
+    "book": "sijistani_nuzha",
+    "loc": "ص72",
+    "text": ") [قنسري: شيخ كبير]. إنما هو دوار.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص323",
+    "text": "كلها أسماء أصنام.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص367",
+    "text": "هذه أسماء أصنامهم، وكانت أسماء رجال صالحين لما ماتوا، زين لهم الشيطان أن يقيموا لهم التماثيل والصور؛ لينشطوا على الطاعة إذا رأوهم، فلما طال الأمد، عبدوهم.",
+    "voice": "own",
+    "verified": "auto",
+    "note": "تفسيرٌ لقوله: «وَدࣰّا وَلَا سُوَاعࣰا»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص860",
+    "text": "الود: محبة الشيء، وتمني كونه",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-24-8",
+  "lafz": "ضَلَٰلࣰا",
+  "root": "ض-ل-ل",
+  "locations": [
+   "71:24:8"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص367",
+    "text": "بعدا عن الحق.",
+    "voice": "own",
+    "verified": "auto",
+    "note": "تفسيرٌ لقوله: «ضَلَٰلࣰا»."
+   }
+  ]
+ },
+ {
+  "id": "71-25-2",
+  "lafz": "خَطِيٓـَٰٔتِهِمۡ",
+  "root": "خ-ط-أ",
+  "locations": [
+   "71:25:2"
+  ],
+  "degree": 2,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "abu_ubayda_majaz",
+    "loc": "ج2/ص271",
+    "text": "من خطيئاتهم..",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_qutayba_gharib",
+    "loc": "ص488",
+    "text": "أي من خطيئاتهم؛ و \"ما\" زائدة.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص367",
+    "text": "بسبب ذنوبهم.",
+    "voice": "own",
+    "verified": "auto",
+    "note": "تفسيرٌ لقوله: «مِّمَّا خَطِيٓـَٰٔتِهِمۡ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص287",
+    "text": "الخطأ: العدول عن الجهة، وذلك أضرب: أحدها: أن تريد غير ما تحسن إرادته فتفعله",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-26-10",
+  "lafz": "دَيَّارًا",
+  "root": "د-و-ر",
+  "locations": [
+   "71:26:10"
+  ],
+  "degree": 4,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "abu_ubayda_majaz",
+    "loc": "ج2/ص271",
+    "text": "أحدا، يقولون: ليس بها ديار وليس بها عريب..",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "yazidi_gharib",
+    "loc": "ص396",
+    "text": "أحدا يقال ليس بها ديّار .",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_qutayba_gharib",
+    "loc": "ص488",
+    "text": "أي أحدا. ويقال: ما بالمنازل ديار؛ أي ما بها أحد.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص323",
+    "text": "أي أحدا ولا يتكلم به إلا في الجحد، يقال: ما في الدار أحد ولا ديار.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص367",
+    "text": "أحدا حيا على الأرض يدور، ويتحرك.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-27-9",
+  "lafz": "فَاجِرࣰا",
+  "root": "ف-ج-ر",
+  "locations": [
+   "71:27:9"
+  ],
+  "degree": 1,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "ibn_haim_tibyan",
+    "loc": "ص323–324",
+    "text": "أي مائلا عن الحق. وأصل الفجور: الميل فقيل للكاذب فاجر لأنه مال عن الصدق، وللفاسق فاجر لأنه مال عن الحق. وقال بعض الأعراب لعمر بن الخطاب- رضي الله عنه. - وكان قد أتاه فشكا إليه نقب إبله ودبرها واستحمله فلم يحمله، ف",
+    "voice": "own",
+    "verified": "auto",
+    "shahid": [
+     {
+      "v": "أقسم بالله أبو حفص عمر... ما مسها من نقب ولا دبر",
+      "n": "غير منسوب"
+     }
+    ]
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص625",
+    "text": "الفجر: شق الشيء شقا واسعا كفجر الإنسان السكر، يقال: فجرته فانفجر وفجرته فتفجر.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "71-28-15",
+  "lafz": "تَبَارَۢا",
+  "root": "ت-ب-ر",
+  "locations": [
+   "71:28:15"
+  ],
+  "degree": 4,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "abu_ubayda_majaz",
+    "loc": "ج2/ص271–272",
+    "text": "إلا هلاكا.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "ibn_qutayba_gharib",
+    "loc": "ص488–489",
+    "text": "أي إلا هلاكا. ومنه قوله: {وكلا تبرنا تتبيرا}.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "sijistani_nuzha",
+    "loc": "ص158",
+    "text": "تبارا: هلاكا.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص162",
+    "text": "أي: هلاكا",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "khudayri_siraj",
+    "loc": "ص367",
+    "text": "هلاكا، وخسرانا.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص162",
+    "text": "التبر: الكسر والإهلاك، يقال: تبره وتبره.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ }
+]

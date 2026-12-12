@@ -1,0 +1,14 @@
+name: فحص النواة
+# يطابق كلمات كل قسم على قائمة الكلمات المرجعية (data/core/words.tsv).
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  words:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -I scripts/core/check_words.py

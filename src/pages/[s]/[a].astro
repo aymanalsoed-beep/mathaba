@@ -1,0 +1,30 @@
+---
+// صفحة الآية الدائمة: /2/255/. نص الآية من النواة، وتحته ألواح الأقسام الأربعة،
+// واللوح المختار في الرابط بعد # (/2/255/#فسر) حتى تُشارك الآية مفتوحة على علمها.
+import Base from '../../layouts/Base.astro';
+import AyahPanel from '../../../packages/mushaf/components/AyahPanel.astro';
+import { surahs, surahByNum, ayahText, pageOfAyah, url, ar } from '../../../packages/mushaf/lib/data';
+import hafsFont from '../../../packages/mushaf/fonts/kfgqpc-hafs-v30.ttf?url';
+export function getStaticPaths() {
+  return surahs.flatMap((s) => Array.from({ length: s.ayat }, (_, i) => ({ params: { s: String(s.n), a: String(i + 1) } })));
+}
+const s = Number(Astro.params.s), a = Number(Astro.params.a);
+const sura = surahByNum.get(s)!;
+const text = ayahText.get(`${s}:${a}`)!;
+const p = pageOfAyah(s, a);
+const prev = a > 1 ? [s, a - 1] : s > 1 ? [s - 1, surahByNum.get(s - 1)!.ayat] : null;
+const next = a < sura.ayat ? [s, a + 1] : s < 114 ? [s + 1, 1] : null;
+---
+<Base title={`${sura.name} ${ar(a)}`} description={`${text} (${sura.name}: ${a}). علوم الآية في مرقوم وفسر ومكنز وأفنان.`}>
+  <style is:inline set:html={`@font-face{font-family:'hafs';src:url('${hafsFont}');font-display:swap}`}></style>
+  <div class="ayah-page" data-p={p}>
+    <nav class="ayah-nav">
+      {next ? <a href={url.ayah(next[0], next[1])} rel="next">‹ {surahByNum.get(next[0])!.name} {ar(next[1])}</a> : <span></span>}
+      <a href={url.inMushaf(s, a)}>افتحها في المصحف (الصفحة {ar(p)})</a>
+      {prev ? <a href={url.ayah(prev[0], prev[1])} rel="prev">{surahByNum.get(prev[0])!.name} {ar(prev[1])} ›</a> : <span></span>}
+    </nav>
+    <h1 class="ayah-h">سورة {sura.name} · الآية {ar(a)}</h1>
+    <p class="ayah-text">{text} <span class="ayah-no">{'۝'}{ar(a)}</span></p>
+    <AyahPanel ayah={{ s, a }} />
+  </div>
+</Base>

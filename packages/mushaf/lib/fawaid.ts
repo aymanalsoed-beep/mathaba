@@ -70,7 +70,7 @@ export const logout = () => signOut(auth!);
 
 // الملف الشخصي (users/{uid}): الاسم الظاهر والصورة.
 // photo: '' صورة حساب Google، و'none' الحرف الأول من الاسم، أو صورة مصغّرة يرفعها صاحبها (data URL، ١٦٠ بكسل)
-export type Profile = { name: string; photo: string };
+export type Profile = { name: string; photo: string; bio?: string; public?: boolean };
 let prof: Profile | null = null, profUid = '';
 export async function profile(): Promise<Profile> {
   if (!current) return { name: '', photo: '' };
@@ -83,7 +83,7 @@ export async function profile(): Promise<Profile> {
     else if (current.displayName) setDoc(doc(db!, 'users', current.uid), { name: current.displayName.slice(0, 80) }).catch(() => {});
   } catch { /* جديد */ }
   profUid = current.uid;
-  return (prof = { name: d.name || current.displayName || '', photo: typeof d.photo === 'string' ? d.photo : '' });
+  return (prof = { name: d.name || current.displayName || '', photo: typeof d.photo === 'string' ? d.photo : '', bio: d.bio || '', public: d.public === true });
 }
 export async function saveProfile(p: Partial<Profile>) {
   await setDoc(doc(db!, 'users', current!.uid), p, { merge: true });
@@ -137,7 +137,8 @@ export async function approve(f: Faida) {
   const b = writeBatch(db!);
   const { title, body, s, from, to, keys, site, source } = f, kind = f.kind ?? 'faida';
   const author = f.showName === false ? '' : f.author; // الكاتب اختار ألا يظهر اسمه
-  b.set(doc(db!, 'fawaid', f.id), { kind, author, title, body, s, from, to, keys, site, source, publishedAt: serverTimestamp() });
+  // uid يربط الفائدة بصفحة صاحبها العامة، ولا يُحفظ إن اختار ألا يظهر اسمه
+  b.set(doc(db!, 'fawaid', f.id), { kind, author, title, body, s, from, to, keys, site, source, publishedAt: serverTimestamp(), ...(author ? { uid: f.uid } : {}) });
   b.update(doc(db!, 'submissions', f.id), { status: 'published', reviewedBy: current!.uid, note: '' });
   await b.commit();
 }
@@ -181,6 +182,11 @@ export const bodyHtml = (t: string) => esc(t).split(/\n{2,}/).map((p) =>
   `<p>${p.replace(/\n/g, '<br>').replace(/﴿([^﴾]*)﴾/g, '<span class="q">﴿$1﴾</span>')}</p>`).join('');
 /** سطر بيانات: يُسقط الفارغ ويهرّب الباقي. */
 export const metaLine = (...xs: (string | undefined)[]) => xs.filter(Boolean).map((x) => esc(x!)).join(' · ');
+// سطر الكاتب والمصدر، واسم الكاتب رابط إلى صفحته العامة (/لاقط/?u=) إن عُرف
+export const authorLine = (f: Faida, base: string) => {
+  const a = f.author ? (f.uid ? `<a href="${base}لاقط/?u=${encodeURIComponent(f.uid)}">${esc(f.author)}</a>` : esc(f.author)) : '';
+  return [a, esc(sourceText(f.source))].filter(Boolean).join(' · ');
+};
 export function errText(e: any) {
   const c = e?.code || '';
   if (c.includes('popup-closed')) return 'أُغلقت نافذة الدخول.';
@@ -230,4 +236,14 @@ export async function deleteAccount(withPublished: boolean) {
   await deleteDoc(doc(db!, 'users', u.uid)).catch(() => {});
   localStorage.removeItem('mathaba-sync-meta'); localStorage.removeItem('mathaba-sync-at');
   await deleteUser(u);
+}
+
+// ---------- الصفحة العامة للاقط ----------
+export async function publicPage(uid: string) {
+  const [u, fs] = await Promise.all([
+    getDoc(doc(db!, 'users', uid)).then((d) => d.data() as any).catch(() => null),
+    getDocs(query(collection(db!, 'fawaid'), where('uid', '==', uid))).then(rows).catch(() => [] as Faida[]),
+  ]);
+  if (!u?.public) return null;
+  return { name: u.name || '', photo: u.photo && u.photo !== 'none' ? u.photo : '', bio: u.bio || '', fawaid: fs };
 }

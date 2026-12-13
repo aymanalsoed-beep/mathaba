@@ -4,6 +4,7 @@ import { url } from '../../packages/mushaf/lib/data';
 import { SITES, YAMAN } from '../../packages/mushaf/lib/sites';
 import Account from '../../packages/mushaf/components/Account.astro';
 import Install from '../../packages/mushaf/components/Install.astro';
+import Remind from '../../packages/mushaf/components/Remind.astro';
 interface Props { title?: string; description?: string; reader?: boolean }
 const { title, reader = false, description = 'مثابة: مصحف تفاعلي يجمع علوم القرآن في كل آية من مواقع مرقوم وفسر ومكنز وأفنان. من مشاريع يمن.' } = Astro.props;
 const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة علوم القرآن';
@@ -59,6 +60,7 @@ const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة �
     </div>
   </header>
   <main><slot /></main>
+  <Remind />
   <footer class="ftr">
     <div class="ftr-in">
       <span>مثابة وقفٌ لوجه الله، من مشاريع <a href={YAMAN.url}>{YAMAN.name}</a>.</span>

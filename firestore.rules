@@ -74,10 +74,13 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      // الاسم الظاهر، والصورة: '' (صورة Google) أو 'none' (الحرف الأول) أو صورة مصغّرة data URL
+      // صاحب الصفحة العامة (public) يقرؤها الجميع
+      allow read: if (signedIn() && (request.auth.uid == uid || isAdmin())) || resource.data.public == true;
+      // الاسم الظاهر، والصورة: '' (صورة Google) أو 'none' (الحرف الأول) أو صورة مصغّرة data URL، والنبذة، وإظهار الصفحة العامة
       allow write: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'photo'])
+        && request.resource.data.keys().hasOnly(['name', 'photo', 'bio', 'public'])
+        && (!('bio' in request.resource.data) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 500))
+        && (!('public' in request.resource.data) || request.resource.data.public is bool)
         && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 80))
         && (!('photo' in request.resource.data) || (request.resource.data.photo is string
           && request.resource.data.photo.size() <= 90000

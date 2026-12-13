@@ -18,7 +18,7 @@ const parts = [
 ];
 ---
 <Base title="الإعدادات">
-  <div class="st" id="st" data-mushaf={url.mushaf(0)} data-taahud={url.page('تعاهد')} data-recs={url.page('مكنز') + 'data/recitations.json'}>
+  <div class="st" id="st" data-mushaf={url.mushaf(0)} data-taahud={url.page('تعاهد')} data-recs={url.page('مكنز') + 'data/recitations.json'} data-home={url.home()} data-taahud-abs={'https://mathaba.aaas.sa' + url.page('تعاهد')}>
     <nav class="st-nav" aria-label="أقسام الإعدادات">
       <h1>الإعدادات</h1>
       {parts.map(([id, name]) => <a href={`#${id}`}>{name}</a>)}
@@ -102,6 +102,10 @@ const parts = [
       <section id="تعاهد" class="card">
         <h2>تعاهد</h2>
         <div id="st-taahud"></div>
+        <h3>تذكير الوِرد</h3>
+        <label class="st-row"><span>وقت التذكير</span><input type="time" id="st-remind" /> <button type="button" class="link" id="st-remind-x">بلا تذكير</button></label>
+        <p class="meta">إن مضى هذا الوقت ولم تُتمّ وِرد اليوم ظهر لك تذكير في مثابة، ويأتيك إشعار إن كانت مفتوحة وأذنت بالإشعارات. ولتذكير يصلك ولو كانت مغلقة، أضفه إلى تقويم جوالك فيذكّرك كل يوم.</p>
+        <div class="st-btns"><button type="button" class="btn ghost" id="st-notify">اسمح بالإشعارات</button><button type="button" class="btn ghost" id="st-ics">أضف التذكير إلى تقويمي</button></div>
       </section>
 
       <section id="الملفات" class="card">
@@ -178,6 +182,13 @@ const parts = [
             <label class="st-up">صورة من جهازي<input type="file" id="st-file" accept="image/*" hidden /></label>
           </div>
         </div>
+        <h3>صفحتي العامة</h3>
+        <p class="meta">صفحة فيها اسمك وصورتك ونبذتك وما نُشر لك في لقط، ويصير اسمك على فوائدك رابطًا إليها. لا تظهر إلا إن اخترت.</p>
+        <div class="st-row"><span>الصفحة العامة</span>
+          <div class="seg" id="st-pub"><button type="button" data-v="1">ظاهرة</button><button type="button" data-v="0">مخفية</button></div>
+          <a id="st-pub-a" hidden href="#">اعرض صفحتي</a>
+        </div>
+        <label class="st-row st-bio"><span>نبذة قصيرة</span><textarea id="st-bio" maxlength="500" rows="3" placeholder="مثلًا: طالب علم في القراءات، مهتم بالوقف والابتداء"></textarea></label>
         <div class="st-btns"><button type="button" class="btn" id="st-save">حفظ</button><button type="button" class="btn ghost" id="st-out">خروج</button></div>
         <p class="meta" id="st-acct-msg" role="status"></p>
         <h3>الخصوصية</h3>
@@ -229,8 +240,12 @@ const parts = [
         const kind = draft.photo === 'none' ? 'none' : draft.photo ? 'up' : '';
         $('st-photo').querySelectorAll<HTMLElement>('[data-p]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === kind)));
         $('st-photo').querySelector('.st-up')!.setAttribute('aria-pressed', String(kind === 'up'));
+        $('st-pub').querySelectorAll<HTMLElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === (draft.public ? '1' : '0'))));
+        const pa = $('st-pub-a') as HTMLAnchorElement; pa.hidden = !draft.public; pa.href = `${root.dataset.home}لاقط/?u=${encodeURIComponent(u.uid)}`;
       };
-      F.profile().then((p) => { draft = { ...p }; ($('st-name') as HTMLInputElement).value = p.name; show(); });
+      $('st-pub').onclick = (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (b) { draft.public = b.dataset.v === '1'; show(); } };
+      $('st-bio').addEventListener('input', (e) => (draft.bio = (e.target as HTMLTextAreaElement).value));
+      F.profile().then((p) => { draft = { ...p }; ($('st-name') as HTMLInputElement).value = p.name; ($('st-bio') as HTMLTextAreaElement).value = p.bio || ''; show(); });
       $('st-name').addEventListener('input', (e) => { draft.name = (e.target as HTMLInputElement).value; show(); });
       $('st-photo').addEventListener('click', (e) => {
         const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-p]');
@@ -246,7 +261,7 @@ const parts = [
         const name = draft.name.trim();
         if (!name) { amsg.textContent = 'اكتب اسمًا.'; return; }
         amsg.textContent = '…';
-        try { await F.saveProfile({ name, photo: draft.photo }); amsg.textContent = 'حُفظ.'; }
+        try { await F.saveProfile({ name, photo: draft.photo, bio: (draft.bio || '').trim(), public: !!draft.public }); amsg.textContent = 'حُفظ.'; }
         catch (err) { amsg.textContent = F.errText(err); }
       };
       $('st-out').onclick = () => F.logout();
@@ -391,6 +406,34 @@ const parts = [
     }
     taahud();
 
+    // ---------- تذكير الوِرد ----------
+    {
+      const t = $('st-remind') as HTMLInputElement;
+      t.value = localStorage.getItem('mathaba-remind') || '';
+      t.onchange = () => { if (t.value) localStorage.setItem('mathaba-remind', t.value); else localStorage.removeItem('mathaba-remind'); };
+      $('st-remind-x').onclick = () => { t.value = ''; localStorage.removeItem('mathaba-remind'); };
+      const nb = $('st-notify');
+      const nState = () => { if (!('Notification' in window)) { nb.hidden = true; return; } nb.textContent = Notification.permission === 'granted' ? 'الإشعارات مسموحة' : 'اسمح بالإشعارات'; (nb as HTMLButtonElement).disabled = Notification.permission === 'granted'; };
+      nState();
+      nb.onclick = () => Notification.requestPermission().then(nState);
+      // ملف تقويم (ics) بحدث يومي متكرر في وقت التذكير، مع تنبيه عند وقته
+      $('st-ics').onclick = () => {
+        const v = t.value || '20:00';
+        if (!t.value) { t.value = v; localStorage.setItem('mathaba-remind', v); }
+        const d = new Date(), pad = (n: number) => String(n).padStart(2, '0');
+        const day = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`, hm = v.replace(':', '') + '00';
+        const end = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +v.split(':')[0], +v.split(':')[1] + 15);
+        const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//mathaba//taahud//AR', 'BEGIN:VEVENT',
+          `UID:taahud-${Date.now()}@mathaba.aaas.sa`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
+          `DTSTART:${day}T${hm}`, `DTEND:${day}T${pad(end.getHours())}${pad(end.getMinutes())}00`, 'RRULE:FREQ=DAILY',
+          'SUMMARY:وِرد تعاهد', `DESCRIPTION:${root.dataset.taahudAbs}`, `URL:${root.dataset.taahudAbs}`,
+          'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:حان وقت وِرد تعاهد', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'taahud.ics'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+    }
+
     // ---------- الملفات ----------
     const mb = (b: number) => b > 1e9 ? `${ar((b / 1e9).toFixed(1))} غيغابايت` : `${ar(Math.max(0.1, b / 1e6).toFixed(1))} ميغابايت`;
     async function files() {
@@ -461,6 +504,7 @@ const parts = [
   .st-demo .q { font-family: "Amiri Quran", serif; }
   .st-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0; }
   .st-row > span { min-width: 150px; font-weight: 700; }
+  .st-bio textarea { flex: 1; min-width: 240px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; padding: 4px 8px; }
   .st-row input { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; padding: 3px 8px; }
   .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
   .seg button { border: 1px solid var(--line); border-radius: 999px; padding: 2px 14px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }

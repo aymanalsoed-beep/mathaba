@@ -1,0 +1,47 @@
+---
+// تذكير تعاهد: إن حدّد القارئ وقتًا في الإعدادات (mathaba-remind = «HH:MM») ومضى ذلك الوقت اليوم
+// ولم يُتمّ وِرده في تعاهد، ظهر شريط صغير يذكّره، ويُخفى إلى الغد إن أغلقه.
+// وإن أذن بالإشعارات وكانت مثابة مفتوحة عند الوقت، جاءه إشعار. والتذكير خارج الموقع بملف تقويم من الإعدادات.
+import { url } from '../lib/data';
+---
+<div class="remind" id="remind" hidden data-href={url.page('تعاهد')}>
+  <span>لم تُتمّ وِرد تعاهد اليوم.</span>
+  <a id="remind-go">افتح تعاهد</a>
+  <button type="button" id="remind-x" aria-label="إخفاء إلى الغد">✕</button>
+</div>
+<script>
+  const box = document.getElementById('remind')!;
+  const ymd = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  const doneToday = () => Object.keys(localStorage).some((k) => {
+    if (!k.startsWith('taahud.done.')) return false;
+    try { return !!JSON.parse(localStorage.getItem(k)!)[ymd()]; } catch { return false; }
+  });
+  const hasPlan = () => !!(localStorage.getItem('taahud.q') || localStorage.getItem('taahud.m'));
+  const due = () => {
+    const t = localStorage.getItem('mathaba-remind');
+    if (!t || !hasPlan() || doneToday() || localStorage.getItem('mathaba-remind-off') === ymd()) return false;
+    const [h, m] = t.split(':').map(Number), now = new Date();
+    return now.getHours() * 60 + now.getMinutes() >= h * 60 + m;
+  };
+  (document.getElementById('remind-go') as HTMLAnchorElement).href = box.dataset.href!;
+  document.getElementById('remind-x')!.onclick = () => { localStorage.setItem('mathaba-remind-off', ymd()); box.hidden = true; };
+  let notified = '';
+  function tick() {
+    const d = due();
+    box.hidden = !d || location.pathname.startsWith(decodeURI(new URL(box.dataset.href!, location.href).pathname));
+    if (d && notified !== ymd() && 'Notification' in window && Notification.permission === 'granted') {
+      notified = ymd();
+      navigator.serviceWorker?.ready.then((r) => r.showNotification('مثابة | تعاهد', { body: 'حان وقت وِردك. لم تُتمّه اليوم بعد.', icon: '/icons/icon-192.png', tag: 'taahud-' + ymd() }))
+        .catch(() => new Notification('مثابة | تعاهد', { body: 'حان وقت وِردك. لم تُتمّه اليوم بعد.' }));
+    }
+  }
+  tick(); setInterval(tick, 60000);
+</script>
+<style>
+  .remind { position: fixed; inset-inline: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 60; max-width: 520px; margin-inline: auto; display: flex; align-items: center; gap: 10px;
+    background: #0F766E; color: #fff; border-radius: 12px; padding: 8px 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, .25); font-weight: 700; }
+  .remind[hidden] { display: none; }
+  .remind span { flex: 1; }
+  .remind a { color: #fff; text-decoration: underline; }
+  .remind button { background: none; border: 0; color: #fff; cursor: pointer; font-size: 16px; opacity: .8; }
+</style>

@@ -5,10 +5,11 @@
 //   submissions/{id}  الفائدة كما أرسلها صاحبها، وحالتها: pending | needs_edit | published | rejected. يقرؤها صاحبها والمشرفون.
 //   fawaid/{id}       الفوائد المقبولة، نسخة للعرض يقرؤها الجميع. يكتبها المشرف عند القبول.
 //   users/{uid}       الاسم الذي يظهر مع فوائد صاحب الحساب.
-//   admins/{uid}      وجود المستند يجعل صاحبه مشرفًا. يُضاف من لوحة Firebase.
+//   admins/{uid}      وجود المستند يجعل صاحبه مشرفًا. بلا الحقل sections فهو مدير كامل (يُضاف من لوحة Firebase)،
+//                     ومعه sections فهو مشرف على تلك الأقسام فقط (يعيّنه المدير الكامل من صفحة المراجعة).
 import { initializeApp } from 'firebase/app';
 import {
-  getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut, type User,
+  getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut, reauthenticateWithPopup, deleteUser, type User,
 } from 'firebase/auth';
 import {
   getFirestore, collection, doc, addDoc, getDoc, getDocs, setDoc, deleteDoc, query, where, orderBy, limit,
@@ -16,6 +17,7 @@ import {
 } from 'firebase/firestore/lite';
 import { firebaseConfig } from './firebase-config';
 import { startSync, stopSync } from './sync';
+export { stopSync };
 
 export type SiteId = 'fasr' | 'marqum' | 'maknaz' | 'afnan';
 export type Kind = 'faida' | 'iqtibas' | 'tadabbur';
@@ -40,12 +42,20 @@ let admin = false;
 const listeners = new Set<(u: User | null, isAdmin: boolean) => void>();
 export const onUser = (f: (u: User | null, isAdmin: boolean) => void) => { listeners.add(f); f(current, admin); return () => listeners.delete(f); };
 export const user = () => current;
-export const isAdmin = () => admin;
+export const isAdmin = () => admin; // مشرف بأي درجة (يفتح صفحة المراجعة)
+let sections: SiteId[] | null = null; // أقسام مشرف القسم، أو null للمدير الكامل
+export const modSections = () => sections;
+export const isFullAdmin = () => admin && !sections;
 
 if (auth && db) {
   onAuthStateChanged(auth, async (u) => {
-    current = u; admin = false;
-    if (u) { try { admin = (await getDoc(doc(db, 'admins', u.uid))).exists(); } catch { /* ليس مشرفًا */ } }
+    current = u; admin = false; sections = null;
+    if (u) {
+      try {
+        const a = await getDoc(doc(db, 'admins', u.uid));
+        admin = a.exists(); if (admin && Array.isArray(a.data()!.sections)) sections = a.data()!.sections;
+      } catch { /* ليس مشرفًا */ }
+    }
     listeners.forEach((f) => f(current, admin));
     // مزامنة الإعدادات والمحفوظات: إن جاء من الحساب ما يغيّر هذه الصفحة أُعيد تحميلها مرة واحدة
     if (u) startSync(db, u.uid).then((changed) => {
@@ -66,7 +76,12 @@ export async function profile(): Promise<Profile> {
   if (!current) return { name: '', photo: '' };
   if (prof && profUid === current.uid) return prof;
   let d: any = {};
-  try { const x = await getDoc(doc(db!, 'users', current.uid)); if (x.exists()) d = x.data(); } catch { /* جديد */ }
+  try {
+    const x = await getDoc(doc(db!, 'users', current.uid));
+    if (x.exists()) d = x.data();
+    // أول دخول: يُنشأ المستند باسم حساب Google، ليظهر صاحبه للمدير في قائمة تعيين المشرفين
+    else if (current.displayName) setDoc(doc(db!, 'users', current.uid), { name: current.displayName.slice(0, 80) }).catch(() => {});
+  } catch { /* جديد */ }
   profUid = current.uid;
   return (prof = { name: d.name || current.displayName || '', photo: typeof d.photo === 'string' ? d.photo : '' });
 }
@@ -112,7 +127,10 @@ export const resubmit = (id: string, f: Content) =>
 
 // ---------- المراجعة (للمشرفين) ----------
 export async function pending() {
-  const snap = await getDocs(query(collection(db!, 'submissions'), where('status', '==', 'pending')));
+  // مشرف القسم لا يرى إلا فوائد أقسامه (والقواعد تشترط هذا القيد في الاستعلام)
+  const q = sections ? query(collection(db!, 'submissions'), where('status', '==', 'pending'), where('site', 'in', sections))
+    : query(collection(db!, 'submissions'), where('status', '==', 'pending'));
+  const snap = await getDocs(q);
   return rows(snap).sort((a, b) => (a.createdAt?.seconds ?? 0) - (b.createdAt?.seconds ?? 0));
 }
 export async function approve(f: Faida) {
@@ -174,4 +192,42 @@ export function errText(e: any) {
 export function alertMsg(m: string) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = m;
   document.body.append(t); setTimeout(() => t.remove(), 5000);
+}
+
+// ---------- إدارة المشرفين (للمدير الكامل) ----------
+export type Person = { uid: string; name: string; photo: string; sections?: SiteId[] };
+export async function people(): Promise<Person[]> {
+  const [us, ad] = await Promise.all([getDocs(collection(db!, 'users')), getDocs(collection(db!, 'admins'))]);
+  const mods: Record<string, any> = Object.fromEntries(ad.docs.map((d) => [d.id, d.data()]));
+  return us.docs.map((d) => ({ uid: d.id, name: d.data().name || '', photo: d.data().photo || '', sections: mods[d.id]?.sections ?? (mods[d.id] ? undefined : []) }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+}
+// sections فارغة تُزيل الإشراف (ولا يُمسّ المدير الكامل)
+export const setMod = (uid: string, secs: SiteId[]) => secs.length
+  ? setDoc(doc(db!, 'admins', uid), { sections: secs }) : deleteDoc(doc(db!, 'admins', uid));
+
+// ---------- بياناتي وحذف الحساب ----------
+export async function myData() {
+  const uid = current!.uid;
+  const [p, subs, prefs] = await Promise.all([profile(), mine(), getDoc(doc(db!, 'users', uid, 'data', 'prefs')).catch(() => null)]);
+  return { exported: new Date().toISOString(), uid, email: current!.email, profile: p, submissions: subs, prefs: prefs?.data() ?? null };
+}
+/** يحذف الحساب وكل ما فيه. withPublished: تُحذف الفوائد المنشورة أيضًا، وإلا تبقى منشورة باسمها كما نُشرت. */
+export async function deleteAccount(withPublished: boolean) {
+  const u = current!;
+  await reauthenticateWithPopup(u, new GoogleAuthProvider()); // Firebase يشترط دخولًا حديثًا للحذف
+  stopSync();
+  const subs = await mine();
+  for (let i = 0; i < subs.length; i += 200) {
+    const b = writeBatch(db!);
+    subs.slice(i, i + 200).forEach((f) => {
+      if (f.status === 'published' && withPublished) b.delete(doc(db!, 'fawaid', f.id!));
+      b.delete(doc(db!, 'submissions', f.id!));
+    });
+    await b.commit();
+  }
+  await deleteDoc(doc(db!, 'users', u.uid, 'data', 'prefs')).catch(() => {});
+  await deleteDoc(doc(db!, 'users', u.uid)).catch(() => {});
+  localStorage.removeItem('mathaba-sync-meta'); localStorage.removeItem('mathaba-sync-at');
+  await deleteUser(u);
 }

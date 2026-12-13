@@ -187,7 +187,31 @@ const parts = [
         <p class="meta">هذا هو الاختيار الأول في نموذج «لقط»، وتغيّره عند أي فائدة.</p>
         <h3>المزامنة</h3>
         <p class="meta">إعداداتك وعلاماتك وخطط تعاهد ومحفوظاتك تُنسخ إلى حسابك، فتجدها على كل جهاز تدخل منه.</p>
-        <div class="st-row"><span id="st-sync-t"></span><button type="button" class="btn ghost" id="st-sync-now">زامن الآن</button></div>`;
+        <div class="st-row"><span id="st-sync-t"></span><button type="button" class="btn ghost" id="st-sync-now">زامن الآن</button></div>
+        <h3>بيانات حسابي</h3>
+        <p class="meta">نزّل نسخة من كل ما في حسابك (الملف الشخصي، وما لقطتَه وحالاته، والإعدادات المزامنة)، أو احذف الحساب نهائيًّا.</p>
+        <div class="st-btns"><button type="button" class="btn ghost" id="st-dl">تنزيل بياناتي</button><button type="button" class="btn ghost danger" id="st-del">حذف الحساب</button></div>
+        <div class="st-del" id="st-del-box" hidden>
+          <p><strong>حذف الحساب لا رجعة فيه.</strong> يُحذف ملفك الشخصي وإعداداتك المزامنة وكل ما لقطتَه مما لم يُنشر. ويطلب Google منك الدخول مرة أخرى لتأكيد أنك صاحب الحساب.</p>
+          <label><input type="checkbox" id="st-del-pub" checked /> احذف فوائدي المنشورة أيضًا (إن لم تختره بقيت منشورة كما هي)</label>
+          <label class="st-row"><span>اكتب «احذف» للتأكيد</span><input id="st-del-ok" /></label>
+          <div class="st-btns"><button type="button" class="btn danger-fill" id="st-del-go">احذف حسابي نهائيًّا</button></div>
+        </div>`;
+      $('st-dl').onclick = async () => {
+        try {
+          const blob = new Blob([JSON.stringify(await F.myData(), null, 1)], { type: 'application/json' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mathaba-account-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        } catch (err) { F.alertMsg(F.errText(err)); }
+      };
+      $('st-del').onclick = () => { $('st-del-box').hidden = !$('st-del-box').hidden; };
+      $('st-del-go').onclick = async () => {
+        if (($('st-del-ok') as HTMLInputElement).value.trim() !== 'احذف') { F.alertMsg('اكتب «احذف» في الخانة للتأكيد.'); return; }
+        try {
+          await F.deleteAccount(($('st-del-pub') as HTMLInputElement).checked);
+          F.alertMsg('حُذف حسابك. إعدادات هذا المتصفح باقية فيه، وتمسحها من «بياناتي» إن شئت.');
+        } catch (err: any) { F.alertMsg(err?.code === 'auth/popup-closed-by-user' ? 'لم يُحذف شيء: أُغلقت نافذة التأكيد.' : F.errText(err)); }
+      };
       const sn = $('st-showname');
       const markSn = () => sn.querySelectorAll<HTMLElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === (localStorage.getItem('mathaba-show-name') === '0' ? '0' : '1'))));
       sn.onclick = (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (b) { localStorage.setItem('mathaba-show-name', b.dataset.v!); markSn(); } };
@@ -453,6 +477,8 @@ const parts = [
   .seg .st-up[aria-pressed="true"] { background: var(--accent, #0F172A); border-color: var(--accent, #0F172A); color: var(--on-accent, #fff); }
   .st-btns a.btn { text-decoration: none; }
   .btn.danger { color: #b3261e; border-color: #b3261e; }
+  .btn.danger-fill { background: #b3261e; border-color: #b3261e; color: #fff; }
+  .st-del { border: 1px solid #b3261e; border-radius: 10px; padding: 10px 14px; margin-top: 10px; background: rgba(179, 38, 30, .05); }
   .st-lens { list-style: none; padding: 0; margin: 6px 0; max-width: 420px; }
   .st-lens li { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; margin: 4px 0; background: var(--surface); }
   .st-lens button[disabled] { opacity: .3; cursor: default; }

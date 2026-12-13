@@ -9,7 +9,8 @@ const on = !!firebaseConfig;
 <div class="acct" id="acct" data-meta={JSON.stringify(meta)} data-mine={url.page('حسابي')} data-review={url.page('مراجعة')}>
   <button class="acct-btn" id="acct-btn" type="button">دخول</button>
   <div class="acct-menu" id="acct-menu" hidden>
-    <a href={url.page('حسابي')}>ما لقطتُه</a>
+    <a href={url.page('إعدادات') + '#لقط'}>ما لقطتُه</a>
+    <a href={url.page('إعدادات')}>الإعدادات</a>
     <a href={url.page('مراجعة')} id="acct-review" hidden>مراجعة لقط</a>
     <button type="button" id="acct-out">خروج</button>
   </div>

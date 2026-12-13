@@ -54,15 +54,23 @@ const base = url.home();
     body.querySelector('.compose textarea').value = draft;
     const want = `${LAQT}|${s}:${a}`;
     F.published(s, a).then((list) => {
+      list.forEach((f) => (shown[f.id] = f));
       if (want !== `${lens}|${cur.s}:${cur.a}`) return;
       body.querySelector('.body').innerHTML = list.length ? list.map((f) => `
         <details class="fd"><summary>${F.esc(f.title)} <span class="kind">${F.KINDS[f.kind ?? 'faida']}${f.from === 0 ? '، في السورة' : ''}</span></summary>
           ${F.bodyHtml(f.body)}
-          <p class="fd-m">${F.metaLine(f.author, F.sourceText(f.source))}</p>
+          <p class="fd-m">${F.metaLine(f.author, F.sourceText(f.source))} ${F.saveBtn(f)}</p>
         </details>`).join('') : '<p class="muted">لم يُلقط على هذه الآية شيء بعد.</p>';
     }).catch((e) => { body.querySelector('.body').textContent = 'تعذّر جلب لقط: ' + F.errText(e); });
   }
+  const shown = {};
   document.addEventListener('click', (e) => {
+    const sv = e.target.closest('#panel [data-save]');
+    if (sv && shown[sv.dataset.save]) {
+      const on = F.toggleSaved(shown[sv.dataset.save]);
+      sv.setAttribute('aria-pressed', String(on)); sv.textContent = on ? 'محفوظة' : 'احفظ';
+      return;
+    }
     const k = e.target.closest('.compose [data-kind]');
     if (!k) return;
     k.parentElement.querySelectorAll('[data-kind]').forEach((b) => b.setAttribute('aria-pressed', String(b === k)));

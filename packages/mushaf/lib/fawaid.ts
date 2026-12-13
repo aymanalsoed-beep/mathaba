@@ -15,6 +15,7 @@ import {
   serverTimestamp, writeBatch, updateDoc, type Timestamp,
 } from 'firebase/firestore/lite';
 import { firebaseConfig } from './firebase-config';
+import { startSync, stopSync } from './sync';
 
 export type SiteId = 'fasr' | 'marqum' | 'maknaz' | 'afnan';
 export type Kind = 'faida' | 'iqtibas' | 'tadabbur';
@@ -46,6 +47,11 @@ if (auth && db) {
     current = u; admin = false;
     if (u) { try { admin = (await getDoc(doc(db, 'admins', u.uid))).exists(); } catch { /* ليس مشرفًا */ } }
     listeners.forEach((f) => f(current, admin));
+    // مزامنة الإعدادات والمحفوظات: إن جاء من الحساب ما يغيّر هذه الصفحة أُعيد تحميلها مرة واحدة
+    if (u) startSync(db, u.uid).then((changed) => {
+      if (changed && !sessionStorage.getItem('mathaba-synced')) { sessionStorage.setItem('mathaba-synced', '1'); location.reload(); }
+    }).catch(() => {});
+    else stopSync();
   });
 }
 
@@ -110,6 +116,21 @@ export async function reject(f: Faida, note: string) {
   b.delete(doc(db!, 'fawaid', f.id)); // إن كانت منشورة من قبل
   await b.commit();
 }
+
+// ---------- المحفوظات (في المتصفح، وتُزامن مع الحساب) ----------
+const SAVED = 'mathaba-saved-laqt';
+export type Saved = Pick<Faida, 'id' | 'kind' | 'title' | 'body' | 's' | 'from' | 'to' | 'author'> & { t: number };
+export const savedList = (): Saved[] => { try { return JSON.parse(localStorage.getItem(SAVED) || '[]'); } catch { return []; } };
+export const isSaved = (id: string) => savedList().some((x) => x.id === id);
+export function toggleSaved(f: Faida): boolean {
+  let l = savedList();
+  const on = !l.some((x) => x.id === f.id);
+  if (on) l.unshift({ id: f.id, kind: f.kind, title: f.title, body: f.body, s: f.s, from: f.from, to: f.to, author: f.author, t: Date.now() });
+  else l = l.filter((x) => x.id !== f.id);
+  localStorage.setItem(SAVED, JSON.stringify(l.slice(0, 500)));
+  return on;
+}
+export const saveBtn = (f: Faida) => `<button type="button" class="save" data-save="${esc(f.id)}" aria-pressed="${isSaved(f.id)}">${isSaved(f.id) ? 'محفوظة' : 'احفظ'}</button>`;
 
 // ---------- أدوات العرض ----------
 const AR = '٠١٢٣٤٥٦٧٨٩';

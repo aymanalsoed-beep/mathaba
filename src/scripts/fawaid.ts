@@ -1,4 +1,4 @@
-// الحسابات والفوائد في مثابة: الدخول بحساب Google أو Apple، وإضافة فائدة على آية أو مقطع أو سورة،
+// الحسابات والفوائد في مثابة: الدخول بحساب Google، وإضافة فائدة على آية أو مقطع أو سورة،
 // ومراجعتها قبل ظهورها للناس. تعمل في المتصفح وتتصل بـ Firebase مباشرة.
 //
 // المجموعات في Firestore:
@@ -8,7 +8,7 @@
 //   admins/{uid}      وجود المستند يجعل صاحبه مشرفًا. يُضاف من لوحة Firebase.
 import { initializeApp } from 'firebase/app';
 import {
-  getAuth, onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signOut, type User,
+  getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut, type User,
 } from 'firebase/auth';
 import {
   getFirestore, collection, doc, addDoc, getDoc, getDocs, setDoc, deleteDoc, query, where,
@@ -49,12 +49,6 @@ if (auth && db) {
 }
 
 export const signInGoogle = () => signInWithPopup(auth!, new GoogleAuthProvider());
-// Apple: يُفعَّل في لوحة Firebase ← Authentication ← Apple، ويحتاج حساب مطوّر Apple.
-export function signInApple() {
-  const p = new OAuthProvider('apple.com');
-  p.addScope('email'); p.addScope('name'); p.setCustomParameters({ locale: 'ar' });
-  return signInWithPopup(auth!, p);
-}
 export const logout = () => signOut(auth!);
 
 export async function displayName(): Promise<string> {

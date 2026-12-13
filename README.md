@@ -43,7 +43,7 @@ npm run build    # الموقع الثابت في dist/
 | المسار | المحتوى |
 |---|---|
 | `src/lib/firebase-config.ts` | إعدادات مشروع Firebase. ما دامت `null` فالحسابات معطّلة والموقع يعمل كما هو |
-| `src/scripts/fawaid.ts` | الدخول (Google أو Apple)، وإرسال الفائدة، وفوائدي، والمراجعة |
+| `src/scripts/fawaid.ts` | الدخول بحساب Google، وإرسال الفائدة، وفوائدي، والمراجعة |
 | `src/components/Account.astro` | زر الحساب في الترويسة، ونافذة الدخول، ونموذج «أضف فائدة» |
 | `src/pages/حسابي.astro` | «فوائدي» وحالة كل فائدة |
 | `src/pages/مراجعة.astro` | قبول الفوائد أو ردّها، للمشرفين فقط |

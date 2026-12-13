@@ -20,7 +20,6 @@ const on = !!firebaseConfig;
   <h2 id="login-t">الدخول إلى مثابة</h2>
   <p class="meta">حساب واحد لمواقع مثابة كلها، تضيف به الفوائد وتتابعها.</p>
   <button type="button" class="btn wide" id="login-google">الدخول بحساب Google</button>
-  <button type="button" class="btn wide" id="login-apple">الدخول بحساب Apple</button>
   <p class="meta" id="login-msg" role="status"></p>
 </dialog>
 
@@ -98,7 +97,6 @@ const on = !!firebaseConfig;
     document.getElementById('acct-out')!.onclick = () => F.logout();
     const lmsg = document.getElementById('login-msg')!;
     document.getElementById('login-google')!.onclick = () => F.signInGoogle().catch((e) => (lmsg.textContent = F.errText(e)));
-    document.getElementById('login-apple')!.onclick = () => F.signInApple().catch((e) => (lmsg.textContent = F.errText(e)));
 
     // نموذج الفائدة
     const el = (n: string) => form.elements.namedItem(n) as HTMLInputElement;

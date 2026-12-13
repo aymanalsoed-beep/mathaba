@@ -28,7 +28,7 @@ const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة �
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="مثابة" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <!-- خط القراءة يختاره القارئ (الكتب والفوائد والحواشي)؛ المصحف والشعارات ثابتة -->
+  <!-- قائمة «الخطوط والألوان» في الشريط العلوي: خط القراءة (read-font.js) وطراز الألوان (theme.js)؛ المصحف والشعارات ثابتة -->
   <script is:inline src={url.asset('read-font.js')}></script>
   <!-- طراز الألوان وإطار المصحف يختارهما القارئ (public/theme.js)؛ الشعار وألوان الأقسام ثابتة -->
   <script is:inline src={url.asset('theme.js')}></script>
@@ -50,6 +50,9 @@ const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة �
       <!-- زر الحساب الموحّد (packages/mushaf/components/Account.astro) -->
       <div class="account" id="account"><Account /></div>
       <Install />
+      <a class="icon-btn" href={url.page('إعدادات')} aria-label="الإعدادات" title="الإعدادات: الحساب، والخطوط والألوان، والمصحف، وما لقطتُه، وتعاهد، والملفات">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </a>
       <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الليلي" title="بين آخر طراز نهاري وآخر طراز ليلي">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>

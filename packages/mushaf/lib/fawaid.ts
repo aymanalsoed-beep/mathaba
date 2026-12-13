@@ -58,12 +58,27 @@ if (auth && db) {
 export const signInGoogle = () => signInWithPopup(auth!, new GoogleAuthProvider());
 export const logout = () => signOut(auth!);
 
-export async function displayName(): Promise<string> {
-  if (!current) return '';
-  try { const d = await getDoc(doc(db!, 'users', current.uid)); if (d.exists() && d.data().name) return d.data().name; } catch { /* جديد */ }
-  return current.displayName || '';
+// الملف الشخصي (users/{uid}): الاسم الظاهر والصورة.
+// photo: '' صورة حساب Google، و'none' الحرف الأول من الاسم، أو صورة مصغّرة يرفعها صاحبها (data URL، ١٦٠ بكسل)
+export type Profile = { name: string; photo: string };
+let prof: Profile | null = null, profUid = '';
+export async function profile(): Promise<Profile> {
+  if (!current) return { name: '', photo: '' };
+  if (prof && profUid === current.uid) return prof;
+  let d: any = {};
+  try { const x = await getDoc(doc(db!, 'users', current.uid)); if (x.exists()) d = x.data(); } catch { /* جديد */ }
+  profUid = current.uid;
+  return (prof = { name: d.name || current.displayName || '', photo: typeof d.photo === 'string' ? d.photo : '' });
 }
-export const saveName = (name: string) => setDoc(doc(db!, 'users', current!.uid), { name }, { merge: true });
+export async function saveProfile(p: Partial<Profile>) {
+  await setDoc(doc(db!, 'users', current!.uid), p, { merge: true });
+  prof = { ...(await profile()), ...p };
+  document.dispatchEvent(new CustomEvent('mathaba:profile', { detail: prof }));
+}
+// رابط الصورة الظاهرة، أو '' حين يظهر الحرف الأول
+export const photoUrl = (p: Profile) => p.photo === 'none' ? '' : p.photo || current?.photoURL || '';
+export async function displayName(): Promise<string> { return (await profile()).name; }
+export const saveName = (name: string) => saveProfile({ name });
 
 // ---------- الفوائد ----------
 export const keysFor = (s: number, from: number, to: number) =>

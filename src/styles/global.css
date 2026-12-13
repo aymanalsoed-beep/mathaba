@@ -36,6 +36,7 @@ a { color: inherit; text-underline-offset: 4px; }
 .tag-line { color: var(--ink-muted); font-size: 16px; }
 .icon-btn { margin-inline-start: auto; width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-raised); cursor: pointer; display: grid; place-items: center; color: var(--ink); }
 .icon-btn svg { width: 20px; height: 20px; }
+.icon-btn + .icon-btn { margin-inline-start: 8px; }
 .ftr { border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 15px; }
 .ftr-in { max-width: 1320px; margin: 0 auto; padding: 20px clamp(12px, 3vw, 32px); display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
 
@@ -143,6 +144,9 @@ a { color: inherit; text-underline-offset: 4px; }
 .btn.ghost { background: transparent; color: var(--ink); }
 .btn.wide { width: 100%; padding: 8px; }
 .acct-btn { background: var(--surface-raised); color: var(--ink); border-color: var(--line); height: 40px; }
+#acct-btn { display: inline-flex; align-items: center; gap: 6px; padding-inline-start: 4px; }
+.acct-av { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: none; display: inline-grid; place-items: center; background: var(--accent, #0F172A); color: var(--on-accent, #fff); font-size: 16px; font-weight: 800; }
+@media (max-width: 560px) { .acct-nm { display: none; } #acct-btn { padding: 4px; } }
 .acct-menu { position: absolute; inset-inline-end: 0; top: 46px; background: var(--surface-raised); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(15, 23, 42, .15); display: flex; flex-direction: column; min-width: 160px; z-index: 30; }
 .acct-menu a, .acct-menu button { padding: 8px 14px; text-decoration: none; font: inherit; font-size: 16px; background: none; border: 0; text-align: start; color: var(--ink); cursor: pointer; }
 .acct-menu a:hover, .acct-menu button:hover { background: var(--mark); }

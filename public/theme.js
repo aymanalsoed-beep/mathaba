@@ -1,13 +1,13 @@
 /* طُرُز الألوان في مثابة.
- * يختار القارئ طرازًا من ١٨ (ثلاث مجموعات: من نوع السَّحَر، ومن نوع الطين، وطرز أخرى) وشكل إطار المصحف،
+ * يختار القارئ لونًا من ١٨ (مرقّمة: لون ١ … لون ١٨، بلا أسماء في الواجهة) وشكل إطار المصحف،
  * ويُحفظ اختياره في المتصفح (mathaba-skin و mathaba-frame). الطراز والإطار مستقلان عن طريقة العرض
  * (mathaba-view) وعن خط القراءة (read-font.js)، فكلها تجتمع.
  * لا يتغير به: الشعار، وألوان الأقسام الأربعة، ونص المصحف وخطه. ولا يمس البيانات.
  * يضبط متغيرات CSS على <html> (انظر src/styles/global.css)، و data-theme=dark للطرز الليلية.
- * يُحمَّل في <head> من Base.astro، وزره «الألوان» في الشريط العلوي. */
+ * يُحمَّل في <head> من Base.astro، ولوحته في قائمة «الخطوط والألوان» (read-font.js) وفي صفحة /إعدادات/. */
 (function () {
   var KEY = 'mathaba-skin', FKEY = 'mathaba-frame', OLD = 'mathaba-theme';
-  // [المعرّف، الاسم، المجموعة، ليلي؟، المتغيرات]
+  // [المعرّف، اسم داخلي للمطوّر فقط، المجموعة، ليلي؟، المتغيرات]
   // مفاتيح المتغيرات: s الأرضية، r السطوح، p الورقة، i الحبر، m الرمادي، l الخطوط، f الإطار، a التمييز،
   // oa لون الكتابة على التمييز، k التظليل، b الشريط العلوي، bi كتابته، n أرقام الآي، h اسم السورة، hb خلفيته،
   // br الشعار، fw/fs/ow/fr سمك الإطار ونوعه وخطه الخارجي واستدارته، pr استدارة الورقة، rd استدارة العناصر، ps ظل الورقة
@@ -31,7 +31,6 @@
     ['siraj', 'السراج', 'o', 1, {s:'#1a1612',r:'#241e18',p:'#211b15',i:'#ece2cf',m:'#b3a68f',l:'#3a3027',f:'#8a7350',a:'#d9a85b',oa:'#1a1612',k:'rgba(217,168,91,.16)',b:'#120f0c',bi:'#ece2cf',n:'#d9a85b',h:'#d9a85b',fw:'3px',fs:'double',ow:'0px',rd:'10px'}],
     ['tabayun', 'التباين العالي', 'o', 0, {s:'#ffffff',r:'#ffffff',p:'#ffffff',i:'#000000',m:'#222222',l:'#000000',f:'#000000',a:'#000000',oa:'#ffffff',k:'rgba(255,214,0,.55)',b:'#000000',bi:'#ffffff',fw:'2px',ow:'0px',rd:'4px'}]
   ];
-  var GROUPS = { s: 'من نوع السَّحَر', e: 'من نوع الطين', o: 'طرز أخرى' };
   var VARS = { s:'surface', r:'surface-raised', p:'page', i:'ink', m:'ink-muted', l:'line', f:'frame', a:'accent', oa:'on-accent', k:'mark', b:'bar', bi:'bar-ink', n:'num', h:'sn', hb:'snbg', br:'brand', fw:'fw', fs:'fs', ow:'ow', fr:'fr', pr:'pr', rd:'radius', ps:'pshadow' };
   var FRAMES = [['', 'حسب الطراز'], ['d', 'مزدوج', {fw:'3px',fs:'double',ow:'1px',fr:'0'}], ['s', 'مفرد', {fw:'1px',fs:'solid',ow:'0px',fr:'0'}], ['r', 'مستدير', {fw:'2px',fs:'solid',ow:'0px',fr:'16px'}], ['n', 'بلا إطار', {fw:'0px',fs:'solid',ow:'0px',fr:'0'}]];
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -64,88 +63,66 @@
     choose(to);
   };
   var choose = function (id) { skin = id; put(KEY, id); cur = apply(); mark(); };
-  var menu;
+  var CSS =
+    '.mth-cp{font:15px/1.6 Zain,system-ui,sans-serif;text-align:start;color:#0F172A}' +
+    '.mth-cp p{margin:2px 6px 6px;color:#475569;font-size:13px}' +
+    '.mth-cp b{display:block;margin:8px 6px 4px;color:#475569;font-size:13px}' +
+    '.mth-cp .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px}' +
+    '.mth-cp button[data-s]{display:flex;align-items:center;gap:6px;min-height:42px;border:1px solid #e2e0da;border-radius:8px;background:#fff;color:inherit;padding:2px 8px;cursor:pointer;text-align:start;font:700 15px Zain,sans-serif}' +
+    '.mth-cp button[data-s][aria-checked=true]{border:2px solid #0F172A;background:#F8F7F4}' +
+    '.mth-cp .d{display:inline-flex;flex:none;margin-inline-start:auto}.mth-cp .d u{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18);margin-inline-start:-4px}' +
+    '.mth-cp button[data-s] i{font-style:normal;font-family:"IBM Plex Sans Arabic",Zain,sans-serif;font-weight:700}' +
+    '.mth-cp .fr{display:flex;flex-wrap:wrap;gap:4px;margin:0 2px 4px}' +
+    '.mth-cp button[data-fr]{border:1px solid #e2e0da;border-radius:999px;background:#fff;color:#0F172A;font:700 14px Zain,sans-serif;padding:4px 12px;min-height:36px;cursor:pointer}' +
+    '.mth-cp button[data-fr][aria-pressed=true]{background:#0F172A;color:#fff;border-color:#0F172A}';
+  var styled = false;
   var mark = function () {
-    if (!menu) return;
-    menu.querySelectorAll('button[data-s]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.s === skin)); });
-    menu.querySelectorAll('button[data-fr]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.fr === frame)); });
+    document.querySelectorAll('.mth-cp button[data-s]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.s === skin)); });
+    document.querySelectorAll('.mth-cp button[data-fr]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.fr === frame)); });
   };
-
-  function ui() {
-    var host = document.querySelector('.yaman .sites');
-    if (!host || document.getElementById('mth-th')) return;
-    var css = document.createElement('style');
-    css.textContent =
-      '#mth-th{position:relative;display:inline-flex}' +
-      '#mth-th>button{font:inherit;color:inherit;background:none;border:1px solid rgba(248,247,244,.35);border-radius:999px;padding:0 12px;cursor:pointer;line-height:1.7}' +
-      '#mth-th>button:hover,#mth-th>button[aria-expanded=true]{background:rgba(248,247,244,.12)}' +
-      '#mth-th-m{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:1000;width:min(340px,94vw);max-height:min(75vh,620px);overflow:auto;' +
-      'background:#fff;color:#0F172A;border:1px solid #e2e0da;border-radius:12px;box-shadow:0 12px 40px rgba(15,23,42,.22);padding:8px;font:15px/1.6 Zain,system-ui,sans-serif;text-align:start}' +
-      '#mth-th-m[hidden]{display:none}' +
-      '#mth-th-m p{margin:2px 6px 6px;color:#475569;font-size:13px}' +
-      '#mth-th-m b{display:block;margin:8px 6px 4px;color:#475569;font-size:13px}' +
-      '#mth-th-m .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}' +
-      '#mth-th-m button[data-s]{display:flex;align-items:center;gap:6px;min-height:42px;border:1px solid #e2e0da;border-radius:8px;background:#fff;color:inherit;padding:2px 8px;cursor:pointer;text-align:start;font:700 15px Zain,sans-serif}' +
-      '#mth-th-m button[aria-checked=true]{border:2px solid #0F172A;background:#F8F7F4}' +
-      '#mth-th-m i{font-style:normal;color:#475569;font-family:"IBM Plex Sans Arabic",Zain,sans-serif;font-size:12px;flex:none}' +
-      '#mth-th-m .d{display:inline-flex;flex:none;margin-inline-start:auto}#mth-th-m .d u{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18);margin-inline-start:-4px}' +
-      '#mth-th-m .fr{display:flex;flex-wrap:wrap;gap:4px;margin:0 2px 4px}' +
-      '#mth-th-m button[data-fr]{border:1px solid #e2e0da;border-radius:999px;background:#fff;color:#0F172A;font:700 14px Zain,sans-serif;padding:4px 12px;min-height:36px;cursor:pointer}' +
-      '#mth-th-m button[data-fr][aria-pressed=true]{background:#0F172A;color:#fff;border-color:#0F172A}';
-    document.head.appendChild(css);
-    var box = document.createElement('span'); box.id = 'mth-th';
-    var btn = document.createElement('button');
-    btn.type = 'button'; btn.textContent = 'الألوان'; btn.title = 'طراز الألوان وشكل الإطار';
-    btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
-    menu = document.createElement('div'); menu.id = 'mth-th-m'; menu.hidden = true;
+  // تبني لوحة الألوان (الطرز مرقّمة بلا أسماء، وإطار المصحف) داخل el
+  function colorPanel(el) {
+    if (!styled) { styled = true; var css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css); }
+    el.classList.add('mth-cp');
     var p = document.createElement('p');
     p.textContent = 'يُحفظ اختيارك في متصفحك. الشعار وألوان الأقسام ونص المصحف لا تتغير.';
-    menu.appendChild(p);
-    var digits = '٠١٢٣٤٥٦٧٨٩', n = 0;
-    ['s', 'e', 'o'].forEach(function (g) {
-      var h = document.createElement('b'); h.textContent = GROUPS[g]; menu.appendChild(h);
-      var grid = document.createElement('div'); grid.className = 'g'; grid.setAttribute('role', 'menu');
-      S.forEach(function (t) {
-        if (t[2] !== g) return;
-        var b = document.createElement('button'); b.type = 'button'; b.dataset.s = t[0];
-        b.setAttribute('role', 'menuitemradio');
-        var i = document.createElement('i'); i.textContent = String(++n).replace(/\d/g, function (c) { return digits[c]; }) + '.';
-        var s = document.createElement('span'); s.textContent = t[1];
-        var d = document.createElement('span'); d.className = 'd';
-        var v = t[4], dk = t[3];
-        [v.s || (dk ? '#0f172a' : '#f8f7f4'), v.i || (dk ? '#f1f0ec' : '#0f172a'), v.n || v.f || '#94a3b8'].forEach(function (c) {
-          var u = document.createElement('u'); u.style.background = c; d.appendChild(u);
-        });
-        b.appendChild(i); b.appendChild(s); b.appendChild(d); grid.appendChild(b);
+    el.appendChild(p);
+    var digits = '٠١٢٣٤٥٦٧٨٩';
+    var grid = document.createElement('div'); grid.className = 'g'; grid.setAttribute('role', 'menu');
+    S.forEach(function (t, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.dataset.s = t[0];
+      b.setAttribute('role', 'menuitemradio');
+      // زين يرسم الأرقام الهندية بأشكال غربية، فالرقم بخط IBM Plex
+      var s = document.createElement('span'); s.textContent = 'لون ';
+      var n = document.createElement('i'); n.textContent = String(i + 1).replace(/\d/g, function (c) { return digits[c]; }); s.appendChild(n);
+      if (t[3]) b.title = 'ليلي';
+      var d = document.createElement('span'); d.className = 'd';
+      var v = t[4], dk = t[3];
+      [v.s || (dk ? '#0f172a' : '#f8f7f4'), v.i || (dk ? '#f1f0ec' : '#0f172a'), v.n || v.f || '#94a3b8'].forEach(function (c) {
+        var u = document.createElement('u'); u.style.background = c; d.appendChild(u);
       });
-      menu.appendChild(grid);
+      b.appendChild(s); b.appendChild(d); grid.appendChild(b);
     });
-    var fh = document.createElement('b'); fh.textContent = 'إطار صفحة المصحف'; menu.appendChild(fh);
+    el.appendChild(grid);
+    var fh = document.createElement('b'); fh.textContent = 'إطار صفحة المصحف'; el.appendChild(fh);
     var frow = document.createElement('div'); frow.className = 'fr';
     FRAMES.forEach(function (f) {
       var b = document.createElement('button'); b.type = 'button'; b.dataset.fr = f[0]; b.textContent = f[1]; frow.appendChild(b);
     });
-    menu.appendChild(frow);
-    box.appendChild(btn); box.appendChild(menu);
-    host.appendChild(box);
-    mark();
-    var toggle = function (open) {
-      menu.hidden = !open; btn.setAttribute('aria-expanded', String(open));
-      if (!open) return;
-      menu.style.insetInlineEnd = '0'; menu.style.insetInlineStart = 'auto';
-      var r = menu.getBoundingClientRect();
-      if (r.right > innerWidth || r.left < 0) { menu.style.insetInlineEnd = 'auto'; menu.style.insetInlineStart = '0'; }
-    };
-    btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(menu.hidden); });
-    menu.addEventListener('click', function (e) {
-      e.stopPropagation();
+    el.appendChild(frow);
+    el.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-s]');
-      if (b) return choose(b.dataset.s);
+      if (b) { e.stopPropagation(); return choose(b.dataset.s); }
       var f = e.target.closest('button[data-fr]');
-      if (f) { frame = f.dataset.fr; put(FKEY, frame); cur = apply(); mark(); }
+      if (f) { e.stopPropagation(); frame = f.dataset.fr; put(FKEY, frame); cur = apply(); mark(); }
     });
-    document.addEventListener('click', function () { toggle(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
+    mark();
+  }
+  window.mathabaColorPanel = colorPanel;
+  // في قائمة «الخطوط والألوان» (تبنيها read-font.js) مكان لوحة الألوان #mth-st-c
+  function ui() {
+    var host = document.getElementById('mth-st-c');
+    if (host && !host.childNodes.length) colorPanel(host);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
   addEventListener('storage', function (e) {

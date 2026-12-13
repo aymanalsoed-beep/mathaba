@@ -61,8 +61,8 @@ const ayahNo = (a: number) => `۝${ar(a)}`;
   import { sites, summary, marks, moreLink } from '../lib/lenses.js';
   const bar = document.querySelector('.vbar');
   // الصفحات والسور الظاهرة: يحدّثها القارئ عند كل تقليب (mathaba:spread)
-  const surahs = () => bar.dataset.surahs.split(',').map(Number);
-  const pages = () => bar.dataset.pages.split(',').map(Number);
+  const surahs = () => [...new Set([...document.querySelectorAll('.spread .frame [data-a]')].map((w) => +w.dataset.a.split(':')[0]))];
+  const pages = () => [...document.querySelectorAll('.spread .pg')].map((x) => +x.dataset.p);
   const spread = document.querySelector('.spread');
   const flow = document.querySelector('.flow'), notes = document.querySelector('.notes');
   const note = document.getElementById('vnote');

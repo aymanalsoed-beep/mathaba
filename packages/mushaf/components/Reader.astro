@@ -1,0 +1,411 @@
+---
+// قارئ المصحف: الوجهان (أو صفحة على الجوال)، وطرق العرض، والشريط السفلي، والفهرس، ولوح الآية.
+// - التقليب فوري: تُجلب صفحات الوجه التالي وخطوطها مسبقًا، وتُبدَّل في مكانها بلا إعادة تحميل.
+// - التمرير العمودي (اختياري): الصفحات متتابعة تحت بعضها وتُحمَّل كلما اقترب القارئ منها.
+// - «أكمل من حيث توقفت» والعلامات ووضع التركيز، وكلها محفوظة في متصفح القارئ.
+// يُستعمل في الواجهة (/: الوجه الأول) وفي /صفحة/N/.
+import MushafPage from './MushafPage.astro';
+import AyahPanel from './AyahPanel.astro';
+import Views from './Views.astro';
+import { mushafPages, mushafEdition, url, ar } from '../lib/data';
+interface Props { p: number; home?: boolean }
+const { p, home = false } = Astro.props;
+const max = mushafPages.length;
+const right = p % 2 ? p : p - 1;
+const pair = [right, right + 1].filter((x) => x >= 1 && x <= max);
+const fontBase = url.asset('fonts/pages/');
+const fontCss = pair.map((x) => `@font-face{font-family:'pg${x}';src:url('${fontBase}p${x}.ttf');font-display:block}`).join('');
+---
+<style is:inline set:html={fontCss}></style>
+<div class="reader" data-p={p} data-max={max} data-home={home ? '1' : undefined}
+  data-base={url.mushaf(0).replace(/0\/$/, '')} data-font={fontBase} data-fihris={url.asset('fihris.json')}>
+  <Views pages={pair} />
+  <div class="spread">
+    {pair.map((x) => <MushafPage p={x} current={x === p} />)}
+  </div>
+  <p class="meta rmeta">{mushafEdition}، بخطوط صفحاته من مجمع الملك فهد.</p>
+</div>
+
+<div class="resume" id="resume" hidden>
+  <span>أكمل من حيث توقفت: <b id="resume-t"></b></span>
+  <a class="btn" id="resume-go" href="#">انتقل</a>
+  <button type="button" class="x" id="resume-x" aria-label="إخفاء">✕</button>
+</div>
+
+<nav class="rbar" aria-label="التنقل في المصحف">
+  <button type="button" class="rb nb" data-go="prev" aria-label="الصفحة السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+  <button type="button" class="rb-label" id="rb-label" aria-controls="fihris" aria-expanded="false" title="فهرس المصحف">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+    <span id="rb-t"></span>
+  </button>
+  <button type="button" class="rb nb" data-go="next" aria-label="الصفحة التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+  <span class="rb-sep"></span>
+  <button type="button" class="rb" id="rb-mark" aria-pressed="false" title="علامة على هذه الصفحة" aria-label="علامة على هذه الصفحة">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
+  </button>
+  <button type="button" class="rb" id="rb-scroll" aria-pressed="false" title="تمرير الصفحات عموديًا" aria-label="تمرير الصفحات عموديًا">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5" /></svg>
+  </button>
+  <button type="button" class="rb" id="rb-focus" aria-pressed="false" title="وضع التركيز" aria-label="وضع التركيز">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+  </button>
+</nav>
+
+<div class="fx-back" id="fx-back" hidden></div>
+<aside class="fihris" id="fihris" aria-label="فهرس المصحف" aria-hidden="true">
+  <div class="fx-h">
+    <h2>فهرس المصحف</h2>
+    <button type="button" class="icon-btn" id="fx-x" aria-label="إغلاق الفهرس">✕</button>
+  </div>
+  <form class="fx-go" id="fx-go">
+    <input id="fx-q" type="search" inputmode="text" autocomplete="off" placeholder="سورة، أو صفحة (٤٢)، أو آية (٢:٢٥٥)" aria-label="ابحث في الفهرس أو اذهب إلى صفحة أو آية" />
+    <button class="btn" type="submit">اذهب</button>
+  </form>
+  <div class="fx-tabs" role="tablist">
+    <button type="button" role="tab" data-tab="s" aria-selected="true">السور</button>
+    <button type="button" role="tab" data-tab="j">الأجزاء</button>
+    <button type="button" role="tab" data-tab="q">الأحزاب</button>
+    <button type="button" role="tab" data-tab="m">العلامات</button>
+  </div>
+  <div class="fx-list" id="fx-list"><p class="muted">…</p></div>
+</aside>
+
+<AyahPanel />
+
+<script>
+  const R = document.querySelector('.reader');
+  const max = +R.dataset.max, base = R.dataset.base, fontBase = R.dataset.font;
+  const spread = R.querySelector('.spread');
+  const bar = document.querySelector('.rbar');
+  const AR = '٠١٢٣٤٥٦٧٨٩';
+  const ar = (n) => String(n).replace(/\d/g, (d) => AR[+d]);
+  const en = (t) => String(t).replace(/[٠-٩]/g, (d) => AR.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  const TWO = '(min-width: 1100px), (orientation: landscape) and (min-width: 640px)';
+  const two = () => matchMedia(TWO).matches;
+  const pairOf = (n) => { const r = n % 2 ? n : n - 1; return [r, r + 1].filter((x) => x >= 1 && x <= max); };
+  const pageUrl = (n) => `${base}${n}/`;
+  const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
+  let p = +R.dataset.p;
+  let vertical = localStorage.getItem('mathaba-scroll') === 'v';
+  let moved = !R.dataset.home; // في الواجهة لا تُحفظ «آخر قراءة» حتى يتحرك القارئ
+
+  // صفحات المصحف تُجلب من صفحاتها الثابتة (/صفحة/N/)، وتُحفظ في الذاكرة للتقليب الفوري
+  const docs = new Map();
+  function doc(n) {
+    const r = pairOf(n)[0];
+    if (!docs.has(r)) docs.set(r, fetch(pageUrl(r)).then((x) => { if (!x.ok) throw new Error(x.status); return x.text(); })
+      .then((t) => new DOMParser().parseFromString(t, 'text/html')).catch((e) => { docs.delete(r); throw e; }));
+    return docs.get(r);
+  }
+  const fonts = new Map();
+  pairOf(p).forEach((x) => fonts.set(x, document.fonts.load(`20px pg${x}`, 'ﱁ').catch(() => {})));
+  function font(n) {
+    if (!fonts.has(n)) {
+      const f = new FontFace(`pg${n}`, `url('${fontBase}p${n}.ttf')`, { display: 'block' });
+      document.fonts.add(f);
+      fonts.set(n, f.load().catch(() => {}));
+    }
+    return fonts.get(n);
+  }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // ملاءمة حجم الخط لعرض الصفحة، على طريقة مرقوم وفسر (علامات الهامش خارج الحساب)
+  function fit(pg) {
+    const fr = pg.querySelector('.frame');
+    const W = fr.clientWidth - 12;
+    fr.style.fontSize = (W / 14) + 'px';
+    let worst = 0;
+    fr.querySelectorAll('.ln:not(.hdr):not(.bsm)').forEach((ln) => {
+      let sum = 0, n = 0;
+      for (const c of ln.children) { if (c.classList.contains('dm')) continue; sum += c.getBoundingClientRect().width; n++; }
+      if (ln.classList.contains('c')) sum += parseFloat(getComputedStyle(ln).columnGap || 0) * (n - 1);
+      worst = Math.max(worst, sum / ln.clientWidth);
+    });
+    if (worst > 0) fr.style.fontSize = (W / 14 / worst * 0.965) + 'px';
+  }
+  const fitAll = () => spread.querySelectorAll('.pg').forEach((pg) => { if (pg.offsetParent) fit(pg); });
+  addEventListener('resize', fitAll);
+
+  // الشريط السفلي: اسم السورة والجزء والصفحة، وزر العلامة
+  function label() {
+    const a = spread.querySelector(`.pg[data-p="${p}"]`);
+    document.getElementById('rb-t').textContent = a ? `${a.dataset.sn} · ج${ar(a.dataset.j)} · ص${ar(p)}` : `ص${ar(p)}`;
+    bar.querySelector('[data-go="prev"]').disabled = p <= 1;
+    bar.querySelector('[data-go="next"]').disabled = p >= max;
+    document.getElementById('rb-mark').setAttribute('aria-pressed', String(marks().some((m) => m.p === p)));
+  }
+  function remember() {
+    if (!moved) return;
+    const a = spread.querySelector(`.pg[data-p="${p}"]`);
+    store.set('mathaba-last', { p, sn: a?.dataset.sn, t: Date.now() });
+  }
+  // طرق العرض والتلوين تقرأ الصفحات والسور الظاهرة من شريطها
+  function syncViews() {
+    const vbar = document.querySelector('.vbar');
+    const ps = [...spread.querySelectorAll('.pg')].map((x) => +x.dataset.p);
+    const ss = [...new Set([...spread.querySelectorAll('.frame [data-a]')].map((w) => +w.dataset.a.split(':')[0]))];
+    vbar.dataset.pages = ps.join(','); vbar.dataset.surahs = ss.join(',');
+    dispatchEvent(new Event('mathaba:spread'));
+  }
+  function prefetch() {
+    const ns = vertical ? [p - 1, p + 1, p + 2] : two() ? [pairOf(p)[0] - 1, pairOf(p)[0] + 2] : [p - 1, p + 1];
+    for (const n of ns) if (n >= 1 && n <= max) { doc(n).catch(() => {}); pairOf(n).forEach(font); }
+  }
+  // النص المتصل والحواشي: آيات الوجه الحالي
+  async function syncSections(n) {
+    const d = await doc(n);
+    for (const sel of ['.flow', '.notes']) R.querySelector(sel).innerHTML = d.querySelector(sel).innerHTML;
+  }
+
+  // ---------- التقليب (أفقي) ----------
+  async function show(n, { push = true, ayah = null } = {}) {
+    n = Math.min(max, Math.max(1, n));
+    const pr = pairOf(n);
+    const have = pr.every((x) => spread.querySelector(`.pg[data-p="${x}"]`)) && spread.children.length === pr.length;
+    if (!have) {
+      let d;
+      try { d = await doc(n); } catch { location.href = pageUrl(n) + (ayah ? `#${ayah}` : ''); return; }
+      await Promise.race([Promise.all(pr.map(font)), wait(2500)]);
+      spread.replaceChildren(...pr.map((x) => document.importNode(d.querySelector(`.spread .pg[data-p="${x}"]`), true)));
+      for (const sel of ['.flow', '.notes']) R.querySelector(sel).innerHTML = d.querySelector(sel).innerHTML;
+      document.title = d.title;
+    }
+    spread.querySelectorAll('.pg').forEach((x) => x.classList.toggle('cur', +x.dataset.p === n));
+    p = n; R.dataset.p = n; moved = true;
+    if (push) history.pushState({ p: n }, '', pageUrl(n) + (ayah ? `#${ayah}` : ''));
+    fitAll(); label(); remember(); syncViews(); prefetch();
+    const top = R.getBoundingClientRect().top;
+    if (top < 0 || top > innerHeight) R.scrollIntoView({ block: 'start' });
+    if (ayah) focusAyah(ayah);
+  }
+  function step(dir) {
+    if (vertical) return goV(p + dir);
+    if (two()) { const r = pairOf(p)[0]; return show(dir > 0 ? r + 2 : r - 1); }
+    show(p + dir);
+  }
+  function go(n, ayah) { document.getElementById('fx-q').value = ''; renderFx(); closeFx(); if (vertical) return goV(n, ayah); show(n, { ayah }); }
+  // آية مقصودة من الفهرس: تومض كلماتها
+  function focusAyah(k) {
+    const ws = spread.querySelectorAll(`.frame [data-a="${k}"]`);
+    ws.forEach((w) => { w.classList.remove('flash'); void w.offsetWidth; w.classList.add('flash'); });
+    ws[0]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  // ---------- التمرير العمودي ----------
+  let io = null, topIo = null, loading = false;
+  async function insertPage(n, before) {
+    if (n < 1 || n > max || spread.querySelector(`.pg[data-p="${n}"]`)) return;
+    const d = await doc(n);
+    await Promise.race([font(n), wait(2500)]);
+    if (spread.querySelector(`.pg[data-p="${n}"]`)) return;
+    const a = document.importNode(d.querySelector(`.spread .pg[data-p="${n}"]`), true);
+    a.classList.remove('cur');
+    if (before) {
+      const h0 = document.documentElement.scrollHeight;
+      spread.prepend(a); fit(a);
+      scrollBy(0, document.documentElement.scrollHeight - h0);
+    } else { spread.append(a); fit(a); }
+    watch(a);
+  }
+  function watch(a) { io?.observe(a); }
+  async function edges() {
+    if (loading || !vertical) return;
+    loading = true;
+    try {
+      const ps = [...spread.querySelectorAll('.pg')].map((x) => +x.dataset.p);
+      const first = Math.min(...ps), last = Math.max(...ps);
+      const rect = spread.getBoundingClientRect();
+      if (rect.bottom < innerHeight * 3) await insertPage(last + 1, false);
+      if (rect.top > -innerHeight * 2) await insertPage(first - 1, true);
+    } catch {}
+    loading = false;
+  }
+  function enterV() {
+    spread.classList.add('vert');
+    spread.querySelectorAll('.pg').forEach((x) => x.classList.remove('cur'));
+    io = new IntersectionObserver((es) => {
+      // الصفحة الحالية: التي تعبر منتصف الشاشة
+      for (const e of es) if (e.isIntersecting) {
+        const n = +e.target.dataset.p;
+        if (n !== p) { p = n; R.dataset.p = n; moved = true; history.replaceState({ p: n }, '', pageUrl(n)); label(); remember(); }
+      }
+      edges();
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    spread.querySelectorAll('.pg').forEach(watch);
+    topIo = () => edges();
+    addEventListener('scroll', topIo, { passive: true });
+    fitAll(); edges(); syncViews();
+    spread.querySelector(`.pg[data-p="${p}"]`)?.scrollIntoView({ block: 'start' });
+  }
+  function leaveV() {
+    io?.disconnect(); io = null;
+    removeEventListener('scroll', topIo);
+    spread.classList.remove('vert');
+    const keep = pairOf(p);
+    spread.querySelectorAll('.pg').forEach((x) => { if (!keep.includes(+x.dataset.p)) x.remove(); });
+    show(p, { push: false });
+    syncSections(p).catch(() => {});
+  }
+  async function goV(n, ayah) {
+    n = Math.min(max, Math.max(1, n));
+    let a = spread.querySelector(`.pg[data-p="${n}"]`);
+    if (!a) {
+      const ps = [...spread.querySelectorAll('.pg')].map((x) => +x.dataset.p);
+      if (n === Math.max(...ps) + 1) await insertPage(n, false);
+      else if (n === Math.min(...ps) - 1) await insertPage(n, true);
+      else { // قفزة بعيدة: تبدأ السلسلة من الصفحة المقصودة
+        const d = await doc(n); await Promise.race([font(n), wait(2500)]);
+        const x = document.importNode(d.querySelector(`.spread .pg[data-p="${n}"]`), true); x.classList.remove('cur');
+        io?.disconnect(); spread.replaceChildren(x); fit(x); spread.querySelectorAll('.pg').forEach(watch);
+      }
+      a = spread.querySelector(`.pg[data-p="${n}"]`);
+    }
+    p = n; moved = true; history.replaceState({ p: n }, '', pageUrl(n)); label(); remember();
+    a?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    syncSections(n).catch(() => {});
+    if (ayah) setTimeout(() => focusAyah(ayah), 400);
+    edges();
+  }
+  function setVertical(v) {
+    vertical = v; localStorage.setItem('mathaba-scroll', v ? 'v' : 'h');
+    document.getElementById('rb-scroll').setAttribute('aria-pressed', String(v));
+    v ? enterV() : leaveV();
+  }
+
+  // ---------- العلامات و«أكمل من حيث توقفت» ----------
+  const marks = () => store.get('mathaba-marks', []);
+  document.getElementById('rb-mark').addEventListener('click', () => {
+    let m = marks();
+    if (m.some((x) => x.p === p)) m = m.filter((x) => x.p !== p);
+    else { const a = spread.querySelector(`.pg[data-p="${p}"]`); m.unshift({ p, sn: a?.dataset.sn, t: Date.now() }); m = m.slice(0, 60); }
+    store.set('mathaba-marks', m); label();
+    if (tab === 'm') renderFx();
+  });
+  const last = store.get('mathaba-last', null);
+  if (R.dataset.home && last && last.p > 2 && last.p <= max) {
+    const box = document.getElementById('resume');
+    document.getElementById('resume-t').textContent = `${last.sn ? `سورة ${last.sn}، ` : ''}الصفحة ${ar(last.p)}`;
+    document.getElementById('resume-go').href = pageUrl(last.p);
+    document.getElementById('resume-go').onclick = (e) => { e.preventDefault(); box.hidden = true; go(last.p); };
+    document.getElementById('resume-x').onclick = () => { box.hidden = true; };
+    box.hidden = false;
+  }
+
+  // ---------- وضع التركيز ----------
+  const fbtn = document.getElementById('rb-focus');
+  function setFocus(on) {
+    document.documentElement.classList.toggle('focus', on);
+    fbtn.setAttribute('aria-pressed', String(on));
+    const fs = document.documentElement.requestFullscreen && document.fullscreenEnabled;
+    if (on && fs && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    setTimeout(fitAll, 50);
+  }
+  fbtn.addEventListener('click', () => setFocus(!document.documentElement.classList.contains('focus')));
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setFocus(false); });
+
+  // ---------- الفهرس ----------
+  const fx = document.getElementById('fihris'), back = document.getElementById('fx-back'), lbl = document.getElementById('rb-label');
+  const DOCK = matchMedia('(min-width: 1400px)');
+  let data = null, tab = 's';
+  const loadFx = () => data ? Promise.resolve(data) : fetch(R.dataset.fihris).then((x) => x.json()).then((d) => (data = d));
+  const docked = () => DOCK.matches && localStorage.getItem('mathaba-fihris') !== '0';
+  // الفهرس المثبّت يبدأ تحت رأس الموقع
+  const hdrH = () => document.documentElement.style.setProperty('--hdr-h', `${document.querySelector('.hdr')?.offsetHeight || 0}px`);
+  hdrH(); addEventListener('resize', hdrH);
+  function openFx() {
+    fx.classList.add('open'); fx.setAttribute('aria-hidden', 'false'); lbl.setAttribute('aria-expanded', 'true');
+    document.body.classList.toggle('fx-docked', DOCK.matches);
+    back.hidden = DOCK.matches;
+    loadFx().then(renderFx).catch(() => { document.getElementById('fx-list').innerHTML = '<p class="muted">تعذّر تحميل الفهرس.</p>'; });
+    setTimeout(fitAll, 50);
+  }
+  function closeFx(force) {
+    if (!force && DOCK.matches && fx.classList.contains('open') && docked()) return; // المثبّت بجانب المصحف يبقى
+    fx.classList.remove('open'); fx.setAttribute('aria-hidden', 'true'); lbl.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('fx-docked'); back.hidden = true;
+    setTimeout(fitAll, 50);
+  }
+  lbl.addEventListener('click', () => {
+    if (fx.classList.contains('open')) { if (DOCK.matches) localStorage.setItem('mathaba-fihris', '0'); closeFx(true); }
+    else { if (DOCK.matches) localStorage.setItem('mathaba-fihris', '1'); openFx(); }
+  });
+  document.getElementById('fx-x').onclick = () => { if (DOCK.matches) localStorage.setItem('mathaba-fihris', '0'); closeFx(true); };
+  back.onclick = () => closeFx(true);
+  DOCK.addEventListener('change', () => (docked() ? openFx() : closeFx(true)));
+  if (docked()) openFx();
+
+  const strip = (t) => en(t).replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
+  const pageOf = (s, a) => { let pg = data.s[s - 1][3]; for (const [fa, fp] of data.ap[s - 1]) if (fa <= a) pg = fp; return pg; };
+  function renderFx() {
+    if (!data) return;
+    fx.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    const q = strip(document.getElementById('fx-q').value);
+    const nm = (s) => data.s[s - 1][1];
+    const row = (pg, main, sub, k) => `<a class="fx-r" href="${pageUrl(pg)}${k ? `#${k}` : ''}" data-p="${pg}"${k ? ` data-k="${k}"` : ''}><span class="fx-m">${main}</span><span class="fx-s">${sub}</span><span class="fx-p">${ar(pg)}</span></a>`;
+    let h = '';
+    if (tab === 's') {
+      h = data.s.filter((x) => !q || strip(x[1]).includes(q) || String(x[0]) === q)
+        .map(([n, name, ayat, pg, m]) => row(pg, `<i class="fx-n">${ar(n)}</i> ${name}`, `${m ? 'مدنية' : 'مكية'} · ${ar(ayat)} آية`)).join('');
+    } else if (tab === 'j') {
+      h = data.j.map(([j, pg, s, a, t]) => row(pg, `الجزء ${ar(j)}`, `${nm(s)} ${ar(a)}: <q>${t}</q>`, `${s}:${a}`)).join('');
+    } else if (tab === 'q') {
+      h = data.q.map(([n, name, pg, s, a, t]) => (n % 8 === 1 ? `<h3 class="fx-g">الجزء ${ar((n - 1) / 8 + 1)}</h3>` : '') +
+        row(pg, `<b class="fx-hz">۞</b> ${name}`, `${nm(s)} ${ar(a)}: <q>${t}</q>`, `${s}:${a}`)).join('');
+    } else {
+      const m = marks();
+      const l = store.get('mathaba-last', null);
+      h = (l ? `<h3 class="fx-g">آخر قراءة</h3>${row(l.p, l.sn ? `سورة ${l.sn}` : 'الصفحة', 'آخر صفحة قرأتها')}` : '') +
+        `<h3 class="fx-g">علاماتك</h3>` + (m.length ? m.map((x) => row(x.p, x.sn ? `سورة ${x.sn}` : 'الصفحة', new Date(x.t).toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long' }))).join('')
+          : '<p class="muted">لا علامات بعد. اضغط زر العلامة في الشريط السفلي لتضع علامة على الصفحة.</p>');
+    }
+    document.getElementById('fx-list').innerHTML = h || '<p class="muted">لا نتائج.</p>';
+  }
+  fx.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; renderFx(); }));
+  document.getElementById('fx-q').addEventListener('input', () => { if (tab !== 's' && document.getElementById('fx-q').value) tab = 's'; renderFx(); });
+  document.getElementById('fx-list').addEventListener('click', (e) => {
+    const r = e.target.closest('.fx-r'); if (!r) return;
+    e.preventDefault(); go(+r.dataset.p, r.dataset.k);
+  });
+  // اذهب إلى: رقم صفحة، أو سورة:آية، أو أول سورة تطابق
+  document.getElementById('fx-go').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await loadFx();
+    const v = strip(document.getElementById('fx-q').value);
+    let m;
+    if ((m = v.match(/^(\d+)\s*[:：/،,.\s]\s*(\d+)$/))) {
+      const s = +m[1], a = +m[2];
+      if (s >= 1 && s <= 114 && a >= 1 && a <= data.s[s - 1][2]) return go(pageOf(s, a), `${s}:${a}`);
+    } else if ((m = v.match(/^(\d+)$/))) return go(+m[1]);
+    const s = data.s.find((x) => strip(x[1]).includes(v));
+    if (s) go(s[3]);
+  });
+
+  // ---------- التحكم ----------
+  bar.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => step(b.dataset.go === 'next' ? 1 : -1)));
+  addEventListener('keydown', (e) => {
+    if (e.target.closest('input,select,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowLeft') step(1); else if (e.key === 'ArrowRight') step(-1);
+    else if (e.key === 'Escape' && document.documentElement.classList.contains('focus')) setFocus(false);
+  });
+  let x0 = null, y0 = null;
+  addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchend', (e) => {
+    if (x0 == null || vertical || e.target.closest('.panel, .fihris, .rbar')) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx > 0 ? 1 : -1);
+    x0 = null;
+  });
+  addEventListener('popstate', () => {
+    const m = decodeURIComponent(location.pathname).match(/\/(\d+)\/?$/);
+    const n = m ? +m[1] : 1;
+    if (n !== p) vertical ? goV(n) : show(n, { push: false });
+  });
+
+  document.fonts.ready.then(fitAll);
+  Promise.all([...fonts.values()]).then(fitAll);
+  label(); remember();
+  if (vertical) { document.getElementById('rb-scroll').setAttribute('aria-pressed', 'true'); enterV(); }
+  else prefetch();
+  document.getElementById('rb-scroll').addEventListener('click', () => setVertical(!vertical));
+</script>

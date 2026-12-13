@@ -3,8 +3,9 @@ import '../styles/global.css';
 import { url } from '../../packages/mushaf/lib/data';
 import { SITES, YAMAN } from '../../packages/mushaf/lib/sites';
 import Account from '../../packages/mushaf/components/Account.astro';
-interface Props { title?: string; description?: string }
-const { title, description = 'مثابة: مصحف تفاعلي يجمع علوم القرآن في كل آية من مواقع مرقوم وفسر ومكنز وأفنان. من مشاريع يمن.' } = Astro.props;
+import Install from '../../packages/mushaf/components/Install.astro';
+interface Props { title?: string; description?: string; reader?: boolean }
+const { title, reader = false, description = 'مثابة: مصحف تفاعلي يجمع علوم القرآن في كل آية من مواقع مرقوم وفسر ومكنز وأفنان. من مشاريع يمن.' } = Astro.props;
 const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة علوم القرآن';
 ---
 <!doctype html>
@@ -20,12 +21,19 @@ const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة �
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zain:wght@400;700;800&family=Amiri+Quran&family=Noto+Nastaliq+Urdu:wght@700&display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&text=%D9%A0%D9%A1%D9%A2%D9%A3%D9%A4%D9%A5%D9%A6%D9%A7%D9%A8%D9%A9%D9%AC&display=swap" />
   <meta name="theme-color" content="#0F172A" />
+  <!-- تثبيت مثابة تطبيقًا على الجوال والحاسوب -->
+  <link rel="manifest" href={url.asset('manifest.webmanifest')} />
+  <link rel="apple-touch-icon" href={url.asset('icons/apple-touch-icon.png')} />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="مثابة" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <!-- خط القراءة يختاره القارئ (الكتب والفوائد والحواشي)؛ المصحف والشعارات ثابتة -->
   <script is:inline src={url.asset('read-font.js')}></script>
   <!-- طراز الألوان وإطار المصحف يختارهما القارئ (public/theme.js)؛ الشعار وألوان الأقسام ثابتة -->
   <script is:inline src={url.asset('theme.js')}></script>
 </head>
-<body>
+<body class={reader ? 'has-rbar' : undefined}>
   <div class="yaman">
     <div class="yaman-in">
       <a href={YAMAN.url}>من مشاريع {YAMAN.name}</a>
@@ -40,6 +48,7 @@ const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة �
       <span class="tag-line">انقر أي آية لترى ما قيل فيها في علوم القرآن</span>
       <!-- زر الحساب الموحّد (packages/mushaf/components/Account.astro) -->
       <div class="account" id="account"><Account /></div>
+      <Install />
       <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الليلي" title="بين آخر طراز نهاري وآخر طراز ليلي">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>
@@ -52,8 +61,9 @@ const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة �
       <span>نص القرآن وخطوط صفحاته من مجمع الملك فهد، وتخطيط الصفحات من QUL.</span>
     </div>
   </footer>
-  <script is:inline>
+  <script is:inline define:vars={{ sw: url.asset('sw.js') }}>
     document.getElementById('theme').addEventListener('click', function () { window.mathabaToggleNight && window.mathabaToggleNight(); });
+    if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register(sw).catch(function () {}); });
   </script>
 </body>
 </html>

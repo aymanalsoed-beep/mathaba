@@ -14,6 +14,7 @@ const base = url.home();
 ---
 <aside class={`panel${ayah ? ' inline open' : ''}`} id="panel" aria-label="لوحة الآية" aria-hidden={ayah ? 'false' : 'true'}
   data-base={base} data-ayah={ayah ? `${ayah.s}:${ayah.a}` : undefined}>
+  {!ayah && <button type="button" class="sheet-h" id="sheet-h" aria-label="تكبير اللوح وتصغيره"><span></span></button>}
   <div class="panel-h">
     <h2 id="panel-t"></h2>
     {!ayah && <a class="panel-link" id="panel-page" href="#">صفحة الآية</a>}
@@ -99,7 +100,15 @@ const base = url.home();
     panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
     if (!inlineAyah) history.replaceState(null, '', `#${s}:${a}`);
     render();
+    // على الجوال يظهر اللوح في النصف السفلي، فتُرفع الآية إلى النصف العلوي لتبقى ظاهرة
+    if (!inlineAyah && SHEET.matches) {
+      document.body.classList.add('sheet-open');
+      const w = [...document.querySelectorAll('.on')].find((x) => x.offsetParent);
+      if (w) { const r = w.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight * 0.4) requestAnimationFrame(() => scrollBy(0, r.top - innerHeight * 0.15)); }
+    }
   }
+  const SHEET = matchMedia('(max-width: 640px)');
+  document.getElementById('sheet-h')?.addEventListener('click', () => panel.classList.toggle('full'));
 
   document.querySelectorAll('.lens').forEach((b) => b.addEventListener('click', () => {
     lens = b.dataset.lens; localStorage.setItem('mathaba-lens', lens); render();
@@ -109,7 +118,7 @@ const base = url.home();
     open(inlineAyah.s, inlineAyah.a, +panel.closest('[data-p]')?.dataset.p || +document.body.dataset.p);
   } else {
     const close = () => {
-      panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true');
+      panel.classList.remove('open', 'full'); panel.setAttribute('aria-hidden', 'true'); document.body.classList.remove('sheet-open');
       document.querySelectorAll('.on').forEach((w) => w.classList.remove('on'));
       history.replaceState(null, '', location.pathname); cur = null;
     };

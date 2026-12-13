@@ -25,9 +25,20 @@
     ['Alexandria', 'الإسكندرية', 'حديث', '400;700'],
     ['Tajawal', 'تجوال', 'حديث', '400;700'],
     ['Gulzar', 'گلزار', 'نستعليق', ''],
-    ['Noto Nastaliq Urdu', 'نوتو نستعليق', 'نستعليق', '400;700']
-    // ١٨ «ثمانية»: يُضاف حين يُرفع ملفه (يُحمَّل من موقع ثمانية بالبريد)، ويُخدَم من مثابة لا من Google.
+    ['Noto Nastaliq Urdu', 'نوتو نستعليق', 'نستعليق', '400;700'],
+    // خط ثمانية: ملفاته في مثابة (fonts/thmanyah/، وفيه رخصته وملاحظة الإذن)، لا من Google
+    ['Thmanyah Serif Text', 'ثمانية نسخ', 'ثمانية', '', 'thmanyahseriftext'],
+    ['Thmanyah Sans', 'ثمانية', 'ثمانية', '', 'thmanyahsans']
   ];
+  var SELF = (document.currentScript && document.currentScript.src || '').replace(/read-font\.js.*$/, '');
+  var face = function (f) {
+    if (!f[4] || document.getElementById('mth-ff-' + f[4])) return;
+    var st = document.createElement('style'); st.id = 'mth-ff-' + f[4];
+    st.textContent = ['Regular', 400, 'Bold', 700].reduce(function (a, x, i, arr) {
+      return i % 2 ? a : a + "@font-face{font-family:'" + f[0] + "';src:url(" + SELF + 'fonts/thmanyah/' + f[4] + '-' + x + ".woff2) format('woff2');font-weight:" + arr[i + 1] + ';font-display:swap}';
+    }, '');
+    document.head.appendChild(st);
+  };
   var DEF = FONTS[0][0];
   // نصوص القراءة في كل قسم وحجمها الأصلي بالبكسل: يضربه القارئ في «الحجم»، ويختار «التباعد»
   var READ = [
@@ -75,7 +86,7 @@
     root.style.setProperty('--font-naql', stack);
     root.style.setProperty('--serif', stack);
     root.dataset.readFont = f[0];
-    link(gf(fam(f)), 'mth-read-font');
+    if (f[4]) face(f); else link(gf(fam(f)), 'mth-read-font');
     return f;
   }
   var cur = apply(saved);
@@ -102,7 +113,8 @@
       '#mth-rf-m button[aria-checked=true]{border-color:#0F172A;background:#F8F7F4}' +
       '#mth-rf-m i{font:13px Zain,sans-serif;font-style:normal;color:#475569;width:1.6em;flex:none}';
     document.head.appendChild(css);
-    link(gf(FONTS.map(fam).join('&') + '&text=' + encodeURIComponent(names)));
+    var google = FONTS.filter(function (f) { return !f[4]; });
+    link(gf(google.map(fam).join('&') + '&text=' + encodeURIComponent(names)));
 
     var box = document.createElement('span');
     box.id = 'mth-rf';
@@ -154,6 +166,7 @@
     var toggle = function (open) {
       menu.hidden = !open; btn.setAttribute('aria-expanded', String(open));
       if (!open) return;
+      FONTS.forEach(face);
       // تبقى القائمة داخل الشاشة أيًّا كان موضع الزر في الشريط
       menu.style.insetInlineEnd = '0'; menu.style.insetInlineStart = 'auto';
       var r = menu.getBoundingClientRect();

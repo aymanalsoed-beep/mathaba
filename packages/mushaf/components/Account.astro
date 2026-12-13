@@ -9,6 +9,7 @@ const on = !!firebaseConfig;
 <div class="acct" id="acct" data-meta={JSON.stringify(meta)} data-mine={url.page('حسابي')} data-review={url.page('مراجعة')}>
   <button class="acct-btn" id="acct-btn" type="button">دخول</button>
   <div class="acct-menu" id="acct-menu" hidden>
+    <a href={url.page('محفوظاتي')}>محفوظاتي</a>
     <a href={url.page('إعدادات') + '#لقط'}>ما لقطتُه</a>
     <a href={url.page('إعدادات')}>الإعدادات</a>
     <a href={url.page('مراجعة')} id="acct-review" hidden>مراجعة لقط</a>
@@ -19,7 +20,7 @@ const on = !!firebaseConfig;
 <dialog class="dlg" id="login-dlg" aria-labelledby="login-t">
   <form method="dialog" class="dlg-x"><button aria-label="إغلاق">✕</button></form>
   <h2 id="login-t">الدخول إلى مثابة</h2>
-  <p class="meta">حساب واحد لمواقع مثابة كلها، تلقط به الفوائد على الآيات وتتابعها.</p>
+  <p class="meta">حساب واحد لمواقع مثابة كلها، تلقط به الفوائد على الآيات وتتابعها، وتجد إعداداتك ومحفوظاتك وخطط حفظك على كل أجهزتك.</p>
   <button type="button" class="btn wide" id="login-google">الدخول بحساب Google</button>
   <p class="meta" id="login-msg" role="status"></p>
 </dialog>

@@ -1,0 +1,47 @@
+---
+// «محفوظاتي»: ما حفظه القارئ من لقط، وعلامات صفحات المصحف، وآخر موضع قرأه.
+// كله في المتصفح، ويُزامن مع الحساب لمن دخل (packages/mushaf/lib/sync.ts).
+import Base from '../layouts/Base.astro';
+import { surahs, url } from '../../packages/mushaf/lib/data';
+const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
+---
+<Base title="محفوظاتي">
+  <div class="page-w" id="sv" data-names={JSON.stringify(names)} data-base={url.home()} data-taahud={url.page('تعاهد')}>
+    <h1>محفوظاتي</h1>
+    <p class="meta" id="sv-msg"></p>
+    <h2 class="saved-h">أكمل القراءة</h2><div id="sv-last"></div>
+    <h2 class="saved-h">علامات المصحف</h2><div id="sv-marks"></div>
+    <h2 class="saved-h">ما حفظته من لقط</h2><div id="sv-laqt"></div>
+  </div>
+  <script>
+    import * as F from '../../packages/mushaf/lib/fawaid';
+    const root = document.getElementById('sv')!;
+    const names = JSON.parse(root.dataset.names!), base = root.dataset.base!;
+    const get = (k: string, d: any) => { try { return JSON.parse(localStorage.getItem(k)!) ?? d; } catch { return d; } };
+    const page = (p: number) => `${base}صفحة/${p}/`;
+    function draw() {
+      const last = get('mathaba-last', null), marks: { p: number; sn?: string; t: number }[] = get('mathaba-marks', []), laqt = F.savedList();
+      document.getElementById('sv-last')!.innerHTML = last?.p
+        ? `<p><a href="${page(last.p)}">${last.sn ? `سورة ${F.esc(last.sn)}، ` : ''}الصفحة ${F.ar(last.p)}</a></p>` : '<p class="muted">لم تقرأ في المصحف بعد.</p>';
+      document.getElementById('sv-marks')!.innerHTML = marks.length
+        ? `<p>${marks.map((m) => `<a class="chip" href="${page(m.p)}">${m.sn ? F.esc(m.sn) + ' · ' : ''}${F.ar(m.p)}</a>`).join(' ')}</p>` : '<p class="muted">لا علامات. ضع علامة على أي صفحة من زر العلامة في شريط المصحف.</p>';
+      document.getElementById('sv-laqt')!.innerHTML = laqt.length ? laqt.map((f) => `
+        <article class="card">
+          <header><strong>${F.esc(f.title)}</strong><span class="badge">${F.KINDS[f.kind ?? 'faida']}</span></header>
+          ${F.bodyHtml(f.body)}
+          <p class="meta"><a href="${base}${f.s}/${f.from || 1}/#لقط">${F.esc(F.place(f as F.Faida, names))}</a>${f.author ? ' · ' + F.esc(f.author) : ''}
+            <button type="button" class="save" data-save="${F.esc(f.id)}" aria-pressed="true">إزالة</button></p>
+        </article>`).join('') : '<p class="muted">لم تحفظ شيئًا بعد. اضغط «احفظ» تحت أي فائدة في تبويب «لقط».</p>';
+    }
+    document.getElementById('sv-laqt')!.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-save]'); if (!b) return;
+      const f = F.savedList().find((x) => x.id === b.dataset.save); if (f) { F.toggleSaved(f as F.Faida); draw(); }
+    });
+    F.onUser((u) => {
+      document.getElementById('sv-msg')!.textContent = !F.enabled ? '' : u
+        ? 'محفوظاتك وإعداداتك وخطط حفظك في تعاهد تُزامن مع حسابك، فتجدها على كل أجهزتك.'
+        : 'هذه المحفوظات في هذا المتصفح فقط. ادخل بحسابك لتجدها على كل أجهزتك.';
+      draw();
+    });
+  </script>
+</Base>

@@ -118,6 +118,17 @@ const base = url.home();
   const SHEET = matchMedia('(max-width: 640px)');
   document.getElementById('sheet-h')?.addEventListener('click', () => panel.classList.toggle('full'));
 
+  // ترتيب أقسام اللوحة وإخفاء ما لا يريده القارئ (من الإعدادات: mathaba-lens-order و mathaba-lens-hide)
+  {
+    const js = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
+    const order = js('mathaba-lens-order'), hide = js('mathaba-lens-hide');
+    const bar = panel.querySelector('.lenses');
+    const btns = [...bar.querySelectorAll('.lens')];
+    const rank = (id) => { const i = order.indexOf(id); return i < 0 ? 99 + btns.findIndex((b) => b.dataset.lens === id) : i; };
+    btns.sort((x, y) => rank(x.dataset.lens) - rank(y.dataset.lens)).forEach((b) => { b.hidden = hide.includes(b.dataset.lens); bar.appendChild(b); });
+    const vis = btns.filter((b) => !b.hidden);
+    if (vis.length && !vis.some((b) => b.dataset.lens === lens)) lens = vis[0].dataset.lens;
+  }
   document.querySelectorAll('.lens').forEach((b) => b.addEventListener('click', () => {
     lens = b.dataset.lens; localStorage.setItem('mathaba-lens', lens); render();
   }));

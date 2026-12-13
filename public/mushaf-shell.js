@@ -422,10 +422,35 @@
 
   // ---------- المفاتيح واللمس (تتقدّم على تنقل القسم القديم) ----------
   bar.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => step(b.dataset.go === 'next' ? 1 : -1)));
+  // اختصارات لوحة المفاتيح (تُوقف من الإعدادات: mathaba-keys = 0). تُقرأ بموضع المفتاح (e.code)
+  // فتعمل باللوحة العربية والإنجليزية: / البحث، M (ة) علامة، F (ب) التركيز، ؟ قائمة الاختصارات، Esc إغلاق.
+  const KEYS = [['← →', 'تقليب الصفحة'], ['/', 'البحث في الفهرس والانتقال إلى صفحة أو آية'], ['M أو ة', 'علامة على الصفحة الحالية'],
+    ['F أو ب', 'وضع التركيز'], ['Esc', 'إغلاق الفهرس أو التركيز'], ['؟', 'هذه القائمة']];
+  function keysHelp() {
+    let d = D.getElementById('ms-keys');
+    if (!d) {
+      d = D.createElement('dialog'); d.id = 'ms-keys';
+      d.style.cssText = 'border:1px solid #e2e0da;border-radius:12px;padding:16px 20px;max-width:min(440px,92vw);font:16px/1.7 Zain,system-ui,sans-serif;direction:rtl;color:#0F172A';
+      d.innerHTML = `<h2 style="margin:0 0 8px;font-size:20px">اختصارات لوحة المفاتيح</h2>
+        <table style="border-collapse:collapse">${KEYS.map(([k, t]) => `<tr><td style="padding:4px 10px;border-bottom:1px solid #e2e0da"><kbd style="font-family:'IBM Plex Sans Arabic',sans-serif;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:6px;padding:0 6px">${k}</kbd></td><td style="padding:4px 10px;border-bottom:1px solid #e2e0da">${t}</td></tr>`).join('')}</table>
+        <p style="color:#475569;font-size:14px">توقفها أو تشغّلها من الإعدادات.</p><form method="dialog"><button class="ms-btn">إغلاق</button></form>`;
+      d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+      D.body.append(d);
+    }
+    d.showModal();
+  }
   addEventListener('keydown', (e) => {
     if (e.target.closest?.('input,select,textarea,[contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.stopImmediatePropagation(); step(e.key === 'ArrowLeft' ? 1 : -1); }
+    if (D.querySelector('dialog[open]')) return;
+    const keys = localStorage.getItem('mathaba-keys') !== '0';
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (!keys) return; e.stopImmediatePropagation(); step(e.key === 'ArrowLeft' ? 1 : -1); }
     else if (e.key === 'Escape' && H.classList.contains('ms-focus')) setFocus(false);
+    else if (!keys) return;
+    else if (e.code === 'Slash' && e.shiftKey) { e.preventDefault(); e.stopImmediatePropagation(); keysHelp(); }
+    else if (e.code === 'Slash') { e.preventDefault(); e.stopImmediatePropagation(); openFx(); q.focus(); }
+    else if (e.code === 'KeyM') { e.stopImmediatePropagation(); bar.querySelector('[data-t="mark"]').click(); }
+    else if (e.code === 'KeyF') { e.stopImmediatePropagation(); fbtn.click(); }
+    else if (e.key === 'Escape' && fx.classList.contains('open') && !D.querySelector('.panel.open')) closeFx(true);
   }, true);
   let x0 = null, y0 = null;
   addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true, capture: true });

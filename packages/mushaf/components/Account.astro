@@ -131,6 +131,7 @@ const on = !!firebaseConfig;
       form.reset(); el('s').value = String(s); el('from').value = String(a); el('to').value = String(a);
       form.querySelector<HTMLInputElement>(`[name=kind][value=${kind}]`)!.checked = true; el('body').value = draft;
       el('author').value = await F.displayName();
+      el('showName').checked = localStorage.getItem('mathaba-show-name') !== '0'; // الاختيار الافتراضي من الإعدادات
       document.getElementById('faida-msg')!.textContent = '';
       sync(); dlg.showModal();
     }

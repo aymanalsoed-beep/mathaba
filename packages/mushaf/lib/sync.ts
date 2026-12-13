@@ -4,8 +4,8 @@
 // لكل مفتاح وقت آخر تغيير، وعند الدخول يُؤخذ الأحدث من الطرفين مفتاحًا مفتاحًا.
 import { doc, getDoc, setDoc, type Firestore } from 'firebase/firestore/lite';
 
-const SYNCED = /^(mathaba-|taahud\.|fasr-|afnan-)/;
-const LOCAL_ONLY = new Set(['mathaba-email', 'mathaba-sync-meta']); // ما لا معنى لنقله بين الأجهزة
+const SYNCED = /^(mathaba-|taahud\.|fasr-|afnan-|maknaz\.)/;
+const LOCAL_ONLY = new Set(['mathaba-email', 'mathaba-sync-meta', 'mathaba-sync-at']); // ما لا معنى لنقله بين الأجهزة
 const META = 'mathaba-sync-meta';
 type Item = { v: string; t: number };
 
@@ -60,10 +60,14 @@ export async function startSync(db: Firestore, uid: string): Promise<boolean> {
   push = () => {
     const items: Record<string, Item & { gone?: boolean }> = {};
     for (const [k, l] of Object.entries(localItems())) items[k] = l ?? { v: '', t: readMeta()[k] ?? Date.now(), gone: true };
-    setDoc(ref, { items }).catch(() => {});
+    setDoc(ref, { items }).then(() => { raw.set.call(localStorage, 'mathaba-sync-at', String(Date.now())); document.dispatchEvent(new Event('mathaba:synced')); }).catch(() => {});
   };
   push();
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && push) { clearTimeout(timer); push(); } });
   return changed;
 }
 export const stopSync = () => { push = null; clearTimeout(timer); };
+/** يرفع الإعدادات الآن (زر «زامن الآن» في الإعدادات)، ويعيد false إن لم تكن المزامنة جارية. */
+export const syncNow = () => { if (!push) return false; clearTimeout(timer); push(); return true; };
+/** وقت آخر رفع ناجح أو آخر تغيير معلَّم. */
+export const lastSync = () => +(localStorage.getItem('mathaba-sync-at') || 0);

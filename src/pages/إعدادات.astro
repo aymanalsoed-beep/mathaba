@@ -8,14 +8,17 @@ const parts = [
   ['الحساب', 'الحساب'],
   ['الخطوط-والألوان', 'الخطوط والألوان'],
   ['المصحف', 'المصحف والقراءة'],
+  ['لوحة-الآية', 'لوحة الآية'],
+  ['التلاوة', 'التلاوة'],
   ['لقط', 'ما لقطتُه'],
   ['تعاهد', 'تعاهد'],
   ['الملفات', 'الملفات والكتب المحمّلة'],
   ['بياناتي', 'بياناتي'],
+  ['الاختصارات', 'اختصارات لوحة المفاتيح'],
 ];
 ---
 <Base title="الإعدادات">
-  <div class="st" id="st" data-mushaf={url.mushaf(0)} data-taahud={url.page('تعاهد')}>
+  <div class="st" id="st" data-mushaf={url.mushaf(0)} data-taahud={url.page('تعاهد')} data-recs={url.page('مكنز') + 'data/recitations.json'}>
     <nav class="st-nav" aria-label="أقسام الإعدادات">
       <h1>الإعدادات</h1>
       {parts.map(([id, name]) => <a href={`#${id}`}>{name}</a>)}
@@ -33,6 +36,21 @@ const parts = [
           <div><h3>الخط</h3><div id="st-fonts"></div></div>
           <div><h3>الألوان</h3><div id="st-colors"></div></div>
         </div>
+        <h3>المظهر</h3>
+        <div class="st-row"><span>الوضع الليلي</span>
+          <div class="seg" id="st-night">
+            <button type="button" data-n="">يدوي بزر القمر</button><button type="button" data-n="system">يتبع الجهاز</button><button type="button" data-n="hours">في ساعات محددة</button>
+          </div>
+        </div>
+        <div class="st-row" id="st-hours" hidden><span></span>
+          <label>من الساعة <select id="st-h1"></select></label><label>إلى الساعة <select id="st-h2"></select></label>
+        </div>
+        <div class="st-row"><span>حجم الواجهة كلها</span>
+          <div class="seg" data-key="mathaba-ui" data-def="1" data-after="mathabaUiScale">
+            <button type="button" data-v="0.9">٩٠٪</button><button type="button" data-v="1">١٠٠٪</button><button type="button" data-v="1.1">١١٠٪</button><button type="button" data-v="1.25">١٢٥٪</button><button type="button" data-v="1.4">١٤٠٪</button>
+          </div>
+        </div>
+        <p class="meta">حجم الواجهة يكبّر الأزرار والقوائم وصفحة المصحف معًا، أما حجم نص القراءة فمن لوحة الخط أعلاه.</p>
       </section>
 
       <section id="المصحف" class="card">
@@ -56,6 +74,23 @@ const parts = [
         <div id="st-last"></div>
         <h3>العلامات</h3>
         <div id="st-marks"></div>
+      </section>
+
+      <section id="لوحة-الآية" class="card">
+        <h2>لوحة الآية</h2>
+        <p class="meta">رتّب أقسام اللوحة التي تظهر حين تنقر آية، وأخفِ ما لا تحتاجه. أول قسم ظاهر هو ما يُفتح أولًا.</p>
+        <ol class="st-lens" id="st-lens"></ol>
+      </section>
+
+      <section id="التلاوة" class="card">
+        <h2>التلاوة</h2>
+        <p class="meta">تسري في مشغّل المصاحف المرتلة في مكنز.</p>
+        <label class="st-row"><span>القارئ</span><select id="st-rec"><option value="">يختاره مكنز (حفص)</option></select></label>
+        <div class="st-row"><span>سرعة التلاوة</span>
+          <div class="seg" data-key="mathaba-rec-rate" data-def="1">
+            <button type="button" data-v="0.75">٠٫٧٥</button><button type="button" data-v="1">عادية</button><button type="button" data-v="1.25">١٫٢٥</button><button type="button" data-v="1.5">١٫٥</button>
+          </div>
+        </div>
       </section>
 
       <section id="لقط" class="card">
@@ -85,11 +120,29 @@ const parts = [
         </div>
         <p class="meta" id="st-data-msg" role="status"></p>
       </section>
+
+      <section id="الاختصارات" class="card">
+        <h2>اختصارات لوحة المفاتيح</h2>
+        <p class="meta">للحاسوب: تضغط مفتاحًا بدل النقر في صفحات المصحف. تعمل باللوحة العربية والإنجليزية.</p>
+        <table class="keys">
+          <tr><td><kbd>← →</kbd></td><td>تقليب الصفحة</td></tr>
+          <tr><td><kbd>/</kbd></td><td>البحث في الفهرس والانتقال إلى صفحة أو آية</td></tr>
+          <tr><td><kbd>M</kbd> أو <kbd>ة</kbd></td><td>علامة على الصفحة الحالية</td></tr>
+          <tr><td><kbd>F</kbd> أو <kbd>ب</kbd></td><td>وضع التركيز</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>إغلاق لوحة الآية أو الفهرس أو التركيز</td></tr>
+          <tr><td><kbd>؟</kbd></td><td>عرض هذه القائمة من صفحة المصحف</td></tr>
+        </table>
+        <div class="st-row"><span>الاختصارات</span>
+          <div class="seg" data-key="mathaba-keys" data-def="1"><button type="button" data-v="1">تعمل</button><button type="button" data-v="0">موقوفة</button></div>
+        </div>
+      </section>
     </div>
   </div>
 
   <script>
     import * as F from '../../packages/mushaf/lib/fawaid';
+    import { syncNow, lastSync } from '../../packages/mushaf/lib/sync';
+    import { sites } from '../../packages/mushaf/lib/lenses.js';
     const $ = (id: string) => document.getElementById(id)!;
     const root = $('st');
     const AR = '٠١٢٣٤٥٦٧٨٩';
@@ -126,7 +179,23 @@ const parts = [
           </div>
         </div>
         <div class="st-btns"><button type="button" class="btn" id="st-save">حفظ</button><button type="button" class="btn ghost" id="st-out">خروج</button></div>
-        <p class="meta" id="st-acct-msg" role="status"></p>`;
+        <p class="meta" id="st-acct-msg" role="status"></p>
+        <h3>الخصوصية</h3>
+        <div class="st-row"><span>اسمي على ما ألقطه</span>
+          <div class="seg" id="st-showname"><button type="button" data-v="1">يظهر تلقائيًّا</button><button type="button" data-v="0">مخفي تلقائيًّا</button></div>
+        </div>
+        <p class="meta">هذا هو الاختيار الأول في نموذج «لقط»، وتغيّره عند أي فائدة.</p>
+        <h3>المزامنة</h3>
+        <p class="meta">إعداداتك وعلاماتك وخطط تعاهد ومحفوظاتك تُنسخ إلى حسابك، فتجدها على كل جهاز تدخل منه.</p>
+        <div class="st-row"><span id="st-sync-t"></span><button type="button" class="btn ghost" id="st-sync-now">زامن الآن</button></div>`;
+      const sn = $('st-showname');
+      const markSn = () => sn.querySelectorAll<HTMLElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === (localStorage.getItem('mathaba-show-name') === '0' ? '0' : '1'))));
+      sn.onclick = (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (b) { localStorage.setItem('mathaba-show-name', b.dataset.v!); markSn(); } };
+      markSn();
+      const syncT = () => { const t = lastSync(); $('st-sync-t').textContent = t ? `آخر مزامنة: ${new Date(t).toLocaleString('ar-SA-u-nu-arab-ca-gregory', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })}` : 'لم تتم مزامنة بعد'; };
+      syncT();
+      document.addEventListener('mathaba:synced', syncT);
+      $('st-sync-now').onclick = () => { if (!syncNow()) F.alertMsg('المزامنة تبدأ بعد لحظات من الدخول. حاول بعد قليل.'); };
       let draft: F.Profile = { name: '', photo: '' };
       const amsg = $('st-acct-msg');
       const show = () => {
@@ -189,6 +258,7 @@ const parts = [
         const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-v]');
         if (!b) return;
         localStorage.setItem(k, b.dataset.v!); mark();
+        if (seg.dataset.after) (window as any)[seg.dataset.after]?.();
       });
       mark();
     });
@@ -211,11 +281,84 @@ const parts = [
     });
     marks();
 
+    // ---------- لوحة الآية: الترتيب والإظهار ----------
+    {
+      const all = [...sites.map((x: any) => [x.id, x.name, x.color]), ...(F.enabled ? [['laqt', 'لقط', '#7c4a03']] : [])];
+      const list = $('st-lens');
+      const draw = () => {
+        const order: string[] = json('mathaba-lens-order', []), hide: string[] = json('mathaba-lens-hide', []);
+        const rank = (id: string) => { const i = order.indexOf(id); return i < 0 ? 99 + all.findIndex((x) => x[0] === id) : i; };
+        const rows = [...all].sort((x, y) => rank(x[0]) - rank(y[0]));
+        list.innerHTML = rows.map(([id, name, c], i) => `<li data-id="${id}">
+          <label><input type="checkbox" ${hide.includes(id) ? '' : 'checked'} /> <b style="color:${c}">${name}</b></label>
+          <span><button type="button" class="link" data-mv="-1" ${i ? '' : 'disabled'} aria-label="أعلى">▲</button><button type="button" class="link" data-mv="1" ${i < rows.length - 1 ? '' : 'disabled'} aria-label="أسفل">▼</button></span></li>`).join('');
+      };
+      const save = () => {
+        const li = [...list.querySelectorAll<HTMLElement>('li')];
+        localStorage.setItem('mathaba-lens-order', JSON.stringify(li.map((x) => x.dataset.id)));
+        const hide = li.filter((x) => !x.querySelector('input')!.checked).map((x) => x.dataset.id);
+        if (hide.length === li.length) { F.alertMsg('أبقِ قسمًا واحدًا ظاهرًا على الأقل.'); draw(); return; }
+        localStorage.setItem('mathaba-lens-hide', JSON.stringify(hide));
+      };
+      list.addEventListener('change', save);
+      list.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mv]');
+        if (!b) return;
+        const li = b.closest('li')!, d = +b.dataset.mv!;
+        if (d < 0 && li.previousElementSibling) li.parentNode!.insertBefore(li, li.previousElementSibling);
+        if (d > 0 && li.nextElementSibling) li.parentNode!.insertBefore(li.nextElementSibling, li);
+        save(); draw();
+      });
+      draw();
+    }
+
+    // ---------- التلاوة: القارئ من فهرس مكنز ----------
+    {
+      const sel = $('st-rec') as HTMLSelectElement;
+      fetch(root.dataset.recs!).then((r) => r.json()).then((d) => {
+        const groups: Record<string, any[]> = {};
+        (d.items || []).filter((x: any) => !x.jam).forEach((x: any) => ((groups[`${x.qari}: رواية ${x.rawi}`] ??= []).push(x)));
+        const keys = Object.keys(groups).sort((a, b) => (b.includes('حفص') ? 1 : 0) - (a.includes('حفص') ? 1 : 0));
+        sel.insertAdjacentHTML('beforeend', keys.map((g) => `<optgroup label="${F.esc(g)}">${groups[g].map((x) =>
+          `<option value="${x.id}">${F.esc(x.reciter)}${x.style && x.style !== 'مرتل' ? ` (${F.esc(x.style)})` : ''}${x.tariq ? ` ${F.esc(x.tariq)}` : ''}</option>`).join('')}</optgroup>`).join(''));
+        sel.value = localStorage.getItem('maknaz.rec') || '';
+      }).catch(() => { sel.disabled = true; sel.options[0].textContent = 'تعذّر تحميل قائمة القرّاء'; });
+      sel.onchange = () => { if (sel.value) localStorage.setItem('maknaz.rec', sel.value); else localStorage.removeItem('maknaz.rec'); };
+    }
+
+    // ---------- الوضع الليلي التلقائي ----------
+    {
+      const seg = $('st-night'), h1 = $('st-h1') as HTMLSelectElement, h2 = $('st-h2') as HTMLSelectElement;
+      const opts = Array.from({ length: 24 }, (_, h) => `<option value="${h}">${ar(h === 0 ? 12 : h > 12 ? h - 12 : h)} ${h < 12 ? 'صباحًا' : 'مساءً'}</option>`).join('');
+      h1.innerHTML = h2.innerHTML = opts;
+      const draw = () => {
+        const m = localStorage.getItem('mathaba-night') || '', hrs = /^\d+-\d+$/.test(m);
+        seg.querySelectorAll<HTMLElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.n === (hrs ? 'hours' : m))));
+        $('st-hours').hidden = !hrs;
+        if (hrs) [h1.value, h2.value] = m.split('-');
+      };
+      const set = (v: string) => { if (v) localStorage.setItem('mathaba-night', v); else localStorage.removeItem('mathaba-night'); (window as any).mathabaAutoNight?.(); draw(); };
+      seg.onclick = (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('button');
+        if (b) set(b.dataset.n === 'hours' ? '19-5' : b.dataset.n!);
+      };
+      h1.onchange = h2.onchange = () => set(`${h1.value}-${h2.value}`);
+      draw();
+    }
+
     // ---------- تعاهد ----------
     function taahud() {
       const q = json('taahud.q', null), mt = json('taahud.m', null), rep = localStorage.getItem('taahud.rep.st');
       const has = [q && 'خطة القرآن', mt && 'خطة المتون', rep && 'عدّاد التكرار'].filter(Boolean);
-      $('st-taahud').innerHTML = `<p class="meta">${has.length ? `محفوظ في متصفحك: ${has.join('، ')}.` : 'لم تُنشئ خطة بعد.'}</p>
+      // إحصاءاتي: الأيام التي أتممت فيها وِردًا، وأيامك المتتالية حتى اليوم
+      const days = new Set<string>();
+      Object.keys(localStorage).filter((k) => k.startsWith('taahud.done.')).forEach((k) => Object.keys(json(k, {})).forEach((d) => days.add(d)));
+      const ymd = (t: Date) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+      let streak = 0; const d = new Date();
+      if (!days.has(ymd(d))) d.setDate(d.getDate() - 1);
+      while (days.has(ymd(d))) { streak++; d.setDate(d.getDate() - 1); }
+      const stat = days.size ? `<p><strong>إحصاءاتي:</strong> أتممت وِردك في ${ar(days.size)} يومًا${streak ? `، منها ${ar(streak)} متتالية حتى اليوم` : ''}.</p>` : '';
+      $('st-taahud').innerHTML = `<p class="meta">${has.length ? `محفوظ لديك: ${has.join('، ')}.` : 'لم تُنشئ خطة بعد.'}</p>${stat}
         <div class="st-btns"><a class="btn" href="${root.dataset.taahud}">افتح تعاهد</a>${has.length ? '<button type="button" class="btn ghost danger" id="st-td-x">احذف خطط تعاهد</button>' : ''}</div>`;
       if (has.length) $('st-td-x').onclick = () => {
         if (!confirm('حذف خطط تعاهد كلها من هذا المتصفح؟')) return;
@@ -310,5 +453,9 @@ const parts = [
   .seg .st-up[aria-pressed="true"] { background: var(--accent, #0F172A); border-color: var(--accent, #0F172A); color: var(--on-accent, #fff); }
   .st-btns a.btn { text-decoration: none; }
   .btn.danger { color: #b3261e; border-color: #b3261e; }
+  .st-lens { list-style: none; padding: 0; margin: 6px 0; max-width: 420px; }
+  .st-lens li { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; margin: 4px 0; background: var(--surface); }
+  .st-lens button[disabled] { opacity: .3; cursor: default; }
+  .st-body select { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; padding: 3px 8px; max-width: 100%; }
   button.link { background: none; border: 0; color: var(--ink-muted); text-decoration: underline; font: inherit; font-size: 14px; cursor: pointer; padding: 0 4px; }
 </style>

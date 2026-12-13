@@ -19,7 +19,11 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
     msg.textContent = '…';
     try {
       rows = await F.mine();
-      msg.textContent = rows.length ? `${F.ar(rows.length)} فائدة.` : 'لم تلقط شيئًا بعد. افتح أي آية في المصحف، واختر «لقط»، واكتب فائدتك.';
+      // إحصاءاتي: العدد كله، ثم عدد كل حالة
+      const by: Record<string, number> = {};
+      rows.forEach((f) => (by[f.status!] = (by[f.status!] || 0) + 1));
+      const parts = Object.entries(by).map(([k, n]) => `${F.ar(n)} ${F.STATUS[k]}`).join('، ');
+      msg.textContent = rows.length ? `${F.ar(rows.length)} مما لقطتَه: ${parts}.` : 'لم تلقط شيئًا بعد. افتح أي آية في المصحف، واختر «لقط»، واكتب فائدتك.';
       list.innerHTML = rows.map((f) => `
         <article class="card st-${f.status}">
           <header><strong>${F.esc(f.title)}</strong><span class="badge">${F.STATUS[f.status!]}</span></header>

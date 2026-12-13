@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { gharib, surahByNum, url, ar } from '../lib/data';
+const bySurah = new Map<number, typeof gharib>();
+for (const g of gharib) {
+  const s = Number(g.locations[0].split(':')[0]);
+  bySurah.set(s, [...(bySurah.get(s) ?? []), g]);
+}
+const sorted = [...bySurah].sort((a, b) => a[0] - b[0]);
+const total = gharib.length;
+---
+<Base title="الغريب" section="gharib">
+  <h1>غريب القرآن</h1>
+  <p class="read">الكلمة غريبة في فسر إذا فسّرها كتاب واحد على الأقل من سبعة من أمهات كتب الغريب. والنقاط درجة غرابتها: عدد الكتب التي فسّرتها.</p>
+  <p class="notice">في الموقع الآن {ar(total)} لفظًا غريبًا في سور القرآن كلها. سور جزء عمّ من الزلزلة إلى الناس مُدخلة يدويًا ومطابقة نقولها بالمطبوع، وبقية السور مسودة آلية جُمعت من النسخ الرقمية لكتب أبي عبيدة وابن قتيبة والسجستاني والراغب والسمين وابن الهائم بأرقام صفحات المطبوع.</p>
+  <div class="grid" style="--min:170px">
+    {sorted.map(([s, list]) => (
+      <a class="tile" href={url.page(`غريب/${s}`)}>
+        <div class="q">سورة {surahByNum.get(s)?.name}</div>
+        <div class="meta">{ar(list.length)} لفظًا · أشدّها غرابة {ar(Math.max(...list.map((g) => g.degree)))} من ٧</div>
+      </a>
+    ))}
+  </div>
+</Base>

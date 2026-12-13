@@ -1,0 +1,45 @@
+# ينشر موقع مرقوم على GitHub Pages عند كل دمج في main يمسّ الموقع
+name: نشر الموقع
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'web-closed/**', 'scripts/assemble_site.sh', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+# الموقع مغلق مؤقتًا: تُنشر صفحة «قريبًا» وحدها. لإعادة فتحه اجعل القيمة false.
+env:
+  SITE_CLOSED: 'false'
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: تجميع الموقع
+        run: |
+          if [ "$SITE_CLOSED" = "true" ]; then
+            mkdir -p _site
+            cp web-closed/index.html web-closed/404.html _site/
+            cp web/icon.svg web/favicon.svg _site/
+            printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
+          else
+            scripts/assemble_site.sh _site
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

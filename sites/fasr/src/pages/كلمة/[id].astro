@@ -1,0 +1,152 @@
+---
+import Base from '../../layouts/Base.astro';
+import AyahText from '../../components/AyahText.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Naql from '../../components/Naql.astro';
+import Balagha from '../../components/Balagha.astro';
+import {
+  words, wordById, ayahById, surahByNum, wordsByRoot, gharibByWord, lexiconByRoot, irabByAyah, workVisible,
+  deathOf, balaghaForWord, books, hasStaticPage, url, ar, rootDisplay, counted, TIMES,
+} from '../../lib/data';
+export function getStaticPaths() {
+  return words.filter((w) => hasStaticPage(w.id)).map((w) => ({ params: { id: w.id } }));
+}
+const id = Astro.params.id!;
+const w = wordById.get(id)!;
+const [s, a, k] = id.split(':').map(Number);
+const ayah = ayahById.get(`${s}:${a}`)!;
+const surah = surahByNum.get(s)!;
+const gh = gharibByWord.get(id) ?? [];
+const byDeath = (x: { book: string }, y: { book: string }) => deathOf(x.book) - deathOf(y.book);
+const allNuqul = gh.flatMap((g) => g.nuqul);
+// كتب الغريب التراثية أولًا، ثم المعاصرة (core: false) في قسم مستقل؛ ومن لا وفاة له يأتي آخرًا
+const nuqul = allNuqul.filter((n) => books[n.book]?.core !== false).sort(byDeath);
+const modern = allNuqul.filter((n) => books[n.book]?.core === false).sort(byDeath);
+const ishtiqaq = gh.flatMap((g) => g.ishtiqaq ?? []).sort(byDeath);
+const shawahid = allNuqul.flatMap((n) => (n.shahid ?? []).map((sh) => ({ ...sh, book: n.book })));
+const rootWords = w.root ? wordsByRoot.get(w.root) ?? [] : [];
+const lex = w.root ? lexiconByRoot.get(w.root) : undefined;
+const tafseel = workVisible('tafseel') ? irabByAyah.get(`${s}:${a}`)?.tafseel ?? null : null;
+const balagha = balaghaForWord(id);
+const idx = ayah.words.indexOf(id);
+const prevId = ayah.words[idx - 1], nextId = ayah.words[idx + 1];
+const permalink = decodeURI(new URL(url.word(id), Astro.site).href);
+const cite = `«${w.plain}» (${surah.name} ${ar(a)}، الكلمة ${ar(k)})، موقع فسر، ${permalink}`;
+const meaning = gh.find((g) => g.meaning)?.meaning;
+const POS: Record<string, string> = { N: 'اسم', V: 'فعل', P: 'حرف' };
+---
+<Base title={`${w.plain} (${surah.name} ${ar(a)})`} section="mushaf"
+  description={`كلمة «${w.plain}» في سورة ${surah.name} الآية ${a}: معناها وجذرها وصرفها وإعرابها وأقوال أهل الغريب فيها.`}>
+  <Crumbs items={[['المصحف', url.home()], [`سورة ${surah.name}`, url.surah(s)], [`الآية ${ar(a)}`, url.ayah(s, a)], [w.plain]]} />
+
+  <header class="card word-head" style="padding-block:var(--space-6)">
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2) var(--space-6)">
+      <h1>{w.t}</h1>
+      <div class="meta">
+        {POS[w.pos]}{w.root && <> · الجذر <a href={url.root(w.root)}>{rootDisplay(w.root)}</a></>}
+        {w.lemma && <> · اللفظ <span class="alt-q" style="font-size:18px">{w.lemma}</span></>}
+        {gh.length > 0 && <> · <span class="deg" title={`فسّره ${gh[0].degree} من سبعة كتب`}>{Array.from({ length: 7 }, (_, i) => <i class={i < gh[0].degree ? 'on' : ''}></i>)}</span> غريب</>}
+      </div>
+    </div>
+    {meaning && <p style="font-size:21px;font-weight:700;margin:var(--space-2) 0">{meaning}</p>}
+    <AyahText ayah={ayah} current={id} />
+    <p class="meta" style="margin:0">سورة {surah.name} · الآية {ar(a)} · الكلمة {ar(k)} · المعرّف <code>{id}</code></p>
+  </header>
+
+  <div class="two">
+    <div>
+      <details class="card" open={gh.length > 0}>
+        <summary><h3>المعنى في كتب الغريب</h3><span class="meta">{gh.length ? `${ar(allNuqul.length)} نقول، مرتبة بوفيات أصحابها` : 'لم يُدخل لهذه الكلمة بعد'}</span></summary>
+        {gh.length ? (
+          <>
+            {gh.slice(0, 1).map((g) => g.status !== 'published' && <p class="notice">{(g as any).auto ? 'مسودة آلية: جُمعت النقول من النسخ الرقمية لكتب الغريب بأرقام صفحات المطبوع، ولم تمر بعد على المراجعة العلمية.' : 'مسودة: النقول مطابقة للمطبوع، ولم تمر بعد على المراجعة العلمية.'}</p>)}
+            {gh.some((g) => g.implicit) && <p class="naql-note">فسّرته الكتب ضمن تفسير لفظ آخر، فلا يُعد غريبًا مستقلًا.</p>}
+            {nuqul.map((n) => <Naql naql={n} />)}
+            {modern.length > 0 && (
+              <>
+                <h4 style="margin:var(--space-4) 0 var(--space-1);font-size:19px">من كتب الغريب المعاصرة</h4>
+                {modern.map((n) => <Naql naql={n} />)}
+              </>
+            )}
+            {gh.map((g) => (g.note || g.occurrences_note) && <p class="naql-note">{g.note} {g.occurrences_note}</p>)}
+          </>
+        ) : <p class="card-empty">تُجمع هنا أقوال أصحاب الغريب والمعاني (أبو عبيدة، اليزيدي، ابن قتيبة، السجستاني، الراغب، السمين، ابن الهائم) بنصوصها.</p>}
+      </details>
+
+      <details class="card" open={!!w.root}>
+        <summary><h3>الجذر والاشتقاق</h3>{w.root && <span class="meta">ورد في القرآن {counted(rootWords.length, TIMES)}</span>}</summary>
+        {w.root ? (
+          <>
+            <p style="margin-top:0"><a href={url.root(w.root)} style="font-size:24px;font-weight:800">{rootDisplay(w.root)}</a></p>
+            {ishtiqaq.map((n) => <Naql naql={n} />)}
+            {lex ? (
+              <>
+                <Naql naql={{ book: lex.entries[0].book, loc: lex.entries[0].loc, text: lex.entries[0].texts[0], verified: lex.entries[0].verified }} />
+                <p><a href={url.root(w.root)}>نصوص المعاجم كاملة ({ar(lex.entries.length)})</a></p>
+              </>
+            ) : <p class="card-empty">نصوص المعاجم لهذا الجذر لم تُدخل بعد.</p>}
+          </>
+        ) : <p class="card-empty">كلمة بلا جذر (حرف أو ضمير أو اسم مبني).</p>}
+      </details>
+
+      <details class="card" open>
+        <summary><h3>الصرف</h3><span class="meta">من المدونة القرآنية، قبل المراجعة</span></summary>
+        <dl class="kv">
+          <dt>النوع</dt><dd>{w.sarf}</dd>
+          {w.wazn && <><dt>الباب</dt><dd>{w.wazn}</dd></>}
+          {w.lemma && <><dt>اللفظ المجرد</dt><dd class="alt-q" style="font-size:20px;line-height:1.7">{w.lemma}</dd></>}
+          {w.prefix && <><dt>السابقة</dt><dd class="alt-q" style="font-size:20px;line-height:1.7">{w.prefix}</dd></>}
+          {w.suffix && <><dt>اللاحقة</dt><dd class="alt-q" style="font-size:20px;line-height:1.7">{w.suffix}</dd></>}
+        </dl>
+      </details>
+
+      <details class="card">
+        <summary><h3>الإعراب</h3><span class="meta">(الإعراب المعتمد: التفصيل في إعراب آيات التنزيل)</span></summary>
+        {tafseel ? <div style="white-space:pre-wrap;line-height:2">{tafseel.text}</div> : <p class="card-empty">لم يُدخل إعراب هذه الآية بعد.</p>}
+        <p><a href={url.ayah(s, a)}>صفحة الآية</a></p>
+      </details>
+
+      <details class="card" open={shawahid.length > 0}>
+        <summary><h3>الشواهد</h3>{!shawahid.length && <span class="meta">لا شاهد مُدخل</span>}</summary>
+        {shawahid.length ? shawahid.map((sh) => <div class="bayt"><span>{sh.v}</span><span class="meta">{sh.n}</span></div>) : <p class="card-empty">الشاهد من الشعر أو كلام العرب، مع قائله وبحره ومن استشهد به.</p>}
+      </details>
+
+      <details class="card">
+        <summary><h3>القراءات</h3><span class="meta">لم تُدخل بعد</span></summary>
+        <p class="card-empty">تُعرض هنا القراءات المتواترة والشاذة وأثرها في المعنى.</p>
+      </details>
+
+      <details class="card" open={balagha.length > 0}>
+        <summary><h3>البلاغة</h3>{!balagha.length && <span class="meta">لم تُدخل بعد</span>}</summary>
+        {balagha.length ? <Balagha notes={balagha} /> : <p class="card-empty">النكتة البلاغية في الموضع إن وُجدت.</p>}
+      </details>
+    </div>
+
+    <aside class="side">
+      {rootWords.length > 1 && (
+        <div class="card">
+          <h3 style="margin-bottom:var(--space-2)">من الجذر نفسه</h3>
+          <div class="tags">
+            {rootWords.filter((x) => x.id !== id).slice(0, 12).map((x) => <a class="tag muted" href={url.word(x.id)} style="font-family:var(--font-quran);font-size:17px;line-height:32px">{x.t}</a>)}
+          </div>
+        </div>
+      )}
+      <div class="card">
+        <h3 style="margin-bottom:var(--space-2)">التوثيق</h3>
+        <p class="meta cite" id="cite" style="margin-top:0">{cite}</p>
+        <button class="btn" type="button" data-copy="cite">انسخ التوثيق</button><span class="copy-ok" role="status"></span>
+      </div>
+      <div class="card">
+        <p style="margin:0">{prevId ? <a href={url.word(prevId)}>→ الكلمة السابقة</a> : <a href={url.ayah(s, a)}>→ صفحة الآية</a>}</p>
+        <p style="margin:0">{nextId ? <a href={url.word(nextId)}>الكلمة التالية ←</a> : <a href={url.ayah(s, a)}>صفحة الآية ←</a>}</p>
+      </div>
+    </aside>
+  </div>
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+      const t = document.getElementById(b.dataset.copy!)!.textContent!;
+      const ok = b.nextElementSibling!;
+      try { await navigator.clipboard.writeText(t); ok.textContent = 'نُسخ'; } catch { ok.textContent = 'حدّد النص وانسخه يدويًا'; }
+    }));
+  </script>
+</Base>

@@ -1,0 +1,133 @@
+---
+// طرق عرض المصحف: يختار القارئ ما يناسبه، ويُحفظ اختياره في متصفحه (mathaba-view).
+// - المصحف: صفحات مصحف المدينة بخطها (MushafPage)، ويمكن تلوين كلماتها بعلم من العلوم.
+// - النص المتصل: آيات الوجهين متتابعة بخط حفص، مع تكبير الخط وتصغيره.
+// - الحواشي: كل آية وتحتها أهم ما في الأقسام الأربعة عنها، ورابط «المزيد» إلى القسم.
+// النقر على أي آية في أي طريقة يفتح لوح الآية نفسه.
+import { mushafPages, surahByNum, ayahText, url, ar } from '../lib/data';
+import { SITES } from '../lib/sites';
+import hafsFont from '../fonts/kfgqpc-hafs-v30.ttf?url';
+interface Props { pages: number[] }
+const { pages } = Astro.props;
+// آيات الوجهين بترتيبها، مع رؤوس السور: الآية تُذكر مرة واحدة في أول صفحة تظهر فيها
+type Item = { t: 's'; s: number } | { t: 'a'; s: number; a: number; p: number };
+const items: Item[] = [];
+const seen = new Set<string>();
+for (const p of pages) for (const L of mushafPages[p - 1].l) {
+  if (L.t === 's') items.push({ t: 's', s: L.s });
+  if (L.t !== 'a') continue;
+  for (const t of L.k) {
+    if (!t[0]) continue;
+    const [s, a] = String(t[0]).split(':').map(Number);
+    const k = `${s}:${a}`;
+    if (!seen.has(k)) { seen.add(k); items.push({ t: 'a', s, a, p }); }
+  }
+}
+const surahsHere = [...new Set(items.map((x) => x.s))];
+const views = [['mushaf', 'المصحف'], ['flow', 'النص المتصل'], ['notes', 'الحواشي']];
+const colors = SITES.map((x) => ({ id: x.id, name: x.name, color: x.color, label: { marqum: 'الرسم في الروايات', fasr: 'الغريب', maknaz: 'خلاف القراءات', afnan: 'علوم القرآن' }[x.id] }));
+const ayahNo = (a: number) => `۝${ar(a)}`;
+---
+<style is:inline set:html={`@font-face{font-family:'hafs';src:url('${hafsFont}');font-display:swap}`}></style>
+<div class="vbar" data-surahs={surahsHere.join(',')} data-pages={pages.join(',')}>
+  <div class="seg" role="tablist" aria-label="طريقة العرض">
+    {views.map(([id, name]) => <button type="button" role="tab" data-view={id}>{name}</button>)}
+  </div>
+  <div class="vtools" data-for="mushaf">
+    <span class="muted">لوّن:</span>
+    {colors.map((c) => <button type="button" class="chip" data-color={c.id} style={`--c:${c.color}`} title={c.name}>{c.label}</button>)}
+  </div>
+  <div class="vtools" data-for="flow notes">
+    <button type="button" class="chip" data-fs="-1" aria-label="تصغير الخط">أ−</button>
+    <button type="button" class="chip" data-fs="1" aria-label="تكبير الخط">أ+</button>
+  </div>
+</div>
+<p class="vnote muted" id="vnote" hidden></p>
+<section class="flow" hidden>
+  {items.map((x) => x.t === 's'
+    ? <h3 class="sh">سورة {surahByNum.get(x.s)?.name}</h3>
+    : <><span class="fa" data-a={`${x.s}:${x.a}`} data-p={x.p}>{ayahText.get(`${x.s}:${x.a}`)} <span class="ayah-no">{ayahNo(x.a)}</span></span>{' '}</>)}
+</section>
+<section class="notes" hidden>
+  {items.map((x) => x.t === 's'
+    ? <h3 class="sh">سورة {surahByNum.get(x.s)?.name}</h3>
+    : <article class="na" data-k={`${x.s}:${x.a}`} data-pp={x.p}>
+        <p class="nt" data-a={`${x.s}:${x.a}`} data-p={x.p}>{ayahText.get(`${x.s}:${x.a}`)} <span class="ayah-no">{ayahNo(x.a)}</span></p>
+        <div class="nn"></div>
+        <a class="nmore" href={url.ayah(x.s, x.a)}>كل ما في الآية ←</a>
+      </article>)}
+</section>
+<script>
+  import { sites, summary, marks, moreLink } from '../lib/lenses.js';
+  const bar = document.querySelector('.vbar');
+  const surahs = bar.dataset.surahs.split(',').map(Number);
+  const pages = bar.dataset.pages.split(',').map(Number);
+  const spread = document.querySelector('.spread');
+  const flow = document.querySelector('.flow'), notes = document.querySelector('.notes');
+  const note = document.getElementById('vnote');
+  let view = localStorage.getItem('mathaba-view') || 'mushaf';
+  let fs = +localStorage.getItem('mathaba-fs') || 0;
+  let color = localStorage.getItem('mathaba-color') || '';
+  let notesDone = false;
+
+  function setView(v) {
+    view = ['mushaf', 'flow', 'notes'].includes(v) ? v : 'mushaf';
+    localStorage.setItem('mathaba-view', view);
+    bar.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+    bar.querySelectorAll('.vtools').forEach((t) => (t.hidden = !t.dataset.for.split(' ').includes(view)));
+    spread.hidden = view !== 'mushaf'; flow.hidden = view !== 'flow'; notes.hidden = view !== 'notes';
+    note.hidden = true;
+    if (view === 'mushaf') { dispatchEvent(new Event('resize')); paint(); }
+    if (view === 'notes') fillNotes();
+  }
+
+  function setFs(d) {
+    fs = Math.max(-3, Math.min(6, fs + d)); localStorage.setItem('mathaba-fs', String(fs));
+    document.documentElement.style.setProperty('--qfs', `${28 + fs * 3}px`);
+  }
+
+  // تلوين كلمات المصحف أو آياته بالعلم المختار
+  async function paint() {
+    document.querySelectorAll('.frame .hl').forEach((w) => w.classList.remove('hl'));
+    bar.querySelectorAll('[data-color]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.color === color)));
+    if (!color || view !== 'mushaf') { note.hidden = true; return; }
+    const c = sites.find((x) => x.id === color);
+    spread.style.setProperty('--hl', c.color);
+    const want = color;
+    const set = await marks[color](surahs, pages);
+    if (want !== color) return;
+    let n = 0;
+    document.querySelectorAll('.frame .w').forEach((w) => {
+      if (set.has(w.dataset.w) || set.has(w.dataset.a)) { w.classList.add('hl'); n++; }
+    });
+    note.hidden = false;
+    note.textContent = n ? `الملوّن: ما فيه بيانات في ${c.name}. انقر أي كلمة لترى التفصيل.` : `لا بيانات في ${c.name} لهذه الصفحة بعد.`;
+  }
+
+  // الحواشي: خلاصة كل قسم تحت كل آية، تُملأ حين تظهر الآية على الشاشة
+  function fillNotes() {
+    if (notesDone) return; notesDone = true;
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return; io.unobserve(e.target);
+      const art = e.target, [s, a] = art.dataset.k.split(':').map(Number), p = +art.dataset.pp;
+      const box = art.querySelector('.nn');
+      box.innerHTML = '<p class="muted">…</p>';
+      Promise.all(sites.map((x) => summary[x.id](s, a, p).catch(() => ''))).then((hs) => {
+        const rows = sites.map((x, i) => hs[i] ? `<div class="nr" style="--c:${x.color}"><b>${x.name}</b><div>${hs[i]}</div><a href="${moreLink(x.id, s, a, p)}">المزيد ←</a></div>` : '').join('');
+        box.innerHTML = rows || '<p class="muted">لا بيانات لهذه الآية في الأقسام بعد.</p>';
+      });
+    }), { rootMargin: '300px' });
+    notes.querySelectorAll('.na').forEach((x) => io.observe(x));
+  }
+
+  bar.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+  bar.querySelectorAll('[data-fs]').forEach((b) => b.addEventListener('click', () => setFs(+b.dataset.fs)));
+  bar.querySelectorAll('[data-color]').forEach((b) => b.addEventListener('click', () => {
+    color = color === b.dataset.color ? '' : b.dataset.color; localStorage.setItem('mathaba-color', color); paint();
+  }));
+  setFs(0);
+  setView(view);
+  // آية من الرابط (#2:255) تُبرز في النص المتصل والحواشي أيضًا
+  const m = decodeURIComponent(location.hash).match(/^#(\d+):(\d+)$/);
+  if (m && view !== 'mushaf') document.querySelector(`.${view} [data-a="${m[1]}:${m[2]}"]`)?.scrollIntoView({ block: 'center' });
+</script>

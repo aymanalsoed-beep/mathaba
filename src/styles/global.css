@@ -75,14 +75,66 @@ a { color: inherit; text-underline-offset: 4px; }
 .site { border: 1px solid var(--line); border-inline-start: 4px solid var(--c); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 12px; }
 .site h3 { font-size: 19px; display: flex; align-items: baseline; gap: 8px; color: var(--c); }
 .site h3 small { font-size: 14px; font-weight: 400; color: var(--ink-muted); }
-.site .body { font-size: 16px; margin: 6px 0; }
+.site .body { font-size: 16px; margin: 6px 0; font-family: var(--font-read, Amiri, serif); }
 .site .body .q { font-family: "Amiri Quran", serif; font-size: 20px; }
 .site .more { font-size: 15px; font-weight: 700; color: var(--c); }
 :root[data-theme="dark"] .site { --c: #f8f7f4 !important; }
 
+/* اللوحة: ألواح الأقسام، وصفحة الآية */
+.panel-link { font-size: 15px; font-weight: 700; margin-inline-start: auto; }
+.panel-link + .icon-btn { margin-inline-start: 8px; }
+.lenses { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.lens { border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; background: none; color: var(--c); font: inherit; font-weight: 700; cursor: pointer; }
+.lens[aria-selected="true"] { background: var(--c); color: #fff; border-color: var(--c); }
+:root[data-theme="dark"] .lens { --c: #f8f7f4 !important; }
+:root[data-theme="dark"] .lens[aria-selected="true"] { color: #0F172A; }
+.site ul { margin: 6px 0; padding-inline-start: 20px; }
+.mini { width: 100%; border-collapse: collapse; font-size: 15px; }
+.mini td { padding: 2px 6px; border-bottom: 1px solid var(--line); }
+.mini .q { font-family: "Amiri Quran", serif; font-size: 19px; }
+.muted { color: var(--ink-muted); }
+.panel.inline { position: static; transform: none; visibility: visible; width: auto; box-shadow: none; border: 0; padding: 0; background: none; overflow: visible; }
+.ayah-page { max-width: 760px; margin: 0 auto; padding: 16px; }
+.ayah-nav { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; margin-bottom: 16px; }
+.ayah-h { font-size: 22px; text-align: center; }
+.ayah-text { font-family: 'hafs', "Amiri Quran", serif; font-size: 30px; line-height: 2.1; text-align: center; margin: 12px 0 24px; }
+.ayah-no { white-space: nowrap; }
+
+/* طرق العرض: المصحف، والنص المتصل، والحواشي */
+.vbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; margin-bottom: 14px; font-size: 15px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--surface-raised); }
+.seg button { border: 0; background: none; padding: 6px 16px; font: inherit; font-weight: 700; color: var(--ink-muted); cursor: pointer; }
+.seg button[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+.vtools { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.vtools[hidden] { display: none; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; background: var(--surface-raised); color: var(--c, var(--ink)); font: inherit; font-weight: 700; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--c); color: #fff; border-color: var(--c); }
+:root[data-theme="dark"] .chip { --c: #f8f7f4 !important; }
+:root[data-theme="dark"] .chip[aria-pressed="true"] { color: #0f172a; }
+.vnote { text-align: center; margin: -6px 0 10px; font-size: 14px; }
+.frame .hl { background: color-mix(in srgb, var(--hl) 22%, transparent); box-shadow: inset 0 -2px 0 var(--hl); }
+.spread[hidden], .flow[hidden], .notes[hidden] { display: none; }
+.flow, .notes { max-width: 860px; margin: 0 auto; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px clamp(14px, 3vw, 32px); }
+.flow { font-family: 'hafs', "Amiri Quran", serif; font-size: var(--qfs, 28px); line-height: 2.2; text-align: justify; }
+.sh { font-family: var(--font-sans); font-size: 18px; text-align: center; color: var(--ink-muted); border-block: 1px solid var(--line); margin: 10px 0; padding: 2px 0; }
+.fa, .nt { cursor: pointer; border-radius: 6px; }
+.fa:hover, .nt:hover { background: var(--mark); }
+.fa.on, .nt.on { background: var(--mark); box-shadow: inset 0 -2px 0 var(--ink); }
+.na { border-bottom: 1px solid var(--line); padding: 10px 0 14px; }
+.nt { font-family: 'hafs', "Amiri Quran", serif; font-size: var(--qfs, 28px); line-height: 2.1; }
+.nn { font-family: var(--font-read, Amiri, serif); font-size: 15px; display: grid; gap: 6px; margin: 4px 0; }
+.nr { display: grid; grid-template-columns: 4.5em 1fr auto; gap: 4px 10px; align-items: baseline; border-inline-start: 3px solid var(--c); padding-inline-start: 10px; }
+.nr > b { color: var(--c); }
+.nr > a { font-size: 14px; color: var(--c); font-weight: 700; white-space: nowrap; }
+.nr .q { font-family: "Amiri Quran", serif; font-size: 18px; }
+:root[data-theme="dark"] .nr { --c: #f8f7f4 !important; }
+.nmore { font-size: 14px; font-weight: 700; }
+@media (max-width: 640px) { .nr { grid-template-columns: 1fr auto; } .nr > div { grid-column: 1 / -1; grid-row: 2; } }
+
 /* الحساب والفوائد */
-.acct { position: relative; margin-inline-start: auto; }
-.acct + .icon-btn { margin-inline-start: 0; }
+.account { margin-inline-start: auto; }
+.account + .icon-btn { margin-inline-start: 8px; }
+.acct { position: relative; }
 .acct-btn, .btn { font: inherit; font-size: 16px; font-weight: 700; border: 1px solid var(--ink); background: var(--ink); color: var(--surface); border-radius: 8px; padding: 4px 14px; cursor: pointer; }
 .btn.ghost { background: transparent; color: var(--ink); }
 .btn.wide { width: 100%; padding: 8px; }
@@ -107,6 +159,11 @@ a { color: inherit; text-underline-offset: 4px; }
 .dlg textarea { resize: vertical; line-height: 1.8; }
 [hidden] { display: none !important; }
 .fawaid { --c: #7c4a03; }
+.compose { border: 1px solid var(--c); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.compose textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; resize: vertical; line-height: 1.8; }
+.kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.kinds .chip[aria-pressed="true"] { --c: var(--ink); }
+.fd .kind { font-size: 13px; color: var(--ink-muted); font-weight: 400; }
 .fd { border-top: 1px dashed var(--line); padding: 4px 0; }
 .fd summary { cursor: pointer; font-weight: 700; }
 .fd p { margin: 4px 0; }

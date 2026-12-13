@@ -1,17 +1,17 @@
 ---
 // مراجعة الفوائد قبل نشرها. لا تظهر محتوياتها إلا لمن في مجموعة admins.
 import Base from '../layouts/Base.astro';
-import { surahs, url } from '../lib/data';
+import { surahs, url } from '../../packages/mushaf/lib/data';
 const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
 ---
-<Base title="مراجعة الفوائد">
+<Base title="مراجعة لقط">
   <div class="page-w" id="rev" data-names={JSON.stringify(names)}>
-    <h1>مراجعة الفوائد</h1>
+    <h1>مراجعة لقط</h1>
     <p class="meta" id="rev-msg">…</p>
     <div id="rev-list"></div>
   </div>
   <script>
-    import * as F from '../scripts/fawaid';
+    import * as F from '../../packages/mushaf/lib/fawaid';
     const names = JSON.parse(document.getElementById('rev')!.dataset.names!);
     const msg = document.getElementById('rev-msg')!, list = document.getElementById('rev-list')!;
     let rows: F.Faida[] = [];
@@ -30,7 +30,7 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
         list.innerHTML = rows.map((f, i) => `
           <article class="card">
             <header><strong>${F.esc(f.title)}</strong><span class="badge">${F.SITE_NAMES[f.site]}</span></header>
-            <p class="meta">${F.esc(F.place(f, names))} · ${F.esc(f.author)}${f.showName === false ? ' (لا يُظهر اسمه)' : ''} · ${F.esc(F.sourceText(f.source))}</p>
+            <p class="meta">${F.metaLine(F.KINDS[f.kind ?? 'faida'], F.place(f, names), f.author + (f.showName === false ? ' (لا يُظهر اسمه)' : ''), F.sourceText(f.source))}</p>
             ${F.bodyHtml(f.body)}
             <div class="row">
               <button class="btn" data-ok="${i}">قبول ونشر</button>

@@ -1,0 +1,13 @@
+---
+// صفحة «غير موجود». والروابط القديمة لصفحات الكتب (/كتاب/<key>/ج<الجزء>/ص<الصفحة>/) تُحوَّل منها
+// إلى قارئ الكتاب (/كتاب/<key>/#ج<الجزء>/ص<الصفحة>)، إذ لم يعد لكل صفحة ملف.
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/data';
+---
+<Base title="الصفحة غير موجودة">
+  <script is:inline define:vars={{ lib: url.page('كتاب') }}>
+    var m = decodeURIComponent(location.pathname).match(/\/كتاب\/([^/]+)\/ج([^/]+)\/ص([^/]+)\/?$/);
+    if (m) location.replace(lib + m[1] + '/#ج' + m[2] + '/ص' + m[3]);
+  </script>
+  <div class="empty" style="padding:80px 16px"><h1>هذه الصفحة غير موجودة</h1><p><a href={url.home()}>العودة إلى الرئيسة</a></p></div>
+</Base>

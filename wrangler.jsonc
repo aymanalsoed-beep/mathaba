@@ -1,0 +1,14 @@
+// نشر مثابة على Cloudflare (Workers بملفات ثابتة فقط، بلا شيفرة خادم).
+// يبنيه سير العمل .github/workflows/deploy.yml ثم ينشره بـ wrangler deploy.
+{
+  "name": "mathaba",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // الرابط المفقود يعرض أقرب 404.html إليه: /فسر/… يعرض صفحة فسر، وغيره صفحة مثابة
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  // نطاق مثابة على نطاق يمن (aaas.sa في Cloudflare)، ويبقى رابط workers.dev يعمل أيضًا
+  "routes": [{ "pattern": "mathaba.aaas.sa", "custom_domain": true }]
+}

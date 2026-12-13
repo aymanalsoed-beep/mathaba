@@ -43,7 +43,7 @@ RF = f'<script src="{BASE}read-font.js"></script>'
 def sites_links(current):
     out = []
     for name, href in [('مرقوم', f'{BASE}مرقوم/'), ('فسر', f'{BASE}فسر/'),
-                       ('مكنز', f'{BASE}مكنز/'), ('أفنان', f'{BASE}أفنان/')]:
+                       ('مكنز', f'{BASE}مكنز/'), ('أفنان', f'{BASE}أفنان/'), ('تعاهد', f'{BASE}تعاهد/')]:
         cur = ' aria-current="page"' if name == current else ''
         style = 'color:inherit;text-decoration:none;opacity:%s' % ('1;text-decoration:underline' if cur else '.85')
         out.append(f'<a href="{href}"{cur} style="{style}">{name}</a>')
@@ -115,6 +115,8 @@ def main():
     for s in SECTIONS:
         if not only or s['id'] in only:
             build(s)
+    # تعاهد: متون الحفظ من مرقوم ومكنز (scripts/taahud/mutun.py)
+    subprocess.run([sys.executable, str(ROOT / 'scripts' / 'taahud' / 'mutun.py'), str(DIST)], check=True)
     files = sum(1 for f in DIST.rglob('*') if f.is_file())
     size = sum(f.stat().st_size for f in DIST.rglob('*') if f.is_file())
     print(f'dist: {files} ملف، {size / 2**20:.0f} م.ب (حد Cloudflare للخطة المدفوعة ١٠٠ ألف ملف)')

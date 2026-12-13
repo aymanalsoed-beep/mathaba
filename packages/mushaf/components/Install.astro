@@ -1,0 +1,55 @@
+---
+// زر «ثبّت التطبيق»: يضع مثابة على الشاشة الرئيسية للجوال أو الحاسوب.
+// - أندرويد وكروم وإيدج: نافذة التثبيت من المتصفح بضغطة واحدة.
+// - آيفون وآيباد (سفاري لا يسمح بالتثبيت المباشر): بطاقة بخطوات «إضافة إلى الشاشة الرئيسية».
+// يختفي الزر إذا كانت مثابة مثبّتة ومفتوحة تطبيقًا.
+---
+<button class="icon-btn inst" id="inst" type="button" aria-label="ثبّت مثابة على جهازك" title="ثبّت مثابة على جهازك" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+  <span>ثبّت التطبيق</span>
+</button>
+<dialog class="inst-d" id="inst-d" aria-labelledby="inst-t">
+  <h2 id="inst-t">ثبّت مثابة على جهازك</h2>
+  <p class="muted">تفتح مثابة من أيقونتها كأي تطبيق، بملء الشاشة، وتبقى الصفحات التي قرأتها متاحة بلا إنترنت.</p>
+  <div data-os="ios">
+    <h3>على آيفون وآيباد (سفاري)</h3>
+    <ol>
+      <li>اضغط زر المشاركة <span class="kbd" aria-label="زر المشاركة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 11v9h14v-9" /></svg></span> أسفل الشاشة (أو أعلاها في الآيباد).</li>
+      <li>اختر «إضافة إلى الشاشة الرئيسية» <span class="kbd">＋</span>، وقد تحتاج أن تمرّر القائمة للأسفل.</li>
+      <li>اضغط «إضافة».</li>
+    </ol>
+    <p class="muted">في متصفح آخر على آيفون، افتح الموقع في سفاري أولًا.</p>
+  </div>
+  <div data-os="android">
+    <h3>على أندرويد</h3>
+    <ol>
+      <li>افتح قائمة المتصفح <span class="kbd">⋮</span> أعلى الشاشة.</li>
+      <li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+    </ol>
+  </div>
+  <div data-os="desktop">
+    <h3>على الحاسوب (كروم أو إيدج)</h3>
+    <ol>
+      <li>اضغط أيقونة التثبيت في آخر شريط العنوان، أو من قائمة المتصفح اختر «تثبيت مثابة».</li>
+    </ol>
+  </div>
+  <form method="dialog" class="row end"><button class="btn">حسنًا</button></form>
+</dialog>
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('inst'), dlg = document.getElementById('inst-d'), ev = null;
+    var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (standalone) return;
+    var ua = navigator.userAgent;
+    var os = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(ua) ? 'android' : 'desktop';
+    btn.hidden = false;
+    addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; });
+    addEventListener('appinstalled', function () { btn.hidden = true; ev = null; });
+    btn.addEventListener('click', function () {
+      if (ev) { ev.prompt(); ev.userChoice.finally(function () { ev = null; }); return; }
+      dlg.querySelectorAll('[data-os]').forEach(function (x) { x.hidden = x.dataset.os !== os; });
+      dlg.showModal();
+    });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  })();
+</script>

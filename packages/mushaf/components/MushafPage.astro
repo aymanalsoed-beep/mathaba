@@ -1,6 +1,7 @@
 ---
 // صفحة من مصحف المدينة بخط صفحتها. كل كلمة تحمل آيتها (data-a)، والنقر يفتح لوحة الآية.
-import { mushafPages, surahByNum, juzOfPage, hizbOfPage, ar, type MushafLine } from '../lib/data';
+// في الهامش: علامة الربع (۞) عند أول كل ربع حزب، و«سجدة» في سطر آية السجدة.
+import { mushafPages, surahByNum, juzOfPage, hizbOfPage, quarterOfAyah, quarterLabel, sajdas, ar, type MushafLine } from '../lib/data';
 interface Props { p: number; current?: boolean }
 const { p, current = false } = Astro.props;
 const page = mushafPages[p - 1];
@@ -9,22 +10,34 @@ const pad = (n: number) => String(n).padStart(3, '0');
 let lastS = 1;
 for (const L of page.l) { if (L.t === 'a') { for (const t of L.k) if (t[0]) { lastS = Number(String(t[0]).split(':')[0]); break; } break; } if (L.t === 's') { lastS = L.s; break; } }
 const firstSurah = lastS;
+const SAJ = new Set(sajdas);
 const lines = page.l.map((L: MushafLine) => {
   if (L.t !== 'a') { if (L.t === 's') lastS = L.s; return L; }
-  return { ...L, k: L.k.map((t) => {
-    if (t[0] === 0) return { g: t[1], a: `${lastS}:${t[2]}`, mk: true };
-    const [s, a] = String(t[0]).split(':'); lastS = +s;
+  let q = 0, sj = false;
+  const k = L.k.map((t) => {
+    if (t[0] === 0) { const a = `${lastS}:${t[2]}`; if (SAJ.has(a)) sj = true; return { g: t[1], a, mk: true }; }
+    const [s, a, w] = String(t[0]).split(':'); lastS = +s;
+    if (w === '1' && !q) q = quarterOfAyah.get(`${s}:${a}`) ?? 0;
     return { g: t[1], a: `${s}:${a}`, w: t[0] };
-  }) };
+  });
+  return { ...L, k, q, sj };
 });
+const short = (q: number) => (q - 1) % 8 ? quarterLabel(q) : `الجزء ${ar((q - 1) / 8 + 1)}`;
+const sname = surahByNum.get(firstSurah)?.name;
 ---
-<article class={`pg${current ? ' cur' : ''}`} data-p={p}>
-  <div class="pg-h"><span>سورة {surahByNum.get(firstSurah)?.name}</span><span>الحزب {ar(hizbOfPage(p))} · الجزء {ar(juzOfPage(p))}</span></div>
+<article class={`pg${p % 2 ? ' odd' : ''}${current ? ' cur' : ''}`} data-p={p} data-sn={sname} data-j={juzOfPage(p)}>
+  <div class="pg-h"><span>سورة {sname}</span><span>الحزب {ar(hizbOfPage(p))} · الجزء {ar(juzOfPage(p))}</span></div>
   <div class="frame" style={`font-family:'pg${p}'`}>
     {lines.map((L: any) => {
       if (L.t === 's') return <div class="ln hdr"><span class="fr">header</span><span class="nm">{`surah${pad(L.s)}`}</span></div>;
       if (L.t === 'b') return <div class="ln bsm">﷽</div>;
-      return <div class={`ln${L.c ? ' c' : ''}`}>{L.k.map((t: any) => <span class={t.mk ? 'mk' : 'w'} data-a={t.a} data-w={t.w} data-p={p}>{t.g}</span>)}</div>;
+      return <div class={`ln${L.c ? ' c' : ''}`}>
+        {L.k.map((t: any) => <span class={t.mk ? 'mk' : 'w'} data-a={t.a} data-w={t.w} data-p={p}>{t.g}</span>)}
+        {(L.q || L.sj) && <span class="dm" aria-hidden="true">
+          {L.q ? <span title={quarterLabel(L.q)}><b>۞</b><small>{short(L.q)}</small></span> : null}
+          {L.sj ? <span title="موضع سجدة"><b>۩</b><small>سجدة</small></span> : null}
+        </span>}
+      </div>;
     })}
   </div>
   <div class="pg-f">{ar(p)}</div>

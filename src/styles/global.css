@@ -287,3 +287,6 @@ body.has-rbar { padding-bottom: 64px; }
   .sheet-h span { display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 6px auto; }
   body.sheet-open { padding-bottom: 54vh; }
 }
+.save { font: inherit; font-size: 13px; border: 1px solid var(--line); background: none; color: var(--ink-muted); border-radius: 99px; padding: 0 10px; cursor: pointer; margin-inline-start: 6px; }
+.save[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); font-weight: 700; }
+.saved-h { font-size: 20px; margin: 20px 0 6px; }

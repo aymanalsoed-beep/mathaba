@@ -1,0 +1,108 @@
+/* إطار عرض المصحف المشترك (mushaf-shell.js): مثابة وأقسامها. الألوان من رموز القسم إن وُجدت. */
+.ms-on {
+  --ms-ink: var(--ink, #0f172a); --ms-bg: var(--surface-raised, #fff); --ms-surface: var(--surface, #f8f7f4);
+  --ms-muted: var(--ink-muted, #475569); --ms-line: var(--line, #e2e0da); --ms-mark: var(--mark, rgba(15, 23, 42, .09));
+  --ms-gold: #a16207;
+}
+:root[data-theme="dark"].ms-on { --ms-gold: #facc15; }
+.ms-on .mbar { display: none !important; } /* شريط التنقل القديم في القسم: يحلّ محلّه الشريط السفلي والفهرس */
+body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
+.ms-off .ms-bar, .ms-off .ms-resume { display: none !important; }
+.ms-off body.ms-has-bar { padding-bottom: 0; }
+.ms-muted { color: var(--ms-muted); }
+.ms-btn { border: 0; border-radius: 8px; background: var(--ms-ink); color: var(--ms-surface); padding: 6px 14px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
+
+/* علامات الهامش: الربع (۞) والسجدة، في الهامش الخارجي كما في المصحف المطبوع */
+.ms-on .pg { padding-inline: 34px; }
+.ms-on .ln { position: relative; }
+.ms-dm { position: absolute; inset-inline-end: -36px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; align-items: center; width: 28px; pointer-events: none; }
+.ms-dm.ms-r { inset-inline-end: auto; inset-inline-start: -36px; }
+.ms-dm > span { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.ms-dm b { font-family: 'hafs', "KFGQPC Hafs", "Amiri Quran", serif; font-weight: 400; font-size: 22px; color: var(--ms-gold); line-height: 1; }
+.ms-dm small { font-size: 9px; font-weight: 700; color: var(--ms-muted); white-space: nowrap; margin-top: 1px; }
+@media (max-width: 640px) {
+  .ms-on .pg { padding-inline: 20px; }
+  .ms-dm { inset-inline-end: -22px; width: 18px; } .ms-dm.ms-r { inset-inline-start: -22px; }
+  .ms-dm b { font-size: 15px; } .ms-dm small { font-size: 7px; white-space: normal; text-align: center; max-width: 22px; }
+}
+:is(.frame, .pf) .ms-flash { animation: ms-flash 2.2s ease-out; }
+@keyframes ms-flash { 0%, 40% { background: rgba(161, 98, 7, .28); } 100% { background: transparent; } }
+
+/* وجهان متقابلان على الجوال والآيباد بالعرض */
+@media (orientation: landscape) and (min-width: 640px) {
+  .ms-on .spread:not(.ms-vert) { display: flex; justify-content: center; }
+  .ms-on .spread:not(.ms-vert) .pg { width: min(50%, 600px); }
+  .ms-on .spread .pg:not(.cur) { display: flex; }
+}
+
+/* الشريط السفلي */
+.ms-bar { position: fixed; inset-inline: 0; bottom: var(--ms-bottom, 0px); z-index: 15; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px max(10px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--ms-bg) 94%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--ms-line); direction: rtl; }
+.ms-b { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 1px solid var(--ms-line); border-radius: 10px; background: var(--ms-bg); color: var(--ms-ink); cursor: pointer; padding: 0; }
+.ms-bar svg, .ms-fx svg, .ms-inst-d svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ms-b[aria-pressed="true"] { background: var(--ms-ink); color: var(--ms-surface); border-color: var(--ms-ink); }
+.ms-b[data-t="mark"][aria-pressed="true"] svg { fill: currentColor; }
+.ms-b:disabled { opacity: .35; cursor: default; }
+.ms-label { flex: 0 1 300px; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--ms-line); border-radius: 10px; background: var(--ms-bg); color: var(--ms-ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; padding: 0 10px; }
+.ms-label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-label[aria-expanded="true"] { border-color: var(--ms-ink); }
+.ms-sep { width: 1px; height: 26px; background: var(--ms-line); margin-inline: 4px; }
+@media (max-width: 420px) { .ms-bar { gap: 4px; padding-inline: 6px; } .ms-b { width: 36px; } .ms-label { font-size: 14px; padding: 0 6px; gap: 4px; } .ms-sep { margin-inline: 0; } }
+
+/* أكمل من حيث توقفت */
+.ms-resume { position: fixed; inset-inline: 0; bottom: calc(72px + var(--ms-bottom, 0px)); margin: 0 auto; width: max-content; max-width: calc(100vw - 24px); z-index: 16; display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 14px; background: var(--ms-ink); color: var(--ms-surface); border-radius: 14px; box-shadow: 0 8px 30px rgba(15, 23, 42, .25); font-size: 15px; direction: rtl; }
+.ms-resume[hidden] { display: none; }
+.ms-resume .ms-btn { background: var(--ms-surface); color: var(--ms-ink); padding: 4px 14px; }
+.ms-x { background: none; border: 0; color: inherit; cursor: pointer; font-size: 16px; opacity: .7; }
+
+/* الفهرس: على اليسار، مثبّت بجانب المصحف على الشاشات العريضة، ودرج على غيرها */
+.ms-fx { position: fixed; inset-block: 0 calc(64px + var(--ms-bottom, 0px)); left: 0; width: min(340px, 92vw); z-index: 18; background: var(--ms-bg); color: var(--ms-ink); border-right: 1px solid var(--ms-line); display: flex; flex-direction: column; padding: 14px 14px 0; transform: translateX(-105%); visibility: hidden; transition: transform .2s; box-shadow: 0 0 40px rgba(15, 23, 42, .18); direction: rtl; }
+.ms-fx.open { transform: none; visibility: visible; }
+.ms-back { position: fixed; inset: 0; z-index: 17; background: rgba(15, 23, 42, .3); }
+.ms-back[hidden] { display: none; }
+@media (min-width: 1400px) {
+  .ms-fx { top: var(--ms-top, 0px); box-shadow: none; z-index: 9; }
+  .ms-focus .ms-fx { top: 0; }
+  body.ms-docked main, body.ms-docked .ftr-in { padding-left: 360px; max-width: none; }
+}
+.ms-fx-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ms-fx-h h2 { font-size: 20px; margin: 0; }
+.ms-close { margin-inline-start: auto; width: 34px; height: 34px; border: 1px solid var(--ms-line); border-radius: 8px; background: var(--ms-bg); color: var(--ms-ink); cursor: pointer; }
+.ms-inst { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--ms-line); border-radius: 8px; background: var(--ms-bg); color: var(--ms-ink); font: inherit; font-size: 13px; font-weight: 700; padding: 3px 8px; cursor: pointer; }
+.ms-inst[hidden] { display: none; }
+.ms-inst + .ms-close { margin-inline-start: 0; }
+.ms-inst svg { width: 16px; height: 16px; }
+.ms-go { display: flex; gap: 6px; margin-bottom: 10px; }
+.ms-go input { flex: 1; min-width: 0; border: 1px solid var(--ms-line); border-radius: 8px; background: var(--ms-surface); color: var(--ms-ink); padding: 6px 10px; font: inherit; font-size: 15px; }
+.ms-tabs { display: flex; border: 1px solid var(--ms-line); border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+.ms-tabs button { flex: 1; border: 0; background: none; padding: 5px 4px; font: inherit; font-size: 15px; font-weight: 700; color: var(--ms-muted); cursor: pointer; }
+.ms-tabs button[aria-selected="true"] { background: var(--ms-ink); color: var(--ms-surface); }
+.ms-list { flex: 1; overflow-y: auto; margin-inline: -14px; padding: 0 6px 16px; overscroll-behavior: contain; }
+.ms-r { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 7px 10px; border-radius: 8px; text-decoration: none; color: var(--ms-ink); }
+.ms-r:hover { background: var(--ms-mark); }
+.ms-m { font-weight: 700; font-size: 16px; }
+.ms-s { grid-column: 1; font-size: 13px; color: var(--ms-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-s q { font-family: 'hafs', "KFGQPC Hafs", "Amiri Quran", serif; font-size: 15px; quotes: none; }
+.ms-p { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 14px; color: var(--ms-muted); }
+.ms-n { font-style: normal; display: inline-grid; place-items: center; min-width: 26px; height: 26px; border: 1px solid var(--ms-line); border-radius: 50%; font-size: 12px; margin-inline-end: 4px; }
+.ms-hz { font-family: 'hafs', "KFGQPC Hafs", "Amiri Quran", serif; font-weight: 400; color: var(--ms-gold); }
+.ms-g { font-size: 14px; color: var(--ms-muted); padding: 10px 10px 2px; border-bottom: 1px solid var(--ms-line); margin: 0 0 4px; }
+
+/* التمرير العمودي */
+.spread.ms-vert { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.spread.ms-vert .pg { display: flex; }
+
+/* وضع التركيز */
+.ms-focus main { padding-top: 8px; }
+.ms-focus .ms-bar { opacity: .55; transition: opacity .2s; }
+.ms-focus .ms-bar:hover, .ms-focus .ms-bar:focus-within { opacity: 1; }
+
+/* بطاقة خطوات التثبيت */
+.ms-inst-d { border: 1px solid var(--ms-line); border-radius: 16px; padding: 20px 22px; max-width: min(460px, 92vw); background: var(--ms-bg); color: var(--ms-ink); direction: rtl; }
+.ms-inst-d::backdrop { background: rgba(15, 23, 42, .4); }
+.ms-inst-d h2 { font-size: 21px; margin: 0 0 6px; }
+.ms-inst-d h3 { font-size: 17px; margin: 12px 0 4px; }
+.ms-inst-d ol { padding-inline-start: 22px; margin: 0; }
+.ms-inst-d li { margin: 4px 0; }
+.ms-kbd { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border: 1px solid var(--ms-line); border-radius: 6px; vertical-align: middle; }
+.ms-kbd svg { width: 16px; height: 16px; }
+.ms-row { display: flex; justify-content: flex-end; margin-top: 12px; }

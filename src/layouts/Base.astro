@@ -30,13 +30,8 @@ const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة �
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <!-- خط القراءة يختاره القارئ (الكتب والفوائد والحواشي)؛ المصحف والشعارات ثابتة -->
   <script is:inline src={url.asset('read-font.js')}></script>
-  <script is:inline>
-    (function () {
-      var t = localStorage.getItem('mathaba-theme');
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
+  <!-- طراز الألوان وإطار المصحف يختارهما القارئ (public/theme.js)؛ الشعار وألوان الأقسام ثابتة -->
+  <script is:inline src={url.asset('theme.js')}></script>
 </head>
 <body class={reader ? 'has-rbar' : undefined}>
   <div class="yaman">
@@ -54,7 +49,7 @@ const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة �
       <!-- زر الحساب الموحّد (packages/mushaf/components/Account.astro) -->
       <div class="account" id="account"><Account /></div>
       <Install />
-      <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الليلي">
+      <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الليلي" title="بين آخر طراز نهاري وآخر طراز ليلي">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>
     </div>
@@ -67,11 +62,7 @@ const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة �
     </div>
   </footer>
   <script is:inline define:vars={{ sw: url.asset('sw.js') }}>
-    document.getElementById('theme').addEventListener('click', function () {
-      var t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      document.documentElement.dataset.theme = t;
-      localStorage.setItem('mathaba-theme', t);
-    });
+    document.getElementById('theme').addEventListener('click', function () { window.mathabaToggleNight && window.mathabaToggleNight(); });
     if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register(sw).catch(function () {}); });
   </script>
 </body>

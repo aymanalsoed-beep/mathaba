@@ -1,29 +1,28 @@
-// الحسابات والفوائد في مثابة: الدخول بحساب Google أو برابط على البريد، وإضافة فائدة على آية أو مقطع أو سورة،
+// الحسابات والفوائد في مثابة: الدخول بحساب Google أو Apple، وإضافة فائدة على آية أو مقطع أو سورة،
 // ومراجعتها قبل ظهورها للناس. تعمل في المتصفح وتتصل بـ Firebase مباشرة.
 //
 // المجموعات في Firestore:
-//   submissions/{id}  الفائدة كما أرسلها صاحبها، وحالتها: pending | published | rejected. يقرؤها صاحبها والمشرفون.
+//   submissions/{id}  الفائدة كما أرسلها صاحبها، وحالتها: pending | needs_edit | published | rejected. يقرؤها صاحبها والمشرفون.
 //   fawaid/{id}       الفوائد المقبولة، نسخة للعرض يقرؤها الجميع. يكتبها المشرف عند القبول.
 //   users/{uid}       الاسم الذي يظهر مع فوائد صاحب الحساب.
 //   admins/{uid}      وجود المستند يجعل صاحبه مشرفًا. يُضاف من لوحة Firebase.
 import { initializeApp } from 'firebase/app';
 import {
-  getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut,
-  sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, type User,
+  getAuth, onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signOut, type User,
 } from 'firebase/auth';
 import {
   getFirestore, collection, doc, addDoc, getDoc, getDocs, setDoc, deleteDoc, query, where,
-  serverTimestamp, writeBatch, type Timestamp,
+  serverTimestamp, writeBatch, updateDoc, type Timestamp,
 } from 'firebase/firestore/lite';
 import { firebaseConfig } from '../lib/firebase-config';
 
 export type SiteId = 'fasr' | 'marqum' | 'maknaz' | 'afnan';
 export type Source = { kind: 'book'; book: string; author?: string; vol?: string; page?: string } | { kind: 'tadabbur' };
 export type Faida = {
-  id: string; uid?: string; author: string; title: string; body: string;
+  id: string; uid?: string; author: string; showName?: boolean; title: string; body: string;
   s: number; from: number; to: number; // from = 0 تعني السورة كلها
   keys: string[]; site: SiteId; source: Source;
-  status?: 'pending' | 'published' | 'rejected'; note?: string;
+  status?: 'pending' | 'needs_edit' | 'published' | 'rejected'; note?: string;
   createdAt?: Timestamp; publishedAt?: Timestamp;
 };
 
@@ -42,13 +41,6 @@ export const user = () => current;
 export const isAdmin = () => admin;
 
 if (auth && db) {
-  // إكمال الدخول برابط البريد إن فُتحت الصفحة منه
-  if (isSignInWithEmailLink(auth, location.href)) {
-    let email = localStorage.getItem('mathaba-email') || prompt('اكتب بريدك لإكمال الدخول') || '';
-    signInWithEmailLink(auth, email, location.href)
-      .then(() => { localStorage.removeItem('mathaba-email'); history.replaceState(null, '', location.pathname + location.hash); })
-      .catch((e) => alertMsg('تعذّر الدخول بالرابط: ' + errText(e)));
-  }
   onAuthStateChanged(auth, async (u) => {
     current = u; admin = false;
     if (u) { try { admin = (await getDoc(doc(db, 'admins', u.uid))).exists(); } catch { /* ليس مشرفًا */ } }
@@ -57,9 +49,11 @@ if (auth && db) {
 }
 
 export const signInGoogle = () => signInWithPopup(auth!, new GoogleAuthProvider());
-export async function sendEmailLink(email: string) {
-  await sendSignInLinkToEmail(auth!, email, { url: location.href.split('#')[0], handleCodeInApp: true });
-  localStorage.setItem('mathaba-email', email);
+// Apple: يُفعَّل في لوحة Firebase ← Authentication ← Apple، ويحتاج حساب مطوّر Apple.
+export function signInApple() {
+  const p = new OAuthProvider('apple.com');
+  p.addScope('email'); p.addScope('name'); p.setCustomParameters({ locale: 'ar' });
+  return signInWithPopup(auth!, p);
 }
 export const logout = () => signOut(auth!);
 
@@ -91,6 +85,10 @@ export async function mine() {
   return rows(snap).sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0));
 }
 export const removeMine = (id: string) => deleteDoc(doc(db!, 'submissions', id));
+/** صاحب الفائدة يعدّلها بعد أن طلب المشرف تعديلًا، فتعود إلى طابور المراجعة. */
+export type Content = Pick<Faida, 'author' | 'showName' | 'title' | 'body' | 's' | 'from' | 'to' | 'site' | 'source'>;
+export const resubmit = (id: string, f: Content) =>
+  updateDoc(doc(db!, 'submissions', id), { ...f, keys: keysFor(f.s, f.from, f.to), status: 'pending', note: '' });
 
 // ---------- المراجعة (للمشرفين) ----------
 export async function pending() {
@@ -99,11 +97,14 @@ export async function pending() {
 }
 export async function approve(f: Faida) {
   const b = writeBatch(db!);
-  const { author, title, body, s, from, to, keys, site, source } = f;
+  const { title, body, s, from, to, keys, site, source } = f;
+  const author = f.showName === false ? '' : f.author; // الكاتب اختار ألا يظهر اسمه
   b.set(doc(db!, 'fawaid', f.id), { author, title, body, s, from, to, keys, site, source, publishedAt: serverTimestamp() });
   b.update(doc(db!, 'submissions', f.id), { status: 'published', reviewedBy: current!.uid, note: '' });
   await b.commit();
 }
+export const askEdit = (f: Faida, note: string) =>
+  updateDoc(doc(db!, 'submissions', f.id), { status: 'needs_edit', reviewedBy: current!.uid, note });
 export async function reject(f: Faida, note: string) {
   const b = writeBatch(db!);
   b.update(doc(db!, 'submissions', f.id), { status: 'rejected', reviewedBy: current!.uid, note });
@@ -116,7 +117,7 @@ const AR = '٠١٢٣٤٥٦٧٨٩';
 export const ar = (n: number | string) => String(n).replace(/\d/g, (d) => AR[+d]);
 export const esc = (s: string) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 export const SITE_NAMES: Record<SiteId, string> = { fasr: 'فسر', marqum: 'مرقوم', maknaz: 'مكنز', afnan: 'أفنان' };
-export const STATUS: Record<string, string> = { pending: 'تنتظر المراجعة', published: 'منشورة', rejected: 'لم تُقبل' };
+export const STATUS: Record<string, string> = { pending: 'تنتظر المراجعة', needs_edit: 'مطلوب تعديل', published: 'منشورة', rejected: 'لم تُقبل' };
 export const place = (f: Faida, names: Record<number, string>) =>
   `${names[f.s] ?? 'سورة ' + ar(f.s)}${f.from === 0 ? '' : f.from === f.to ? ` ${ar(f.from)}` : ` ${ar(f.from)}–${ar(f.to)}`}`;
 export const sourceText = (src: Source) => src.kind === 'tadabbur' ? 'من تدبّر كاتبها'
@@ -127,7 +128,7 @@ export const bodyHtml = (t: string) => esc(t).split(/\n{2,}/).map((p) =>
 export function errText(e: any) {
   const c = e?.code || '';
   if (c.includes('popup-closed')) return 'أُغلقت نافذة الدخول.';
-  if (c.includes('invalid-email')) return 'البريد غير صحيح.';
+  if (c.includes('operation-not-allowed')) return 'طريقة الدخول هذه لم تُفعَّل بعد.';
   if (c.includes('permission-denied')) return 'لا تملك صلاحية هذا الإجراء.';
   if (c.includes('network')) return 'تعذّر الاتصال، تحقّق من الشبكة.';
   return e?.message || String(e);

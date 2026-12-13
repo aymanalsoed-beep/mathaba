@@ -38,7 +38,7 @@ const homes = Object.fromEntries(SITES.map((s) => [s.id, s.home]));
         out.innerHTML = list.length ? list.map((f) => `
           <details class="fd"><summary>${F.esc(f.title)}${f.from === 0 ? ' <small>(في السورة)</small>' : ''}</summary>
             ${F.bodyHtml(f.body)}
-            <p class="fd-m">${F.esc(f.author)} · ${F.esc(F.sourceText(f.source))} · ${F.SITE_NAMES[f.site]}</p>
+            <p class="fd-m">${f.author ? F.esc(f.author) + ' · ' : ''}${F.esc(F.sourceText(f.source))} · ${F.SITE_NAMES[f.site]}</p>
           </details>`).join('') : 'لم تُنشر على هذه الآية فائدة بعد.';
       } catch (e) { out.textContent = 'تعذّر جلب الفوائد: ' + F.errText(e); }
     };

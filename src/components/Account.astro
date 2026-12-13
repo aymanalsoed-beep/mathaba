@@ -20,11 +20,7 @@ const on = !!firebaseConfig;
   <h2 id="login-t">الدخول إلى مثابة</h2>
   <p class="meta">حساب واحد لمواقع مثابة كلها، تضيف به الفوائد وتتابعها.</p>
   <button type="button" class="btn wide" id="login-google">الدخول بحساب Google</button>
-  <div class="or">أو برابط يصلك على بريدك</div>
-  <form id="login-mail" class="row">
-    <input type="email" required placeholder="بريدك الإلكتروني" dir="ltr" autocomplete="email" />
-    <button class="btn">أرسل الرابط</button>
-  </form>
+  <button type="button" class="btn wide" id="login-apple">الدخول بحساب Apple</button>
   <p class="meta" id="login-msg" role="status"></p>
 </dialog>
 
@@ -70,7 +66,8 @@ const on = !!firebaseConfig;
         <label class="sm">الصفحة <input name="page" maxlength="20" /></label>
       </div>
     </fieldset>
-    <label>اسمك كما يظهر مع الفائدة <input name="author" required maxlength="80" /></label>
+    <label>اسمك <input name="author" required maxlength="80" /></label>
+    <label class="rad"><input type="checkbox" name="showName" checked /> أظهر اسمي مع الفائدة (إن لم تختره رآه المراجع وحده)</label>
     <p class="meta">تُراجَع الفائدة قبل أن تظهر للناس، وتجدها في «فوائدي» إلى حين ذلك.</p>
     <div class="row end"><button class="btn">أرسل الفائدة</button></div>
     <p class="meta" id="faida-msg" role="status"></p>
@@ -101,13 +98,7 @@ const on = !!firebaseConfig;
     document.getElementById('acct-out')!.onclick = () => F.logout();
     const lmsg = document.getElementById('login-msg')!;
     document.getElementById('login-google')!.onclick = () => F.signInGoogle().catch((e) => (lmsg.textContent = F.errText(e)));
-    (document.getElementById('login-mail') as HTMLFormElement).onsubmit = async (e) => {
-      e.preventDefault();
-      const email = (e.target as HTMLFormElement).querySelector('input')!.value.trim();
-      lmsg.textContent = '…';
-      try { await F.sendEmailLink(email); lmsg.textContent = 'أرسلنا رابط الدخول إلى بريدك. افتحه من هذا الجهاز.'; }
-      catch (err) { lmsg.textContent = F.errText(err); }
-    };
+    document.getElementById('login-apple')!.onclick = () => F.signInApple().catch((e) => (lmsg.textContent = F.errText(e)));
 
     // نموذج الفائدة
     const el = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
@@ -123,8 +114,10 @@ const on = !!firebaseConfig;
       el('book').required = book;
     };
     form.addEventListener('change', sync);
+    let editing: string | null = null; // معرّف الفائدة حين يعدّلها صاحبها بعد طلب المشرف
     async function openForm(s: number, a: number) {
       if (!F.user()) { pendingAdd = { s, a }; login.showModal(); return; }
+      editing = null; document.getElementById('faida-t')!.textContent = 'أضف فائدة';
       form.reset(); el('s').value = String(s); el('from').value = String(a); el('to').value = String(a);
       el('author').value = await F.displayName();
       document.getElementById('faida-msg')!.textContent = '';
@@ -142,15 +135,29 @@ const on = !!firebaseConfig;
       const source: F.Source = book
         ? { kind: 'book', book: el('book').value.trim(), author: el('bauthor').value.trim(), vol: el('vol').value.trim(), page: el('page').value.trim() }
         : { kind: 'tadabbur' };
-      const author = el('author').value.trim();
+      const author = el('author').value.trim(), showName = el('showName').checked;
+      const content: F.Content = { author, showName, title: el('title').value.trim(), body: el('body').value.trim(), s, from, to, site: el('site').value as F.SiteId, source };
       msg.textContent = 'يُرسَل…';
       try {
-        await F.submit({ author, title: el('title').value.trim(), body: el('body').value.trim(), s, from, to, site: el('site').value as F.SiteId, source });
+        if (editing) await F.resubmit(editing, content); else await F.submit(content);
+        editing = null;
         F.saveName(author).catch(() => {});
         dlg.close(); F.alertMsg('وصلت الفائدة، جزاك الله خيرًا. تظهر للناس بعد مراجعتها.');
         document.dispatchEvent(new CustomEvent('mathaba:faida-sent'));
       } catch (err) { msg.textContent = F.errText(err); }
     };
+    // «فوائدي» تطلب فتح فائدة طُلب تعديلها
+    document.addEventListener('mathaba:edit-faida', ((e: CustomEvent<F.Faida>) => {
+      const f = e.detail; openForm(f.s, f.from || 1).then(() => {
+        editing = f.id; document.getElementById('faida-t')!.textContent = 'عدّل الفائدة';
+        el('scope').value = f.from === 0 ? 'surah' : f.from === f.to ? 'ayah' : 'range';
+        el('to').value = String(f.to); el('title').value = f.title; el('body').value = f.body;
+        el('site').value = f.site; el('author').value = f.author; el('showName').checked = f.showName !== false;
+        form.querySelector<HTMLInputElement>(`[name=src][value=${f.source.kind}]`)!.checked = true;
+        if (f.source.kind === 'book') { el('book').value = f.source.book; el('bauthor').value = f.source.author ?? ''; el('vol').value = f.source.vol ?? ''; el('page').value = f.source.page ?? ''; }
+        sync();
+      });
+    }) as EventListener);
     // أي زر يحمل data-add-faida="س:آ" يفتح النموذج
     document.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-add-faida]');

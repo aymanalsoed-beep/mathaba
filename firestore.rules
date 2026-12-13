@@ -15,11 +15,9 @@ service cloud.firestore {
           && src.book is string && src.book.size() > 0 && src.book.size() <= 200)
       );
     }
-    function validNew(d) {
-      return d.keys().hasOnly(['uid', 'author', 'title', 'body', 's', 'from', 'to', 'keys', 'site', 'source', 'status', 'createdAt'])
-        && d.uid == request.auth.uid
-        && d.status == 'pending'
-        && d.createdAt == request.time
+    // محتوى الفائدة الذي يكتبه صاحبها
+    function validContent(d) {
+      return (!('showName' in d) || d.showName is bool)
         && d.author is string && d.author.size() > 0 && d.author.size() <= 80
         && d.title is string && d.title.size() > 0 && d.title.size() <= 200
         && d.body is string && d.body.size() >= 10 && d.body.size() <= 20000
@@ -29,14 +27,29 @@ service cloud.firestore {
         && d.site in ['fasr', 'marqum', 'maknaz', 'afnan']
         && validSource(d.source);
     }
+    function validNew(d) {
+      return d.keys().hasOnly(['uid', 'author', 'showName', 'title', 'body', 's', 'from', 'to', 'keys', 'site', 'source', 'status', 'createdAt'])
+        && d.uid == request.auth.uid
+        && d.status == 'pending'
+        && d.createdAt == request.time
+        && validContent(d);
+    }
 
     match /submissions/{id} {
       allow create: if signedIn() && validNew(request.resource.data);
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
       // المشرف يغيّر الحالة والملاحظة فقط
-      allow update: if isAdmin()
+      allow update: if (isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'reviewedBy'])
-        && request.resource.data.status in ['pending', 'published', 'rejected'];
+        && request.resource.data.status in ['pending', 'needs_edit', 'published', 'rejected'])
+      // صاحبها يعدّلها بعد طلب التعديل فتعود إلى المراجعة
+        || (signedIn() && resource.data.uid == request.auth.uid
+        && resource.data.status == 'needs_edit'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['author', 'showName', 'title', 'body', 's', 'from', 'to', 'keys', 'site', 'source', 'status', 'note'])
+        && request.resource.data.note == ''
+        && validContent(request.resource.data));
       // صاحبها يحذفها ما لم تُنشر، والمشرف يحذف أي فائدة
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status != 'published');
     }

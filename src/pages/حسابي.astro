@@ -15,24 +15,29 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
     const root = document.getElementById('mine')!;
     const names = JSON.parse(root.dataset.names!);
     const msg = document.getElementById('mine-msg')!, list = document.getElementById('mine-list')!;
+    let rows: F.Faida[] = [];
     async function load() {
       if (!F.enabled) { msg.textContent = 'الحسابات لم تُفعَّل بعد.'; return; }
       if (!F.user()) { msg.innerHTML = 'سجّل الدخول من أعلى الصفحة لترى فوائدك.'; list.innerHTML = ''; return; }
       msg.textContent = '…';
       try {
-        const rows = await F.mine();
+        rows = await F.mine();
         msg.textContent = rows.length ? `${F.ar(rows.length)} فائدة.` : 'لم تضف فائدة بعد. افتح أي آية في المصحف واضغط «أضف فائدة».';
         list.innerHTML = rows.map((f) => `
           <article class="card st-${f.status}">
             <header><strong>${F.esc(f.title)}</strong><span class="badge">${F.STATUS[f.status!]}</span></header>
             <p class="meta">${F.esc(F.place(f, names))} · ${F.SITE_NAMES[f.site]} · ${F.esc(F.sourceText(f.source))}</p>
             ${F.bodyHtml(f.body)}
-            ${f.status === 'rejected' && f.note ? `<p class="note">ملاحظة المراجع: ${F.esc(f.note)}</p>` : ''}
+            ${(f.status === 'rejected' || f.status === 'needs_edit') && f.note ? `<p class="note">ملاحظة المراجع: ${F.esc(f.note)}</p>` : ''}
+            ${f.status === 'needs_edit' ? `<button class="btn" data-edit="${f.id}">عدّل وأعد الإرسال</button>` : ''}
             ${f.status !== 'published' ? `<button class="btn ghost" data-del="${f.id}">حذف</button>` : ''}
           </article>`).join('');
       } catch (e) { msg.textContent = F.errText(e); }
     }
+    document.addEventListener('mathaba:faida-sent', () => load());
     list.addEventListener('click', async (e) => {
+      const ed = (e.target as HTMLElement).closest<HTMLElement>('[data-edit]');
+      if (ed) { document.dispatchEvent(new CustomEvent('mathaba:edit-faida', { detail: rows.find((r) => r.id === ed.dataset.edit) })); return; }
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-del]');
       if (!b || !confirm('حذف هذه الفائدة؟')) return;
       try { await F.removeMine(b.dataset.del!); load(); } catch (err) { F.alertMsg(F.errText(err)); }

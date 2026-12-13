@@ -30,21 +30,27 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
         list.innerHTML = rows.map((f, i) => `
           <article class="card">
             <header><strong>${F.esc(f.title)}</strong><span class="badge">${F.SITE_NAMES[f.site]}</span></header>
-            <p class="meta">${F.esc(F.place(f, names))} · ${F.esc(f.author)} · ${F.esc(F.sourceText(f.source))}</p>
+            <p class="meta">${F.esc(F.place(f, names))} · ${F.esc(f.author)}${f.showName === false ? ' (لا يُظهر اسمه)' : ''} · ${F.esc(F.sourceText(f.source))}</p>
             ${F.bodyHtml(f.body)}
             <div class="row">
               <button class="btn" data-ok="${i}">قبول ونشر</button>
-              <input placeholder="سبب عدم القبول (يراه الكاتب)" data-note="${i}" />
+              <input placeholder="ملاحظة للكاتب: ما يعدّله أو سبب عدم القبول" data-note="${i}" />
+              <button class="btn ghost" data-edit="${i}">اطلب تعديلًا</button>
               <button class="btn ghost" data-no="${i}">عدم القبول</button>
             </div>
           </article>`).join('');
       } catch (e) { msg.textContent = F.errText(e); }
     }
     list.addEventListener('click', async (e) => {
-      const t = e.target as HTMLElement, ok = t.dataset.ok, no = t.dataset.no;
-      if (ok == null && no == null) return;
+      const t = e.target as HTMLElement, ok = t.dataset.ok, no = t.dataset.no, ed = t.dataset.edit;
+      if (ok == null && no == null && ed == null) return;
       try {
         if (ok != null) await F.approve(rows[+ok]);
+        else if (ed != null) {
+          const note = list.querySelector<HTMLInputElement>(`[data-note="${ed}"]`)!.value.trim();
+          if (!note) { F.alertMsg('اكتب للكاتب ما يعدّله.'); return; }
+          await F.askEdit(rows[+ed], note);
+        }
         else await F.reject(rows[+no!], (list.querySelector<HTMLInputElement>(`[data-note="${no}"]`)!).value.trim());
         load();
       } catch (err) { F.alertMsg(F.errText(err)); }

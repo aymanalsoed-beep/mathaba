@@ -5,6 +5,8 @@
 // كل لوح يقرأ ملفات البيانات التي ينشرها قسمه، وما لم يتوفر يبقى رابط «المزيد» إلى الآية في القسم.
 import { url } from '../lib/data';
 import { SITES } from '../lib/sites';
+import { firebaseConfig } from '../lib/firebase-config';
+const laqtOn = !!firebaseConfig; // تبويب «لقط»: ما يلقطه أصحاب الحسابات على الآية
 interface Props { ayah?: { s: number; a: number } }
 const { ayah } = Astro.props;
 const sites = SITES;
@@ -19,6 +21,7 @@ const base = url.home();
   </div>
   <div class="lenses" role="tablist">
     {sites.map((x) => <button type="button" role="tab" class="lens" data-lens={x.id} style={`--c:${x.color}`}>{x.name}</button>)}
+    {laqtOn && <button type="button" role="tab" class="lens" data-lens="laqt" style="--c:#7c4a03">لقط</button>}
   </div>
   <div id="panel-b"></div>
 </aside>
@@ -26,19 +29,53 @@ const base = url.home();
   // سكربت واحد مشترك تحزمه Astro مرة واحدة لكل الصفحات.
   import { sites, site, byName, fill, ar } from '../lib/lenses.js';
   import SURAHS from '../data/surahs.json';
+  import * as F from '../lib/fawaid';
+  const LAQT = 'laqt';
   const panel = document.getElementById('panel');
   const base = panel.dataset.base;
   const inlineAyah = panel.dataset.ayah ? (([s, a]) => ({ s: +s, a: +a }))(panel.dataset.ayah.split(':')) : null;
   const names = Object.fromEntries(SURAHS.map((s) => [s.n, s.name]));
   let cur = null;
-  let lens = (inlineAyah && byName[decodeURIComponent(location.hash.slice(1))]) || localStorage.getItem('mathaba-lens') || sites[0].id;
-  if (!site[lens]) lens = sites[0].id;
+  const hashLens = inlineAyah && decodeURIComponent(location.hash.slice(1));
+  let lens = (hashLens === 'لقط' ? LAQT : hashLens && byName[hashLens]) || localStorage.getItem('mathaba-lens') || sites[0].id;
+  if (!site[lens] && !(lens === LAQT && F.enabled)) lens = sites[0].id;
+
+  // «لقط»: خانة لذكر فائدة أو اقتباس أو تدبّر، وتحتها ما نُشر على الآية من أصحاب الحسابات
+  function renderLaqt(body, s, a) {
+    const draft = body.querySelector('.compose textarea')?.value ?? '';
+    body.innerHTML = `<section class="site fawaid"><h3>لقط <small>فوائد أصحاب الحسابات على هذه الآية</small></h3>
+      <div class="compose">
+        <div class="kinds">${Object.entries(F.KINDS).map(([k, n], i) => `<button type="button" class="chip" data-kind="${k}" aria-pressed="${i === 0}">${n}</button>`).join('')}</div>
+        <textarea rows="3" aria-label="نص الفائدة" placeholder="اذكر فائدتك أو اقتباسك أو تدبّرك المتعلق بهذه الآية"></textarea>
+        <div class="row end"><button class="btn" type="button" data-add-faida="${s}:${a}">أكمل وأرسل</button></div>
+      </div>
+      <div class="body">…</div><a class="more" href="${base}لقط/">كل لقط ←</a></section>`;
+    body.querySelector('.compose textarea').value = draft;
+    const want = `${LAQT}|${s}:${a}`;
+    F.published(s, a).then((list) => {
+      if (want !== `${lens}|${cur.s}:${cur.a}`) return;
+      body.querySelector('.body').innerHTML = list.length ? list.map((f) => `
+        <details class="fd"><summary>${F.esc(f.title)} <span class="kind">${F.KINDS[f.kind ?? 'faida']}${f.from === 0 ? '، في السورة' : ''}</span></summary>
+          ${F.bodyHtml(f.body)}
+          <p class="fd-m">${F.metaLine(f.author, F.sourceText(f.source))}</p>
+        </details>`).join('') : '<p class="muted">لم يُلقط على هذه الآية شيء بعد.</p>';
+    }).catch((e) => { body.querySelector('.body').textContent = 'تعذّر جلب لقط: ' + F.errText(e); });
+  }
+  document.addEventListener('click', (e) => {
+    const k = e.target.closest('.compose [data-kind]');
+    if (!k) return;
+    k.parentElement.querySelectorAll('[data-kind]').forEach((b) => b.setAttribute('aria-pressed', String(b === k)));
+  });
+  document.addEventListener('mathaba:faida-sent', () => {
+    const t = document.querySelector('.compose textarea'); if (t) t.value = '';
+  });
 
   function render() {
     if (!cur) return;
     const { s, a, p } = cur, x = site[lens];
     document.querySelectorAll('.lens').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lens === lens)));
     const body = document.getElementById('panel-b');
+    if (lens === LAQT) { renderLaqt(body, s, a); if (inlineAyah) history.replaceState(null, '', '#لقط'); return; }
     const more = x.link.replace('{s}', s).replace('{a}', a).replace('{p}', p);
     body.innerHTML = `<section class="site" style="--c:${x.color}"><h3>${x.name} <small>${x.about}</small></h3>
       <div class="body">${fill[lens] ? '…' : ''}</div><a class="more" href="${more}">المزيد في ${x.name} ←</a></section>`;

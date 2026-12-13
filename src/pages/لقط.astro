@@ -1,0 +1,36 @@
+---
+// «لقط»: كل ما لقطه أصحاب الحسابات على آيات القرآن ونُشر بعد المراجعة، الأحدث أولًا. يُفتح من قائمة فسر.
+import Base from '../layouts/Base.astro';
+import { surahs, url } from '../../packages/mushaf/lib/data';
+const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
+---
+<Base title="لقط">
+  <div class="page-w" id="laqt" data-names={JSON.stringify(names)} data-base={url.home()}>
+    <h1>لقط</h1>
+    <p class="meta">فوائد واقتباسات وتدبّرات لقطها أصحاب الحسابات على آيات القرآن، ونُشرت بعد المراجعة. ولتضيف إليها افتح أي آية في المصحف واختر «لقط».</p>
+    <div class="kinds" id="laqt-k"></div>
+    <p class="meta" id="laqt-msg">…</p>
+    <div id="laqt-list"></div>
+  </div>
+  <script>
+    import * as F from '../../packages/mushaf/lib/fawaid';
+    const root = document.getElementById('laqt')!;
+    const names = JSON.parse(root.dataset.names!), base = root.dataset.base!;
+    const msg = document.getElementById('laqt-msg')!, list = document.getElementById('laqt-list')!, kb = document.getElementById('laqt-k')!;
+    let rows: F.Faida[] = [], kind = 'all';
+    const draw = () => {
+      kb.innerHTML = [['all', 'الكل'], ...Object.entries(F.KINDS)].map(([k, n]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${k === kind}">${n}</button>`).join('');
+      const l = rows.filter((f) => kind === 'all' || (f.kind ?? 'faida') === kind);
+      msg.textContent = l.length ? `${F.ar(l.length)} مما نُشر.` : 'لم يُنشر شيء بعد.';
+      list.innerHTML = l.map((f) => `
+        <article class="card">
+          <header><strong>${F.esc(f.title)}</strong><span class="badge">${F.KINDS[f.kind ?? 'faida']}</span></header>
+          ${F.bodyHtml(f.body)}
+          <p class="meta"><a href="${base}${f.s}/${f.from || 1}/#لقط">${F.esc(F.place(f, names))}</a>${F.metaLine('', f.author, F.sourceText(f.source)) ? ' · ' + F.metaLine(f.author, F.sourceText(f.source)) : ''}</p>
+        </article>`).join('');
+    };
+    kb.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-k]'); if (b) { kind = b.dataset.k!; draw(); } });
+    if (!F.enabled) msg.textContent = 'الحسابات لم تُفعَّل بعد.';
+    else F.latest().then((r) => { rows = r; draw(); }).catch((e) => (msg.textContent = F.errText(e)));
+  </script>
+</Base>

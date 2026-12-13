@@ -49,4 +49,5 @@ export const url = {
   // الآية في المصحف: /صفحة/42/#2:255
   inMushaf: (s: number, a: number) => `${BASE}/صفحة/${pageOfAyah(s, a)}/#${s}:${a}`,
   asset: (p: string) => `${BASE}/${p}`,
+  page: (name: string) => `${BASE}/${name}/`,
 };

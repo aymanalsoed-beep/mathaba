@@ -4,3 +4,5 @@ dist/
 .env
 .env.*
 public/fonts/pages/
+# ملفات المصحف الخام: تبقى في مستودع مرقوم، ويربطها scripts/sections/build.py عند البناء
+sites/marqum/data/mushaf-data

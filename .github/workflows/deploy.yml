@@ -1,4 +1,4 @@
-# يبني مثابة وأقسامها المنقولة (فسر وأفنان) وينشرها على Cloudflare عند كل دمج في main.
+# يبني مثابة وأقسامها المنقولة (فسر وأفنان ومرقوم ومكنز) وينشرها على Cloudflare عند كل دمج في main.
 # في طلبات الدمج يبني فقط ويطبع الحجم وعدد الملفات، بلا نشر.
 # يحتاج سرّين في إعدادات المستودع: CLOUDFLARE_API_TOKEN و CLOUDFLARE_ACCOUNT_ID.
 name: البناء والنشر
@@ -15,6 +15,22 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # قاعدة مكنز تُبنى من نسخة مرقوم في كل نشر (scripts/sections/build.py)
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      MUSHAF_DATA: /tmp/marqum/data/mushaf-data
+      FONT_CACHE: ${{ github.workspace }}/.font-cache
+      TIMING_CACHE: ${{ github.workspace }}/.timing-cache
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,22 +42,53 @@ jobs:
             sites/fasr/package-lock.json
             sites/afnan/package-lock.json
       - run: npm ci
-      - name: خطوط صفحات المصحف (QPC V2) من مستودع مرقوم، مشتركة بين مثابة وأقسامها
+      - name: ملفات المصحف الخام من مستودع مرقوم (الخطوط وملفات المجمع ونص التجويد)
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/aymanalsoed-beep/marqum.git /tmp/marqum
-          git -C /tmp/marqum sparse-checkout set data/mushaf-data/qul/fonts/page-fonts/qpc-v2-1421-604-pages
+          git -C /tmp/marqum sparse-checkout set --no-cone /data/mushaf-data/qul/fonts/ /data/mushaf-data/kfgqpc/ /data/mushaf-data/qul/text-word/qpc-hafs-tajweed-wbw.json
           mkdir -p public/fonts/pages
-          cp /tmp/marqum/data/mushaf-data/qul/fonts/page-fonts/qpc-v2-1421-604-pages/p*.ttf public/fonts/pages/
+          cp "$MUSHAF_DATA"/qul/fonts/page-fonts/qpc-v2-1421-604-pages/p*.ttf public/fonts/pages/
           ls public/fonts/pages | wc -l
+      - name: أدوات Postgres 17 وfonttools (لمكنز)
+        run: |
+          sudo apt-get install -y -q postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+          pip install -q fonttools brotli
+      - name: خطوط مكنز المحوّلة (woff2) من الذاكرة المؤقتة
+        uses: actions/cache/restore@v4
+        with:
+          path: .font-cache
+          key: maknaz-woff2-${{ hashFiles('sites/maknaz/scripts/build_site.py') }}
+          restore-keys: maknaz-woff2-
+      - name: توقيت الآيات المجلوب سابقًا (مكنز)
+        uses: actions/cache/restore@v4
+        with:
+          path: .timing-cache
+          key: mp3quran-timings-${{ github.run_id }}
+          restore-keys: mp3quran-timings-
       - run: npm run build
         env:
           BASE: /
           SITE: https://mathaba.aaas.sa
-      - name: فسر وأفنان تحت /فسر/ و/أفنان/
+      - name: الأقسام تحت /فسر/ و/أفنان/ و/مرقوم/ و/مكنز/
         run: python3 scripts/sections/build.py
         env:
           BASE: /
           SITE: https://mathaba.aaas.sa
+      - name: حفظ خطوط مكنز المحوّلة
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .font-cache
+          key: maknaz-woff2-${{ hashFiles('sites/maknaz/scripts/build_site.py') }}-${{ github.run_id }}
+      - name: حفظ التوقيت
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .timing-cache
+          key: mp3quran-timings-${{ github.run_id }}
       - name: النشر على Cloudflare
         if: github.event_name != 'pull_request'
         run: npx --yes wrangler@4 deploy

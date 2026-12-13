@@ -64,6 +64,9 @@ function main(W, M) {
   <div class="tw"><table class="wqt" id="md"><thead><tr><th>الموضع</th><th>الكلمة</th>${[1, 6, 3, 4, 7].map(r => `<th>${RWN[r]}</th>`).join('')}</tr></thead><tbody></tbody></table></div>`;
 
   // الكتب
+  h += `<h2>قراءة كتب الوقف والابتداء</h2>
+  <p><a href="waqf-book.html#p=1"><b>المكتفى في الوقف والابتدا — أبو عمرو الداني</b></a> <span class="tag">مسودة</span></p>
+  <p>النص الإلكتروني للكتاب من خزانة المعارف: الغلاف و٢٤٦ صفحة مرقّمة، مع فهرس الأبواب والسور والبحث في النص وروابط المصدر. يحتاج مراجعة على المصوّر. ربط أحكامه بكلمات المصحف ما زال جزئيًّا كما يبيّن الجدول أدناه.</p>`;
   const ws = Object.keys(W.w).map(Number).sort((a, b) => a - b);
   const used = W.books.filter(b => ws.some(i => W.w[i].some(e => e.b === b.key)));
   h += `<h2>أقوال كتب الوقف والابتداء</h2>

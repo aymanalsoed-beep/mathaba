@@ -1,5 +1,4 @@
-// المواقع الأربعة وروابطها. هذا الملف هو المكان الوحيد الذي تُكتب فيه النطاقات،
-// فإذا انتقل موقع إلى نطاق يمن (aaas.sa) يُغيَّر سطره هنا فقط.
+// الأقسام الأربعة وروابطها، وكلها الآن داخل مثابة. هذا الملف هو المكان الوحيد الذي تُكتب فيه.
 export const YAMAN = { name: 'يمن', url: 'https://aaas.sa/' };
 
 // الأقسام المنقولة إلى مثابة تُبنى تحت مسارها فيها (scripts/sections/build.py)، فروابطها داخلية.
@@ -18,8 +17,8 @@ export const SITES: Site[] = [
   {
     id: 'marqum', name: 'مرقوم', color: '#8B5A2B',
     about: 'الرسم والضبط والعدّ والمصاحف والوقف والابتداء',
-    home: 'https://marqum.aaas.sa/',
-    ayah: 'https://marqum.aaas.sa/#v2/{p}/1',
+    home: `${B}مرقوم/`,
+    ayah: `${B}مرقوم/#v2/{p}/1`,
   },
   {
     id: 'fasr', name: 'فسر', color: '#1E40AF',
@@ -30,8 +29,8 @@ export const SITES: Site[] = [
   {
     id: 'maknaz', name: 'مكنز', color: '#047857',
     about: 'القراءات والتجويد والأداء والمصاحف المسجلة',
-    home: 'https://aymanalsoed-beep.github.io/maknaz/',
-    ayah: 'https://aymanalsoed-beep.github.io/maknaz/#a/{s}/{a}',
+    home: `${B}مكنز/`,
+    ayah: `${B}مكنز/#a/{s}/{a}`,
   },
   {
     id: 'afnan', name: 'أفنان', color: '#1F4D3A',

@@ -1,4 +1,6 @@
 ---
+// صفحة الكتاب: فهرسه، وقارئه. الصفحة برابط ثابت بترقيم الطبعة: /كتاب/<key>/#ج<الجزء>/ص<الصفحة>
+// يقرأ القارئ نصها من /data/lib/<key>/ (src/pages/data/lib/)، و?q= كلمات يظلّلها في الصفحة.
 import Base from '../../../layouts/Base.astro';
 import Crumbs from '../../../components/Crumbs.astro';
 import Edition from '../../../components/Edition.astro';
@@ -8,24 +10,125 @@ import { library, libUrl, locName, type LibMeta } from '../../../lib/library';
 export function getStaticPaths() { return library.map((m) => ({ params: { book: m.key }, props: { m } })); }
 const { m } = Astro.props as { m: LibMeta };
 const b = books[m.key];
+const cite = `${b.title}، ${b.author}، ${b.tahqiq ? b.tahqiq + '، ' : ''}`;
 ---
 <Base title={b.title} section="library" description={`${b.title} لـ${b.author}، النص كاملًا بترقيم الطبعة المعتمدة.`}>
-  <Crumbs items={[['الرئيسة', url.home()], ['المكتبة', libUrl.index()], [b.title]]} />
-  <h1>{b.title}</h1>
-  <p class="meta">{b.author}{b.death && ` (ت ${ar(b.death)}هـ)`}{b.alt && ` · ويُسمّى: ${b.alt}`}</p>
-  <Edition k={m.key} />
-  <LibSearch book={m.key} placeholder={`ابحث في ${b.title}…`} />
-  {m.volumes.length > 1 && <section style="margin-top:20px">
-    <h2>الأجزاء</h2>
-    <div class="grid" style="--min:120px">
-      {m.volumes.map((v) => <a class="tile" href={libUrl.page(m.key, v.v, v.first)}><div class="big">ج{ar(v.v)}</div><div class="meta">ص{ar(v.first)}–{ar(v.last)}</div></a>)}
-    </div>
-  </section>}
-  <section style="margin-top:20px">
-    <h2>الفهرس</h2>
-    {m.toc.length
-      ? <ol class="bk-toc">{m.toc.map((x) => <li class={`l${Math.min(x.l, 4)}`}><a href={libUrl.page(m.key, x.v, x.p)}>{x.t}</a> <span class="meta">{locName(m, x.v, x.p)}</span></li>)}</ol>
-      : <p class="meta"><a href={libUrl.page(m.key, m.volumes[0].v, m.volumes[0].first)}>ابدأ القراءة</a></p>}
-  </section>
-  <p class="meta" style="margin-top:20px">مصدر النص الرقمي: <a href={m.source}>تراث</a> (عن المكتبة الشاملة)، نُزّل في {m.fetched}.</p>
+  <Crumbs items={[['الرئيسة', url.home()], ['المكتبة', libUrl.index()], [b.title, libUrl.book(m.key)]]} />
+  <div id="bk-home">
+    <h1>{b.title}</h1>
+    <p class="meta">{b.author}{b.death && ` (ت ${ar(b.death)}هـ)`}{b.alt && ` · ويُسمّى: ${b.alt}`}</p>
+    <Edition k={m.key} />
+    <LibSearch book={m.key} placeholder={`ابحث في ${b.title}…`} />
+    {m.volumes.length > 1 && <section style="margin-top:20px">
+      <h2>الأجزاء</h2>
+      <div class="grid" style="--min:120px">
+        {m.volumes.map((v) => <a class="tile" href={libUrl.page(m.key, v.v, v.first)}><div class="big">ج{ar(v.v)}</div><div class="meta">ص{ar(v.first)}–{ar(v.last)}</div></a>)}
+      </div>
+    </section>}
+    <section style="margin-top:20px">
+      <h2>الفهرس</h2>
+      {m.toc.length
+        ? <ol class="bk-toc">{m.toc.map((x) => <li class={`l${Math.min(x.l, 4)}`}><a href={libUrl.page(m.key, x.v, x.p)}>{x.t}</a> <span class="meta">{locName(m, x.v, x.p)}</span></li>)}</ol>
+        : <p class="meta"><a href={libUrl.page(m.key, m.volumes[0].v, m.volumes[0].first)}>ابدأ القراءة</a></p>}
+    </section>
+    <p class="meta" style="margin-top:20px">مصدر النص الرقمي: <a href={m.source}>تراث</a> (عن المكتبة الشاملة)، نُزّل في {m.fetched}.</p>
+  </div>
+
+  <div id="bk-read" hidden>
+    <article class="bk">
+      <header class="bk-hd">
+        <div>
+          <h1 class="bk-title" id="bk-title">{b.title}</h1>
+          <div class="meta" id="bk-sec"></div>
+        </div>
+        <nav class="bk-nav" aria-label="التنقل بين الصفحات"><a rel="prev" hidden></a><a rel="next" hidden></a></nav>
+      </header>
+      <div class="bk-text" id="bk-text"><p class="meta">جارٍ تحميل الصفحة…</p></div>
+      <footer class="bk-ft">
+        <Edition k={m.key} compact />
+        <div class="meta">العزو: <span id="bk-cite"></span></div>
+      </footer>
+    </article>
+    <nav class="pager">
+      <a class="btn" data-go="prev" hidden>→ الصفحة السابقة</a>
+      <a href="#">الفهرس</a>
+      <a class="btn" data-go="next" hidden>الصفحة التالية ←</a>
+    </nav>
+  </div>
+
+  <script define:vars={{ title: b.title, cite, one: m.volumes.length === 1, dataBase: libUrl.data(m.key, '') .replace(/\.json$/, '') }}>
+    const AR = '٠١٢٣٤٥٦٧٨٩';
+    const ar = (s) => String(s).replace(/\d/g, (d) => AR[d]);
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const loc = (v, p) => `${one ? '' : `ج${ar(v)}/`}ص${ar(p)}`;
+    const href = (v, p) => `#ج${v}/ص${p}`;
+    const $ = (id) => document.getElementById(id);
+    // الفهرس بترتيبه في الصفحة: منه عنوان الفصل الذي تقع فيه الصفحة
+    const toc = [...document.querySelectorAll('.bk-toc a')].map((a) => ({ t: a.textContent, h: decodeURIComponent(a.hash) }));
+    let index, order, pos, tocAt, cache = {};
+    const json = (f) => cache[f] ??= fetch(`${dataBase}${f}.json`).then((r) => { if (!r.ok) throw r; return r.json(); });
+
+    // نص الصفحة إلى فقرات وعناوين؛ وتُميَّز الآيات بين ﴿ ﴾. ما بعد سطر «---» حواشي المؤلف نفسه.
+    function pageHtml(t) {
+      const [body, notes] = t.split(/\n---\n/, 2);
+      const lines = (s) => s.split('\n').filter((l) => l.trim());
+      const main = lines(body).map((l) => l.startsWith('## ')
+        ? `<h2 class="bk-h">${esc(l.slice(3))}</h2>`
+        : `<p>${esc(l).replace(/﴿[^﴾]*﴾/g, (q) => `<span class="bk-q">${q}</span>`)}</p>`).join('');
+      return notes ? main + `<aside class="bk-notes" aria-label="حواشي المؤلف">${lines(notes).map((l) => `<p>${esc(l)}</p>`).join('')}</aside>` : main;
+    }
+    // كلمات النقل (?q=) تُظلَّل ولو اختلف التشكيل والهمزات
+    function mark(el, q) {
+      const D = '[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]*';
+      const ch = (c) => (/[اأإآٱ]/.test(c) ? '[اأإآٱ]' : /[ىي]/.test(c) ? '[ىي]' : /[ةه]/.test(c) ? '[ةه]' : c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) + D;
+      const words = q.replace(/[ً-ٰٟۖ-ۭـ]/g, '').split(/\s+/).filter(Boolean);
+      if (!words.length) return;
+      const re = new RegExp(words.map((w) => [...w].map(ch).join('')).join('[^<\\S]*\\s+'), 'u');
+      for (const p of el.querySelectorAll('p')) {
+        if (re.test(p.innerHTML)) { p.innerHTML = p.innerHTML.replace(re, '<mark>$&</mark>'); p.querySelector('mark').scrollIntoView({ block: 'center' }); return; }
+      }
+    }
+
+    async function show() {
+      const m = decodeURIComponent(location.hash).match(/^#ج([^/]+)\/ص(.+)$/);
+      $('bk-home').hidden = !!m; $('bk-read').hidden = !m;
+      if (!m) { document.title = `${title} · أفنان`; return; }
+      const [, v, p] = m;
+      try {
+        index ??= await json('index');
+        if (!order) {
+          order = Object.entries(index.vols).flatMap(([vv, ps]) => ps.map((pp) => [vv, pp]));
+          pos = new Map(order.map((x, k) => [`#ج${x[0]}/ص${x[1]}`, k]));
+          tocAt = toc.map((x) => [pos.get(x.h) ?? -1, x.t]);
+        }
+        const i = index.vols[v]?.indexOf(p) ?? -1;
+        if (i < 0) throw new Error('missing');
+        const pg = (await json(`${v}-${Math.floor(i / index.CHUNK)}`))[i % index.CHUNK];
+        const at = pos.get(href(v, p)), prev = order[at - 1], next = order[at + 1];
+        let sec = ''; // آخر عنوان في الفهرس قبل الصفحة أو فيها
+        for (const [k, t] of tocAt) if (k >= 0 && k <= at) sec = t;
+        $('bk-title').textContent = `${title} · ${loc(v, p)}`;
+        $('bk-sec').textContent = sec;
+        $('bk-text').innerHTML = pageHtml(pg.t);
+        $('bk-cite').textContent = cite + loc(v, p);
+        document.title = `${title} ${loc(v, p)} · أفنان`;
+        for (const [rel, x, label] of [['prev', prev, (l) => `→ ${l}`], ['next', next, (l) => `${l} ←`]]) {
+          const a = document.querySelector(`.bk-nav a[rel="${rel}"]`), b = document.querySelector(`[data-go="${rel}"]`);
+          a.hidden = b.hidden = !x;
+          if (x) { a.href = b.href = href(x[0], x[1]); a.textContent = label(loc(x[0], x[1])); }
+        }
+        const q = new URLSearchParams(location.search).get('q');
+        if (q) mark($('bk-text'), q); else scrollTo(0, 0);
+      } catch (e) {
+        $('bk-text').innerHTML = `<p class="meta">لم توجد الصفحة ${esc(loc(v, p))} في نص الكتاب. <a href="#">الفهرس</a></p>`;
+      }
+    }
+    addEventListener('hashchange', () => { if (location.search) history.replaceState(null, '', location.pathname + location.hash); show(); });
+    show();
+    document.addEventListener('keydown', function (e) {
+      if ($('bk-read').hidden || (e.target.closest && e.target.closest('input,textarea'))) return;
+      const r = e.key === 'ArrowLeft' ? 'next' : e.key === 'ArrowRight' ? 'prev' : null;
+      const a = r && document.querySelector(`.bk-nav a[rel="${r}"]:not([hidden])`); if (a) location.hash = a.hash;
+    });
+  </script>
 </Base>

@@ -26,9 +26,14 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
         <article class="card">
           <header><strong>${F.esc(f.title)}</strong><span class="badge">${F.KINDS[f.kind ?? 'faida']}</span></header>
           ${F.bodyHtml(f.body)}
-          <p class="meta"><a href="${base}${f.s}/${f.from || 1}/#لقط">${F.esc(F.place(f, names))}</a>${F.metaLine('', f.author, F.sourceText(f.source)) ? ' · ' + F.metaLine(f.author, F.sourceText(f.source)) : ''}</p>
+          <p class="meta"><a href="${base}${f.s}/${f.from || 1}/#لقط">${F.esc(F.place(f, names))}</a>${F.metaLine(f.author, F.sourceText(f.source)) ? ' · ' + F.metaLine(f.author, F.sourceText(f.source)) : ''} ${F.saveBtn(f)}</p>
         </article>`).join('');
     };
+    list.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-save]'); const f = b && rows.find((r) => r.id === b.dataset.save);
+      if (!b || !f) return;
+      const on = F.toggleSaved(f); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'محفوظة' : 'احفظ';
+    });
     kb.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-k]'); if (b) { kind = b.dataset.k!; draw(); } });
     if (!F.enabled) msg.textContent = 'الحسابات لم تُفعَّل بعد.';
     else F.latest().then((r) => { rows = r; draw(); }).catch((e) => (msg.textContent = F.errText(e)));

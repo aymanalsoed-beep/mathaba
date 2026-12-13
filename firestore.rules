@@ -68,6 +68,11 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 80;
     }
 
+    // إعدادات صاحب الحساب ومحفوظاته (تُزامن بين أجهزته)، لا يقرؤها ولا يكتبها غيره
+    match /users/{uid}/data/{docId} {
+      allow read, write: if signedIn() && request.auth.uid == uid && docId == 'prefs';
+    }
+
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false; // يُضاف المشرف من لوحة Firebase فقط

@@ -1,0 +1,52 @@
+---
+// صفحة العلم. القليل المداخل (≤ SPLIT) يُعرض كله هنا؛ والكثير فهرس سور، لكل سورة صفحة (/علم/<نوع>/<سورة>/).
+import Base from '../../../layouts/Base.astro';
+import Crumbs from '../../../components/Crumbs.astro';
+import EntryCard from '../../../components/EntryCard.astro';
+import EntryTools from '../../../components/EntryTools.astro';
+import EntrySearch from '../../../components/EntrySearch.astro';
+import { KINDS, STATUS, url, ar, surahByNum, kindEntries, isSplit, shownStatus, entrySurah, entryBooks, type Kind, type Shown } from '../../../lib/data';
+export function getStaticPaths() { return Object.keys(KINDS).map((k) => ({ params: { k } })); }
+const k = Astro.params.k as Kind;
+const v = KINDS[k];
+const list = kindEntries(k);
+const split = isSplit(k);
+const groups = new Map<number, typeof list>();
+for (const e of [...list].sort((a, b) => entrySurah(a) - entrySurah(b))) { const s = entrySurah(e); groups.set(s, [...(groups.get(s) ?? []), e]); }
+const count = (l: typeof list) => { const c: Record<Shown, number> = { reviewed: 0, naql: 0, draft: 0 }; for (const e of l) c[shownStatus(e)]++; return c; };
+const all = count(list);
+const bookKeys = [...new Set(list.flatMap(entryBooks))];
+---
+<Base title={v.name} section="sciences">
+  <Crumbs items={[['العلوم', url.page('العلوم')], [v.name]]} />
+  <h1 style={`--c:${v.color}`}><span class="dot" style="width:18px;height:18px;vertical-align:middle"></span> {v.name}</h1>
+  <p class="meta">{list.length ? `${ar(list.length)} مدخل، مرتبة على المصحف${split ? `، في ${ar(groups.size)} سورة` : ''}.` : 'لم تُدخل مادة هذا العلم بعد.'}
+    {list.length > 0 && (Object.keys(STATUS) as Shown[]).filter((s) => all[s]).map((s) => <span> · <span class={`status ${s}`} style="margin:0" title={STATUS[s].hint}>{STATUS[s].name} {ar(all[s])}</span></span>)}</p>
+  {list.length > 0 && <EntrySearch kind={k} />}
+  {split ? (
+    <section class="sect">
+      <div class="sect-h"><h2>السور</h2><span class="meta">اختر سورة لترى مداخلها، أو ابحث أعلاه في مداخل العلم كله</span></div>
+      <div class="grid kind-suwar" style="--min:170px">
+        {[...groups].map(([s, l]) => { const c = count(l); return (
+          <a class="tile has" href={url.kindSurah(k, s)} data-s={s}>
+            <div class="big">{surahByNum.get(s)?.name}</div>
+            <div class="meta">{ar(l.length)} مدخل{c.reviewed ? ` · موثّق ${ar(c.reviewed)}` : ''}{c.draft ? ` · مسودة ${ar(c.draft)}` : ''}</div>
+          </a>); })}
+      </div>
+    </section>
+  ) : list.length > 0 && (
+    <div style="max-width:760px;margin-top:16px"><EntryTools bookKeys={bookKeys} />{list.map((e) => <EntryCard e={e} />)}</div>
+  )}
+  {split && <script is:inline define:vars={{ ids: Object.fromEntries(list.map((e) => [e.id, entrySurah(e)])) }}>
+    // الروابط القديمة: /علم/<نوع>/#s<سورة> و/علم/<نوع>/#<معرّف المدخل> تُحوَّل إلى صفحة السورة
+    (function () {
+      var h = decodeURIComponent(location.hash.slice(1)); if (!h) return;
+      var m = /^s(\d+)$/.exec(h), s = m ? +m[1] : ids[h];
+      if (s) location.replace(location.pathname + s + '/' + location.search + (m ? '' : '#' + h));
+    })();
+  </script>}
+  {split && <script is:inline>
+    // تمرير التصفية (?حالة=) إلى روابط السور
+    (function () { var q = location.search; if (!q) return; document.querySelectorAll('.kind-suwar a').forEach(function (a) { a.href += q; }); })();
+  </script>}
+</Base>

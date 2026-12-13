@@ -12,6 +12,7 @@ const nav = [
   ['sciences', 'العلوم', url.page('العلوم')],
   ['sources', 'المصادر', url.page('المصادر')],
   ['library', 'المكتبة', url.page('كتاب')],
+  ['search', 'البحث', url.page('بحث')],
   ['about', 'عن أفنان', url.page('عن')],
 ];
 ---
@@ -37,6 +38,7 @@ const nav = [
       document.documentElement.dataset.theme = t;
     })();
   </script>
+  <slot name="head" />
 </head>
 <body>
   <header class="hdr">

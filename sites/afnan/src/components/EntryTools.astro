@@ -1,0 +1,84 @@
+---
+// أدوات قائمة المداخل: تصفية بالحالة والكتاب (?حالة=naql&كتاب=wahidi)، ووضع المراجعة.
+// تعمل على بطاقات المدخل في الصفحة (article.entry بخصائص data-status وdata-books).
+// وضع المراجعة يُفعَّل من صفحة «المراجعة» (localStorage afnan-review=1): مربع اختيار على كل مدخل
+// لم يوثَّق بعد، وشريط ينسخ معرّفات المختار، فتُرفع إلى «موثّق» بـ scripts/promote.mjs.
+import { STATUS, books, url } from '../lib/data';
+interface Props { bookKeys: string[] }
+const { bookKeys } = Astro.props;
+---
+<div class="etools" data-review-url={url.page('مراجعة')}>
+  <div class="tags" role="group" aria-label="الحالة">
+    <button type="button" class="tag on" data-st="">الكل <span class="n"></span></button>
+    {Object.entries(STATUS).map(([k, v]) => <button type="button" class="tag" data-st={k} title={v.hint}><span class={`status ${k}`}></span>{v.name} <span class="n"></span></button>)}
+  </div>
+  {bookKeys.length > 1 && <select aria-label="الكتاب"><option value="">كل الكتب</option>{bookKeys.map((b) => <option value={b}>{books[b]?.title ?? b}</option>)}</select>}
+  <p class="meta empty" hidden>لا مداخل بهذه التصفية.</p>
+</div>
+<div class="rbar" hidden>
+  <b>وضع المراجعة</b> <span class="meta">حُدّد <span class="rn">٠</span></span>
+  <button type="button" class="btn" data-act="all">حدّد كل «النقل موثّق» الظاهر</button>
+  <button type="button" class="btn" data-act="none">ألغِ التحديد</button>
+  <button type="button" class="btn btn-primary" data-act="copy">انسخ المعرّفات</button>
+  <a class="meta" href={url.page('مراجعة')}>صفحة المراجعة</a>
+</div>
+<script is:inline>
+// يعمل بعد اكتمال الصفحة، لأن البطاقات تأتي بعد هذا المكوّن
+document.addEventListener('DOMContentLoaded', function () {
+  var ar = function (n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
+  var box = document.querySelector('.etools'); if (!box) return;
+  var cards = [].slice.call(document.querySelectorAll('article.entry'));
+  var sel = box.querySelector('select'), empty = box.querySelector('.empty');
+  var btns = [].slice.call(box.querySelectorAll('[data-st]'));
+  var p = new URLSearchParams(location.search);
+  var st = p.get('حالة') || '', bk = p.get('كتاب') || '';
+  if (sel) sel.value = bk;
+  function apply() {
+    var shown = 0, counts = { '': 0 };
+    cards.forEach(function (c) {
+      var okB = !bk || (' ' + c.dataset.books + ' ').indexOf(' ' + bk + ' ') >= 0;
+      if (okB) { counts[''] += 1; counts[c.dataset.status] = (counts[c.dataset.status] || 0) + 1; }
+      var on = okB && (!st || c.dataset.status === st);
+      c.hidden = !on; if (on) shown += 1;
+    });
+    // عناوين السور في الصفحة تُخفى إن خلت من مدخل ظاهر
+    document.querySelectorAll('section[data-group]').forEach(function (g) { g.hidden = !g.querySelector('article.entry:not([hidden])'); });
+    btns.forEach(function (b) { b.classList.toggle('on', b.dataset.st === st); b.querySelector('.n').textContent = ar(counts[b.dataset.st] || 0); });
+    empty.hidden = shown > 0;
+    var q = new URLSearchParams(location.search);
+    st ? q.set('حالة', st) : q.delete('حالة'); bk ? q.set('كتاب', bk) : q.delete('كتاب');
+    var s = q.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
+  }
+  btns.forEach(function (b) { b.addEventListener('click', function () { st = b.dataset.st; apply(); }); });
+  if (sel) sel.addEventListener('change', function () { bk = sel.value; apply(); });
+  apply();
+  if (location.hash) { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
+
+  // وضع المراجعة
+  if (localStorage.getItem('afnan-review') !== '1') return;
+  var bar = document.querySelector('.rbar'); bar.hidden = false;
+  var KEY = 'afnan-review-ids';
+  var picked = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+  var rn = bar.querySelector('.rn');
+  function save() { localStorage.setItem(KEY, JSON.stringify(Array.from(picked))); rn.textContent = ar(picked.size); }
+  cards.forEach(function (c) {
+    if (c.dataset.status === 'reviewed') return;
+    var l = document.createElement('label'); l.className = 'rpick';
+    l.innerHTML = '<input type="checkbox"> راجعتُه: يُرفع إلى «موثّق»';
+    var i = l.firstChild; i.checked = picked.has(c.id);
+    i.addEventListener('change', function () { i.checked ? picked.add(c.id) : picked.delete(c.id); save(); });
+    c.appendChild(l);
+  });
+  bar.addEventListener('click', function (ev) {
+    var a = ev.target.dataset && ev.target.dataset.act; if (!a) return;
+    if (a === 'all') cards.forEach(function (c) { if (!c.hidden && c.dataset.status === 'naql') { picked.add(c.id); c.querySelector('.rpick input').checked = true; } });
+    if (a === 'none') { cards.forEach(function (c) { picked.delete(c.id); var i = c.querySelector('.rpick input'); if (i) i.checked = false; }); }
+    if (a === 'copy') {
+      var txt = 'رفع إلى موثّق (' + picked.size + '):\n' + Array.from(picked).join('\n');
+      navigator.clipboard.writeText(txt).then(function () { ev.target.textContent = 'نُسخت ✓'; setTimeout(function () { ev.target.textContent = 'انسخ المعرّفات'; }, 1500); });
+    }
+    save();
+  });
+  save();
+});
+</script>

@@ -1,0 +1,48 @@
+---
+// بحث في مداخل أفنان (فهرس Pagefind منفصل في /pagefind-e/ يبنيه scripts/build_search.mjs).
+// مع kind يقتصر على علم واحد؛ ويُصفّى بالحالة والسورة. التطبيع كما في بحث المكتبة.
+import { KINDS, STATUS, surahs, url } from '../lib/data';
+interface Props { kind?: string; big?: boolean }
+const { kind, big = false } = Astro.props;
+---
+<form class={`lib-search ent-search${big ? ' big' : ''}`} role="search" data-kind={kind ? KINDS[kind as keyof typeof KINDS].name : ''} data-base={url.home()} onsubmit="return false">
+  <div class="ent-row">
+    <input type="search" name="q" placeholder={kind ? `ابحث في ${KINDS[kind as keyof typeof KINDS].name}…` : 'ابحث في مداخل أفنان…'} aria-label="ابحث في المداخل" autocomplete="off" />
+    {!kind && <select name="kind" aria-label="العلم"><option value="">كل العلوم</option>{Object.values(KINDS).map((v) => <option>{v.name}</option>)}</select>}
+    <select name="surah" aria-label="السورة"><option value="">كل السور</option>{surahs.map((s) => <option>{s.name}</option>)}</select>
+    <select name="status" aria-label="الحالة"><option value="">كل الحالات</option>{Object.values(STATUS).map((v) => <option>{v.name}</option>)}</select>
+  </div>
+  <div class="lib-res" aria-live="polite"></div>
+</form>
+<script is:inline>
+(function () {
+  var norm = function (s) { return s.replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/(^|\s)([وفبك])(ال)/g, '$1$2 $3'); };
+  var ar = function (n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
+  document.querySelectorAll('form.ent-search').forEach(function (form) {
+    var input = form.querySelector('input'), out = form.querySelector('.lib-res'), pf, t;
+    var base = form.dataset.base, kind = form.dataset.kind;
+    var get = function (n) { var el = form.querySelector('select[name=' + n + ']'); return el ? el.value : ''; };
+    async function run() {
+      var q = input.value.trim(), filters = {};
+      if (kind || get('kind')) filters.kind = kind || get('kind');
+      if (get('surah')) filters.surah = get('surah');
+      if (get('status')) filters.status = get('status');
+      var any = Object.keys(filters).length;
+      if (q.length < 2 && !(any && !kind && (filters.surah || filters.status))) { out.innerHTML = ''; return; }
+      try { if (!pf) { pf = await import(base + 'pagefind-e/pagefind.js'); await pf.options({ baseUrl: '/' }); } }
+      catch (e) { out.innerHTML = '<p class="meta">البحث غير متاح في هذه النسخة (يُبنى فهرسه مع نشر الموقع).</p>'; return; }
+      var r = await pf.search(q.length >= 2 ? norm(q) : null, { filters: filters });
+      var items = await Promise.all(r.results.slice(0, 30).map(function (x) { return x.data(); }));
+      out.innerHTML = items.length
+        ? '<p class="meta">' + ar(r.results.length) + ' مدخل' + (r.results.length > 30 ? '، أولها ٣٠' : '') + '</p><ol>' + items.map(function (d) {
+            return '<li><a href="' + d.url + '"><b>' + (d.meta.title || '') + '</b></a> <span class="meta">' + (d.meta.info || '') + '</span>'
+              + (q.length >= 2 ? '<div class="ex">' + d.excerpt + '</div>' : '') + '</li>';
+          }).join('') + '</ol>'
+        : '<p class="meta">لا نتائج.</p>';
+    }
+    input.addEventListener('input', function () { clearTimeout(t); t = setTimeout(run, 250); });
+    form.querySelectorAll('select').forEach(function (s) { s.addEventListener('change', run); });
+    var q0 = new URLSearchParams(location.search).get('q'); if (q0 && form.classList.contains('big')) { input.value = q0; run(); }
+  });
+})();
+</script>

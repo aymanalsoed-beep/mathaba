@@ -1,0 +1,39 @@
+---
+// مداخل علم واحد في سورة واحدة، للعلوم الكثيرة المداخل (isSplit).
+import Base from '../../../layouts/Base.astro';
+import Crumbs from '../../../components/Crumbs.astro';
+import EntryCard from '../../../components/EntryCard.astro';
+import EntryTools from '../../../components/EntryTools.astro';
+import { KINDS, url, ar, surahByNum, kindEntries, isSplit, entrySurah, entryBooks, type Kind } from '../../../lib/data';
+export function getStaticPaths() {
+  return Object.keys(KINDS).filter(isSplit).flatMap((k) => {
+    const list = kindEntries(k);
+    const ss = [...new Set(list.map(entrySurah))].sort((a, b) => a - b);
+    return ss.map((s, i) => ({ params: { k, s: String(s) }, props: { list: list.filter((e) => entrySurah(e) === s), prev: ss[i - 1], next: ss[i + 1] } }));
+  });
+}
+const k = Astro.params.k as Kind;
+const s = Number(Astro.params.s);
+const { list, prev, next } = Astro.props as { list: ReturnType<typeof kindEntries>; prev?: number; next?: number };
+const v = KINDS[k];
+const name = surahByNum.get(s)?.name ?? String(s);
+const bookKeys = [...new Set(list.flatMap(entryBooks))];
+---
+<Base title={`${v.name} · سورة ${name}`} section="sciences">
+  <Crumbs items={[['العلوم', url.page('العلوم')], [v.name, url.kind(k)], [`سورة ${name}`]]} />
+  <h1 style={`--c:${v.color}`}><span class="dot" style="width:18px;height:18px;vertical-align:middle"></span> {v.name} في سورة {name}</h1>
+  <p class="meta">{ar(list.length)} مدخل · <a href={url.surah(s)}>السورة بعلومها كلها ←</a></p>
+  <div style="max-width:760px;margin-top:16px">
+    <EntryTools bookKeys={bookKeys} />
+    {list.map((e) => <EntryCard e={e} />)}
+  </div>
+  <nav class="pager">
+    {prev ? <a class="btn" href={url.kindSurah(k, prev)}>→ سورة {surahByNum.get(prev)?.name}</a> : <span></span>}
+    <a class="btn" href={url.kind(k)}>كل السور</a>
+    {next ? <a class="btn" href={url.kindSurah(k, next)}>سورة {surahByNum.get(next)?.name} ←</a> : <span></span>}
+  </nav>
+  <script is:inline>
+    // التصفية تنتقل مع أزرار السابق والتالي
+    (function () { document.querySelectorAll('.pager a').forEach(function (a) { a.addEventListener('click', function () { a.href = a.href.split('?')[0] + location.search; }); }); })();
+  </script>
+</Base>

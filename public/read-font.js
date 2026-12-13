@@ -1,0 +1,128 @@
+/* خط القراءة في مثابة وأقسامها.
+ * يختار القارئ خط نصوص القراءة (الكتب، والفوائد، والحواشي، والنقول، وألواح الأقسام في لوحة الآية)،
+ * ويُحفظ اختياره في المتصفح (mathaba-read-font) فيسري في كل الأقسام لأنها على نطاق واحد.
+ * لا يتغير به: نص المصحف والآيات (لها خطوطها الصريحة)، والشعارات، وأزرار الموقع وقوائمه (زين).
+ * يضبط المتغير --font-read على <html>، ويوجّه إليه متغيرات النقول في الأقسام:
+ *   فسر وأفنان --font-naql، ومرقوم --serif. ومثابة نفسها تستعمل var(--font-read) في global.css.
+ * يُحمَّل في <head> (مثابة: Base.astro، والأقسام: scripts/sections/build.py). */
+(function () {
+  var KEY = 'mathaba-read-font';
+  // [اسم الخط في Google Fonts، الاسم العربي، العائلة، أوزان متاحة]
+  var FONTS = [
+    ['Amiri', 'أميري', 'نسخ', '400;700'],
+    ['Noto Naskh Arabic', 'نوتو نسخ', 'نسخ', '400;700'],
+    ['Scheherazade New', 'شهرزاد', 'نسخ', '400;700'],
+    ['Markazi Text', 'مركزي', 'نسخ', '400;700'],
+    ['Lateef', 'لطيف', 'نسخ', '400;700'],
+    ['Aref Ruqaa', 'رقعة عارف', 'رقعة', '400;700'],
+    ['Aref Ruqaa Ink', 'رقعة عارف (حبر)', 'رقعة', '400;700'],
+    ['Reem Kufi', 'ريم كوفي', 'كوفي', '400;700'],
+    ['Noto Kufi Arabic', 'نوتو كوفي', 'كوفي', '400;700'],
+    ['Kufam', 'كوفام', 'كوفي', '400;700'],
+    ['Zain', 'زين', 'حديث', '400;700'],
+    ['IBM Plex Sans Arabic', 'آي بي إم بلكس', 'حديث', '400;700'],
+    ['Readex Pro', 'ريدكس', 'حديث', '400;700'],
+    ['Alexandria', 'الإسكندرية', 'حديث', '400;700'],
+    ['Tajawal', 'تجوال', 'حديث', '400;700'],
+    ['Gulzar', 'گلزار', 'نستعليق', ''],
+    ['Noto Nastaliq Urdu', 'نوتو نستعليق', 'نستعليق', '400;700']
+    // ١٨ «ثمانية»: يُضاف هنا بعد إذن ثمانية بتضمينه، ويُحمَّل من ملف مثابة لا من Google.
+  ];
+  var DEF = FONTS[0][0];
+  var root = document.documentElement;
+  var gf = function (q) { return 'https://fonts.googleapis.com/css2?' + q + '&display=swap'; };
+  var fam = function (f) { return 'family=' + f[0].replace(/ /g, '+') + (f[3] ? ':wght@' + f[3] : ''); };
+  var find = function (n) { for (var i = 0; i < FONTS.length; i++) if (FONTS[i][0] === n) return FONTS[i]; return null; };
+  var link = function (href, id) {
+    var l = id && document.getElementById(id);
+    if (!l) { l = document.createElement('link'); l.rel = 'stylesheet'; if (id) l.id = id; document.head.appendChild(l); }
+    l.href = href;
+  };
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+
+  function apply(name) {
+    var f = find(name) || find(DEF);
+    var stack = "'" + f[0] + "', Amiri, 'Noto Naskh Arabic', serif";
+    root.style.setProperty('--font-read', stack);
+    root.style.setProperty('--font-naql', stack);
+    root.style.setProperty('--serif', stack);
+    root.dataset.readFont = f[0];
+    link(gf(fam(f)), 'mth-read-font');
+    return f;
+  }
+  var cur = apply(saved);
+
+  function ui() {
+    var host = document.querySelector('.mth-bar nav, .yaman .sites');
+    if (!host || document.getElementById('mth-rf')) return;
+    // معاينة كل خط باسمه فقط: Google يرسل حروف الأسماء وحدها، فالتحميل صغير
+    var names = FONTS.map(function (f) { return f[1]; }).join('');
+    var css = document.createElement('style');
+    css.textContent =
+      '#mth-rf{position:relative;display:inline-flex}' +
+      '#mth-rf>button{font:inherit;color:inherit;background:none;border:1px solid rgba(248,247,244,.35);border-radius:999px;padding:0 12px;cursor:pointer;line-height:1.7}' +
+      '#mth-rf>button:hover,#mth-rf>button[aria-expanded=true]{background:rgba(248,247,244,.12)}' +
+      '#mth-rf-m{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:1000;width:min(280px,92vw);max-height:min(70vh,560px);overflow:auto;' +
+      'background:#fff;color:#0F172A;border:1px solid #e2e0da;border-radius:12px;box-shadow:0 12px 40px rgba(15,23,42,.22);padding:8px;font:15px/1.6 Zain,system-ui,sans-serif;text-align:start}' +
+      '#mth-rf-m[hidden]{display:none}' +
+      '#mth-rf-m p{margin:2px 6px 6px;color:#475569;font-size:13px}' +
+      '#mth-rf-m b{display:block;margin:8px 6px 2px;color:#475569;font-size:13px}' +
+      '#mth-rf-m button{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;border:1px solid transparent;border-radius:8px;background:none;color:inherit;padding:2px 8px;cursor:pointer;text-align:start;font-size:20px;line-height:1.5}' +
+      '#mth-rf-m button:hover{border-color:#e2e0da}' +
+      '#mth-rf-m button[aria-checked=true]{border-color:#0F172A;background:#F8F7F4}' +
+      '#mth-rf-m i{font:13px Zain,sans-serif;font-style:normal;color:#475569;width:1.6em;flex:none}';
+    document.head.appendChild(css);
+    link(gf(FONTS.map(fam).join('&') + '&text=' + encodeURIComponent(names)));
+
+    var box = document.createElement('span');
+    box.id = 'mth-rf';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'الخط';
+    btn.title = 'خط القراءة: الكتب والفوائد والحواشي';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    var menu = document.createElement('div');
+    menu.id = 'mth-rf-m';
+    menu.hidden = true;
+    menu.setAttribute('role', 'menu');
+    var p = document.createElement('p');
+    p.textContent = 'خط الكتب والفوائد والحواشي. نص المصحف والشعارات لا تتغير.';
+    menu.appendChild(p);
+    var digits = '٠١٢٣٤٥٦٧٨٩', last = '';
+    FONTS.forEach(function (f, i) {
+      if (f[2] !== last) { var h = document.createElement('b'); h.textContent = f[2]; menu.appendChild(h); last = f[2]; }
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'menuitemradio');
+      b.setAttribute('aria-checked', String(f[0] === cur[0]));
+      b.dataset.f = f[0];
+      var n = document.createElement('i');
+      n.textContent = String(i + 1).replace(/\d/g, function (c) { return digits[c]; });
+      var s = document.createElement('span');
+      s.textContent = f[1];
+      s.style.fontFamily = "'" + f[0] + "', serif";
+      b.appendChild(n); b.appendChild(s);
+      menu.appendChild(b);
+    });
+    box.appendChild(btn); box.appendChild(menu);
+    host.appendChild(box);
+
+    var toggle = function (open) { menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+    btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(menu.hidden); });
+    menu.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var b = e.target.closest('button[data-f]');
+      if (!b) return;
+      cur = apply(b.dataset.f);
+      try { localStorage.setItem(KEY, cur[0]); } catch (err) {}
+      menu.querySelectorAll('button[data-f]').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
+    });
+    document.addEventListener('click', function () { toggle(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
+  // قارئ فتح المتصفح في قسمين: يتبع الاختيار الأخير
+  addEventListener('storage', function (e) { if (e.key === KEY) cur = apply(e.newValue); });
+})();

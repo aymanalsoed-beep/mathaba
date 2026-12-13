@@ -8,6 +8,7 @@
 ثم يُنسخ الناتج إلى dist/<المسار> ويُعالَج معالجتين:
   1. الشريط العلوي المشترك (من مشاريع يمن ← مثابة ← الأقسام) يُحقن في أول كل صفحة.
   2. خطوط صفحات المصحف تُقرأ من مجلد مثابة المشترك /fonts/pages/ بدل نسخة لكل قسم.
+  3. سكربت خط القراءة المشترك (read-font.js) يُحقن في <head>، وزره «الخط» في الشريط العلوي.
 صفحة 404 لكل قسم تبقى في مجلده، ويعرضها Cloudflare لكل رابط مفقود تحته (not_found_handling).
 MUSHAF_DATA: مجلد data/mushaf-data من مستودع مرقوم (الخطوط، وملفات المجمع، ونص التجويد)؛ لا يُنقل إلى مثابة لحجمه.
 الاستعمال: BASE=/ MUSHAF_DATA=… python3 scripts/sections/build.py [القسم…]
@@ -33,6 +34,10 @@ BAR = ('<div class="mth-bar" style="background:#0F172A;color:#F8F7F4;font:14px/1
        '<a href="https://aaas.sa/" style="color:inherit;text-decoration:none">من مشاريع يمن</a>'
        f'<a href="{BASE}" style="color:inherit;text-decoration:none;font-weight:700">مثابة</a>'
        '<nav style="margin-inline-start:auto;display:flex;gap:14px">{links}</nav></div></div>')
+
+
+# خط القراءة يختاره القارئ (public/read-font.js): يوجّه --font-naql في فسر وأفنان و--serif في مرقوم
+RF = f'<script src="{BASE}read-font.js"></script>'
 
 
 def sites_links(current):
@@ -97,6 +102,7 @@ def build(sec):
     for f in out.rglob('*.html'):
         t = f.read_text('utf-8')
         t2 = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + bar, t, count=1)
+        t2 = t2.replace('</head>', RF + '</head>', 1)
         t2 = fonts_from.sub(lambda m: f"{BASE}fonts/pages/p{m.group(1)}.ttf')", t2)
         if t2 != t:
             f.write_text(t2, 'utf-8'); n += 1

@@ -63,9 +63,13 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // الاسم الظاهر، والصورة: '' (صورة Google) أو 'none' (الحرف الأول) أو صورة مصغّرة data URL
       allow write: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name'])
-        && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+        && request.resource.data.keys().hasOnly(['name', 'photo'])
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 80))
+        && (!('photo' in request.resource.data) || (request.resource.data.photo is string
+          && request.resource.data.photo.size() <= 90000
+          && (request.resource.data.photo in ['', 'none'] || request.resource.data.photo.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$'))));
     }
 
     match /admins/{uid} {

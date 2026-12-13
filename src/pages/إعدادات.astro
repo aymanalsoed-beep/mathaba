@@ -112,13 +112,64 @@ const parts = [
         $('st-in').onclick = () => F.signInGoogle().catch((e) => F.alertMsg(F.errText(e)));
         return;
       }
-      el.innerHTML = `<p><strong>${F.esc(u.displayName || '')}</strong> <span class="meta">${F.esc(u.email || '')}</span></p>
-        <label class="st-row"><span>اسمك الظاهر على ما تلقطه</span><input id="st-name" maxlength="80" /></label>
-        <div class="st-btns"><button type="button" class="btn" id="st-name-save">حفظ الاسم</button><button type="button" class="btn ghost" id="st-out">خروج</button></div>
-        <p class="meta">تختار عند كل فائدة إظهار اسمك أو إخفاءه.</p>`;
-      F.displayName().then((n) => (($('st-name') as HTMLInputElement).value = n)).catch(() => {});
-      $('st-name-save').onclick = () => F.saveName(($('st-name') as HTMLInputElement).value.trim()).then(() => F.alertMsg('حُفظ الاسم.')).catch((e) => F.alertMsg(F.errText(e)));
+      el.innerHTML = `<div class="st-me">
+          <div class="st-av" id="st-av"></div>
+          <div><p><strong id="st-me-n"></strong></p><p class="meta">${F.esc(u.email || '')}</p></div>
+        </div>
+        <label class="st-row"><span>الاسم الظاهر</span><input id="st-name" maxlength="80" /></label>
+        <p class="meta">يظهر على ما تلقطه حين تختار إظهار اسمك، وفي زر الحساب.</p>
+        <div class="st-row"><span>الصورة</span>
+          <div class="seg" id="st-photo">
+            <button type="button" data-p="">صورة Google</button>
+            <button type="button" data-p="none">الحرف الأول</button>
+            <label class="st-up">صورة من جهازي<input type="file" id="st-file" accept="image/*" hidden /></label>
+          </div>
+        </div>
+        <div class="st-btns"><button type="button" class="btn" id="st-save">حفظ</button><button type="button" class="btn ghost" id="st-out">خروج</button></div>
+        <p class="meta" id="st-acct-msg" role="status"></p>`;
+      let draft: F.Profile = { name: '', photo: '' };
+      const amsg = $('st-acct-msg');
+      const show = () => {
+        const url = F.photoUrl(draft), nm = draft.name.trim() || u.email || '؟';
+        $('st-av').innerHTML = url ? `<img alt="" referrerpolicy="no-referrer" src="${F.esc(url)}" />` : `<span>${F.esc(nm[0])}</span>`;
+        $('st-me-n').textContent = nm;
+        const kind = draft.photo === 'none' ? 'none' : draft.photo ? 'up' : '';
+        $('st-photo').querySelectorAll<HTMLElement>('[data-p]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === kind)));
+        $('st-photo').querySelector('.st-up')!.setAttribute('aria-pressed', String(kind === 'up'));
+      };
+      F.profile().then((p) => { draft = { ...p }; ($('st-name') as HTMLInputElement).value = p.name; show(); });
+      $('st-name').addEventListener('input', (e) => { draft.name = (e.target as HTMLInputElement).value; show(); });
+      $('st-photo').addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-p]');
+        if (b) { draft.photo = b.dataset.p!; show(); }
+      });
+      $('st-file').addEventListener('change', async (e) => {
+        const f = (e.target as HTMLInputElement).files?.[0];
+        if (!f) return;
+        try { draft.photo = await thumb(f); amsg.textContent = 'اضغط «حفظ» لتثبيت الصورة.'; show(); }
+        catch { amsg.textContent = 'تعذّر فتح هذه الصورة.'; }
+      });
+      $('st-save').onclick = async () => {
+        const name = draft.name.trim();
+        if (!name) { amsg.textContent = 'اكتب اسمًا.'; return; }
+        amsg.textContent = '…';
+        try { await F.saveProfile({ name, photo: draft.photo }); amsg.textContent = 'حُفظ.'; }
+        catch (err) { amsg.textContent = F.errText(err); }
+      };
       $('st-out').onclick = () => F.logout();
+    }
+    // صورة مربّعة مصغّرة (١٦٠ بكسل من وسط الصورة) تُحفظ نصًّا في الحساب، بلا خدمة تخزين ملفات
+    async function thumb(f: File): Promise<string> {
+      const img = await createImageBitmap(f);
+      const S = 160, c = document.createElement('canvas'); c.width = c.height = S;
+      const m = Math.min(img.width, img.height);
+      c.getContext('2d')!.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
+      for (const q of [0.85, 0.7, 0.5]) {
+        let d = c.toDataURL('image/webp', q);
+        if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/jpeg', q);
+        if (d.length <= 90000) return d;
+      }
+      throw new Error('big');
     }
     F.onUser(() => acct());
 
@@ -251,6 +302,12 @@ const parts = [
   .st-list li { margin: 2px 0; }
   .st-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .st-btns label.btn { cursor: pointer; }
+  .st-me { display: flex; align-items: center; gap: 14px; margin: 6px 0 10px; }
+  .st-me p { margin: 0; }
+  .st-av { width: 72px; height: 72px; border-radius: 50%; overflow: hidden; flex: none; display: grid; place-items: center; background: var(--accent, #0F172A); color: var(--on-accent, #fff); font-size: 34px; font-weight: 800; }
+  .st-av img { width: 100%; height: 100%; object-fit: cover; }
+  .seg .st-up { border: 1px solid var(--line); border-radius: 999px; padding: 2px 14px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .seg .st-up[aria-pressed="true"] { background: var(--accent, #0F172A); border-color: var(--accent, #0F172A); color: var(--on-accent, #fff); }
   .st-btns a.btn { text-decoration: none; }
   .btn.danger { color: #b3261e; border-color: #b3261e; }
   button.link { background: none; border: 0; color: var(--ink-muted); text-decoration: underline; font: inherit; font-size: 14px; cursor: pointer; padding: 0 4px; }

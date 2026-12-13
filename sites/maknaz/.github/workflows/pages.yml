@@ -1,9 +1,11 @@
-# يبني القاعدة ويولّد منها موقع مكنز الثابت وينشره على GitHub Pages عند كل دمج في main
-name: نشر الموقع
+# صار مكنز قسمًا في مثابة (https://mathaba.aaas.sa/مكنز/)، فيُنشر هنا بدل الموقع صفحة تحويل واحدة
+# (redirect/index.html) تُرسل كل رابط قديم إلى نظيره في مثابة مع مساره وما بعد #.
+# للرجوع إلى نشر الموقع القديم: أعد هذا الملف إلى نسخته السابقة في تاريخ المستودع.
+name: نشر صفحة التحويل إلى مثابة
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'brand/**', 'db/**', 'data/**', 'scripts/**', 'MARQUM_REF', '.github/workflows/pages.yml']
+    paths: ['redirect/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,69 +17,16 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
-    env:
-      PGHOST: localhost
-      PGUSER: postgres
-      PGPASSWORD: postgres
-      FONT_CACHE: ${{ github.workspace }}/.font-cache
-      TIMING_CACHE: ${{ github.workspace }}/.timing-cache
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - name: قراءة نسخة مرقوم المثبّتة
-        id: ref
-        run: echo "sha=$(cat MARQUM_REF)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
         with:
-          repository: aymanalsoed-beep/marqum
-          ref: ${{ steps.ref.outputs.sha }}
-          path: .marqum
-      - name: أدوات Postgres 17 وfonttools
+          sparse-checkout: redirect
+      - name: صفحة التحويل لكل رابط (الرئيسية و404)
         run: |
-          sudo apt-get install -y -q postgresql-common
-          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-          sudo apt-get install -y -q postgresql-client-17
-          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
-          pip install -q fonttools brotli
-      - name: بناء القاعدة
-        run: scripts/build.sh maknaz .marqum/data/marqum.dump
-      - name: خطوط الصفحات (woff2) من الذاكرة المؤقتة
-        id: fonts
-        uses: actions/cache/restore@v4
-        with:
-          path: .font-cache
-          restore-keys: qcf-v2-woff2-${{ steps.ref.outputs.sha }}
-          key: qcf-v2-v4-woff2-${{ steps.ref.outputs.sha }}
-      - name: توليد الموقع
-        run: python3 scripts/build_site.py maknaz .marqum _site
-      - name: حفظ الخطوط المحوّلة
-        if: always() && steps.fonts.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: .font-cache
-          key: qcf-v2-v4-woff2-${{ steps.ref.outputs.sha }}
-      - name: توقيت الآيات المجلوب سابقًا
-        uses: actions/cache/restore@v4
-        with:
-          path: .timing-cache
-          key: mp3quran-timings-${{ github.run_id }}
-          restore-keys: mp3quran-timings-
-      - name: المصاحف المرتلة (فهرس mp3quran وتوقيت الآيات)
-        run: python3 scripts/fetch_recitations.py _site
-      - name: حفظ التوقيت
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: .timing-cache
-          key: mp3quran-timings-${{ github.run_id }}
+          mkdir -p _site
+          cp redirect/index.html _site/index.html
+          cp redirect/index.html _site/404.html
+      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

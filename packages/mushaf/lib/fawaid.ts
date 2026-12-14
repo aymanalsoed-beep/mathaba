@@ -15,6 +15,7 @@ import {
   serverTimestamp, writeBatch, updateDoc, type Timestamp,
 } from 'firebase/firestore/lite';
 import { firebaseConfig } from './firebase-config';
+import { startSync, stopSync } from './sync';
 
 export type SiteId = 'fasr' | 'marqum' | 'maknaz' | 'afnan';
 export type Kind = 'faida' | 'iqtibas' | 'tadabbur';
@@ -46,18 +47,38 @@ if (auth && db) {
     current = u; admin = false;
     if (u) { try { admin = (await getDoc(doc(db, 'admins', u.uid))).exists(); } catch { /* ليس مشرفًا */ } }
     listeners.forEach((f) => f(current, admin));
+    // مزامنة الإعدادات والمحفوظات: إن جاء من الحساب ما يغيّر هذه الصفحة أُعيد تحميلها مرة واحدة
+    if (u) startSync(db, u.uid).then((changed) => {
+      if (changed && !sessionStorage.getItem('mathaba-synced')) { sessionStorage.setItem('mathaba-synced', '1'); location.reload(); }
+    }).catch(() => {});
+    else stopSync();
   });
 }
 
 export const signInGoogle = () => signInWithPopup(auth!, new GoogleAuthProvider());
 export const logout = () => signOut(auth!);
 
-export async function displayName(): Promise<string> {
-  if (!current) return '';
-  try { const d = await getDoc(doc(db!, 'users', current.uid)); if (d.exists() && d.data().name) return d.data().name; } catch { /* جديد */ }
-  return current.displayName || '';
+// الملف الشخصي (users/{uid}): الاسم الظاهر والصورة.
+// photo: '' صورة حساب Google، و'none' الحرف الأول من الاسم، أو صورة مصغّرة يرفعها صاحبها (data URL، ١٦٠ بكسل)
+export type Profile = { name: string; photo: string };
+let prof: Profile | null = null, profUid = '';
+export async function profile(): Promise<Profile> {
+  if (!current) return { name: '', photo: '' };
+  if (prof && profUid === current.uid) return prof;
+  let d: any = {};
+  try { const x = await getDoc(doc(db!, 'users', current.uid)); if (x.exists()) d = x.data(); } catch { /* جديد */ }
+  profUid = current.uid;
+  return (prof = { name: d.name || current.displayName || '', photo: typeof d.photo === 'string' ? d.photo : '' });
 }
-export const saveName = (name: string) => setDoc(doc(db!, 'users', current!.uid), { name }, { merge: true });
+export async function saveProfile(p: Partial<Profile>) {
+  await setDoc(doc(db!, 'users', current!.uid), p, { merge: true });
+  prof = { ...(await profile()), ...p };
+  document.dispatchEvent(new CustomEvent('mathaba:profile', { detail: prof }));
+}
+// رابط الصورة الظاهرة، أو '' حين يظهر الحرف الأول
+export const photoUrl = (p: Profile) => p.photo === 'none' ? '' : p.photo || current?.photoURL || '';
+export async function displayName(): Promise<string> { return (await profile()).name; }
+export const saveName = (name: string) => saveProfile({ name });
 
 // ---------- الفوائد ----------
 export const keysFor = (s: number, from: number, to: number) =>
@@ -110,6 +131,21 @@ export async function reject(f: Faida, note: string) {
   b.delete(doc(db!, 'fawaid', f.id)); // إن كانت منشورة من قبل
   await b.commit();
 }
+
+// ---------- المحفوظات (في المتصفح، وتُزامن مع الحساب) ----------
+const SAVED = 'mathaba-saved-laqt';
+export type Saved = Pick<Faida, 'id' | 'kind' | 'title' | 'body' | 's' | 'from' | 'to' | 'author'> & { t: number };
+export const savedList = (): Saved[] => { try { return JSON.parse(localStorage.getItem(SAVED) || '[]'); } catch { return []; } };
+export const isSaved = (id: string) => savedList().some((x) => x.id === id);
+export function toggleSaved(f: Faida): boolean {
+  let l = savedList();
+  const on = !l.some((x) => x.id === f.id);
+  if (on) l.unshift({ id: f.id, kind: f.kind, title: f.title, body: f.body, s: f.s, from: f.from, to: f.to, author: f.author, t: Date.now() });
+  else l = l.filter((x) => x.id !== f.id);
+  localStorage.setItem(SAVED, JSON.stringify(l.slice(0, 500)));
+  return on;
+}
+export const saveBtn = (f: Faida) => `<button type="button" class="save" data-save="${esc(f.id)}" aria-pressed="${isSaved(f.id)}">${isSaved(f.id) ? 'محفوظة' : 'احفظ'}</button>`;
 
 // ---------- أدوات العرض ----------
 const AR = '٠١٢٣٤٥٦٧٨٩';

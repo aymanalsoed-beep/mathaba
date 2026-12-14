@@ -9,7 +9,9 @@ const on = !!firebaseConfig;
 <div class="acct" id="acct" data-meta={JSON.stringify(meta)} data-mine={url.page('حسابي')} data-review={url.page('مراجعة')}>
   <button class="acct-btn" id="acct-btn" type="button">دخول</button>
   <div class="acct-menu" id="acct-menu" hidden>
-    <a href={url.page('حسابي')}>ما لقطتُه</a>
+    <a href={url.page('محفوظاتي')}>محفوظاتي</a>
+    <a href={url.page('إعدادات') + '#لقط'}>ما لقطتُه</a>
+    <a href={url.page('إعدادات')}>الإعدادات</a>
     <a href={url.page('مراجعة')} id="acct-review" hidden>مراجعة لقط</a>
     <button type="button" id="acct-out">خروج</button>
   </div>
@@ -18,7 +20,7 @@ const on = !!firebaseConfig;
 <dialog class="dlg" id="login-dlg" aria-labelledby="login-t">
   <form method="dialog" class="dlg-x"><button aria-label="إغلاق">✕</button></form>
   <h2 id="login-t">الدخول إلى مثابة</h2>
-  <p class="meta">حساب واحد لمواقع مثابة كلها، تلقط به الفوائد على الآيات وتتابعها.</p>
+  <p class="meta">حساب واحد لمواقع مثابة كلها، تلقط به الفوائد على الآيات وتتابعها، وتجد إعداداتك ومحفوظاتك وخطط حفظك على كل أجهزتك.</p>
   <button type="button" class="btn wide" id="login-google">الدخول بحساب Google</button>
   <p class="meta" id="login-msg" role="status"></p>
 </dialog>
@@ -87,12 +89,21 @@ const on = !!firebaseConfig;
     let pendingAdd: null | { s: number; a: number; kind: F.Kind; draft: string } = null;
 
     F.onUser((u, admin) => {
-      btn.textContent = u ? (u.displayName || u.email || 'حسابي').split(' ')[0] : 'دخول';
+      if (u) F.profile().then(face); else btn.textContent = 'دخول';
       document.getElementById('acct-review')!.hidden = !admin;
       if (!u) menu.hidden = true;
       if (u && login.open) login.close();
       if (u && pendingAdd) { const p = pendingAdd; pendingAdd = null; openForm(p.s, p.a, p.kind, p.draft); }
     });
+    // زر الحساب: الصورة (أو الحرف الأول) والاسم الأول
+    function face(p: F.Profile) {
+      if (!F.user()) return;
+      const name = (p.name || F.user()!.email || 'حسابي').trim();
+      const url = F.photoUrl(p);
+      btn.innerHTML = (url ? `<img class="acct-av" alt="" referrerpolicy="no-referrer" src="${F.esc(url)}" />` : `<span class="acct-av">${F.esc(name[0] || '؟')}</span>`)
+        + `<span class="acct-nm">${F.esc(name.split(' ')[0])}</span>`;
+    }
+    document.addEventListener('mathaba:profile', (e) => face((e as CustomEvent).detail));
     btn.onclick = () => { if (F.user()) menu.hidden = !menu.hidden; else login.showModal(); };
     document.addEventListener('click', (e) => { if (!box.contains(e.target as Node)) menu.hidden = true; });
     document.getElementById('acct-out')!.onclick = () => F.logout();

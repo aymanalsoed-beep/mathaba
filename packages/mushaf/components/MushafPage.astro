@@ -25,7 +25,7 @@ const lines = page.l.map((L: MushafLine) => {
 const short = (q: number) => (q - 1) % 8 ? quarterLabel(q) : `الجزء ${ar((q - 1) / 8 + 1)}`;
 const sname = surahByNum.get(firstSurah)?.name;
 ---
-<article class={`pg${p % 2 ? ' odd' : ''}${current ? ' cur' : ''}`} data-p={p} data-sn={sname} data-j={juzOfPage(p)}>
+<article class={`pg${current ? ' cur' : ''}`} data-p={p} data-sn={sname} data-j={juzOfPage(p)}>
   <div class="pg-h"><span>سورة {sname}</span><span>الحزب {ar(hizbOfPage(p))} · الجزء {ar(juzOfPage(p))}</span></div>
   <div class="frame" style={`font-family:'pg${p}'`}>
     {lines.map((L: any) => {
@@ -33,7 +33,7 @@ const sname = surahByNum.get(firstSurah)?.name;
       if (L.t === 'b') return <div class="ln bsm">﷽</div>;
       return <div class={`ln${L.c ? ' c' : ''}`}>
         {L.k.map((t: any) => <span class={t.mk ? 'mk' : 'w'} data-a={t.a} data-w={t.w} data-p={p}>{t.g}</span>)}
-        {(L.q || L.sj) && <span class="dm" aria-hidden="true">
+        {(L.q || L.sj) && <span class={`ms-dm${p % 2 ? ' ms-r' : ''}`} aria-hidden="true">
           {L.q ? <span title={quarterLabel(L.q)}><b>۞</b><small>{short(L.q)}</small></span> : null}
           {L.sj ? <span title="موضع سجدة"><b>۩</b><small>سجدة</small></span> : null}
         </span>}

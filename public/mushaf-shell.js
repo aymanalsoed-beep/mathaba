@@ -1,0 +1,455 @@
+// إطار عرض المصحف المشترك في مثابة وأقسامها: يُركَّب على صفحة مصحف أي قسم دون أن يغيّر بياناتها.
+// يضيف: الشريط السفلي (السابق، السورة والجزء والصفحة، التالي، العلامة، التمرير العمودي، التركيز)،
+// وفهرس المصحف على اليسار (السور، الأجزاء، الأحزاب، العلامات، واذهب إلى صفحة أو آية)،
+// و«أكمل من حيث توقفت»، والعلامات، ووضع التركيز، وعلامات الأرباع (۞) والسجدة في الهامش،
+// والتقليب الفوري (mode: 'swap')، والتمرير العمودي، ووجهين متقابلين على الجوال بالعرض، وزر التثبيت.
+// الإعداد في window.MSHELL قبل تحميله:
+//   base: بادئة رابط الصفحة (/فسر/صفحة/)، ورابط الصفحة base + n + '/'
+//   mode: 'swap' تُبدَّل الصفحات في مكانها، أو 'nav' انتقال عادي مع تحميل مسبق
+//   pair: وجهان متقابلان (true) أو صفحة واحدة (false)
+//   extra: عناصر أخرى تُبدَّل مع الصفحات (مثابة: ['.flow', '.notes'])
+//   home: الصفحة الواجهة (تظهر فيها «أكمل من حيث توقفت»)
+//   chrome: ما يُخفى في وضع التركيز
+//   install: زر التثبيت في الفهرس
+//   ext: 'marqum' أو 'maknaz': عارض صفحات القسم نفسه (تطبيق صفحة واحدة) يقلّب به الإطار ويتبعه (EXT أدناه)
+//   hide: عناصر تنقل القسم القديمة التي يحلّ الإطار محلها؛ above: شريط ثابت للقسم في الأسفل يعلوه شريط الإطار
+//   marks: علامات الأرباع والسجدة (false إن كان القسم يرسمها)
+// المفاتيح المحفوظة مشتركة بين الأقسام: mathaba-last، mathaba-marks، mathaba-scroll، mathaba-fihris.
+(() => {
+  const C = Object.assign({
+    mode: 'swap', pair: true, extra: [], home: false, max: 604, install: true, vertical: true,
+    root: '/', chrome: '.mth-bar, .yaman, .hdr, .ftr, .vbar, .vnote, .rmeta, .meta, .mbar',
+  }, window.MSHELL || {});
+  const ROOT = C.root.replace(/\/?$/, '/');
+  C.fihris ||= `${ROOT}fihris.json`; C.font ||= `${ROOT}fonts/pages/`;
+  const D = document, H = D.documentElement;
+  // عارضو الصفحات في مرقوم ومكنز: S وgo وrender من سكربت القسم نفسه (سكربتات عادية، فأسماؤها عامة)
+  /* global S, go, goAyah, ayatOf, MUSHAF */
+  const twoExt = () => innerWidth >= 1150 || matchMedia('(orientation: landscape) and (min-width: 640px)').matches;
+  const EXT = {
+    marqum: {
+      page: () => S.page, active: () => true,
+      step: (d) => go(S.page + d * (twoExt() ? 2 : 1)),
+      go: (n, k) => (k ? goAyah(...k.split(':').map(Number)) : go(n)),
+      hook: (cb) => { const o = window.render; window.render = async function (...a) { const r = await o.apply(this, a); cb(); return r; }; },
+    },
+    maknaz: {
+      page: () => S.page, active: () => S.view === 'mushaf', marks: () => MUSHAF().glyph,
+      step: (d) => go(S.page + d * (twoExt() ? 2 : 1)),
+      go: (n, k) => {
+        if (!k) return go(n);
+        const [s, a] = k.split(':').map(Number);
+        ayatOf(s).then((ay) => { const x = ay?.a.find((v) => v.n === a); go(x ? x.p : n); }).catch(() => go(n));
+      },
+      hook: (cb) => {
+        const o = window.renderMushaf; window.renderMushaf = async function (...a) { const r = await o.apply(this, a); cb(); return r; };
+        addEventListener('hashchange', () => setTimeout(cb, 50));
+      },
+    },
+  };
+  const X = C.ext && EXT[C.ext];
+  if (C.ext && !X) return;
+  H.classList.add('ms-on');
+  if (C.hide) { const st = D.createElement('style'); st.textContent = `.ms-on :is(${C.hide}){display:none!important}`; D.head.append(st); }
+  const spread = D.querySelector('.spread') || D.querySelector('.pg')?.parentElement;
+  if (!spread) return;
+  const max = C.max, base = C.base;
+  const AR = '٠١٢٣٤٥٦٧٨٩';
+  const ar = (n) => String(n).replace(/\d/g, (d) => AR[+d]);
+  const en = (t) => String(t).replace(/[٠-٩]/g, (d) => AR.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  const TWO = '(min-width: 1100px), (orientation: landscape) and (min-width: 640px)';
+  const two = () => C.pair && matchMedia(TWO).matches;
+  const pairOf = (n) => { if (!C.pair) return [n]; const r = n % 2 ? n : n - 1; return [r, r + 1].filter((x) => x >= 1 && x <= max); };
+  const pageUrl = (n) => (C.url ? C.url.replace('{n}', n) : `${base}${n}/`); // url: قالب برابط ذي # في مرقوم ومكنز
+  const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
+  const SAJDA = ['7:206', '13:15', '16:50', '17:109', '19:58', '22:18', '22:77', '25:60', '27:26', '32:15', '38:24', '41:38', '53:62', '84:21', '96:19'];
+  const urlPage = () => { const m = decodeURIComponent(location.pathname).match(/\/(\d+)\/?$/); return m ? +m[1] : 1; };
+  if (X) C.home = !location.hash;
+  let p = X ? X.page() : C.page || (C.home ? 1 : urlPage());
+  const swap = !X && C.mode === 'swap';
+  let vertical = swap && C.vertical && localStorage.getItem('mathaba-scroll') === 'v';
+  let moved = !C.home; // في الواجهة لا تُحفظ «آخر قراءة» حتى يتحرك القارئ
+  const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+
+  // ---------- الواجهة ----------
+  D.body.classList.add('ms-has-bar');
+  const ui = D.createElement('div');
+  ui.innerHTML = `
+  <div class="ms-resume" hidden><span>أكمل من حيث توقفت: <b></b></span><a class="ms-btn" href="#">انتقل</a><button type="button" class="ms-x" aria-label="إخفاء">✕</button></div>
+  <nav class="ms-bar" aria-label="التنقل في المصحف">
+    <button type="button" class="ms-b" data-go="prev" aria-label="الصفحة السابقة">${svg('M9 5l7 7-7 7')}</button>
+    <button type="button" class="ms-label" aria-expanded="false" title="فهرس المصحف">${svg('M4 6h16M4 12h16M4 18h10')}<span></span></button>
+    <button type="button" class="ms-b" data-go="next" aria-label="الصفحة التالية">${svg('M15 5l-7 7 7 7')}</button>
+    <span class="ms-sep"></span>
+    <button type="button" class="ms-b" data-t="mark" aria-pressed="false" title="علامة على هذه الصفحة" aria-label="علامة على هذه الصفحة">${svg('M6 3h12v18l-6-4-6 4z')}</button>
+    ${swap && C.vertical ? `<button type="button" class="ms-b" data-t="scroll" aria-pressed="false" title="تمرير الصفحات عموديًا" aria-label="تمرير الصفحات عموديًا">${svg('M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5')}</button>` : ''}
+    <button type="button" class="ms-b" data-t="focus" aria-pressed="false" title="وضع التركيز" aria-label="وضع التركيز">${svg('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button>
+  </nav>
+  <div class="ms-back" hidden></div>
+  <aside class="ms-fx" aria-label="فهرس المصحف" aria-hidden="true">
+    <div class="ms-fx-h"><h2>فهرس المصحف</h2>
+      ${C.install ? `<button type="button" class="ms-inst" hidden>${svg('M12 3v12M7 10l5 5 5-5M5 21h14')}ثبّت التطبيق</button>` : ''}
+      <button type="button" class="ms-close" aria-label="إغلاق الفهرس">✕</button></div>
+    <form class="ms-go"><input type="search" autocomplete="off" placeholder="سورة، أو صفحة (٤٢)، أو آية (٢:٢٥٥)" aria-label="ابحث في الفهرس أو اذهب إلى صفحة أو آية"><button class="ms-btn" type="submit">اذهب</button></form>
+    <div class="ms-tabs" role="tablist">
+      <button type="button" role="tab" data-tab="s" aria-selected="true">السور</button><button type="button" role="tab" data-tab="j">الأجزاء</button><button type="button" role="tab" data-tab="q">الأحزاب</button><button type="button" role="tab" data-tab="m">العلامات</button>
+    </div>
+    <div class="ms-list"><p class="ms-muted">…</p></div>
+  </aside>
+  ${C.install ? `<dialog class="ms-inst-d" aria-label="ثبّت مثابة على جهازك">
+    <h2>ثبّت مثابة على جهازك</h2>
+    <p class="ms-muted">تفتح مثابة من أيقونتها كأي تطبيق، بملء الشاشة، وتبقى الصفحات التي قرأتها متاحة بلا إنترنت.</p>
+    <div data-os="ios"><h3>على آيفون وآيباد (سفاري)</h3><ol><li>اضغط زر المشاركة <span class="ms-kbd">${svg('M12 3v12M8 7l4-4 4 4M5 11v9h14v-9')}</span> أسفل الشاشة (أو أعلاها في الآيباد).</li><li>اختر «إضافة إلى الشاشة الرئيسية» <span class="ms-kbd">＋</span>، وقد تحتاج أن تمرّر القائمة للأسفل.</li><li>اضغط «إضافة».</li></ol><p class="ms-muted">في متصفح آخر على آيفون، افتح الموقع في سفاري أولًا.</p></div>
+    <div data-os="android"><h3>على أندرويد</h3><ol><li>افتح قائمة المتصفح <span class="ms-kbd">⋮</span> أعلى الشاشة.</li><li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li></ol></div>
+    <div data-os="desktop"><h3>على الحاسوب (كروم أو إيدج)</h3><ol><li>اضغط أيقونة التثبيت في آخر شريط العنوان، أو من قائمة المتصفح اختر «تثبيت مثابة».</li></ol></div>
+    <form method="dialog" class="ms-row"><button class="ms-btn">حسنًا</button></form>
+  </dialog>` : ''}`;
+  D.body.append(...ui.children);
+  const $ = (q) => D.querySelector(q);
+  const bar = $('.ms-bar'), fx = $('.ms-fx'), back = $('.ms-back'), lbl = $('.ms-label'), list = $('.ms-list'), q = $('.ms-go input');
+
+  // ---------- بيانات الفهرس (السور والأجزاء والأرباع) ----------
+  let data = null, tab = 's';
+  const dataP = fetch(C.fihris).then((x) => x.json()).then((d) => (data = d));
+  const surahOfPage = (n) => { let s = 1; for (const x of data.s) if (x[3] <= n) s = x[0]; return s; };
+  const juzOfPage = (n) => { let j = 1; for (const x of data.j) if (x[1] <= n) j = x[0]; return j; };
+  const pageOf = (s, a) => { let pg = data.s[s - 1][3]; for (const [fa, fp] of data.ap[s - 1]) if (fa <= a) pg = fp; return pg; };
+  const art = (n) => spread.querySelector(`.pg[data-p="${n}"]`);
+  const hdr = (n) => art(n)?.querySelector('.pg-h span')?.textContent || '';
+  const hdr2 = (n) => art(n)?.querySelector('.pg-h')?.textContent || '';
+  const nameOf = (n) => art(n)?.dataset.sn || hdr(n).replace(/^\s*سورة\s*/, '').trim() || (data ? data.s[surahOfPage(n) - 1][1] : '');
+  const juzLabel = (n) => (art(n)?.dataset.j ? ar(art(n).dataset.j) : hdr2(n).match(/الجزء\s*([٠-٩\d]+)/)?.[1] || (data && !X ? ar(juzOfPage(n)) : ''));
+
+  // ---------- الخطوط والصفحات ----------
+  const docs = new Map();
+  function doc(n) {
+    const r = pairOf(n)[0];
+    if (!docs.has(r)) docs.set(r, fetch(pageUrl(r)).then((x) => { if (!x.ok) throw new Error(x.status); return x.text(); })
+      .then((t) => new DOMParser().parseFromString(t, 'text/html')).catch((e) => { docs.delete(r); throw e; }));
+    return docs.get(r);
+  }
+  const fonts = new Map();
+  spread.querySelectorAll('.pg').forEach((x) => fonts.set(+x.dataset.p, D.fonts.load(`20px pg${x.dataset.p}`, 'ﱁ').catch(() => {})));
+  function font(n) {
+    if (!fonts.has(n)) {
+      const f = new FontFace(`pg${n}`, `url('${C.font}p${n}.ttf')`, { display: 'block' });
+      D.fonts.add(f); fonts.set(n, f.load().catch(() => {}));
+    }
+    return fonts.get(n);
+  }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // ملاءمة حجم الخط لعرض الصفحة (علامات الهامش خارج الحساب)
+  function fit(pg) {
+    const fr = pg.querySelector('.frame, .pf'); if (!fr) return;
+    const W = fr.clientWidth - 12;
+    fr.style.fontSize = (W / 14) + 'px';
+    let worst = 0;
+    fr.querySelectorAll('.ln:not(.hdr):not(.bsm):not(.sh):not(.bs)').forEach((ln) => {
+      let sum = 0, k = 0;
+      for (const c of ln.children) { if (c.classList.contains('ms-dm')) continue; sum += c.getBoundingClientRect().width; k++; }
+      if (ln.classList.contains('c')) sum += parseFloat(getComputedStyle(ln).columnGap || 0) * (k - 1);
+      worst = Math.max(worst, sum / ln.clientWidth);
+    });
+    if (worst > 0) fr.style.fontSize = (W / 14 / worst * 0.965) + 'px';
+  }
+  const fitAll = () => { if (!X) spread.querySelectorAll('.pg').forEach((pg) => { if (pg.offsetParent) fit(pg); }); };
+  addEventListener('resize', fitAll);
+
+  // علامات الهامش: الربع (۞) عند أول كل ربع حزب، و«سجدة» في سطر آية السجدة
+  function marks(pg) {
+    if (!data || pg.dataset.msm || C.marks === false || (X?.marks && !X.marks())) return;
+    pg.dataset.msm = '1';
+    if (pg.querySelector('.ms-dm')) return; // مرسومة في الصفحة نفسها (مثابة)
+    const n = +pg.dataset.p, add = (ln, html) => {
+      if (!ln) return;
+      let m = ln.querySelector(':scope > .ms-dm');
+      if (!m) { m = D.createElement('span'); m.className = `ms-dm${n % 2 ? ' ms-r' : ''}`; m.setAttribute('aria-hidden', 'true'); ln.append(m); }
+      m.insertAdjacentHTML('beforeend', html);
+    };
+    // الكلمة الأولى بمفتاحها (s:a:1) إن حملته الصفحة، وإلا أول كلمة من الآية في صفحتها من الفهرس
+    for (const [k, name, qp, s, a] of data.q) {
+      const w = pg.querySelector(`.w[data-k="${s}:${a}:1"], .w[data-w="${s}:${a}:1"]`) || (qp === n ? pg.querySelector(`:is(.frame, .pf) .w[data-a="${s}:${a}"]`) : null);
+      if (!w) continue;
+      const lab = (k - 1) % 8 ? name : `الجزء ${ar((k - 1) / 8 + 1)}`;
+      add(w.closest('.ln'), `<span title="${name}"><b>۞</b><small>${lab}</small></span>`);
+    }
+    for (const k of SAJDA) {
+      const ws = pg.querySelectorAll(`:is(.frame, .pf) .w[data-a="${k}"], .frame .w[data-k^="${k}:"]`);
+      if (ws.length && (ws[0].dataset.k || pageOf(...k.split(':').map(Number)) <= n)) add(ws[ws.length - 1].closest('.ln'), '<span title="موضع سجدة"><b>۩</b><small>سجدة</small></span>');
+    }
+  }
+  const marksAll = () => dataP.then(() => { spread.querySelectorAll('.pg').forEach(marks); fitAll(); }).catch(() => {});
+
+  // ---------- الشريط والحفظ ----------
+  const marksList = () => store.get('mathaba-marks', []);
+  function label() {
+    const sn = nameOf(p), j = juzLabel(p);
+    bar.querySelector('.ms-label span').textContent = `${sn ? sn + ' · ' : ''}${j ? `ج${j} · ` : ''}ص${ar(p)}`;
+    bar.querySelector('[data-go="prev"]').disabled = p <= 1;
+    bar.querySelector('[data-go="next"]').disabled = p >= max;
+    bar.querySelector('[data-t="mark"]').setAttribute('aria-pressed', String(marksList().some((m) => m.p === p)));
+  }
+  function remember() { if (moved) store.set('mathaba-last', { p, sn: nameOf(p), t: Date.now() }); }
+  function changed() { dispatchEvent(new CustomEvent('mathaba:spread', { detail: { p } })); }
+  function prefetch() {
+    const ns = vertical ? [p - 1, p + 1, p + 2] : two() ? [pairOf(p)[0] - 1, pairOf(p)[0] + 2] : [p - 1, p + 1];
+    for (const n of ns) if (n >= 1 && n <= max) {
+      if (swap) doc(n).catch(() => {});
+      else if (!D.querySelector(`link[rel=prefetch][href="${pageUrl(n)}"]`)) { const l = D.createElement('link'); l.rel = 'prefetch'; l.href = pageUrl(n); D.head.append(l); }
+      pairOf(n).forEach(font);
+    }
+  }
+  async function syncExtra(n) {
+    if (!C.extra.length) return;
+    const d = await doc(n);
+    for (const sel of C.extra) { const t = D.querySelector(sel), s = d.querySelector(sel); if (t && s) t.innerHTML = s.innerHTML; }
+  }
+
+  // ---------- التقليب ----------
+  async function show(n, { push = true, ayah = null } = {}) {
+    n = Math.min(max, Math.max(1, n));
+    if (X) { moved = true; X.go(n, ayah); return; }
+    if (!swap) { location.href = pageUrl(n) + (ayah ? `#${ayah}` : ''); return; }
+    const pr = pairOf(n);
+    const have = pr.every((x) => art(x)) && spread.querySelectorAll('.pg').length === pr.length;
+    if (!have) {
+      let d;
+      try { d = await doc(n); } catch { location.href = pageUrl(n) + (ayah ? `#${ayah}` : ''); return; }
+      await Promise.race([Promise.all(pr.map(font)), wait(2500)]);
+      spread.replaceChildren(...pr.map((x) => D.importNode(d.querySelector(`.pg[data-p="${x}"]`), true)));
+      for (const sel of C.extra) { const t = D.querySelector(sel), s = d.querySelector(sel); if (t && s) t.innerHTML = s.innerHTML; }
+      D.title = d.title;
+    }
+    spread.querySelectorAll('.pg').forEach((x) => x.classList.toggle('cur', +x.dataset.p === n));
+    p = n; moved = true;
+    if (push) history.pushState({ p: n }, '', pageUrl(n) + (ayah ? `#${ayah}` : ''));
+    fitAll(); marksAll(); label(); remember(); changed(); prefetch();
+    const top = spread.getBoundingClientRect().top;
+    if (top < 0 || top > innerHeight) spread.scrollIntoView({ block: 'start' });
+    if (ayah) focusAyah(ayah);
+  }
+  function step(dir) {
+    if (X) { moved = true; return X.step(dir); }
+    if (vertical) return goV(p + dir);
+    if (two()) { const r = pairOf(p)[0]; return show(dir > 0 ? r + 2 : r - 1); }
+    show(p + dir);
+  }
+  function goTo(n, ayah) { q.value = ''; renderFx(); closeFx(); if (vertical) return goV(n, ayah); show(n, { ayah }); }
+  function focusAyah(k) {
+    const ws = spread.querySelectorAll(`:is(.frame, .pf) .w[data-a="${k}"]`);
+    ws.forEach((w) => { w.classList.remove('ms-flash'); void w.offsetWidth; w.classList.add('ms-flash'); });
+    ws[0]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  // ---------- التمرير العمودي ----------
+  let io = null, onScroll = null, loading = false;
+  const pagesHere = () => [...spread.querySelectorAll('.pg')].map((x) => +x.dataset.p);
+  async function insertPage(n, before) {
+    if (n < 1 || n > max || art(n)) return;
+    const d = await doc(n);
+    await Promise.race([font(n), wait(2500)]);
+    if (art(n)) return;
+    const a = D.importNode(d.querySelector(`.pg[data-p="${n}"]`), true);
+    a.classList.remove('cur');
+    if (before) { const h0 = H.scrollHeight; spread.prepend(a); fit(a); scrollBy(0, H.scrollHeight - h0); }
+    else { spread.append(a); fit(a); }
+    marks(a); io?.observe(a);
+  }
+  async function edges() {
+    if (loading || !vertical) return;
+    loading = true;
+    try {
+      const ps = pagesHere(), r = spread.getBoundingClientRect();
+      if (r.bottom < innerHeight * 3) await insertPage(Math.max(...ps) + 1, false);
+      if (r.top > -innerHeight * 2) await insertPage(Math.min(...ps) - 1, true);
+    } catch {}
+    loading = false;
+  }
+  function enterV() {
+    spread.classList.add('ms-vert');
+    spread.querySelectorAll('.pg').forEach((x) => x.classList.remove('cur'));
+    io = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting) {
+        const n = +e.target.dataset.p;
+        if (n !== p) { p = n; moved = true; history.replaceState({ p: n }, '', pageUrl(n)); label(); remember(); }
+      }
+      edges();
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    spread.querySelectorAll('.pg').forEach((x) => io.observe(x));
+    onScroll = () => edges(); addEventListener('scroll', onScroll, { passive: true });
+    fitAll(); edges(); changed();
+    art(p)?.scrollIntoView({ block: 'start' });
+  }
+  function leaveV() {
+    io?.disconnect(); io = null; removeEventListener('scroll', onScroll);
+    spread.classList.remove('ms-vert');
+    const keep = pairOf(p);
+    spread.querySelectorAll('.pg').forEach((x) => { if (!keep.includes(+x.dataset.p)) x.remove(); });
+    show(p, { push: false }); syncExtra(p).catch(() => {});
+  }
+  async function goV(n, ayah) {
+    n = Math.min(max, Math.max(1, n));
+    if (!art(n)) {
+      const ps = pagesHere();
+      if (n === Math.max(...ps) + 1) await insertPage(n, false);
+      else if (n === Math.min(...ps) - 1) await insertPage(n, true);
+      else {
+        const d = await doc(n); await Promise.race([font(n), wait(2500)]);
+        const x = D.importNode(d.querySelector(`.pg[data-p="${n}"]`), true); x.classList.remove('cur');
+        io?.disconnect(); spread.replaceChildren(x); fit(x); marks(x); io?.observe(x);
+      }
+    }
+    p = n; moved = true; history.replaceState({ p: n }, '', pageUrl(n)); label(); remember();
+    art(n)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    syncExtra(n).catch(() => {});
+    if (ayah) setTimeout(() => focusAyah(ayah), 400);
+    edges();
+  }
+  const sbtn = bar.querySelector('[data-t="scroll"]');
+  sbtn?.addEventListener('click', () => {
+    vertical = !vertical; localStorage.setItem('mathaba-scroll', vertical ? 'v' : 'h');
+    sbtn.setAttribute('aria-pressed', String(vertical));
+    vertical ? enterV() : leaveV();
+  });
+
+  // ---------- العلامات و«أكمل من حيث توقفت» ----------
+  bar.querySelector('[data-t="mark"]').addEventListener('click', () => {
+    let m = marksList();
+    if (m.some((x) => x.p === p)) m = m.filter((x) => x.p !== p);
+    else { m.unshift({ p, sn: nameOf(p), t: Date.now() }); m = m.slice(0, 60); }
+    store.set('mathaba-marks', m); label();
+    if (tab === 'm') renderFx();
+  });
+  const last = store.get('mathaba-last', null);
+  if (C.home && last && last.p > 2 && last.p <= max) {
+    const box = $('.ms-resume');
+    box.querySelector('b').textContent = `${last.sn ? `سورة ${last.sn}، ` : ''}الصفحة ${ar(last.p)}`;
+    const a = box.querySelector('a'); a.href = pageUrl(last.p);
+    a.onclick = (e) => { e.preventDefault(); box.hidden = true; goTo(last.p); };
+    box.querySelector('.ms-x').onclick = () => { box.hidden = true; };
+    box.hidden = false;
+  }
+
+  // ---------- وضع التركيز ----------
+  const fbtn = bar.querySelector('[data-t="focus"]');
+  const chrome = D.createElement('style'); chrome.textContent = `.ms-focus :is(${C.chrome}){display:none!important}`; D.head.append(chrome);
+  function setFocus(on) {
+    H.classList.toggle('ms-focus', on); fbtn.setAttribute('aria-pressed', String(on));
+    if (on && H.requestFullscreen && D.fullscreenEnabled && !D.fullscreenElement) H.requestFullscreen().catch(() => {});
+    if (!on && D.fullscreenElement) D.exitFullscreen().catch(() => {});
+    setTimeout(fitAll, 60);
+  }
+  fbtn.addEventListener('click', () => setFocus(!H.classList.contains('ms-focus')));
+  D.addEventListener('fullscreenchange', () => { if (!D.fullscreenElement && H.classList.contains('ms-focus')) setFocus(false); });
+
+  // ---------- الفهرس ----------
+  const DOCK = matchMedia('(min-width: 1400px)');
+  const docked = () => DOCK.matches && localStorage.getItem('mathaba-fihris') !== '0';
+  // الفهرس المثبّت يبدأ تحت رأس الموقع ما دام ظاهرًا (والرأس الملتصق يبقى فوقه)
+  let raf = 0;
+  const hdrH = () => { raf = 0; const h = D.querySelector('.hdr'); H.style.setProperty('--ms-top', `${h ? Math.max(0, h.getBoundingClientRect().bottom) : 0}px`); };
+  hdrH(); addEventListener('resize', hdrH); addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(hdrH); }, { passive: true });
+  function openFx() {
+    fx.classList.add('open'); fx.setAttribute('aria-hidden', 'false'); lbl.setAttribute('aria-expanded', 'true');
+    D.body.classList.toggle('ms-docked', DOCK.matches); back.hidden = DOCK.matches;
+    dataP.then(renderFx).catch(() => { list.innerHTML = '<p class="ms-muted">تعذّر تحميل الفهرس.</p>'; });
+    setTimeout(fitAll, 60);
+  }
+  function closeFx(force) {
+    if (!force && DOCK.matches && docked()) return; // المثبّت بجانب المصحف يبقى
+    fx.classList.remove('open'); fx.setAttribute('aria-hidden', 'true'); lbl.setAttribute('aria-expanded', 'false');
+    D.body.classList.remove('ms-docked'); back.hidden = true;
+    setTimeout(fitAll, 60);
+  }
+  const userToggle = (open) => { if (DOCK.matches) localStorage.setItem('mathaba-fihris', open ? '1' : '0'); open ? openFx() : closeFx(true); };
+  lbl.addEventListener('click', () => userToggle(!fx.classList.contains('open')));
+  $('.ms-close').onclick = () => userToggle(false);
+  back.onclick = () => closeFx(true);
+  DOCK.addEventListener('change', () => (docked() ? openFx() : closeFx(true)));
+  if (docked()) openFx();
+
+  const strip = (t) => en(t).replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
+  function renderFx() {
+    if (!data) return;
+    fx.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    const v = strip(q.value), nm = (s) => data.s[s - 1][1];
+    const row = (pg, main, sub, k) => `<a class="ms-r" href="${pageUrl(pg)}${k ? `#${k}` : ''}" data-p="${pg}"${k ? ` data-k="${k}"` : ''}><span class="ms-m">${main}</span><span class="ms-s">${sub}</span><span class="ms-p">${ar(pg)}</span></a>`;
+    let h = '';
+    if (tab === 's') h = data.s.filter((x) => !v || strip(x[1]).includes(v) || String(x[0]) === v)
+      .map(([n, name, ayat, pg, m]) => row(pg, `<i class="ms-n">${ar(n)}</i> ${name}`, `${m ? 'مدنية' : 'مكية'} · ${ar(ayat)} آية`, X ? `${n}:1` : '')).join('');
+    else if (tab === 'j') h = data.j.map(([j, pg, s, a, t]) => row(pg, `الجزء ${ar(j)}`, `${nm(s)} ${ar(a)}: <q>${t}</q>`, `${s}:${a}`)).join('');
+    else if (tab === 'q') h = data.q.map(([n, name, pg, s, a, t]) => (n % 8 === 1 ? `<h3 class="ms-g">الجزء ${ar((n - 1) / 8 + 1)}</h3>` : '') +
+      row(pg, `<b class="ms-hz">۞</b> ${name}`, `${nm(s)} ${ar(a)}: <q>${t}</q>`, `${s}:${a}`)).join('');
+    else {
+      const m = marksList(), l = store.get('mathaba-last', null);
+      h = (l ? `<h3 class="ms-g">آخر قراءة</h3>${row(l.p, l.sn ? `سورة ${l.sn}` : 'الصفحة', 'آخر صفحة قرأتها')}` : '') + '<h3 class="ms-g">علاماتك</h3>' +
+        (m.length ? m.map((x) => row(x.p, x.sn ? `سورة ${x.sn}` : 'الصفحة', new Date(x.t).toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long' }))).join('')
+          : '<p class="ms-muted">لا علامات بعد. اضغط زر العلامة في الشريط السفلي لتضع علامة على الصفحة.</p>');
+    }
+    list.innerHTML = h || '<p class="ms-muted">لا نتائج.</p>';
+  }
+  fx.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; renderFx(); }));
+  q.addEventListener('input', () => { if (tab !== 's' && q.value) tab = 's'; renderFx(); });
+  list.addEventListener('click', (e) => { const r = e.target.closest('.ms-r'); if (!r) return; e.preventDefault(); goTo(+r.dataset.p, r.dataset.k); });
+  $('.ms-go').addEventListener('submit', async (e) => {
+    e.preventDefault(); await dataP;
+    const v = strip(q.value); let m;
+    if ((m = v.match(/^(\d+)\s*[:：/،,.\s]\s*(\d+)$/))) { const s = +m[1], a = +m[2]; if (s >= 1 && s <= 114 && a >= 1 && a <= data.s[s - 1][2]) return goTo(pageOf(s, a), `${s}:${a}`); }
+    else if ((m = v.match(/^(\d+)$/))) return goTo(+m[1]);
+    const s = data.s.find((x) => strip(x[1]).includes(v)); if (s) goTo(s[3]);
+  });
+
+  // ---------- التثبيت ----------
+  if (C.install) {
+    if (!D.querySelector('link[rel=manifest]')) { const l = D.createElement('link'); l.rel = 'manifest'; l.href = `${ROOT}manifest.webmanifest`; D.head.append(l); }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register(`${ROOT}sw.js`, { scope: ROOT }).catch(() => {});
+    const ib = $('.ms-inst'), dlg = $('.ms-inst-d');
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const ua = navigator.userAgent;
+    const os = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(ua) ? 'android' : 'desktop';
+    let ev = null;
+    if (!standalone) ib.hidden = false;
+    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; });
+    addEventListener('appinstalled', () => { ib.hidden = true; });
+    ib.addEventListener('click', () => {
+      if (ev) { ev.prompt(); ev.userChoice.finally(() => { ev = null; }); return; }
+      dlg.querySelectorAll('[data-os]').forEach((x) => { x.hidden = x.dataset.os !== os; });
+      dlg.showModal();
+    });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  }
+
+  // ---------- المفاتيح واللمس (تتقدّم على تنقل القسم القديم) ----------
+  bar.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => step(b.dataset.go === 'next' ? 1 : -1)));
+  addEventListener('keydown', (e) => {
+    if (e.target.closest?.('input,select,textarea,[contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.stopImmediatePropagation(); step(e.key === 'ArrowLeft' ? 1 : -1); }
+    else if (e.key === 'Escape' && H.classList.contains('ms-focus')) setFocus(false);
+  }, true);
+  let x0 = null, y0 = null;
+  addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true, capture: true });
+  addEventListener('touchend', (e) => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) <= 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (vertical || !e.target.closest?.('.spread, .pg')) return;
+    e.stopImmediatePropagation(); step(dx > 0 ? 1 : -1);
+  }, { capture: true });
+  addEventListener('popstate', () => { if (!swap) return; const n = urlPage(); if (n !== p) vertical ? goV(n) : show(n, { push: false }); });
+
+  // شريط القسم الثابت في الأسفل (مشغّل التلاوة في مكنز): يعلوه شريط الإطار
+  const above = C.above && D.querySelector(C.above);
+  if (above) new ResizeObserver(() => H.style.setProperty('--ms-bottom', `${above.getClientRects().length ? above.offsetHeight : 0}px`)).observe(above);
+  if (X) X.hook(() => {
+    H.classList.toggle('ms-off', !X.active());
+    const n = X.page();
+    if (n !== p) { p = n; moved = true; remember(); }
+    label(); marksAll();
+  });
+  D.fonts.ready.then(fitAll);
+  Promise.all([...fonts.values()]).then(fitAll);
+  dataP.then(label).catch(() => {});
+  label(); remember(); marksAll();
+  if (vertical) { sbtn?.setAttribute('aria-pressed', 'true'); enterV(); } else if (!X) prefetch();
+})();

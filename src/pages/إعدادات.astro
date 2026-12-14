@@ -1,0 +1,314 @@
+---
+// الإعدادات: كل ما يختاره القارئ ويحفظه في مكان واحد.
+// كل الإعدادات محفوظة في المتصفح (مفاتيح mathaba-* و taahud.*)، ومزامنتها مع الحساب مرحلة لاحقة.
+import Base from '../layouts/Base.astro';
+import Mine from '../../packages/mushaf/components/Mine.astro';
+import { url } from '../../packages/mushaf/lib/data';
+const parts = [
+  ['الحساب', 'الحساب'],
+  ['الخطوط-والألوان', 'الخطوط والألوان'],
+  ['المصحف', 'المصحف والقراءة'],
+  ['لقط', 'ما لقطتُه'],
+  ['تعاهد', 'تعاهد'],
+  ['الملفات', 'الملفات والكتب المحمّلة'],
+  ['بياناتي', 'بياناتي'],
+];
+---
+<Base title="الإعدادات">
+  <div class="st" id="st" data-mushaf={url.mushaf(0)} data-taahud={url.page('تعاهد')}>
+    <nav class="st-nav" aria-label="أقسام الإعدادات">
+      <h1>الإعدادات</h1>
+      {parts.map(([id, name]) => <a href={`#${id}`}>{name}</a>)}
+    </nav>
+    <div class="st-body">
+      <section id="الحساب" class="card">
+        <h2>الحساب</h2>
+        <div id="st-acct"><p class="meta">…</p></div>
+      </section>
+
+      <section id="الخطوط-والألوان" class="card">
+        <h2>الخطوط والألوان</h2>
+        <p class="st-demo">قال تعالى: <span class="q">﴿وَإِذۡ جَعَلۡنَا ٱلۡبَيۡتَ مَثَابَةٗ لِّلنَّاسِ وَأَمۡنٗا﴾</span>. هذا مثال لنص القراءة في الكتب والفوائد والحواشي، يتغير خطه وحجمه وتباعد أسطره بما تختار.</p>
+        <div class="st-two">
+          <div><h3>الخط</h3><div id="st-fonts"></div></div>
+          <div><h3>الألوان</h3><div id="st-colors"></div></div>
+        </div>
+      </section>
+
+      <section id="المصحف" class="card">
+        <h2>المصحف والقراءة</h2>
+        <div class="st-row"><span>طريقة العرض</span>
+          <div class="seg" data-key="mathaba-view" data-def="mushaf">
+            <button type="button" data-v="mushaf">المصحف</button><button type="button" data-v="flow">النص المتصل</button><button type="button" data-v="notes">الحواشي</button>
+          </div>
+        </div>
+        <div class="st-row"><span>التقليب</span>
+          <div class="seg" data-key="mathaba-scroll" data-def="h">
+            <button type="button" data-v="h">بالصفحات</button><button type="button" data-v="v">بالتمرير</button>
+          </div>
+        </div>
+        <div class="st-row"><span>الفهرس بجانب المصحف</span>
+          <div class="seg" data-key="mathaba-fihris" data-def="1">
+            <button type="button" data-v="1">ظاهر</button><button type="button" data-v="0">مخفي</button>
+          </div>
+        </div>
+        <h3>آخر قراءة</h3>
+        <div id="st-last"></div>
+        <h3>العلامات</h3>
+        <div id="st-marks"></div>
+      </section>
+
+      <section id="لقط" class="card">
+        <h2>ما لقطتُه</h2>
+        <p class="meta">فوائدك واقتباساتك وتدبّراتك على الآيات، وحالة كل واحدة.</p>
+        <Mine />
+      </section>
+
+      <section id="تعاهد" class="card">
+        <h2>تعاهد</h2>
+        <div id="st-taahud"></div>
+      </section>
+
+      <section id="الملفات" class="card">
+        <h2>الملفات والكتب المحمّلة</h2>
+        <p class="meta">يحفظ مثابة على جهازك ما قرأته من صفحات المصحف (آخر ٤٠٠ صفحة) وخطوطها، لتفتحها بلا إنترنت. تحميل الكتب والسور كاملة للقراءة بلا إنترنت يأتي في المرحلة القادمة.</p>
+        <div id="st-files"><p class="meta">…</p></div>
+      </section>
+
+      <section id="بياناتي" class="card">
+        <h2>بياناتي</h2>
+        <p class="meta">إعداداتك وعلاماتك وخطط تعاهد محفوظة في هذا المتصفح. وحين تدخل بحسابك تُزامَن مع أجهزتك الأخرى تلقائيًّا. ويمكنك أيضًا حفظ نسخة منها في ملف.</p>
+        <div class="st-btns">
+          <button type="button" class="btn" id="st-export">حفظ نسخة</button>
+          <label class="btn ghost">استيراد نسخة<input type="file" id="st-import" accept="application/json,.json" hidden /></label>
+          <button type="button" class="btn ghost danger" id="st-reset">إعادة الضبط</button>
+        </div>
+        <p class="meta" id="st-data-msg" role="status"></p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import * as F from '../../packages/mushaf/lib/fawaid';
+    const $ = (id: string) => document.getElementById(id)!;
+    const root = $('st');
+    const AR = '٠١٢٣٤٥٦٧٨٩';
+    const ar = (n: number | string) => String(n).replace(/\d/g, (d) => AR[+d]);
+    const pageUrl = (p: number) => root.dataset.mushaf!.replace(/0\/$/, `${p}/`);
+    const json = (k: string, d: any) => { try { return JSON.parse(localStorage.getItem(k)!) ?? d; } catch { return d; } };
+    const mine = (k: string) => k.startsWith('mathaba-') || k.startsWith('taahud.');
+    const keys = () => Object.keys(localStorage).filter(mine);
+
+    // ---------- الحساب ----------
+    function acct() {
+      const el = $('st-acct');
+      if (!F.enabled) {
+        el.innerHTML = '<p class="meta">الحسابات لم تُفعَّل بعد. حين تُفعَّل تدخل بحساب Google، وتلقط الفوائد على الآيات، وتُزامَن إعداداتك بين أجهزتك.</p>';
+        return;
+      }
+      const u = F.user();
+      if (!u) {
+        el.innerHTML = '<p class="meta">حساب واحد لمثابة كلها، تدخل به بحساب Google.</p><button type="button" class="btn" id="st-in">الدخول بحساب Google</button>';
+        $('st-in').onclick = () => F.signInGoogle().catch((e) => F.alertMsg(F.errText(e)));
+        return;
+      }
+      el.innerHTML = `<div class="st-me">
+          <div class="st-av" id="st-av"></div>
+          <div><p><strong id="st-me-n"></strong></p><p class="meta">${F.esc(u.email || '')}</p></div>
+        </div>
+        <label class="st-row"><span>الاسم الظاهر</span><input id="st-name" maxlength="80" /></label>
+        <p class="meta">يظهر على ما تلقطه حين تختار إظهار اسمك، وفي زر الحساب.</p>
+        <div class="st-row"><span>الصورة</span>
+          <div class="seg" id="st-photo">
+            <button type="button" data-p="">صورة Google</button>
+            <button type="button" data-p="none">الحرف الأول</button>
+            <label class="st-up">صورة من جهازي<input type="file" id="st-file" accept="image/*" hidden /></label>
+          </div>
+        </div>
+        <div class="st-btns"><button type="button" class="btn" id="st-save">حفظ</button><button type="button" class="btn ghost" id="st-out">خروج</button></div>
+        <p class="meta" id="st-acct-msg" role="status"></p>`;
+      let draft: F.Profile = { name: '', photo: '' };
+      const amsg = $('st-acct-msg');
+      const show = () => {
+        const url = F.photoUrl(draft), nm = draft.name.trim() || u.email || '؟';
+        $('st-av').innerHTML = url ? `<img alt="" referrerpolicy="no-referrer" src="${F.esc(url)}" />` : `<span>${F.esc(nm[0])}</span>`;
+        $('st-me-n').textContent = nm;
+        const kind = draft.photo === 'none' ? 'none' : draft.photo ? 'up' : '';
+        $('st-photo').querySelectorAll<HTMLElement>('[data-p]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === kind)));
+        $('st-photo').querySelector('.st-up')!.setAttribute('aria-pressed', String(kind === 'up'));
+      };
+      F.profile().then((p) => { draft = { ...p }; ($('st-name') as HTMLInputElement).value = p.name; show(); });
+      $('st-name').addEventListener('input', (e) => { draft.name = (e.target as HTMLInputElement).value; show(); });
+      $('st-photo').addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-p]');
+        if (b) { draft.photo = b.dataset.p!; show(); }
+      });
+      $('st-file').addEventListener('change', async (e) => {
+        const f = (e.target as HTMLInputElement).files?.[0];
+        if (!f) return;
+        try { draft.photo = await thumb(f); amsg.textContent = 'اضغط «حفظ» لتثبيت الصورة.'; show(); }
+        catch { amsg.textContent = 'تعذّر فتح هذه الصورة.'; }
+      });
+      $('st-save').onclick = async () => {
+        const name = draft.name.trim();
+        if (!name) { amsg.textContent = 'اكتب اسمًا.'; return; }
+        amsg.textContent = '…';
+        try { await F.saveProfile({ name, photo: draft.photo }); amsg.textContent = 'حُفظ.'; }
+        catch (err) { amsg.textContent = F.errText(err); }
+      };
+      $('st-out').onclick = () => F.logout();
+    }
+    // صورة مربّعة مصغّرة (١٦٠ بكسل من وسط الصورة) تُحفظ نصًّا في الحساب، بلا خدمة تخزين ملفات
+    async function thumb(f: File): Promise<string> {
+      const img = await createImageBitmap(f);
+      const S = 160, c = document.createElement('canvas'); c.width = c.height = S;
+      const m = Math.min(img.width, img.height);
+      c.getContext('2d')!.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
+      for (const q of [0.85, 0.7, 0.5]) {
+        let d = c.toDataURL('image/webp', q);
+        if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/jpeg', q);
+        if (d.length <= 90000) return d;
+      }
+      throw new Error('big');
+    }
+    F.onUser(() => acct());
+
+    // ---------- الخطوط والألوان: اللوحتان نفساهما اللتان في القائمة العلوية ----------
+    const w = window as any;
+    w.mathabaFontPanel?.($('st-fonts'));
+    w.mathabaColorPanel?.($('st-colors'));
+
+    // ---------- المصحف ----------
+    document.querySelectorAll<HTMLElement>('.seg[data-key]').forEach((seg) => {
+      const k = seg.dataset.key!;
+      const mark = () => {
+        const v = localStorage.getItem(k) ?? seg.dataset.def;
+        seg.querySelectorAll<HTMLElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+      };
+      seg.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-v]');
+        if (!b) return;
+        localStorage.setItem(k, b.dataset.v!); mark();
+      });
+      mark();
+    });
+    const when = (t: number) => t ? new Date(t).toLocaleDateString('ar-SA-u-nu-arab', { day: 'numeric', month: 'long' }) : '';
+    const line = (x: any) => `<a href="${pageUrl(x.p)}">${x.sn ? `سورة ${F.esc(x.sn)}، ` : ''}الصفحة ${ar(x.p)}</a> <span class="meta">${when(x.t)}</span>`;
+    function marks() {
+      const last = json('mathaba-last', null);
+      $('st-last').innerHTML = last ? `<p>${line(last)} <button type="button" class="link" id="st-last-x">امسح</button></p>` : '<p class="meta">لا شيء بعد.</p>';
+      if (last) $('st-last-x').onclick = () => { localStorage.removeItem('mathaba-last'); marks(); };
+      const m = json('mathaba-marks', []);
+      $('st-marks').innerHTML = m.length
+        ? `<ul class="st-list">${m.map((x: any, i: number) => `<li>${line(x)} <button type="button" class="link" data-del="${i}">احذف</button></li>`).join('')}</ul>`
+        : '<p class="meta">لم تضع علامة بعد. ضعها من زر العلامة في شريط المصحف السفلي.</p>';
+    }
+    $('st-marks').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-del]');
+      if (!b) return;
+      const m = json('mathaba-marks', []); m.splice(+b.dataset.del!, 1);
+      localStorage.setItem('mathaba-marks', JSON.stringify(m)); marks();
+    });
+    marks();
+
+    // ---------- تعاهد ----------
+    function taahud() {
+      const q = json('taahud.q', null), mt = json('taahud.m', null), rep = localStorage.getItem('taahud.rep.st');
+      const has = [q && 'خطة القرآن', mt && 'خطة المتون', rep && 'عدّاد التكرار'].filter(Boolean);
+      $('st-taahud').innerHTML = `<p class="meta">${has.length ? `محفوظ في متصفحك: ${has.join('، ')}.` : 'لم تُنشئ خطة بعد.'}</p>
+        <div class="st-btns"><a class="btn" href="${root.dataset.taahud}">افتح تعاهد</a>${has.length ? '<button type="button" class="btn ghost danger" id="st-td-x">احذف خطط تعاهد</button>' : ''}</div>`;
+      if (has.length) $('st-td-x').onclick = () => {
+        if (!confirm('حذف خطط تعاهد كلها من هذا المتصفح؟')) return;
+        Object.keys(localStorage).filter((k) => k.startsWith('taahud.')).forEach((k) => localStorage.removeItem(k)); taahud();
+      };
+    }
+    taahud();
+
+    // ---------- الملفات ----------
+    const mb = (b: number) => b > 1e9 ? `${ar((b / 1e9).toFixed(1))} غيغابايت` : `${ar(Math.max(0.1, b / 1e6).toFixed(1))} ميغابايت`;
+    async function files() {
+      const el = $('st-files');
+      if (!('caches' in window)) { el.innerHTML = '<p class="meta">متصفحك لا يدعم الحفظ بلا إنترنت.</p>'; return; }
+      const names = (await caches.keys()).filter((k) => k.startsWith('mathaba-'));
+      let pages = 0, other = 0;
+      for (const n of names) { const c = await caches.open(n); const k = (await c.keys()).length; if (n.endsWith('-pages')) pages += k; else other += k; }
+      const est = navigator.storage?.estimate ? await navigator.storage.estimate() : null;
+      el.innerHTML = `<ul class="st-list"><li>صفحات محفوظة: ${ar(pages)}</li><li>خطوط وملفات ثابتة: ${ar(other)}</li>${est?.usage != null ? `<li>المساحة المستعملة: ${mb(est.usage)}</li>` : ''}</ul>
+        ${names.length ? '<button type="button" class="btn ghost danger" id="st-files-x">امسح الملفات المحفوظة</button>' : ''}`;
+      if (names.length) $('st-files-x').onclick = async () => {
+        if (!confirm('مسح ما حُفظ للقراءة بلا إنترنت؟ يُحمَّل من جديد حين تقرؤه.')) return;
+        await Promise.all(names.map((n) => caches.delete(n))); files();
+      };
+    }
+    files().catch(() => ($('st-files').innerHTML = '<p class="meta">تعذّر قراءة الملفات المحفوظة.</p>'));
+
+    // ---------- بياناتي ----------
+    const msg = $('st-data-msg');
+    $('st-export').onclick = () => {
+      const data: Record<string, string> = {};
+      keys().forEach((k) => (data[k] = localStorage.getItem(k)!));
+      const blob = new Blob([JSON.stringify({ mathaba: 1, saved: new Date().toISOString(), data }, null, 1)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = `mathaba-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      msg.textContent = `حُفظت ${ar(Object.keys(data).length)} إعدادات.`;
+    };
+    $('st-import').addEventListener('change', async (e) => {
+      const f = (e.target as HTMLInputElement).files?.[0];
+      if (!f) return;
+      try {
+        const o = JSON.parse(await f.text());
+        if (!o || o.mathaba !== 1 || typeof o.data !== 'object') throw 0;
+        const ks = Object.keys(o.data).filter((k) => mine(k) && typeof o.data[k] === 'string');
+        if (!confirm(`استيراد ${ar(ks.length)} إعدادات؟ تحلّ محلّ ما يقابلها في هذا المتصفح.`)) return;
+        ks.forEach((k) => localStorage.setItem(k, o.data[k]));
+        location.reload();
+      } catch { msg.textContent = 'هذا الملف ليس نسخة من إعدادات مثابة.'; }
+    });
+    $('st-reset').onclick = () => {
+      if (!confirm('إعادة كل الإعدادات إلى أصلها، وحذف العلامات وخطط تعاهد من هذا المتصفح؟ احفظ نسخة قبلها إن أردت.')) return;
+      keys().forEach((k) => localStorage.removeItem(k));
+      location.reload();
+    };
+  </script>
+</Base>
+
+<style is:global>
+  .st { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; max-width: 1100px; margin: 0 auto; align-items: start; }
+  .st-nav { position: sticky; top: 16px; display: grid; gap: 2px; }
+  .st-nav h1 { font-size: 28px; margin-bottom: 8px; }
+  .st-nav a { color: var(--ink); text-decoration: none; padding: 4px 10px; border-radius: 8px; font-weight: 700; }
+  .st-nav a:hover { background: var(--surface-raised); }
+  @media (max-width: 800px) {
+    .st { grid-template-columns: 1fr; gap: 8px; }
+    .st-nav { position: static; display: flex; flex-wrap: wrap; gap: 4px; }
+    .st-nav h1 { width: 100%; }
+    .st-nav a { border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; font-size: 15px; }
+  }
+  .st-body section { scroll-margin-top: 16px; margin-top: 0; margin-bottom: 16px; }
+  .st-body h2 { font-size: 22px; margin-bottom: 6px; }
+  .st-body h3 { font-size: 17px; margin: 14px 0 4px; }
+  .st-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .st-two .mth-pn, .st-two .mth-cp { background: #fff; border: 1px solid #e2e0da; border-radius: 12px; padding: 8px; }
+  .st-demo { font-family: var(--font-read); background: var(--page); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  .st-demo .q { font-family: "Amiri Quran", serif; }
+  .st-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0; }
+  .st-row > span { min-width: 150px; font-weight: 700; }
+  .st-row input { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; padding: 3px 8px; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  .seg button { border: 1px solid var(--line); border-radius: 999px; padding: 2px 14px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--accent, #0F172A); border-color: var(--accent, #0F172A); color: var(--on-accent, #fff); }
+  .st-list { margin: 4px 0; padding-inline-start: 20px; }
+  .st-list li { margin: 2px 0; }
+  .st-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .st-btns label.btn { cursor: pointer; }
+  .st-me { display: flex; align-items: center; gap: 14px; margin: 6px 0 10px; }
+  .st-me p { margin: 0; }
+  .st-av { width: 72px; height: 72px; border-radius: 50%; overflow: hidden; flex: none; display: grid; place-items: center; background: var(--accent, #0F172A); color: var(--on-accent, #fff); font-size: 34px; font-weight: 800; }
+  .st-av img { width: 100%; height: 100%; object-fit: cover; }
+  .seg .st-up { border: 1px solid var(--line); border-radius: 999px; padding: 2px 14px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .seg .st-up[aria-pressed="true"] { background: var(--accent, #0F172A); border-color: var(--accent, #0F172A); color: var(--on-accent, #fff); }
+  .st-btns a.btn { text-decoration: none; }
+  .btn.danger { color: #b3261e; border-color: #b3261e; }
+  button.link { background: none; border: 0; color: var(--ink-muted); text-decoration: underline; font: inherit; font-size: 14px; cursor: pointer; padding: 0 4px; }
+</style>

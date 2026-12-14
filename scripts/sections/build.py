@@ -8,7 +8,9 @@
 ثم يُنسخ الناتج إلى dist/<المسار> ويُعالَج معالجتين:
   1. الشريط العلوي المشترك (من مشاريع يمن ← مثابة ← الأقسام) يُحقن في أول كل صفحة.
   2. خطوط صفحات المصحف تُقرأ من مجلد مثابة المشترك /fonts/pages/ بدل نسخة لكل قسم.
-  3. سكربت خط القراءة المشترك (read-font.js) يُحقن في <head>، وزره «الخط» في الشريط العلوي.
+  3. سكربت خط القراءة المشترك (read-font.js) يُحقن في <head>، وزره «الخطوط والألوان» في الشريط العلوي.
+  4. إطار عرض المصحف المشترك (public/mushaf-shell.js) يُركَّب على صفحات مصحف القسم (SHELL أدناه):
+     الشريط السفلي، والفهرس، و«أكمل من حيث توقفت»، والعلامات، والتركيز، وعلامات الأرباع، والتثبيت.
 صفحة 404 لكل قسم تبقى في مجلده، ويعرضها Cloudflare لكل رابط مفقود تحته (not_found_handling).
 MUSHAF_DATA: مجلد data/mushaf-data من مستودع مرقوم (الخطوط، وملفات المجمع، ونص التجويد)؛ لا يُنقل إلى مثابة لحجمه.
 الاستعمال: BASE=/ MUSHAF_DATA=… python3 scripts/sections/build.py [القسم…]
@@ -38,6 +40,37 @@ BAR = ('<div class="mth-bar" style="background:#0F172A;color:#F8F7F4;font:14px/1
 
 # خط القراءة يختاره القارئ (public/read-font.js): يوجّه --font-naql في فسر وأفنان و--serif في مرقوم
 RF = f'<script src="{BASE}read-font.js"></script>'
+
+
+# صفحات المصحف في كل قسم، وإعداد الإطار المشترك لها (انظر أول public/mushaf-shell.js)
+SHELL = {
+    # فسر: وجهان متقابلان، وكلماته روابط، فتُبدَّل الصفحات في مكانها (تقليب فوري وتمرير عمودي)
+    'fasr': {'dir': 'صفحة', 'mode': 'swap', 'pair': True},
+    # أفنان: صفحة واحدة بجانبها حاشية مربوطة بالصفحة، فالانتقال عادي مع تحميل مسبق للصفحة التالية
+    'afnan': {'dir': 'مصحف', 'mode': 'nav', 'pair': False, 'vertical': False},
+    # مرقوم ومكنز: المصحف تطبيق صفحة واحدة (index.html) بعارض صفحاته، فيقلّب الإطار به ويتبعه (ext).
+    # مرقوم يرسم علامات التحزيب بنفسه (لكل الروايات)، فلا يضيف الإطار علامات الأرباع.
+    'marqum': {'file': 'index.html', 'ext': 'marqum', 'marks': False, 'url': '#v2/{n}',
+               'hide': '.bar .nav, #bnav', 'chrome': '.mth-bar, .site-h, .bar, .note, footer'},
+    'maknaz': {'file': 'index.html', 'ext': 'maknaz', 'url': '#p/{n}', 'above': '#lens',
+               'hide': 'header.top .ctl', 'chrome': '.mth-bar, header.top, .legend'},
+}
+# الوجهان المتقابلان في مرقوم ومكنز: على الشاشة العريضة، وعلى الجوال والآيباد بالعرض أيضًا
+TWO_JS = "(innerWidth >= 1150 || matchMedia('(orientation: landscape) and (min-width: 640px)').matches)"
+
+
+def shell_tags(sec):
+    cfg = SHELL.get(sec['id'])
+    if not cfg:
+        return None
+    conf = {k: v for k, v in cfg.items() if k not in ('dir', 'file')}
+    conf.update(base=f"{BASE}{sec['path']}/{cfg.get('dir', '')}/".replace('//', '/'), root=BASE)
+    if 'url' in conf:
+        conf['url'] = f"{BASE}{sec['path']}/{conf['url']}"
+    head = f'<link rel="stylesheet" href="{BASE}mushaf-shell.css">'
+    body = (f'<script>window.MSHELL={json.dumps(conf, ensure_ascii=False)}</script>'
+            f'<script src="{BASE}mushaf-shell.js" defer></script>')
+    return cfg, head, body
 
 
 def sites_links(current):
@@ -73,11 +106,19 @@ def build_static(sec, out):
         t = app.read_text('utf-8')
         assert old in t, 'تغيّر تحميل خطوط الصفحات في مرقوم app.js'
         app.write_text(t.replace(old, "url(${lay === 'v2' ? '%sfonts/pages' : 'fonts/pages/' + lay}/p${n}.ttf)" % BASE), 'utf-8')
+        two_pages(app, 'window.innerWidth >= 1150', 2)
     else:
         db = os.environ.get('MAKNAZ_DB', 'maknaz')
         subprocess.run(['bash', 'scripts/build.sh', db, str(ROOT / 'sites' / 'marqum' / 'data' / 'marqum.dump')], cwd=src, check=True)
         subprocess.run([sys.executable, 'scripts/build_site.py', db, '../marqum', str(out)], cwd=src, check=True)
         subprocess.run([sys.executable, 'scripts/fetch_recitations.py', str(out)], cwd=src, check=True)
+        two_pages(out / 'app.js', 'innerWidth >= 1150', 3)
+
+
+def two_pages(app, old, count):
+    t = app.read_text('utf-8')
+    assert t.count(old) == count, f'تغيّر شرط الوجهين في {app}'
+    app.write_text(t.replace(old, TWO_JS), 'utf-8')
 
 
 def build(sec):
@@ -98,15 +139,23 @@ def build(sec):
 
     bar = BAR.replace('{links}', sites_links(sec['path']))
     fonts_from = re.compile(re.escape(base) + r'/?fonts/pages/p(\d+)\.(?:woff2|ttf)\'\)(?: format\(\'woff2\'\))?')
-    n = 0
+    shell = shell_tags(sec)
+    n = m = 0
     for f in out.rglob('*.html'):
         t = f.read_text('utf-8')
         t2 = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + bar, t, count=1)
         t2 = t2.replace('</head>', RF + '</head>', 1)
+        rel = f.relative_to(out).parts
+        cfg = shell and shell[0]
+        if cfg and (rel == (cfg['file'],) if 'file' in cfg else len(rel) == 3 and rel[0] == cfg['dir'] and rel[1].isdigit()):
+            t2 = t2.replace('</head>', shell[1] + '</head>', 1).replace('</body>', shell[2] + '</body>', 1)
+            m += 1
         t2 = fonts_from.sub(lambda m: f"{BASE}fonts/pages/p{m.group(1)}.ttf')", t2)
         if t2 != t:
             f.write_text(t2, 'utf-8'); n += 1
-    print(f"{sec['path']}: {n} صفحة", flush=True)
+    print(f"{sec['path']}: {n} صفحة" + (f"، والإطار المشترك على {m} صفحة مصحف" if shell else ''), flush=True)
+    if shell and m != (1 if 'file' in shell[0] else 604):
+        sys.exit(f"{sec['path']}: صفحات المصحف {m} لا 604، تغيّر مسارها؟")
 
 
 def main():

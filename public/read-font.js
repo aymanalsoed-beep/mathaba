@@ -4,7 +4,8 @@
  * لا يتغير به: نص المصحف والآيات (لها خطوطها الصريحة)، والشعارات، وأزرار الموقع وقوائمه (زين).
  * يضبط المتغير --font-read على <html>، ويوجّه إليه متغيرات النقول في الأقسام:
  *   فسر وأفنان --font-naql، ومرقوم --serif. ومثابة نفسها تستعمل var(--font-read) في global.css.
- * يُحمَّل في <head> (مثابة: Base.astro، والأقسام: scripts/sections/build.py). */
+ * يُحمَّل في <head> (مثابة: Base.astro، والأقسام: scripts/sections/build.py)، ويبني زر «الخطوط والألوان»
+ * في الشريط العلوي (لوحة الخط هنا، ولوحة الألوان من theme.js)، ولوحتاه تظهران أيضًا في صفحة /إعدادات/. */
 (function () {
   var KEY = 'mathaba-read-font';
   // [اسم الخط في Google Fonts، الاسم العربي، العائلة، أوزان متاحة]
@@ -77,7 +78,7 @@
     l.href = href;
   };
   var saved = null;
-  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  saved = get(KEY);
 
   function apply(name) {
     var f = find(name) || find(DEF);
@@ -91,46 +92,46 @@
   }
   var cur = apply(saved);
 
-  function ui() {
-    var host = document.querySelector('.mth-bar nav, .yaman .sites');
-    if (!host || document.getElementById('mth-rf')) return;
+  // ---------- قائمة «الخطوط والألوان» ----------
+  // زر واحد في الشريط العلوي يجمع خط القراءة وطراز الألوان. لوحة الخط تبنيها هذه الدالة،
+  // ولوحة الألوان يبنيها theme.js في #mth-st-c (حيث يُحمَّل). وصفحة /إعدادات/ تستدعي اللوحتين نفسيهما.
+  var digits = '٠١٢٣٤٥٦٧٨٩';
+  var arNum = function (n) { return String(n).replace(/\d/g, function (c) { return digits[c]; }); };
+  var CSS =
+    '.mth-pn{font:15px/1.6 Zain,system-ui,sans-serif;text-align:start;color:#0F172A}' +
+    '.mth-pn p{margin:2px 6px 6px;color:#475569;font-size:13px}' +
+    '.mth-pn b{display:block;margin:8px 6px 2px;color:#475569;font-size:13px}' +
+    '.mth-rf-r{display:flex;align-items:center;gap:6px;margin:0 6px 6px}.mth-rf-r span{flex:1;color:#475569;font-size:14px}' +
+    '.mth-rf-r button{width:40px;height:36px;border:1px solid #e2e0da;border-radius:8px;background:#F8F7F4;color:#0F172A;font:700 18px/1 Zain,sans-serif;cursor:pointer}' +
+    '.mth-pn button[data-f]{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;border:1px solid transparent;border-radius:8px;background:none;color:inherit;padding:2px 8px;cursor:pointer;text-align:start;font-size:20px;line-height:1.5}' +
+    '.mth-pn button[data-f]:hover{border-color:#e2e0da}' +
+    '.mth-pn button[data-f][aria-checked=true]{border-color:#0F172A;background:#F8F7F4}' +
+    '.mth-pn button[data-f] i{font:13px "IBM Plex Sans Arabic",Zain,sans-serif;font-style:normal;color:#475569;width:1.6em;flex:none}' +
+    '.mth-fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px}' +
+    '#mth-st{position:relative;display:inline-flex}' +
+    '#mth-st>button{white-space:nowrap;font:inherit;color:inherit;background:none;border:1px solid rgba(248,247,244,.35);border-radius:999px;padding:0 12px;cursor:pointer;line-height:1.7}' +
+    '#mth-st>button:hover,#mth-st>button[aria-expanded=true]{background:rgba(248,247,244,.12)}' +
+    '#mth-st-m{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:1000;width:min(360px,94vw);max-height:min(78vh,640px);overflow:auto;' +
+    'background:#fff;color:#0F172A;border:1px solid #e2e0da;border-radius:12px;box-shadow:0 12px 40px rgba(15,23,42,.22);padding:8px}' +
+    '#mth-st-m[hidden]{display:none}' +
+    '#mth-st-m h3{margin:6px 6px 2px;font:800 16px Zain,sans-serif;color:#0F172A}' +
+    '#mth-st-m hr{border:0;border-top:1px solid #e2e0da;margin:10px 0 4px}' +
+    '#mth-st-m .mth-all{display:block;margin:10px 6px 4px;color:#0F172A;font-weight:700;text-decoration:underline}';
+  var styled = false;
+  var style = function () {
+    if (styled) return; styled = true;
+    var css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
     // معاينة كل خط باسمه فقط: Google يرسل حروف الأسماء وحدها، فالتحميل صغير
     var names = FONTS.map(function (f) { return f[1]; }).join('');
-    var css = document.createElement('style');
-    css.textContent =
-      '#mth-rf{position:relative;display:inline-flex}' +
-      '#mth-rf>button{font:inherit;color:inherit;background:none;border:1px solid rgba(248,247,244,.35);border-radius:999px;padding:0 12px;cursor:pointer;line-height:1.7}' +
-      '#mth-rf>button:hover,#mth-rf>button[aria-expanded=true]{background:rgba(248,247,244,.12)}' +
-      '#mth-rf-m{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:1000;width:min(280px,92vw);max-height:min(70vh,560px);overflow:auto;' +
-      'background:#fff;color:#0F172A;border:1px solid #e2e0da;border-radius:12px;box-shadow:0 12px 40px rgba(15,23,42,.22);padding:8px;font:15px/1.6 Zain,system-ui,sans-serif;text-align:start}' +
-      '#mth-rf-m[hidden]{display:none}' +
-      '#mth-rf-m p{margin:2px 6px 6px;color:#475569;font-size:13px}' +
-      '#mth-rf-m b{display:block;margin:8px 6px 2px;color:#475569;font-size:13px}' +
-      '.mth-rf-r{display:flex;align-items:center;gap:6px;margin:0 6px 6px}.mth-rf-r span{flex:1;color:#475569;font-size:14px}' +
-      '.mth-rf-r button{width:40px;height:36px;border:1px solid #e2e0da;border-radius:8px;background:#F8F7F4;color:#0F172A;font:700 18px/1 Zain,sans-serif;cursor:pointer}' +
-      '#mth-rf-m button[data-f]{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;border:1px solid transparent;border-radius:8px;background:none;color:inherit;padding:2px 8px;cursor:pointer;text-align:start;font-size:20px;line-height:1.5}' +
-      '#mth-rf-m button[data-f]:hover{border-color:#e2e0da}' +
-      '#mth-rf-m button[aria-checked=true]{border-color:#0F172A;background:#F8F7F4}' +
-      '#mth-rf-m i{font:13px Zain,sans-serif;font-style:normal;color:#475569;width:1.6em;flex:none}';
-    document.head.appendChild(css);
-    var google = FONTS.filter(function (f) { return !f[4]; });
-    link(gf(google.map(fam).join('&') + '&text=' + encodeURIComponent(names)));
-
-    var box = document.createElement('span');
-    box.id = 'mth-rf';
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.textContent = 'الخط';
-    btn.title = 'خط القراءة: الكتب والفوائد والحواشي';
-    btn.setAttribute('aria-haspopup', 'true');
-    btn.setAttribute('aria-expanded', 'false');
-    var menu = document.createElement('div');
-    menu.id = 'mth-rf-m';
-    menu.hidden = true;
-    menu.setAttribute('role', 'menu');
-    var p = document.createElement('p');
-    p.textContent = 'خط الكتب والفوائد والحواشي. نص المصحف والشعارات لا تتغير.';
-    menu.appendChild(p);
+    link(gf(FONTS.filter(function (f) { return !f[4]; }).map(fam).join('&') + '&text=' + encodeURIComponent(names)));
+  };
+  var markFonts = function () {
+    document.querySelectorAll('.mth-pn button[data-f]').forEach(function (x) { x.setAttribute('aria-checked', String(x.dataset.f === cur[0])); });
+  };
+  // تبني لوحة الخط (الحجم، والتباعد، وقائمة الخطوط) داخل el
+  function fontPanel(el) {
+    style();
+    el.classList.add('mth-pn');
     var row = function (label, dec, inc, reset) {
       var d = document.createElement('div'); d.className = 'mth-rf-r';
       var l = document.createElement('span'); l.textContent = label; d.appendChild(l);
@@ -138,56 +139,94 @@
         var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.setAttribute('aria-label', label + ': ' + x[1]);
         b.addEventListener('click', function (e) { e.stopPropagation(); x[2](); rules(); }); d.appendChild(b);
       });
-      menu.appendChild(d);
+      el.appendChild(d);
     };
     row('الحجم', function () { size = Math.max(0, size - 1); put(SK, SIZES[size]); },
       function () { size = Math.min(SIZES.length - 1, size + 1); put(SK, SIZES[size]); }, function () { size = 2; put(SK, null); });
     row('تباعد الأسطر', function () { lh = lh < 0 ? 1 : Math.max(0, lh - 1); put(LK, LHS[lh]); },
       function () { lh = lh < 0 ? 3 : Math.min(LHS.length - 1, lh + 1); put(LK, LHS[lh]); }, function () { lh = -1; put(LK, null); });
-    var digits = '٠١٢٣٤٥٦٧٨٩', last = '';
+    var last = '', grid;
     FONTS.forEach(function (f, i) {
-      if (f[2] !== last) { var h = document.createElement('b'); h.textContent = f[2]; menu.appendChild(h); last = f[2]; }
+      if (f[2] !== last) {
+        var h = document.createElement('b'); h.textContent = f[2]; el.appendChild(h); last = f[2];
+        grid = document.createElement('div'); grid.className = 'mth-fl'; grid.setAttribute('role', 'menu'); el.appendChild(grid);
+      }
       var b = document.createElement('button');
       b.type = 'button';
       b.setAttribute('role', 'menuitemradio');
-      b.setAttribute('aria-checked', String(f[0] === cur[0]));
       b.dataset.f = f[0];
-      var n = document.createElement('i');
-      n.textContent = String(i + 1).replace(/\d/g, function (c) { return digits[c]; });
-      var s = document.createElement('span');
-      s.textContent = f[1];
-      s.style.fontFamily = "'" + f[0] + "', serif";
+      var n = document.createElement('i'); n.textContent = arNum(i + 1);
+      var s = document.createElement('span'); s.textContent = f[1]; s.style.fontFamily = "'" + f[0] + "', serif";
       b.appendChild(n); b.appendChild(s);
-      menu.appendChild(b);
+      grid.appendChild(b);
     });
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-f]');
+      if (!b) return;
+      e.stopPropagation();
+      cur = apply(b.dataset.f);
+      put(KEY, cur[0]);
+      markFonts();
+    });
+    FONTS.forEach(face);
+    markFonts();
+  }
+  window.mathabaFontPanel = fontPanel;
+
+  function ui() {
+    var host = document.querySelector('.mth-bar nav, .yaman .sites');
+    if (!host || document.getElementById('mth-st')) return;
+    style();
+    var box = document.createElement('span');
+    box.id = 'mth-st';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'الخطوط والألوان';
+    btn.title = 'خط القراءة وحجمه، وطراز الألوان وإطار المصحف';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    var menu = document.createElement('div');
+    menu.id = 'mth-st-m';
+    menu.hidden = true;
+    var h1 = document.createElement('h3'); h1.textContent = 'الخط'; menu.appendChild(h1);
+    var fp = document.createElement('div');
+    var p = document.createElement('p'); p.textContent = 'خط الكتب والفوائد والحواشي. نص المصحف والشعارات لا تتغير.';
+    fp.appendChild(p); menu.appendChild(fp);
+    var built = false;
+    // لوحة الألوان: يملؤها theme.js حيث يُحمَّل
+    var hr = document.createElement('hr'); menu.appendChild(hr);
+    var h2 = document.createElement('h3'); h2.textContent = 'الألوان'; menu.appendChild(h2);
+    var cp = document.createElement('div'); cp.id = 'mth-st-c'; menu.appendChild(cp);
+    var all = document.createElement('a'); all.className = 'mth-all'; all.href = SELF + 'إعدادات/'; all.textContent = 'كل الإعدادات';
+    menu.appendChild(all);
     box.appendChild(btn); box.appendChild(menu);
     host.appendChild(box);
+    // حيث لا يُحمَّل theme.js (صفحات الأقسام) يُدلّ القارئ على الإعدادات
+    setTimeout(function () {
+      if (cp.childNodes.length) return;
+      var q = document.createElement('p'); q.className = 'mth-pn';
+      q.textContent = 'طراز الألوان يسري على المصحف ولوحة الآية، وتختاره من صفحة الإعدادات.';
+      cp.appendChild(q);
+    }, 0);
 
     var toggle = function (open) {
       menu.hidden = !open; btn.setAttribute('aria-expanded', String(open));
       if (!open) return;
-      FONTS.forEach(face);
+      if (!built) { built = true; fontPanel(fp); }
       // تبقى القائمة داخل الشاشة أيًّا كان موضع الزر في الشريط
       menu.style.insetInlineEnd = '0'; menu.style.insetInlineStart = 'auto';
       var r = menu.getBoundingClientRect();
       if (r.right > innerWidth || r.left < 0) { menu.style.insetInlineEnd = 'auto'; menu.style.insetInlineStart = '0'; }
     };
     btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(menu.hidden); });
-    menu.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var b = e.target.closest('button[data-f]');
-      if (!b) return;
-      cur = apply(b.dataset.f);
-      try { localStorage.setItem(KEY, cur[0]); } catch (err) {}
-      menu.querySelectorAll('button[data-f]').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
-    });
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
     document.addEventListener('click', function () { toggle(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
   // قارئ فتح المتصفح في قسمين: يتبع الاختيار الأخير
   addEventListener('storage', function (e) {
-    if (e.key === KEY) cur = apply(e.newValue);
+    if (e.key === KEY) { cur = apply(e.newValue); markFonts(); }
     if (e.key === SK) { size = e.newValue == null ? 2 : Math.max(0, SIZES.indexOf(+e.newValue)); rules(); }
     if (e.key === LK) { lh = e.newValue == null ? -1 : LHS.indexOf(+e.newValue); rules(); }
   });

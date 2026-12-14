@@ -295,9 +295,29 @@ def madd(words, kind):
     return out
 
 
+# ——— الهمزتان من كلمتين ———
+VOW = {'\u064E': 'F', '\u064F': 'D', '\u0650': 'K'}
+
+
+def hamzatan2(words, kind, exclude=(), only=()):
+    """همزتا قطع متلاصقتان وصلًا من كلمتين في الآية نفسها: آخر الأولى همزة متحركة (لا منونة) وأول الثانية همزة قطع.
+    kind حركتاهما: FF، KK، DD (المتفقتان)، FK، FD، DF، KF، DK (المختلفتان)."""
+    out = []
+    for i, (k, t) in enumerate(words[:-1]):
+        k2, t2 = words[i + 1]
+        if k in exclude or (only and k not in only) or k.split(':')[:2] != k2.split(':')[:2]: continue
+        m = re.search('[ءأؤئ]([\u064E\u064F\u0650])[\u06D6-\u06DC]*$', t)
+        if not m: continue
+        if t2[0] == 'آ': v2 = 'F'
+        elif t2[0] in 'أإء' and len(t2) > 1 and t2[1] in VOW: v2 = VOW[t2[1]]
+        else: continue
+        if VOW[m.group(1)] + v2 == kind: out.append((k, k2, t + ' ' + t2))
+    return out
+
+
 MATCH = {'mim_jam': mim_jam, 'ha_huwa': ha_huwa, 'mithlayn': mithlayn, 'mithlayn_kalima': mithlayn_kalima,
          'mutaqaribayn': mutaqaribayn, 'mim_ba': mim_ba, 'qaf_kaf': qaf_kaf,
-         'ha_sila': ha_sila, 'ha_words': ha_words, 'madd': madd}
+         'ha_sila': ha_sila, 'ha_words': ha_words, 'madd': madd, 'hamzatan2': hamzatan2}
 
 words = hafs_words()
 W = dict(words)

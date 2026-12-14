@@ -4,6 +4,7 @@
 
 - `top.html` و`foot.html` و`sections.html`: القوالب. `{B}` أصل الموقع، و`{SECTIONS}` روابط الأقسام الخمسة.
   تستعملها مثابة في `src/layouts/Base.astro` (عبر `lib/brand.ts`)، والأقسام في `scripts/sections/build.py`.
+- في التذييل روابط تواصل يُمن (yumn1448) كما في صفحة المؤسسة.
 - `public/brand/yumn.css`: تنسيقهما، بألوان يُمن الثابتة (العنابي والذهبي)، فلا يتغيران مع طراز ألوان القارئ.
 - `public/brand/*.svg`: الشعارات كما صممها أصحابها: يُمن، ومثابة، ومرقوم، وفسر، ومكنز، وأفنان، وتعاهد.
   مرقوم من `sites/marqum/web/icon.svg`، وفسر وأفنان من `public/favicon.svg` في كل منهما، ومكنز من `sites/maknaz/brand/maknaz-icon.svg`،

@@ -22,6 +22,11 @@
 .ymn-foot .ymn-lg img { height: 56px; }
 .ymn-foot .ymn-home img { width: 56px; height: 56px; border-radius: 13px; }
 .ymn-foot .ymn-src { flex-basis: 100%; margin: 0; }
+.ymn-soc { flex-basis: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.ymn-soc span { color: var(--ymn-g); margin-inline-end: 4px; }
+.ymn-soc a { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(224, 194, 122, .4); }
+.ymn-soc a:hover, .ymn-soc a:focus-visible { background: var(--ymn-g); color: var(--ymn-m); outline: none; }
+.ymn-soc svg { width: 17px; height: 17px; }
 .ymn-src { font-size: 13px; opacity: .75; }
 /* لا يغلب تنسيقُ الأقسام القديم (.yaman و.ftr في global.css) ألوانَ يُمن */
 .ymn-top.ymn-top a, .ymn-foot.ymn-foot a { color: inherit; }

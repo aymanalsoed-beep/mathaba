@@ -1,5 +1,5 @@
 // الأقسام الأربعة وروابطها، وكلها الآن داخل مثابة. هذا الملف هو المكان الوحيد الذي تُكتب فيه.
-export const YAMAN = { name: 'يمن', url: 'https://aaas.sa/' };
+export const YAMAN = { name: 'يُمن', full: 'مؤسسة يُمن التقنية', url: 'https://aaas.sa/' };
 
 // الأقسام المنقولة إلى مثابة تُبنى تحت مسارها فيها (scripts/sections/build.py)، فروابطها داخلية.
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');

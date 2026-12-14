@@ -1,7 +1,7 @@
 {
   "name": "mathaba",
   "version": "0.1.0",
-  "description": "مثابة: بوابة علوم القرآن، من مشاريع يمن",
+  "description": "مثابة: بوابة علوم القرآن، من مشاريع مؤسسة يُمن التقنية",
   "private": true,
   "type": "module",
   "scripts": {

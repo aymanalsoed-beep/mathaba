@@ -37,14 +37,16 @@
   var put = function (k, v) { try { if (v == null || v === '') localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var find = function (id) { for (var i = 0; i < S.length; i++) if (S[i][0] === id) return S[i]; return null; };
   var frameOf = function (id) { for (var i = 0; i < FRAMES.length; i++) if (FRAMES[i][0] === id) return FRAMES[i]; return FRAMES[0]; };
+  // الطراز الافتراضي «لون ١» (أول القائمة)، والليلي «الليل» لمن جهازه على الوضع الليلي
+  var DEF = S[0][0];
   var root = document.documentElement;
   // من اختار الوضع الليلي أو النهاري قبل الطرز يبقى على اختياره
   var skin = get(KEY), old = get(OLD);
-  if (!find(skin)) skin = old === 'dark' ? 'layl' : old === 'light' ? 'asl' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'layl' : 'asl');
+  if (!find(skin)) skin = old === 'dark' ? 'layl' : old === 'light' ? 'asl' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'layl' : DEF);
   var frame = get(FKEY) || '';
 
   function apply() {
-    var t = find(skin) || find('asl'), fr = frameOf(frame), v = {}, k;
+    var t = find(skin) || find(DEF), fr = frameOf(frame), v = {}, k;
     for (k in t[4]) v[k] = t[4][k];
     if (fr[2]) for (k in fr[2]) v[k] = fr[2][k];
     for (k in VARS) { if (v[k] != null) root.style.setProperty('--' + VARS[k], v[k]); else root.style.removeProperty('--' + VARS[k]); }
@@ -61,7 +63,7 @@
   // زر القمر: ينقل بين آخر طراز نهاري وآخر طراز ليلي
   window.mathabaToggleNight = function () {
     var dark = cur[3];
-    var to = dark ? (get('mathaba-skin-day') || 'asl') : (get('mathaba-skin-night') || 'layl');
+    var to = dark ? (get('mathaba-skin-day') || DEF) : (get('mathaba-skin-night') || 'layl');
     put(dark ? 'mathaba-skin-night' : 'mathaba-skin-day', skin);
     choose(to);
   };

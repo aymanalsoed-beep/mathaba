@@ -463,3 +463,4 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
   .hz-t tr.done td:not(.hz-ck){opacity:1;text-decoration:none}
   @page{size:A4;margin:12mm}
 }
+.wsum>div{margin:4px 0;line-height:1.9}

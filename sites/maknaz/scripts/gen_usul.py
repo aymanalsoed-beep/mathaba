@@ -59,7 +59,52 @@ def ha_huwa(words):
     return out
 
 
-MATCH = {'mim_jam': mim_jam, 'ha_huwa': ha_huwa}
+# ——— الإدغام الكبير: المثلان ———
+HARAKA = set('\u064E\u064F\u0650')
+# التنوين، ومعه علامة الإقلاب (ميم صغيرة فوق الحرف أو تحته) وهي تنوين في رسم المصحف
+TANWIN = set('\u064B\u064C\u064D\u08F0\u08F1\u08F2\u06E2\u06ED')
+SAME = {'ة': 'ت', 'ى': 'ي'}
+
+
+def letters(t):
+    """الحروف بحركاتها: [(الحرف، علاماته)]؛ والعلامات الصغيرة (صلة الهاء ونحوها) تتبع حرفها."""
+    out = []
+    for c in t:
+        if '\u0621' <= c <= '\u064A' or c == '\u0671': out.append([c, set()])
+        elif out: out[-1][1].add(c)
+    return out
+
+
+def idgham_form(t, t2):
+    """صورة الوجه المدغم: الأول بلا حركته ولا صلته، والثاني مشدد الأول."""
+    a = re.sub('[\u064E\u064F\u0650\u06E5\u06E6\u06D6-\u06DC]+$', '', t)
+    return a + ' ' + t2[0] + '\u0651' + t2[1:]
+
+
+def mithlayn(words, exclude=()):
+    """المثلان في كلمتين: آخر الكلمة متحرك (لا منوّن ولا مشدد) وأول التي تليها مثله، في السورة نفسها،
+    ولو كان آخر آية. يُخرج تاء الضمير (كنتُ، أنتَ) لأنها مانع متفق عليه، والهمز والألف لا يُدغمان.
+    والتقاؤهما خطًّا: ما بينهما ألف مكتوبة (أنا نذير) يخرج، والصلة غير مكتوبة (إنه هو) فتدخل."""
+    out = []
+    for i, (k, t) in enumerate(words[:-1]):
+        k2, t2 = words[i + 1]
+        if k.split(':')[0] != k2.split(':')[0] or k in exclude: continue
+        c, m = letters(t)[-1]
+        c2 = letters(t2)[0][0]
+        if SAME.get(c, c) != SAME.get(c2, c2) or c in 'ءأإؤئآا' or c2 == 'ٱ': continue
+        if not (m & HARAKA) or '\u0651' in m or m & TANWIN: continue
+        skel = ''.join(x for x, _ in letters(t)).replace('أ', 'ا')
+        if c == 'ت' and (skel.endswith('كنت') or skel.endswith('انت')): continue    # تاء المتكلم والمخاطب
+        out.append((k, k2, idgham_form(t, t2)))
+    return out
+
+
+def mithlayn_kalima(words, forms):
+    """المثلان في كلمة: الكلمات المسماة وحدها، بصورتها المدغمة."""
+    return [(k, k, forms[k]) for k, t in words if k in forms]
+
+
+MATCH = {'mim_jam': mim_jam, 'ha_huwa': ha_huwa, 'mithlayn': mithlayn, 'mithlayn_kalima': mithlayn_kalima}
 
 words = hafs_words()
 out = [f"-- مولَّد بـ scripts/gen_usul.py من {spec_path} — لا يُحرَّر يدويًا", f"-- {spec['title']}",
@@ -80,6 +125,8 @@ for v in spec.get('verses', []):
                f"({src(v['source'])}, {v['no']}, {q(v['sadr'])}, {q(v['ajuz'])}, {q(json.dumps(v['rumuz'], ensure_ascii=False))}) "
                f"ON CONFLICT (source_id, verse_no) DO NOTHING;")
 out.append("")
+# قيد النسبة بمواضع بعينها: "only" (فيها وحدها) و"except" (إلا فيها)، بمعرّف الكلمة الأولى
+keys = lambda ks: 'NULL::text[]' if not ks else 'ARRAY[' + ', '.join(q(k) for k in ks) + ']::text[]'
 st = lambda key: f"(SELECT id FROM source_texts WHERE notes = {q(tag + ':' + key)})"
 report = []
 for ru in spec['rules']:
@@ -96,7 +143,7 @@ for ru in spec['rules']:
         if w.get('hafs'): continue
         for a in w['who']:
             riwaya = f"riwaya({q(a['qari'])}, {q(a['p'])})" if a.get('qari') else 'NULL'
-            out.append(f"INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ({rid}, person({q(a['p'])}), {riwaya}, {'true' if a.get('khulf') else 'false'});")
+            out.append(f"INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ({rid}, person({q(a['p'])}), {riwaya}, {'true' if a.get('khulf') else 'false'}) ON CONFLICT DO NOTHING;")
     out.append("DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);")
     for i in range(0, len(occ), 500):
         out.append("INSERT INTO occ (k1, k2, t) VALUES\n  " + ",\n  ".join(f"({q(a)}, {q(b)}, {q(t)})" for a, b, t in occ[i:i + 500]) + ";")
@@ -115,14 +162,16 @@ for ru in spec['rules']:
             tt = spec['texts'][a['text']] if a.get('text') else {'source': a['source'], 'page': a.get('page')}
             rows.append(f"(person({q(a['p'])}), {riwaya}, {'true' if a.get('khulf') else 'false'}, {src(tt['source'])}, "
                         f"{st(a['text']) if a.get('text') else 'NULL::bigint'}, "
-                        f"{q(tt.get('volume'))}::text, {q(tt.get('page'))}::text, {q(a.get('note'))}::text)")
+                        f"{q(tt.get('volume'))}::text, {q(tt.get('page'))}::text, {q(a.get('note'))}::text, "
+                        f"{keys(a.get('only'))}, {keys(a.get('except'))})")
         sh = w.get('shahid', [])
         out.append(
             f"WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, {text}, 'usul', "
-            f"(SELECT id FROM abwab WHERE name = {q(ru['bab'])}), {'true' if w.get('hafs') else 'false'}, {q(w['desc'])} FROM occ o ORDER BY o.sid RETURNING id),\n"
+            f"(SELECT id FROM abwab WHERE name = {q(ru['bab'])}), {'true' if w.get('hafs') else 'false'}, {q(w['desc'])} FROM occ o ORDER BY o.sid RETURNING id, span_id),\n"
             f"     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)\n"
-            f"       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i CROSS JOIN (VALUES\n         "
-            + ",\n         ".join(rows) + "\n       ) v(p, r, k, s, st, vol, pg, n))\n"
+            f"       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES\n         "
+            + ",\n         ".join(rows) + "\n       ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)\n"
+            f"       WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))\n"
             + (f"INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON "
                + " OR ".join(f"(mv.source_id = {src(s)} AND mv.verse_no = {n})" for s, n in sh) + ";" if sh else "SELECT 1 FROM i;"))
     out.append(f"INSERT INTO rule_occurrences (rule_id, span_id) SELECT {rid}, sid FROM occ;")

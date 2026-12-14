@@ -31,6 +31,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَضُحَىٰهَا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أقسَمَ اللهُ بإشراقِ الشَّمسِ ضُحىً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَضُحَىٰهَا»."
    }
   ]
  },
@@ -60,6 +67,13 @@
     "text": "تبع الشمس في الطلوع والأفول.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «تَلَىٰهَا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تَبِعَها في الطُّلوعِ والأُفولِ.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «تَلَىٰهَا»."
    }
   ],
@@ -105,6 +119,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «جَلَّىٰهَا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "جَلَّى الظُّلمةَ وكَشَفَها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «جَلَّىٰهَا»."
    }
   ]
  },
@@ -126,6 +147,33 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «يَغۡشَىٰهَا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يُغَطِّي الأرضَ فيَكونُ ما عَليها مُظلِماً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «يَغۡشَىٰهَا»."
+   }
+  ]
+ },
+ {
+  "id": "91-5-3",
+  "lafz": "بَنَىٰهَا",
+  "root": "ب-ن-ي",
+  "locations": [
+   "91:5:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وبِنائِها المُحكَمِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَمَا بَنَىٰهَا»."
    }
   ]
  },
@@ -182,6 +230,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «طَحَىٰهَا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وبَسطِها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَمَا طَحَىٰهَا»."
    }
   ]
  },
@@ -203,6 +258,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «سَوَّىٰهَا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وإكمالِ اللهِ خَلقَها لأداءِ مُهِمَّتِها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَمَا سَوَّىٰهَا»."
    }
   ]
  },
@@ -239,6 +301,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «فَأَلۡهَمَهَا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فبَيَّنَ لَها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَأَلۡهَمَهَا»."
    }
   ],
   "ishtiqaq": [
@@ -248,6 +317,26 @@
     "text": "الإلهام: إلقاء الشيء في الروع، ويختص ذلك بما كان من جهة الله تعالى، وجهة الملإ الأعلى.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "91-8-3",
+  "lafz": "وَتَقۡوَىٰهَا",
+  "root": "و-ق-ي",
+  "locations": [
+   "91:8:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وطَريقَ الخَيرِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَتَقۡوَىٰهَا»."
    }
   ]
  },
@@ -275,6 +364,12 @@
     "text": "أي ظفر من طهر نفسه بالعمل الصالح، وفات الظفر من أخملها بالكفر والمعاصي. وي",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فازَ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -305,6 +400,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «زَكَّىٰهَا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "طَهَّرَها، ونَمَّاها بالخَيرِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «زَكَّىٰهَا»."
    }
   ]
  },
@@ -325,6 +427,12 @@
     "text": "خسر.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "خَسِرَ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -374,6 +482,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «دَسَّىٰهَا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أخفى نَفسَه في المَعاصي.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «دَسَّىٰهَا»."
    }
   ]
  },
@@ -408,6 +523,13 @@
     "text": "بسبب طغيانها، وتجاوزها الحد في العصيان.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «بِطَغۡوَىٰهَآ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ببُلوغِها الغايةَ في العِصيانِ.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «بِطَغۡوَىٰهَآ»."
    }
   ]
@@ -459,6 +581,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «ٱنۢبَعَثَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "نَهَضَ لِعَقرِ النَّاقةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱنۢبَعَثَ»."
    }
   ],
   "ishtiqaq": [
@@ -468,6 +597,26 @@
     "text": "أصل البعث: إثارة الشيء وتوجيهه",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "91-13-5",
+  "lafz": "نَاقَةَ",
+  "root": "ن-و-ق",
+  "locations": [
+   "91:13:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "احذَروا أن تَمَسُّوا النَّاقةَ بسُوءٍ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «نَاقَةَ ٱللَّهِ»."
    }
   ]
  },
@@ -504,6 +653,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «نَاقَةَ ٱللَّهِ وَسُقۡيَٰهَا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "واحذَروا أن تَعتَدوا على سُقيِها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَسُقۡيَٰهَا»."
    }
   ]
  },
@@ -524,6 +680,12 @@
     "text": "فنحروها.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فنَحَروها.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -574,6 +736,13 @@
     "text": "فأطبق عليهم العقوبة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فأطبَقَ عَليهمُ العُقوبةَ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَدَمۡدَمَ عَلَيۡهِمۡ»."
    }
   ]
  },
@@ -602,6 +771,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «فَسَوَّىٰهَا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فجَعَلَها عَليهم على السَّواءِ، فلم يُفلِتْ مِنهم أحَدٌ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَسَوَّىٰهَا»."
    }
   ]
  },
@@ -622,6 +798,13 @@
     "text": "عاقبة ما نزل بهم من العقوبة.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «عُقۡبَٰهَا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تَبِعةَ ما أنزَلَهُ بهم مِنَ العِقابِ.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «عُقۡبَٰهَا»."
    }
   ],

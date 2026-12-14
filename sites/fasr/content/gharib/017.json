@@ -24,6 +24,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «سُبۡحَٰنَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تنزيهاً للهِ عن كلِّ سوءٍ، وتعظيماً لشأنِه على كمالِ قدرتِه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «سُبۡحَٰنَ ٱلَّذِيٓ»."
    }
   ],
   "ishtiqaq": [
@@ -31,6 +38,132 @@
     "book": "raghib_mufradat",
     "loc": "ص392",
     "text": "السبح: المر السريع في الماء",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-1-3",
+  "lafz": "أَسۡرَىٰ",
+  "root": "س-ر-ي",
+  "locations": [
+   "17:1:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الإسراءُ هو سَيْرُ الليلِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "17-1-4",
+  "lafz": "بِعَبۡدِهِۦ",
+  "root": "ع-ب-د",
+  "locations": [
+   "17:1:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "محمدٍ ﷺ بجَسَدِه ورُوحِه، حالَ اليَقظةِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص542",
+    "text": "العبودية: إظهار التذلل، والعبادة أبلغ منها",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-1-13",
+  "lafz": "بَٰرَكۡنَا حَوۡلَهُۥ",
+  "root": "ب-ر-ك",
+  "locations": [
+   "17:1:13",
+   "17:1:14"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أكثَرْنا فيه الخيرَ بالخِصْبِ والثِّمارِ والمياهِ، وببَعْثِ كثيرٍ من الأنبياءِ منه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «بَٰرَكۡنَا حَوۡلَهُۥ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص119",
+    "text": "أصل البرك صدر البعير وإن استعمل في غيره",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-1-17",
+  "lafz": "ءَايَٰتِنَآۚ",
+  "root": "أ-ي-ي",
+  "locations": [
+   "17:1:17"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "من عجائبِ قدرةِ اللهِ وأدلَّةِ وَحْدانيَّتِه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مِنۡ ءَايَٰتِنَآۚ»."
+   }
+  ]
+ },
+ {
+  "id": "17-2-3",
+  "lafz": "ٱلۡكِتَٰبَ",
+  "root": "ك-ت-ب",
+  "locations": [
+   "17:2:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "التوراةَ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱلۡكِتَٰبَ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص699",
+    "text": "الكتب: ضم أديم إلى أديم بالخياطة",
     "voice": "own",
     "verified": "auto"
    }
@@ -53,6 +186,12 @@
     "text": "معبودا تفوضون أموركم إليه.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "معبوداً تُفَوِّضون إليه أمورَكم.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -62,6 +201,28 @@
     "text": "التوكيل: أن تعتمد على غيرك وتجعله نائبا عنك، والوكيل فعيل بمعنى المفعول.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-3-1",
+  "lafz": "ذُرِّيَّةَ مَنۡ حَمَلۡنَا",
+  "root": "ذ-ر-ر",
+  "locations": [
+   "17:3:1",
+   "17:3:2",
+   "17:3:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يا سُلالةَ الذين نَجَّاهم اللهُ من الغَرَقِ مع نوحٍ، لا تُشرِكوا باللهِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ذُرِّيَّةَ مَنۡ حَمَلۡنَا مَعَ نُوحٍۚ»."
    }
   ]
  },
@@ -117,6 +278,71 @@
     "text": "أخبرنا، وأوحينا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وأعْلَمْناهم.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَقَضَيۡنَآ إِلَىٰ بَنِيٓ إِسۡرَٰٓءِيلَ»."
+   }
+  ]
+ },
+ {
+  "id": "17-4-6",
+  "lafz": "ٱلۡكِتَٰبِ",
+  "root": "ك-ت-ب",
+  "locations": [
+   "17:4:6"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "التوراةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱلۡكِتَٰبِ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص699",
+    "text": "الكتب: ضم أديم إلى أديم بالخياطة",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-4-9",
+  "lafz": "ٱلۡأَرۡضِ",
+  "root": "أ-ر-ض",
+  "locations": [
+   "17:4:9"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "في بيتِ المَقدِسِ والشامِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فِي ٱلۡأَرۡضِ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص73",
+    "text": "الأرض: الجرم المقابل للسماء، وجمعه أرضون، ولا تجيء مجموعة في القرآن، ويعبر بها عن أسفل الشيء، كما يعبر بالسماء عن أعلاه.",
+    "voice": "own",
+    "verified": "auto"
    }
   ]
  },
@@ -136,6 +362,71 @@
     "book": "samin_umda",
     "loc": "ج3/ص119",
     "text": "أي لتطغون ولتعظمن.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لتَتجاوَزُنَّ الحدَّ في التكبُّرِ والظُّلمِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَلَتَعۡلُنَّ»."
+   }
+  ]
+ },
+ {
+  "id": "17-5-3",
+  "lafz": "وَعۡدُ أُولَىٰهُمَا",
+  "root": "و-ع-د",
+  "locations": [
+   "17:5:3",
+   "17:5:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مَوعِدُ أُولى مرَّتَيِ الإفسادِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَعۡدُ أُولَىٰهُمَا»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص875",
+    "text": "الوعد يكون في الخير والشر.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-5-5",
+  "lafz": "بَعَثۡنَا",
+  "root": "ب-ع-ث",
+  "locations": [
+   "17:5:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "سَلَّطْنا.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص132",
+    "text": "أصل البعث: إثارة الشيء وتوجيهه",
     "voice": "own",
     "verified": "auto"
    }
@@ -158,6 +449,13 @@
     "text": "ذوي شجاعة وقوة.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «أُوْلِي بَأۡسࣲ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ذَوِي شجاعةٍ وقُوَّةٍ في الحروبِ.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «أُوْلِي بَأۡسࣲ»."
    }
   ],
@@ -188,6 +486,12 @@
     "text": "فطافوا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "طافُوا وعاثُوا.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -283,6 +587,41 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «خِلَٰلَ ٱلدِّيَارِۚ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وَسْطَها بالإفسادِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «خِلَٰلَ ٱلدِّيَارِۚ»."
+   }
+  ]
+ },
+ {
+  "id": "17-5-17",
+  "lafz": "مَّفۡعُولࣰا",
+  "root": "ف-ع-ل",
+  "locations": [
+   "17:5:17"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "نافِذاً لابُدَّ من وُقوعِه.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص640",
+    "text": "من الأفعال، فقوله: فطرت الله التي فطر الناس عليها [الروم/ 30]، فإشارة منه تعالى إلى ما فطر.",
+    "voice": "own",
+    "verified": "auto"
    }
   ]
  },
@@ -324,6 +663,13 @@
     "text": "الغلبة والظهور.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الغَلَبةَ والانتصارَ على عَدُوِّكم.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱلۡكَرَّةَ عَلَيۡهِمۡ»."
    }
   ]
  },
@@ -379,6 +725,12 @@
     "text": "عددا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "عدداً وعشيرةً.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -418,6 +770,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَعۡدُ ٱلۡأٓخِرَةِ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مَوعِدُ المرَّةِ الثانيةِ من الإفسادِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَعۡدُ ٱلۡأٓخِرَةِ»."
    }
   ]
  },
@@ -439,6 +798,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «لِيَسُـُٔواْ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ليَجعَلوا آثارَ الإهانةِ والمَذلَّةِ بادِيةً فيها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «لِيَسُـُٔواْ وُجُوهَكُمۡ»."
    }
   ],
   "ishtiqaq": [
@@ -475,6 +841,13 @@
     "text": "فجوة: متسع.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ليَجعَلوا آثارَ الإهانةِ والمَذلَّةِ بادِيةً فيها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «لِيَسُـُٔواْ وُجُوهَكُمۡ»."
    }
   ],
   "ishtiqaq": [
@@ -575,6 +948,12 @@
     "text": "ليدمروا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يُدمِّروا ويُهلِكوا.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -605,6 +984,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «مَا عَلَوۡاْ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ما استَوْلَوْا عليه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مَا عَلَوۡاْ»."
    }
   ]
  },
@@ -625,6 +1011,12 @@
     "text": "تدميرا كاملا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تَدميراً كاملاً.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -632,6 +1024,63 @@
     "book": "raghib_mufradat",
     "loc": "ص162",
     "text": "التبر: الكسر والإهلاك، يقال: تبره وتبره.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-8-6",
+  "lafz": "عُدتُّمۡ",
+  "root": "ع-و-د",
+  "locations": [
+   "17:8:6"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يا بني إسرائيلَ إلى الإفسادِ والظُّلمِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَإِنۡ عُدتُّمۡ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص593",
+    "text": "العود: الرجوع إلى الشيء بعد الانصراف عنه إما انصرافا بالذات، أو بالقول والعزيمة.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-8-7",
+  "lafz": "عُدۡنَاۚ",
+  "root": "ع-و-د",
+  "locations": [
+   "17:8:7"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "إلى عِقابِكم ومَذلَّتِكم.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص593",
+    "text": "العود: الرجوع إلى الشيء بعد الانصراف عنه إما انصرافا بالذات، أو بالقول والعزيمة.",
     "voice": "own",
     "verified": "auto"
    }
@@ -702,6 +1151,12 @@
     "text": "سجنا لا خروج منه أبدا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "سِجْناً يُحْبَسون فيه.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -711,6 +1166,25 @@
     "text": "الحصر: التضييق، قال عز وجل: واحصروهم [التوبة/ 5]",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-9-4",
+  "lafz": "يَهۡدِي",
+  "root": "ه-د-ي",
+  "locations": [
+   "17:9:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يُرشِدُ الناسَ ويَدعُوهم.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -731,6 +1205,13 @@
     "text": "أعدل، وأصوب.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أحسنُ الطُّرُقِ وأصوبُها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «هِيَ أَقۡوَمُ»."
    }
   ],
   "ishtiqaq": [
@@ -738,6 +1219,34 @@
     "book": "raghib_mufradat",
     "loc": "ص690",
     "text": "يقال: قام يقوم قياما، فهو قائم، وجمعه: قيام، وأقامه غيره.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-10-6",
+  "lafz": "أَعۡتَدۡنَا",
+  "root": "ع-ت-د",
+  "locations": [
+   "17:10:6"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أعدَدْنا.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص545",
+    "text": "العتاد: ادخار الشيء قبل الحاجة إليه كالإعداد، والعتيد: المعد والمعد.",
     "voice": "own",
     "verified": "auto"
    }
@@ -765,6 +1274,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَيَدۡعُ ٱلۡإِنسَٰنُ بِٱلشَّرِّ دُعَآءَهُۥ بِٱلۡخَيۡرِۖ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مِثْلَ ما يَدعو بالخيرِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «دُعَآءَهُۥ بِٱلۡخَيۡرِۖ»."
    }
   ]
  },
@@ -787,6 +1303,25 @@
     "text": "أي يعجل عند الغضب. والله لا يعجل بإجابته.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-12-4",
+  "lafz": "ءَايَتَيۡنِۖ",
+  "root": "أ-ي-ي",
+  "locations": [
+   "17:12:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "علامتَيْنِ في الدَّلالةِ على وَحْدانيَّةِ اللهِ وقدرتِه.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -817,6 +1352,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «فَمَحَوۡنَآ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "علامتَه، وهي القمرُ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ءَايَةَ ٱلَّيۡلِ»."
    }
   ],
   "ishtiqaq": [
@@ -826,6 +1368,26 @@
     "text": "المحو: إزالة الأثر، ومنه قيل للشمال: محوة، لأنها تمحو السحاب والأثر.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-12-9",
+  "lafz": "ءَايَةَ ٱلنَّهَارِ",
+  "root": "أ-ي-ي",
+  "locations": [
+   "17:12:9",
+   "17:12:10"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "علامتَه، وهي الشمسُ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -861,6 +1423,12 @@
     "text": "مضيئة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مضيئةً ومُبْصَراً بها.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -890,6 +1458,12 @@
     "text": "أي ليس عليكم جناح أن تبتغوا فضلا من ربكم، كل ذلك يريد به المال وما يكتسب.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "رِزْقاً؛ لأنَّ النهارَ وقتٌ للتصرُّفِ في شؤونِ المَعاشِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -897,6 +1471,34 @@
     "book": "raghib_mufradat",
     "loc": "ص639",
     "text": "الفضل: الزيادة عن الاقتصاد، وذلك ضربان: محمود: كفضل العلم والحلم، ومذموم: كفضل الغضب على ما يجب أن يكون عليه.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-12-19",
+  "lafz": "وَٱلۡحِسَابَۚ",
+  "root": "ح-س-ب",
+  "locations": [
+   "17:12:19"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "حسابَ الأشهُرِ والأيامِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص231",
+    "text": "ون الأحزاب لم يذهبوا وإن يأت الأحزاب يودوا لو أنهم بادون في الأعراب [الأحزاب/ 20]",
     "voice": "own",
     "verified": "auto"
    }
@@ -978,6 +1580,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «طَٰٓئِرَهُۥ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ما عَمِلَه من خيرٍ أو شرٍّ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «طَٰٓئِرَهُۥ»."
    }
   ],
   "ishtiqaq": [
@@ -1013,6 +1622,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَنُخۡرِجُ لَهُۥ يَوۡمَ ٱلۡقِيَٰمَةِ كِتَٰبࣰا يَلۡقَىٰهُ مَنشُورًا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وهو صحيفةُ أعمالِه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «كِتَٰبࣰا»."
    }
   ],
   "ishtiqaq": [
@@ -1050,6 +1666,12 @@
     "text": "أي كفى بنفسك لنفسك محاسبا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مُحاسِباً.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -1107,6 +1729,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَلَا تَزِرُ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ولا تَحمِلُ نفسٌ آثمةٌ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَلَا تَزِرُ وَازِرَةࣱ»."
    }
   ],
   "ishtiqaq": [
@@ -1158,6 +1787,12 @@
     "text": "بمعنى وأمرنا: جعلناهم أمراء.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بطاعةِ اللهِ وتوحيدِه واتِّباعِ رُسُلِه.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -1165,6 +1800,62 @@
     "book": "raghib_mufradat",
     "loc": "ص88",
     "text": "الأمر: الشأن، وجمعه أمور، ومصدر أمرته: إذا كلفته أن يفعل شيئا",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-16-7",
+  "lafz": "مُتۡرَفِيهَا",
+  "root": "ت-ر-ف",
+  "locations": [
+   "17:16:7"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مُنَعَّميها، وهم الرؤساءُ والكبراءُ فيها.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص166",
+    "text": "الترفة: التوسع في النعمة، يقال: أترف فلان فهو مترف.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-16-8",
+  "lafz": "فَفَسَقُواْ",
+  "root": "ف-س-ق",
+  "locations": [
+   "17:16:8"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فخَرَجوا عن أمرِ ربِّهم وعَصَوْه.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص636",
+    "text": "فسق فلان: خرج عن حجر الشرع، وذلك من قولهم: فسق الرطب، إذا خرج عن قشره، وهو أعم من الكفر.",
     "voice": "own",
     "verified": "auto"
    }
@@ -1194,6 +1885,80 @@
     "text": "أي وجب.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وَجَبَ.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "17-16-12",
+  "lafz": "ٱلۡقَوۡلُ",
+  "root": "ق-و-ل",
+  "locations": [
+   "17:16:12"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الوعيدُ والعذابُ.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "17-16-13",
+  "lafz": "فَدَمَّرۡنَٰهَا تَدۡمِيرࣰا",
+  "root": "د-م-ر",
+  "locations": [
+   "17:16:13",
+   "17:16:14"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أهلَكْناها إهلاكاً مُستأصِلاً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَدَمَّرۡنَٰهَا تَدۡمِيرࣰا»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص318",
+    "text": "قال: فدمرناهم تدميرا [الفرقان/ 36]",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-17-1",
+  "lafz": "وَكَمۡ",
+  "root": null,
+  "locations": [
+   "17:17:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وكثيراً.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -1244,6 +2009,12 @@
     "text": "الأمم المكذبة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الأممِ المكذِّبةِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -1282,6 +2053,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «ٱلۡعَاجِلَةَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الحياةَ الدنيا.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱلۡعَاجِلَةَ»."
    }
   ],
   "ishtiqaq": [
@@ -1312,6 +2090,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «يَصۡلَىٰهَا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يَدخُلُها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «يَصۡلَىٰهَا»."
    }
   ]
  },
@@ -1332,6 +2117,12 @@
     "text": "ملوما.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مَلوماً.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -1373,6 +2164,12 @@
     "text": "مطرودا من رحمة الله.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مَطروداً من رحمةِ اللهِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -1380,6 +2177,34 @@
     "book": "raghib_mufradat",
     "loc": "ص308",
     "text": "الدحر: الطرد والإبعاد، يقال: دحره دحورا",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-19-12",
+  "lafz": "مَّشۡكُورࣰا",
+  "root": "ش-ك-ر",
+  "locations": [
+   "17:19:12"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مقبولاً عندَ اللهِ، وسيُثيبُهم عليه.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص461",
+    "text": "الشكر: تصور النعمة وإظهارها",
     "voice": "own",
     "verified": "auto"
    }
@@ -1402,6 +2227,33 @@
     "text": "نزيد من العطاء.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "نَزيدُ كُلًّا من الفريقَيْنِ من غيرِ انقطاعٍ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «كُلࣰّا نُّمِدُّ»."
+   }
+  ]
+ },
+ {
+  "id": "17-20-6",
+  "lafz": "عَطَآءِ رَبِّكَۚ",
+  "root": "ع-ط-و",
+  "locations": [
+   "17:20:6",
+   "17:20:7"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "رِزقُه.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -1436,6 +2288,12 @@
     "text": "ممنوعا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ممنوعاً عن أحدٍ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -1445,6 +2303,53 @@
     "text": "الحظر: جمع الشيء في حظيرة، والمحظور: الممنوع، والمحتظر: الذي يعمل الحظيرة.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-22-7",
+  "lafz": "فَتَقۡعُدَ",
+  "root": "ق-ع-د",
+  "locations": [
+   "17:22:7"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فتَصيرَ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص678",
+    "text": "القعود يقابل به القيام، والقعدة للمرة، والقعدة للحال التي يكون عليها القاعد، والقعود قد يكون جمع قاعد.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-22-8",
+  "lafz": "مَذۡمُومࣰا",
+  "root": "ذ-م-م",
+  "locations": [
+   "17:22:8"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "من اللهِ وملائكتِه وصالحي المؤمنين.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -1520,6 +2425,12 @@
     "text": "أمر، وألزم، وأوجب.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "حَكَمَ وأمَرَ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -1561,6 +2472,69 @@
     "text": "كلمة تضجر وتبرم.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "كلمةٌ تَدُلُّ على التضجُّرِ والاستثقالِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "17-23-21",
+  "lafz": "تَنۡهَرۡهُمَا",
+  "root": "ن-ه-ر",
+  "locations": [
+   "17:23:21"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لا يَصدُرْ منك إليهما قولٌ قبيحٌ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَلَا تَنۡهَرۡهُمَا»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص825",
+    "text": "النهر: مجرى الماء الفائض، وجمعه: أنهار",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-23-25",
+  "lafz": "كَرِيمࣰا",
+  "root": "ك-ر-م",
+  "locations": [
+   "17:23:25"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "طيِّباً حَسَناً مَقروناً بالاحترامِ والحياءِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص707",
+    "text": "الكرم إذا وصف الله تعالى به فهو اسم لإحسانه وإنعامه المتظاهر",
+    "voice": "own",
+    "verified": "auto"
    }
   ]
  },
@@ -1589,6 +2563,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَٱخۡفِضۡ لَهُمَا جَنَاحَ ٱلذُّلِّ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وكُنْ متواضِعاً مُتذلِّلاً لأمِّك وأبيك.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَٱخۡفِضۡ لَهُمَا جَنَاحَ ٱلذُّلِّ»."
    }
   ],
   "ishtiqaq": [
@@ -1596,6 +2577,35 @@
     "book": "raghib_mufradat",
     "loc": "ص289",
     "text": "الخفض: ضد الرفع، والخفض الدعة والسير اللين وقوله عز وجل: واخفض لهما جناح الذل [الإسراء/ 24]",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-24-6",
+  "lafz": "ٱلرَّحۡمَةِ",
+  "root": "ر-ح-م",
+  "locations": [
+   "17:24:6"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لرِقَّتِك ورحمتِك بهما.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مِنَ ٱلرَّحۡمَةِ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص347",
+    "text": "الرحم: رحم المرأة، وامرأة رحوم تشتكي رحمها.",
     "voice": "own",
     "verified": "auto"
    }
@@ -1640,6 +2650,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «لِلۡأَوَّٰبِينَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الرَّجَّاعين إلى اللهِ بالتوبةِ والإنابةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «لِلۡأَوَّٰبِينَ»."
    }
   ],
   "ishtiqaq": [
@@ -1647,6 +2664,53 @@
     "book": "raghib_mufradat",
     "loc": "ص97",
     "text": "الأوب: ضرب من الرجوع، وذلك أن الأوب لا يقال إلا في الحيوان الذي له إرادة",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-26-1",
+  "lafz": "وَءَاتِ",
+  "root": "أ-ت-ي",
+  "locations": [
+   "17:26:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وأَعْطِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "17-26-5",
+  "lafz": "وَٱلۡمِسۡكِينَ",
+  "root": "س-ك-ن",
+  "locations": [
+   "17:26:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الذي لا يَملِكُ ما يَكفيه ويَسُدُّ حاجتَه.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص417",
+    "text": "السكون: ثبوت الشيء بعد تحرك",
     "voice": "own",
     "verified": "auto"
    }
@@ -1670,6 +2734,12 @@
     "text": "المسافر، المنقطع في سفره.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "المسافرَ المنقطِعَ عن مالِه في سَفَرِه، وإن كان غنياً في بلدِه.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -1705,6 +2775,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَلَا تُبَذِّرۡ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لا تُنفِقْ مالَكَ في غيرِ موضِعِه الموافِقِ للشَّرعِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَلَا تُبَذِّرۡ»."
    }
   ],
   "ishtiqaq": [
@@ -1737,6 +2814,13 @@
     "text": "الأخوة إذا كانت في غير الولادة كانت المشاكلة والاجتماع بالفعل، كقولك: هذا الثوب أخو هذا الثوب أي يشبهه.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أشباهَهم وقُرَناءَهم في الفسادِ والمعاصي.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «إِخۡوَٰنَ ٱلشَّيَٰطِينِۖ»."
    }
   ],
   "ishtiqaq": [
@@ -1744,6 +2828,35 @@
     "book": "raghib_mufradat",
     "loc": "ص113",
     "text": "التبذير: التفريق، وأصله إلقاء البذر وطرحه",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-28-4",
+  "lafz": "ٱبۡتِغَآءَ رَحۡمَةࣲ",
+  "root": "ب-غ-ي",
+  "locations": [
+   "17:28:4",
+   "17:28:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "طَلَباً لرزقٍ تَنتظِرُه.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص136",
+    "text": "البغي: طلب تجاوز الاقتصاد فيما يتحرى",
     "voice": "own",
     "verified": "auto"
    }
@@ -1781,6 +2894,13 @@
     "text": "أي لينا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لَيِّناً لطيفاً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مَّيۡسُورࣰا»."
    }
   ]
  },
@@ -1811,6 +2931,13 @@
     "text": "أي لا تمسك عن البذل فيما ينبغي . وهو مثل .",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مقبوضةً عن الإنفاقِ في الخيرِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مَغۡلُولَةً»."
    }
   ]
  },
@@ -1838,6 +2965,13 @@
     "text": "أي بسطا تاما، وأنشد: [من مجزوء الرجز] 1372 - ليس الفتى كل الفتى...",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لا تُسرِفْ، ولا تتوسَّعْ في النفقةِ فوقَ طاقَتِك.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَلَا تَبۡسُطۡهَا كُلَّ ٱلۡبَسۡطِ»."
    }
   ]
  },
@@ -1935,6 +3069,12 @@
     "text": "فارغ اليد نادما، على تبذيرك.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "نادماً على إسرافِك وضَياعِ مالِك.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -1967,6 +3107,13 @@
     "text": "يوسع عليه.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يُوَسِّعُه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «يَبۡسُطُ ٱلرِّزۡقَ»."
    }
   ],
   "ishtiqaq": [
@@ -2003,6 +3150,12 @@
     "text": "يضيق.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ويُضَيِّقُه.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -2076,6 +3229,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «إِمۡلَٰقࣲۖ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فَقْرٍ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «إِمۡلَٰقࣲۖ»."
    }
   ]
  },
@@ -2146,6 +3306,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «خِطۡـࣰٔا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "إثماً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «خِطۡـࣰٔا»."
    }
   ],
   "ishtiqaq": [
@@ -2198,6 +3365,35 @@
   ]
  },
  {
+  "id": "17-32-6",
+  "lafz": "فَٰحِشَةࣰ",
+  "root": "ف-ح-ش",
+  "locations": [
+   "17:32:6"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فَعْلةً قبيحةً ظاهرةَ القُبحِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَٰحِشَةࣰ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص626",
+    "text": "الفحش والفحشاء والفاحشة: ما عظم قبحه من الأفعال والأقوال",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
   "id": "17-32-8",
   "lafz": "سَبِيلࣰا",
   "root": "س-ب-ل",
@@ -2214,6 +3410,13 @@
     "text": "طريقا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بئسَ الطريقُ طريقُه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَسَآءَ سَبِيلࣰا»."
    }
   ],
   "ishtiqaq": [
@@ -2221,6 +3424,35 @@
     "book": "raghib_mufradat",
     "loc": "ص395",
     "text": "السبيل: الطريق الذي فيه سهولة",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-33-13",
+  "lafz": "جَعَلۡنَا",
+  "root": "ج-ع-ل",
+  "locations": [
+   "17:33:13"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بما أُذِنَ فيه الشَّرْعُ؛ كالقِصاصِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَقَدۡ جَعَلۡنَا»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص196",
+    "text": "جعل: لفظ عام في الأفعال كلها",
     "voice": "own",
     "verified": "auto"
    }
@@ -2243,6 +3475,12 @@
     "text": "من تولى أمر القتيل من وارث، أو حاكم.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لِمَنْ يَلي أمرَه مِنْ وارثٍ أو حاكمٍ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -2273,6 +3511,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «سُلۡطَٰنࣰا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "حُجَّةً في طَلَبِ قَتْلِ القاتلِ أو الدِّيَةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «سُلۡطَٰنࣰا»."
    }
   ],
   "ishtiqaq": [
@@ -2280,6 +3525,37 @@
     "book": "raghib_mufradat",
     "loc": "ص420",
     "text": "السلاطة: التمكن من القهر، يقال: سلطته فتسلط",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-33-17",
+  "lafz": "يُسۡرِف فِّي ٱلۡقَتۡلِۖ",
+  "root": "س-ر-ف",
+  "locations": [
+   "17:33:17",
+   "17:33:18",
+   "17:33:19"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لا يُجاوِزِ الحدَّ المشروعَ فيه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَلَا يُسۡرِف فِّي ٱلۡقَتۡلِۖ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص407",
+    "text": "السرف: تجاوز الحد في كل فعل يفعله الإنسان، وإن كان ذلك في الإنفاق أشهر.",
     "voice": "own",
     "verified": "auto"
    }
@@ -2349,6 +3625,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «ٱلۡيَتِيمِ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مَن ماتَ أبوه وهو دونَ سِنِّ البُلوغِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱلۡيَتِيمِ»."
    }
   ]
  },
@@ -2384,6 +3667,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَلَا تَقۡرَبُواْ مَالَ ٱلۡيَتِيمِ إِلَّا بِٱلَّتِي هِيَ أَحۡسَنُ حَتَّىٰ يَبۡلُغَ أَشُدَّهُۥۚ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "قُوَّتَه على حِفظِ مالِه، وحُسنِ التصرُّفِ فيه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «يَبۡلُغَ أَشُدَّهُۥۚ»."
    }
   ]
  },
@@ -2446,6 +3736,26 @@
   ]
  },
  {
+  "id": "17-34-17",
+  "lafz": "مَسۡـُٔولࣰا",
+  "root": "س-أ-ل",
+  "locations": [
+   "17:34:17"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يُسأَلُ صاحبُ العهدِ عنه، ويُحاسَبُ يومَ القيامةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مَسۡـُٔولࣰا»."
+   }
+  ]
+ },
+ {
   "id": "17-35-6",
   "lafz": "بِٱلۡقِسۡطَاسِ",
   "root": "ق-س-ط-س",
@@ -2484,6 +3794,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «بِٱلۡقِسۡطَاسِ ٱلۡمُسۡتَقِيمِۚ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بالميزانِ السَّوِيِّ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «بِٱلۡقِسۡطَاسِ ٱلۡمُسۡتَقِيمِۚ»."
    }
   ]
  },
@@ -2512,6 +3829,13 @@
     "text": "عاقبة عند الله في الآخرة.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «تَأۡوِيلࣰا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مآلاً وعاقبةً عندَ اللهِ.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «تَأۡوِيلࣰا»."
    }
   ],
@@ -2577,6 +3901,64 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَلَا تَقۡفُ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لا تَتَّبِعْ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَلَا تَقۡفُ»."
+   }
+  ]
+ },
+ {
+  "id": "17-36-4",
+  "lafz": "لَيۡسَ لَكَ بِهِۦ عِلۡمٌۚ",
+  "root": "ل-ي-س",
+  "locations": [
+   "17:36:4",
+   "17:36:5",
+   "17:36:6",
+   "17:36:7"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ما لا عِلمَ لك به من قولٍ أو فِعلٍ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مَا لَيۡسَ لَكَ بِهِۦ عِلۡمٌۚ»."
+   }
+  ]
+ },
+ {
+  "id": "17-36-11",
+  "lafz": "وَٱلۡفُؤَادَ",
+  "root": "ف-أ-د",
+  "locations": [
+   "17:36:11"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "القلبَ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص646",
+    "text": "الفؤاد كالقلب لكن يقال له: فؤاد إذا اعتبر فيه معنى التفؤد، أي: التوقد، يقال: فأدت اللحم: شويته، ولحم فئيد: مشوي.",
+    "voice": "own",
+    "verified": "auto"
    }
   ]
  },
@@ -2597,6 +3979,26 @@
     "text": "خرج مخرج ما جعلوا الخبر عنه والعدد كالخبر عن الآدميين وعلى لفظ عددهم إذا جمعوا وهو فى الكلام",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-36-16",
+  "lafz": "مَسۡـُٔولࣰا",
+  "root": "س-أ-ل",
+  "locations": [
+   "17:36:16"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أي: صاحبُها، يُسأَلُ عمَّا فَعَلَ بها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مَسۡـُٔولࣰا»."
    }
   ]
  },
@@ -2638,6 +4040,12 @@
     "text": "مختالا، متكبرا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فَخراً وتكبُّراً.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -2693,6 +4101,13 @@
     "text": "[47/ أ]: أي لن تقطعها ولن تبلغ آخرها.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تَثقُبَها بمَشْيِك عليها بهذه الصفةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «لَن تَخۡرِقَ ٱلۡأَرۡضَ»."
    }
   ],
   "ishtiqaq": [
@@ -2731,6 +4146,83 @@
     "book": "raghib_mufradat",
     "loc": "ص144",
     "text": "البلوغ والبلاغ: الانتهاء إلى أقصى المقصد والمنتهى",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-38-1",
+  "lafz": "كُلُّ",
+  "root": "ك-ل-ل",
+  "locations": [
+   "17:38:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ما تقدَّمَ ذِكرُه من الأوامرِ والنَّواهي.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «كُلُّ»."
+   }
+  ]
+ },
+ {
+  "id": "17-38-4",
+  "lafz": "سَيِّئُهُۥ",
+  "root": "س-و-أ",
+  "locations": [
+   "17:38:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "السَّيِّئُ منه، هو المَنهِيَّاتُ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «كَانَ سَيِّئُهُۥ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص441",
+    "text": "السوء: كل ما يغم الإنسان من الأمور الدنيوية",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-39-7",
+  "lafz": "ٱلۡحِكۡمَةِۗ",
+  "root": "ح-ك-م",
+  "locations": [
+   "17:39:7"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الأحكامِ المُحكَمةِ التي لا يَتطرَّقُ إليها الفسادُ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص248",
+    "text": "حكم أصله: منع منعا لإصلاح",
     "voice": "own",
     "verified": "auto"
    }
@@ -2809,6 +4301,12 @@
     "text": "مطرودا مبعدا من رحمة الله.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مَطروداً من رحمةِ اللهِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -2847,6 +4345,13 @@
     "text": "أفخصكم؟",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «أَفَأَصۡفَىٰكُمۡ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "اختاركم وخَصَّكم.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «أَفَأَصۡفَىٰكُمۡ»."
    }
   ],
@@ -2900,6 +4405,12 @@
     "text": "نوعنا الأساليب، ووضحناها.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بيَّنَّا، ونَوَّعْنا القولَ في أساليبَ مختلفةٍ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -2971,6 +4482,42 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «لَّٱبۡتَغَوۡاْ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "طريقاً إلى المُغالَبةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «سَبِيلࣰا»."
+   }
+  ]
+ },
+ {
+  "id": "17-43-1",
+  "lafz": "سُبۡحَٰنَهُۥ",
+  "root": "س-ب-ح",
+  "locations": [
+   "17:43:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تنزيهاً للهِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «سُبۡحَٰنَهُۥ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص392",
+    "text": "السبح: المر السريع في الماء",
+    "voice": "own",
+    "verified": "auto"
    }
   ]
  },
@@ -2998,6 +4545,13 @@
     "text": "ينزهه تنزيها مقرونا بالثناء، والحمد لله.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «يُسَبِّحُ بِحَمۡدِهِۦ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يُنَزِّهُ اللهَ تنزيهاً مقروناً بالثناءِ والحمدِ له.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «يُسَبِّحُ بِحَمۡدِهِۦ»."
    }
   ],
@@ -3028,6 +4582,13 @@
     "text": "أي ليس في وسعهم أن يعرفوا حقيقة ذلك.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لا تَفهَمون ولا تُدرِكون.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «لَّا تَفۡقَهُونَ»."
    }
   ],
   "ishtiqaq": [
@@ -3035,6 +4596,34 @@
     "book": "raghib_mufradat",
     "loc": "ص642",
     "text": "الفقه: هو التوصل إلى علم غائب بعلم شاهد، فهو أخص من العلم.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-44-20",
+  "lafz": "حَلِيمًا",
+  "root": "ح-ل-م",
+  "locations": [
+   "17:44:20"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لا يُعاجِلُ بالعقوبةِ مَنِ انطمَسَتْ بَصيرتُه فعَصاه.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص253",
+    "text": "الحلم: ضبط النفس والطبع عن هيجان الغضب",
     "voice": "own",
     "verified": "auto"
    }
@@ -3057,6 +4646,13 @@
     "text": "ساترا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مانِعاً ساتِراً، يَمنَعُ عقولَهم عن فَهمِ القرآنِ والانتفاعِ به؛ عقوبةً لهم على كُفرِهم.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «حِجَابࣰا مَّسۡتُورࣰا»."
    }
   ]
  },
@@ -3084,6 +4680,12 @@
     "text": "أغطية.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أغطيةً.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -3113,6 +4715,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَقۡرࣰاۚ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ثِقَلاً وصَمَماً عن استماعِ القرآنِ وتدبُّرِه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَقۡرࣰاۚ»."
    }
   ],
   "ishtiqaq": [
@@ -3120,6 +4729,34 @@
     "book": "raghib_mufradat",
     "loc": "ص70",
     "text": "الأذن: الجارحة، وشبه به من حيث الحلقة أذن القدر وغيرها",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-46-15",
+  "lafz": "وَحۡدَهُۥ",
+  "root": "و-ح-د",
+  "locations": [
+   "17:46:15"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "داعياً لتوحيدِه، ناهياً عن الشِّركِ به.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص857",
+    "text": "الوحدة: الانفراد، والواحد في الحقيقة هو الشيء الذي لا جزء له البتة",
     "voice": "own",
     "verified": "auto"
    }
@@ -3153,6 +4790,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «نُفُورࣰا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أدْبَروا راجِعين.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَلَّوۡاْ عَلَىٰٓ أَدۡبَٰرِهِمۡ»."
    }
   ],
   "ishtiqaq": [
@@ -3160,6 +4804,35 @@
     "book": "raghib_mufradat",
     "loc": "ص885",
     "text": "الولاء والتوالي: أن يحصل شيئان فصاعدا حصولا ليس بينهما ما ليس منهما",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-47-4",
+  "lafz": "يَسۡتَمِعُونَ",
+  "root": "س-م-ع",
+  "locations": [
+   "17:47:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بما يَستمعون القرآنَ، وقصدُهم السخريةُ والتكذيبُ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «بِمَا يَسۡتَمِعُونَ بِهِۦٓ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص425",
+    "text": "السمع: قوة في الأذن به يدرك الأصوات، وفعله يقال له السمع أيضا، وقد سمع سمعا.",
     "voice": "own",
     "verified": "auto"
    }
@@ -3211,6 +4884,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «هُمۡ نَجۡوَىٰٓ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ونَعلَمُ ما هم مُتسارُّون بينَهم في شأنِكِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَإِذۡ هُمۡ نَجۡوَىٰٓ»."
    }
   ],
   "ishtiqaq": [
@@ -3253,6 +4933,12 @@
     "text": "قالوا من السحر ، وبعضهم يقول من السحر ، والسحر الرئة .",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أصابَه السِّحرُ فاختلَطَ عَقلُه.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -3287,6 +4973,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «ٱنظُرۡ كَيۡفَ ضَرَبُواْ لَكَ ٱلۡأَمۡثَالَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تأمَّلْ وتعجَّبْ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱنظُرۡ»."
    }
   ],
   "ishtiqaq": [
@@ -3294,6 +4987,53 @@
     "book": "raghib_mufradat",
     "loc": "ص812",
     "text": "النظر: تقليب البصر والبصيرة لإدراك الشيء ورؤيته",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-48-6",
+  "lafz": "فَضَلُّواْ",
+  "root": "ض-ل-ل",
+  "locations": [
+   "17:48:6"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "انحرَفوا.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "17-48-9",
+  "lafz": "سَبِيلࣰا",
+  "root": "س-ب-ل",
+  "locations": [
+   "17:48:9"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "طريقاً إلى الحقِّ والصوابِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص395",
+    "text": "السبيل: الطريق الذي فيه سهولة",
     "voice": "own",
     "verified": "auto"
    }
@@ -3345,6 +5085,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَرُفَٰتًا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أجزاءً مُتكسِّرةً مُتفتِّتةً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَرُفَٰتًا»."
    }
   ],
   "ishtiqaq": [
@@ -3390,6 +5137,12 @@
     "text": "أي يعظم فيها.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يَعظُمُ ويُستَبْعَدُ في عقولِكم قَبولُه للحياةِ، كالسمواتِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -3397,6 +5150,34 @@
     "book": "raghib_mufradat",
     "loc": "ص696",
     "text": "الكبير والصغير من الأسماء المتضايفة التي تقال عند اعتبار بعضها ببعض",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-51-9",
+  "lafz": "يُعِيدُنَاۖ",
+  "root": "ع-و-د",
+  "locations": [
+   "17:51:9"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يُرجِعُنا إلى الحياةِ بعدَ موتِنا.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص593",
+    "text": "العود: الرجوع إلى الشيء بعد الانصراف عنه إما انصرافا بالذات، أو بالقول والعزيمة.",
     "voice": "own",
     "verified": "auto"
    }
@@ -3426,6 +5207,12 @@
     "text": "خلقكم .",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "خَلَقَكم من غيرِ مثالٍ سابقٍ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -3490,6 +5277,13 @@
     "text": "يحركون مستهزئين.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "سيُحرِّكونها استهزاءً وتعجُّباً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَسَيُنۡغِضُونَ إِلَيۡكَ رُءُوسَهُمۡ»."
    }
   ],
   "ishtiqaq": [
@@ -3497,6 +5291,73 @@
     "book": "raghib_mufradat",
     "loc": "ص816",
     "text": "الإنغاض: تحريك الرأس نحو الغير كالمتعجب منه.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-51-19",
+  "lafz": "مَتَىٰ هُوَۖ",
+  "root": null,
+  "locations": [
+   "17:51:19",
+   "17:51:20"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أي: البعثُ.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "17-52-2",
+  "lafz": "يَدۡعُوكُمۡ",
+  "root": "د-ع-و",
+  "locations": [
+   "17:52:2"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يُناديكم خالقُكم على لسانِ المَلَكِ؛ للخروجِ من قبورِكم.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "17-52-4",
+  "lafz": "بِحَمۡدِهِۦ",
+  "root": "ح-م-د",
+  "locations": [
+   "17:52:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بأمرِ اللهِ، حامدين اللهَ على كمالِ قدرتِه.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص254",
+    "text": "/ 15]، إلا حميما وغساقا [عم/ 25]",
     "voice": "own",
     "verified": "auto"
    }
@@ -3542,6 +5403,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «يَنزَغُ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يُفسِدُ ويُوَسْوِسُ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «يَنزَغُ»."
    }
   ],
   "ishtiqaq": [
@@ -3549,6 +5417,178 @@
     "book": "raghib_mufradat",
     "loc": "ص798",
     "text": "النزغ: دخول في أمر لإفساده.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-53-16",
+  "lafz": "مُّبِينࣰا",
+  "root": "ب-ي-ن",
+  "locations": [
+   "17:53:16"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "واضحَ العداوةِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص156",
+    "text": "بين موضوع للخلالة بين الشيئين ووسطهما.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-54-14",
+  "lafz": "وَكِيلࣰا",
+  "root": "و-ك-ل",
+  "locations": [
+   "17:54:14"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مُفَوَّضاً إليك أمرُهم.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص882",
+    "text": "التوكيل: أن تعتمد على غيرك وتجعله نائبا عنك، والوكيل فعيل بمعنى المفعول.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-55-8",
+  "lafz": "فَضَّلۡنَا بَعۡضَ ٱلنَّبِيِّـۧنَ",
+  "root": "ف-ض-ل",
+  "locations": [
+   "17:55:8",
+   "17:55:9",
+   "17:55:10"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بالفضائلِ وإنزالِ الكتبِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَضَّلۡنَا بَعۡضَ ٱلنَّبِيِّـۧنَ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص639",
+    "text": "الفضل: الزيادة عن الاقتصاد، وذلك ضربان: محمود: كفضل العلم والحلم، ومذموم: كفضل الغضب على ما يجب أن يكون عليه.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-55-15",
+  "lafz": "زَبُورࣰا",
+  "root": "ز-ب-ر",
+  "locations": [
+   "17:55:15"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الكتابَ المنزَّلَ على داودَ عليه السلامُ، وكلُّه تحميدٌ وثناءٌ على اللهِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص377",
+    "text": "الزبرة: قطعة عظيمة من الحديد",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-56-9",
+  "lafz": "كَشۡفَ ٱلضُّرِّ",
+  "root": "ك-ش-ف",
+  "locations": [
+   "17:56:9",
+   "17:56:10"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "إزالتَه.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص712",
+    "text": "كشفت الثوب عن الوجه وغيره، ويقال: كشف غمه.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-56-13",
+  "lafz": "تَحۡوِيلًا",
+  "root": "ح-و-ل",
+  "locations": [
+   "17:56:13"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "نَقلَه إلى غيرِكم، أو تبديلَه من حالٍ إلى أخرى.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص266",
+    "text": "أصل الحول تغير الشيء وانفصاله عن غيره",
     "voice": "own",
     "verified": "auto"
    }
@@ -3571,6 +5611,13 @@
     "text": "يعني الذين يعبدون من دونه ويدعونهم آلهة، يعني الملائكة، وكانوا يعبدونها.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "اتَّخَذَهم المُشركون آلهةً؛ كالملائكةِ والأنبياءِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱلَّذِينَ يَدۡعُونَ»."
    }
   ]
  },
@@ -3602,6 +5649,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «يَبۡتَغُونَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يَطلُبون باجتِهادٍ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «يَبۡتَغُونَ»."
    }
   ],
   "ishtiqaq": [
@@ -3611,6 +5665,74 @@
     "text": "البغي: طلب تجاوز الاقتصاد فيما يتحرى",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-57-8",
+  "lafz": "أَيُّهُمۡ أَقۡرَبُ",
+  "root": "أ-ي-ي",
+  "locations": [
+   "17:57:8",
+   "17:57:9"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يَطلُبها الذي هو أقربُ إلى اللهِ، فكيف بمَنْ دونَه؟",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "17-57-18",
+  "lafz": "مَحۡذُورࣰا",
+  "root": "ح-ذ-ر",
+  "locations": [
+   "17:57:18"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "حقيقاً بأن يَحْذَرَه العبادُ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص223",
+    "text": "الحذر: احتراز من مخيف، يقال: حذر حذرا",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-58-3",
+  "lafz": "قَرۡيَةٍ",
+  "root": "ق-ر-ي",
+  "locations": [
+   "17:58:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وما مِنْ قريةٍ كَذَّبَ أهلُها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَإِن مِّن قَرۡيَةٍ»."
    }
   ]
  },
@@ -3632,6 +5754,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «ٱلۡكِتَٰبِ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "في اللَّوحِ المحفوظِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فِي ٱلۡكِتَٰبِ»."
    }
   ],
   "ishtiqaq": [
@@ -3675,6 +5804,12 @@
     "text": "مكتوبا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مَكتوباً.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -3684,6 +5819,26 @@
     "text": "السطر والسطر: الصف من الكتابة",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-59-5",
+  "lafz": "بِٱلۡأٓيَٰتِ",
+  "root": "أ-ي-ي",
+  "locations": [
+   "17:59:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بالمُعجِزاتِ التي اقترَحَها المشركون.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «بِٱلۡأٓيَٰتِ»."
    }
   ]
  },
@@ -3715,6 +5870,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «مُبۡصِرَةࣰ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مُعجِزةً واضحةً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مُبۡصِرَةࣰ»."
    }
   ]
  },
@@ -3742,6 +5904,13 @@
     "text": "أي كذبوا بها. وقد بينت الظلم ووجوهه في كتاب \"المشكل\".",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فكفروا بها فأهلَكَهم اللهُ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَظَلَمُواْ بِهَاۚ»."
    }
   ],
   "ishtiqaq": [
@@ -3785,6 +5954,26 @@
   ]
  },
  {
+  "id": "17-60-6",
+  "lafz": "أَحَاطَ بِٱلنَّاسِۚ",
+  "root": "ح-و-ط",
+  "locations": [
+   "17:60:6",
+   "17:60:7"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "عِلماً وقدرةً، فهم في قَبْضَتِه، ولا يَخرُجون عن مشيئتِه.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
   "id": "17-60-9",
   "lafz": "جَعَلۡنَا ٱلرُّءۡيَا ٱلَّتِيٓ أَرَيۡنَٰكَ",
   "root": "ج-ع-ل",
@@ -3811,6 +6000,13 @@
     "text": "ما رأيته ليلة الإسراء والمعراج بعينك من العجائب.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «ٱلرُّءۡيَا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ما عايَنَه النبيُّ ﷺ ليلةَ الإسراءِ والمِعراجِ من عجائبِ مخلوقاتِ اللهِ.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «ٱلرُّءۡيَا»."
    }
   ],
@@ -3842,6 +6038,13 @@
     "text": "يقول: فتن أقوام بها، فقالوا: كيف يكون يذهب هذا إلى بيت المقدس ويرجع في ليلة؟ فارتدوا؛ وزاد الله في بصائر قوم منهم أبو بكر رحمه الله، وبه سمي صديقا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ابتلاءً وامتحاناً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فِتۡنَةࣰ»."
    }
   ],
   "ishtiqaq": [
@@ -3896,6 +6099,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَٱلشَّجَرَةَ ٱلۡمَلۡعُونَةَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "شجرةَ الزَّقُّومِ، جَعَلَها اللهُ ابتلاءً لبعضِ الناسِ الذين أنكَروا خَلْقَ شجرةٍ في النارِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَٱلشَّجَرَةَ ٱلۡمَلۡعُونَةَ»."
    }
   ],
   "ishtiqaq": [
@@ -3903,6 +6113,83 @@
     "book": "raghib_mufradat",
     "loc": "ص446",
     "text": "الشجر من النبات: ما له ساق، يقال: شجرة وشجر، نحو: ثمرة وثمر.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-60-20",
+  "lafz": "وَنُخَوِّفُهُمۡ",
+  "root": "خ-و-ف",
+  "locations": [
+   "17:60:20"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "نُخوِّفُ المشركين بأصنافِ الوعيدِ والعذابِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص303",
+    "text": "الخوف: توقع مكروه عن أمارة مظنونة",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-60-24",
+  "lafz": "طُغۡيَٰنࣰا",
+  "root": "ط-غ-ي",
+  "locations": [
+   "17:60:24"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تجاوُزاً للحدِّ في الكفرِ والضَّلالِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «طُغۡيَٰنࣰا»."
+   }
+  ]
+ },
+ {
+  "id": "17-61-4",
+  "lafz": "ٱسۡجُدُواْ لِأٓدَمَ",
+  "root": "س-ج-د",
+  "locations": [
+   "17:61:4",
+   "17:61:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تحيَّةً وإكراماً له وإظهاراً لفضلِه، لا عبادةً.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص396",
+    "text": "السجود أصله: التطامن والتذلل",
     "voice": "own",
     "verified": "auto"
    }
@@ -3925,6 +6212,13 @@
     "text": "أخبرني.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «أَرَءَيۡتَكَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أخبِرْني.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «أَرَءَيۡتَكَ»."
    }
   ]
@@ -4018,6 +6312,12 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «لَأَحۡتَنِكَنَّ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لَأَسْتَوْلِيَنَّ عليهم بالإغواءِ والإضلالِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -4027,6 +6327,26 @@
     "text": "الحنك: حنك الإنسان والدابة",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-62-15",
+  "lafz": "قَلِيلࣰا",
+  "root": "ق-ل-ل",
+  "locations": [
+   "17:62:15"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مَنْ عَصَمَه اللهُ تعالى مِنْ عبادِه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «إِلَّا قَلِيلࣰا»."
    }
   ]
  },
@@ -4125,6 +6445,12 @@
     "text": "استخف، واستعجل.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "واستَخِفَّ، أو أزعِجْ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -4145,6 +6471,12 @@
     "text": "بدعائك إياهم للمعاصي، وبالغناء والمزامير.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بدَعوتِك إيَّاهم إلى المعاصي والآثامِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -4179,6 +6511,13 @@
     "text": "اجمع، وصح عليهم.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "استَحِثَّهم، واجمَعْ عليهم كلَّ ما تَقدِرُ عليه من جنودِك.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَأَجۡلِبۡ عَلَيۡهِم»."
    }
   ],
   "ishtiqaq": [
@@ -4237,6 +6576,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «بِخَيۡلِكَ وَرَجِلِكَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "من كلِّ راكبٍ وماشٍ في المعصيةِ والفَسادِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «بِخَيۡلِكَ وَرَجِلِكَ»."
    }
   ],
   "ishtiqaq": [
@@ -4273,6 +6619,13 @@
     "text": "أي شاركهم فيما أحل الله لهم فحرمه عليهم",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بتحريضِهم على كَسْبِ الأموالِ المحرَّمةِ، وإنفاقِها فيما يُغضِبُ اللهَ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَشَارِكۡهُمۡ فِي ٱلۡأَمۡوَٰلِ»."
    }
   ],
   "ishtiqaq": [
@@ -4280,6 +6633,35 @@
     "book": "raghib_mufradat",
     "loc": "ص451",
     "text": "الشركة والمشاركة: خلط الملكين",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-64-13",
+  "lafz": "وَٱلۡأَوۡلَٰدِ",
+  "root": "و-ل-د",
+  "locations": [
+   "17:64:13"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وبتَزْييِنِ إنجابِهم عن طريقِ الزِّنى، أو التخلُّصِ منهم، وتجاوُزِ حدودِ الشَّرعِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَٱلۡأَوۡلَٰدِ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص883",
+    "text": "الولد: المولود.",
     "voice": "own",
     "verified": "auto"
    }
@@ -4302,6 +6684,12 @@
     "text": "باطلا وخداعا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وَعْداً باطلاً خادِعاً.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -4309,6 +6697,63 @@
     "book": "raghib_mufradat",
     "loc": "ص603",
     "text": "يقال: غررت فلانا: أصبت غرته ونلت منه ما أريده",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-65-6",
+  "lafz": "سُلۡطَٰنࣱۚ",
+  "root": "س-ل-ط",
+  "locations": [
+   "17:65:6"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تَسَلُّطٌ وقوَّةٌ على إغوائِهم.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «سُلۡطَٰنࣱۚ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص420",
+    "text": "السلاطة: التمكن من القهر، يقال: سلطته فتسلط",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-65-9",
+  "lafz": "وَكِيلࣰا",
+  "root": "و-ك-ل",
+  "locations": [
+   "17:65:9"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "حافِظاً لعبادِه.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص882",
+    "text": "التوكيل: أن تعتمد على غيرك وتجعله نائبا عنك، والوكيل فعيل بمعنى المفعول.",
     "voice": "own",
     "verified": "auto"
    }
@@ -4345,6 +6790,12 @@
     "text": "يسير، ويجري.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يُجري ويُيَسِّرُ برِفْقٍ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -4365,6 +6816,12 @@
     "text": "السفن.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "السُّفُنَ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -4374,6 +6831,82 @@
     "text": "الفلك: السفينة، ويستعمل ذلك للواحد والجمع",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-66-8",
+  "lafz": "لِتَبۡتَغُواْ",
+  "root": "ب-غ-ي",
+  "locations": [
+   "17:66:8"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لتَطلُبوا.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص136",
+    "text": "البغي: طلب تجاوز الاقتصاد فيما يتحرى",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-66-10",
+  "lafz": "فَضۡلِهِۦٓۚ",
+  "root": "ف-ض-ل",
+  "locations": [
+   "17:66:10"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مِنْ رِزقِ اللهِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مِن فَضۡلِهِۦٓۚ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص639",
+    "text": "الفضل: الزيادة عن الاقتصاد، وذلك ضربان: محمود: كفضل العلم والحلم، ومذموم: كفضل الغضب على ما يجب أن يكون عليه.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-67-3",
+  "lafz": "ٱلضُّرُّ",
+  "root": "ض-ر-ر",
+  "locations": [
+   "17:67:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الشِّدَّةُ وخَوفُ الغَرَقِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -4392,6 +6925,63 @@
     "book": "khudayri_siraj",
     "loc": "ص126",
     "text": "غاب.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "غابَ عن عقولِكم.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "17-67-8",
+  "lafz": "تَدۡعُونَ",
+  "root": "د-ع-و",
+  "locations": [
+   "17:67:8"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الذين تَعبُدونهم من الآلهةِ، وتَذكَّرْتُم اللهَ وحدَه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مَن تَدۡعُونَ إِلَّآ إِيَّاهُۖ»."
+   }
+  ]
+ },
+ {
+  "id": "17-68-3",
+  "lafz": "يَخۡسِفَ بِكُمۡ جَانِبَ ٱلۡبَرِّ",
+  "root": "خ-س-ف",
+  "locations": [
+   "17:68:3",
+   "17:68:4",
+   "17:68:5",
+   "17:68:6"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يُغَوِّرَ بكم الأرضَ، ويُغَيِّبَكم فيها.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص282",
+    "text": "الخسوف للقمر، والكسوف للشمس، وقال بعضهم: الكسوف فيهما إذا زال بعض ضوئهما، والخسوف: إذا ذهب كله.",
     "voice": "own",
     "verified": "auto"
    }
@@ -4455,6 +7045,12 @@
     "text": "ريحا شديدة ترميكم بالحصباء.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "المَطَرَ الذي فيه حِجارةٌ من السماءِ، أو ريحاً شديدةً تَرْمي بالحَصى الصِّغارِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -4475,6 +7071,12 @@
     "text": "حافظا يحفظكم.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "حَفيظاً وناصِراً من اللهِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -4484,6 +7086,25 @@
     "text": "التوكيل: أن تعتمد على غيرك وتجعله نائبا عنك، والوكيل فعيل بمعنى المفعول.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-69-5",
+  "lafz": "فِيهِ",
+  "root": null,
+  "locations": [
+   "17:69:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "في البحرِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -4554,6 +7175,12 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «قَاصِفࣰا مِّنَ ٱلرِّيحِ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "شديدةً عاصفةً، تُكَسِّرُ كلَّ ما أتَتْ عليه.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -4611,6 +7238,12 @@
     "text": "تابعا، ومطالبا يطالب بالثأر منا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مُطالِباً بما فَعَلْنا، ونَصيراً يأخُذُ بالثَّأرِ لكم.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -4642,6 +7275,12 @@
     "text": "أي أكرمنا إلا أنها أشد مبالغة فى الكرامة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بالرُّسُلِ والرِّسالاتِ، وغيرِها من النِّعَمِ، ومَنَحْناهم عقولاً يُدرِكون بها ويُمَيِّزون.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -4692,6 +7331,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «بِإِمَٰمِهِمۡۖ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أي: يومَ القيامةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «يَوۡمَ»."
    }
   ],
   "ishtiqaq": [
@@ -4699,6 +7345,35 @@
     "book": "raghib_mufradat",
     "loc": "ص894",
     "text": "اليوم يعبر به عن وقت طلوع الشمس إلى غروبها.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-71-8",
+  "lafz": "كِتَٰبَهُۥ",
+  "root": "ك-ت-ب",
+  "locations": [
+   "17:71:8"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "كتابَ أعمالِه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «كِتَٰبَهُۥ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص699",
+    "text": "الكتب: ضم أديم إلى أديم بالخياطة",
     "voice": "own",
     "verified": "auto"
    }
@@ -4737,6 +7412,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَلَا يُظۡلَمُونَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مِقدارَ الخيطِ الذي في شَقِّ النَّواةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَتِيلࣰا»."
    }
   ],
   "ishtiqaq": [
@@ -4746,6 +7428,26 @@
     "text": "الظلمة: عدم النور، وجمعها: ظلمات.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-72-3",
+  "lafz": "فِي",
+  "root": null,
+  "locations": [
+   "17:72:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "في الدُّنيا أعمى القلبِ والبصيرةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فِي»."
    }
   ]
  },
@@ -4796,6 +7498,13 @@
     "text": "قاربوا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ولقد قارَبَ المشركون.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَإِن كَادُواْ»."
    }
   ]
  },
@@ -4830,6 +7539,12 @@
     "text": "ليصرفونك، ويوقعونك في الفتنة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لَيَصرِفُونك ويَخدَعُونك في ظنِّهم.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -4869,6 +7584,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «لِتَفۡتَرِيَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لِتَتقَوَّلَ علينا ممَّا اقتَرَحُوه عليك.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «لِتَفۡتَرِيَ عَلَيۡنَا»."
    }
   ]
  },
@@ -4898,6 +7620,12 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «خَلِيلࣰا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "خَصُّوك بالصداقةِ الخاصَّةِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -4921,6 +7649,13 @@
     "text": "أي تميل وتعدل وتطمئن.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تَميلُ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «تَرۡكَنُ»."
    }
   ]
  },
@@ -4965,6 +7700,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «ضِعۡفَ ٱلۡحَيَوٰةِ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "عذاباً مُضاعَفاً مِثلَي ما يُعذَّبُ به غيرُك في الدنيا والآخرةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ضِعۡفَ ٱلۡحَيَوٰةِ وَضِعۡفَ ٱلۡمَمَاتِ»."
    }
   ],
   "ishtiqaq": [
@@ -5010,6 +7752,13 @@
     "text": "عذابا مضاعفا في الآخرة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "عذاباً مُضاعَفاً مِثلَي ما يُعذَّبُ به غيرُك في الدنيا والآخرةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ضِعۡفَ ٱلۡحَيَوٰةِ وَضِعۡفَ ٱلۡمَمَاتِ»."
    }
   ],
   "ishtiqaq": [
@@ -5059,6 +7808,60 @@
     "text": "أن يخرجوك من مكة، بإزعاجهم إياك.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لَيُزعِجُونك بعَداوتِهم لِيُخرِجوك.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "17-76-5",
+  "lafz": "ٱلۡأَرۡضِ",
+  "root": "أ-ر-ض",
+  "locations": [
+   "17:76:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "من مكةَ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مِنَ ٱلۡأَرۡضِ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص73",
+    "text": "الأرض: الجرم المقابل للسماء، وجمعه أرضون، ولا تجيء مجموعة في القرآن، ويعبر بها عن أسفل الشيء، كما يعبر بالسماء عن أعلاه.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-76-8",
+  "lafz": "وَإِذࣰا",
+  "root": null,
+  "locations": [
+   "17:76:8"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لو أخرَجوك.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -5106,6 +7909,13 @@
     "text": "أي بعدك.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بَعْدَك.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «خِلَٰفَكَ»."
    }
   ],
   "ishtiqaq": [
@@ -5155,6 +7965,12 @@
     "text": "تغييرا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تَبديلاً.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -5241,6 +8057,12 @@
     "text": "من وقت زوال الشمس عند الظهيرة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وقتِ ميلِها عن وَسَطِ السماءِ، وهو الزَّوالُ في الظَّهيرةِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -5324,6 +8146,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «غَسَقِ ٱلَّيۡلِ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "إقبالِ ظُلمَتِه وسَوادِه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «غَسَقِ ٱلَّيۡلِ»."
    }
   ],
   "ishtiqaq": [
@@ -5382,6 +8211,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَقُرۡءَانَ ٱلۡفَجۡرِۖ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وأَقِمْ صلاةَ الفجرِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَقُرۡءَانَ ٱلۡفَجۡرِۖ»."
    }
   ],
   "ishtiqaq": [
@@ -5432,6 +8268,12 @@
     "text": "تحضرها ملائكة الليل والنهار.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تَحضُرُها ملائكةُ الليلِ، وملائكةُ النهارِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -5534,6 +8376,13 @@
     "text": "قم من نومك في الليل للصلاة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فاقرَأِ القرآنَ في صلاةِ الليلِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَتَهَجَّدۡ بِهِۦ»."
    }
   ],
   "ishtiqaq": [
@@ -5563,6 +8412,13 @@
     "text": "زيادة لك في علو القدر، ورفع الدرجات.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «نَافِلَةࣰ لَّكَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "زيادةً لك، وفضيلةً ورفعَ درجاتٍ.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «نَافِلَةࣰ لَّكَ»."
    }
   ],
@@ -5594,6 +8450,12 @@
     "text": "مقام الشفاعة العظمى لفصل القضاء يوم القيامة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "شافعاً للناسِ عندَ فَصلِ القضاءِ بينَهم، يَحمَدُك فيه الأوَّلون والآخِرون.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -5633,6 +8495,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «مُدۡخَلَ صِدۡقࣲ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "إدخالاً مَرضِيّاً لا أرى فيه ما أَكرَهُ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مُدۡخَلَ صِدۡقࣲ»."
    }
   ],
   "ishtiqaq": [
@@ -5640,6 +8509,35 @@
     "book": "raghib_mufradat",
     "loc": "ص309",
     "text": "الدخول: نقيض الخروج، ويستعمل ذلك في المكان",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-80-7",
+  "lafz": "مُخۡرَجَ صِدۡقࣲ",
+  "root": "خ-ر-ج",
+  "locations": [
+   "17:80:7",
+   "17:80:8"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "إخراجاً مَرضِيّاً مما هو شَرٌّ لي.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص278",
+    "text": "خرج خروجا: برز من مقره أو حاله",
     "voice": "own",
     "verified": "auto"
    }
@@ -5663,6 +8561,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «سُلۡطَٰنࣰا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "حُجَّةً بيِّنةً ثابتةً، أو قوَّةً وعِزّاً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «سُلۡطَٰنࣰا»."
    }
   ],
   "ishtiqaq": [
@@ -5672,6 +8577,53 @@
     "text": "السلاطة: التمكن من القهر، يقال: سلطته فتسلط",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-80-14",
+  "lafz": "نَّصِيرࣰا",
+  "root": "ن-ص-ر",
+  "locations": [
+   "17:80:14"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ناصراً ومُعيناً على مَنْ خالَفَني.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص808",
+    "text": "النصر والنصرة: العون.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-81-3",
+  "lafz": "ٱلۡحَقُّ",
+  "root": "ح-ق-ق",
+  "locations": [
+   "17:81:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الإسلامُ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -5715,6 +8667,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَزَهَقَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ذَهَبَ وبَطَلَ الشِّركُ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَزَهَقَ ٱلۡبَٰطِلُۚ»."
    }
   ],
   "ishtiqaq": [
@@ -5751,6 +8710,34 @@
     "book": "raghib_mufradat",
     "loc": "ص384",
     "text": "زهقت نفسه: خرجت من الأسف على الشيء، قال: وتزهق أنفسهم [التوبة/ 55].",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-82-13",
+  "lafz": "خَسَارࣰا",
+  "root": "خ-س-ر",
+  "locations": [
+   "17:82:13"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ضَلالاً وهَلاكاً؛ بسببِ كُفرِهم.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص281",
+    "text": "الخسر والخسران: انتقاص رأس المال",
     "voice": "own",
     "verified": "auto"
    }
@@ -5803,6 +8790,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَنَـَٔا بِجَانِبِهِۦ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تباعَدَ عن شُكرِ اللهِ وطاعتِه؛ تكبُّراً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَنَـَٔا بِجَانِبِهِۦ»."
    }
   ]
  },
@@ -5824,6 +8818,13 @@
     "text": "أي قنوطا، أي شديد اليأس لا يرجو.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الشِّدَّةُ والضَّرَرُ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱلشَّرُّ»."
    }
   ],
   "ishtiqaq": [
@@ -5860,6 +8861,13 @@
     "text": "أي قانطا يائسا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "شديدَ اليأسِ من رحمةِ اللهِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «يَـُٔوسࣰا»."
    }
   ],
   "ishtiqaq": [
@@ -5924,6 +8932,12 @@
     "text": "طريقته، وما يليق به.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ما يُجانِسُ أخلاقَه التي اعتادَ عليها.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -5961,6 +8975,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «قُلِ ٱلرُّوحُ مِنۡ أَمۡرِ رَبِّي»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ممَّا استأثَرَ اللهُ تعالى بعِلمِها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مِنۡ أَمۡرِ رَبِّي»."
    }
   ],
   "ishtiqaq": [
@@ -5968,6 +8989,96 @@
     "book": "raghib_mufradat",
     "loc": "ص88",
     "text": "الأمر: الشأن، وجمعه أمور، ومصدر أمرته: إذا كلفته أن يفعل شيئا",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-86-3",
+  "lafz": "لَنَذۡهَبَنَّ بِٱلَّذِيٓ أَوۡحَيۡنَآ",
+  "root": "ذ-ه-ب",
+  "locations": [
+   "17:86:3",
+   "17:86:4",
+   "17:86:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لَمَحَوْنا القرآنَ من القلوبِ والمصاحفِ، حتى لا يَبقى له أثرٌ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «لَنَذۡهَبَنَّ بِٱلَّذِيٓ أَوۡحَيۡنَآ إِلَيۡكَ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص331",
+    "text": "مذمتهم بشيء، أي: أعطهم شيئا لما لهم من الذمام.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-86-13",
+  "lafz": "وَكِيلًا",
+  "root": "و-ك-ل",
+  "locations": [
+   "17:86:13"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مَنْ يَلتزِمُ باستردادِه بعدَ الذَّهابِ به.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص882",
+    "text": "التوكيل: أن تعتمد على غيرك وتجعله نائبا عنك، والوكيل فعيل بمعنى المفعول.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-87-2",
+  "lafz": "رَحۡمَةࣰ مِّن رَّبِّكَۚ",
+  "root": "ر-ح-م",
+  "locations": [
+   "17:87:2",
+   "17:87:3",
+   "17:87:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لكنْ رحمةً من اللهِ أبقَيْنا القرآنَ فلم نُذهِبْه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «إِلَّا رَحۡمَةࣰ مِّن رَّبِّكَۚ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص347",
+    "text": "الرحم: رحم المرأة، وامرأة رحوم تشتكي رحمها.",
     "voice": "own",
     "verified": "auto"
    }
@@ -5999,6 +9110,13 @@
     "text": "معينا.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «ظَهِيرࣰا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مُعيناً على تحقيقِ مُرادِهم.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «ظَهِيرࣰا»."
    }
   ],
@@ -6043,6 +9161,12 @@
     "text": "نوعنا وبينا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بيَّنَّا ونَوَّعْنا بأساليبَ مختلفةٍ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -6050,6 +9174,54 @@
     "book": "raghib_mufradat",
     "loc": "ص482",
     "text": "الصرف: رد الشيء من حالة إلى حالة، أو إبداله بغيره، يقال: صرفته فانصرف.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-89-8",
+  "lafz": "كُلِّ مَثَلࣲ",
+  "root": "ك-ل-ل",
+  "locations": [
+   "17:89:8",
+   "17:89:9"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "كلِّ معنًى يَحصُلُ الاتِّعاظُ به.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "17-89-14",
+  "lafz": "كُفُورࣰا",
+  "root": "ك-ف-ر",
+  "locations": [
+   "17:89:14"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "جُحوداً للحقِّ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص714",
+    "text": "الكفر في اللغة: ستر الشيء",
     "voice": "own",
     "verified": "auto"
    }
@@ -6107,6 +9279,12 @@
     "text": "عينا جارية.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "عَيناً لا يَجِفُّ ماؤُها.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -6114,6 +9292,55 @@
     "book": "raghib_mufradat",
     "loc": "ص788",
     "text": "النبع: خروج الماء من العين.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-91-4",
+  "lafz": "جَنَّةࣱ",
+  "root": "ج-ن-ن",
+  "locations": [
+   "17:91:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "حديقةٌ.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "17-91-8",
+  "lafz": "فَتُفَجِّرَ ٱلۡأَنۡهَٰرَ",
+  "root": "ف-ج-ر",
+  "locations": [
+   "17:91:8",
+   "17:91:9"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تُجريَها بقُوَّةٍ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَتُفَجِّرَ ٱلۡأَنۡهَٰرَ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص625",
+    "text": "الفجر: شق الشيء شقا واسعا كفجر الإنسان السكر، يقال: فجرته فانفجر وفجرته فتفجر.",
     "voice": "own",
     "verified": "auto"
    }
@@ -6171,6 +9398,12 @@
     "text": "قطعا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "قِطَعاً.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -6241,6 +9474,12 @@
     "text": "نشاهدهم مقابلة وعيانا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مُقابَلةً وعِياناً.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -6296,6 +9535,12 @@
     "text": "ذهب.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ذَهَبٍ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -6305,6 +9550,73 @@
     "text": "الزخرف: الزينة المزوقة، ومنه قيل للذهب: زخرف",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-93-8",
+  "lafz": "تَرۡقَىٰ",
+  "root": "ر-ق-ي",
+  "locations": [
+   "17:93:8"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تَصعَدَ.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "17-93-20",
+  "lafz": "سُبۡحَانَ رَبِّي",
+  "root": "س-ب-ح",
+  "locations": [
+   "17:93:20",
+   "17:93:21"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تنزيهاً للهِ عن اقتراحاتِهم، وتعجُّباً من شِدَّةِ كُفرِهم.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص392",
+    "text": "السبح: المر السريع في الماء",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-95-8",
+  "lafz": "مُطۡمَئِنِّينَ",
+  "root": "ط-م-أ-ن",
+  "locations": [
+   "17:95:8"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ساكنين فيها.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -6325,6 +9637,60 @@
     "text": "لا ينطقون.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لا يَنطِقون.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "17-97-21",
+  "lafz": "وَصُمࣰّاۖ",
+  "root": "ص-م-م",
+  "locations": [
+   "17:97:21"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لا يَسمَعون.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص492",
+    "text": "الصمم: فقدان حاسة السمع، وبه يوصف من لا يصغي إلى الحق ولا يقبله.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-97-22",
+  "lafz": "مَّأۡوَىٰهُمۡ",
+  "root": "أ-و-ي",
+  "locations": [
+   "17:97:22"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مَصيرُهم.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مَّأۡوَىٰهُمۡ»."
    }
   ]
  },
@@ -6395,6 +9761,12 @@
     "text": "سكن لهيبها.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "سَكَنَ لَهَبُها.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -6404,6 +9776,53 @@
     "text": "خبت النار تخبو: سكن لهبها",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-97-27",
+  "lafz": "سَعِيرࣰا",
+  "root": "س-ع-ر",
+  "locations": [
+   "17:97:27"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تَوقُّداً واشتِعالاً.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص411",
+    "text": "السعر: التهاب النار، وقد سعرتها",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-98-1",
+  "lafz": "ذَٰلِكَ",
+  "root": null,
+  "locations": [
+   "17:98:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الموصوفُ من العذابِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -6425,6 +9844,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَرُفَٰتًا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أجزاءً مُتفتِّتةً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَرُفَٰتًا»."
    }
   ],
   "ishtiqaq": [
@@ -6432,6 +9858,91 @@
     "book": "raghib_mufradat",
     "loc": "ص359",
     "text": "رفت الشيء أرفته رفتا: فتته",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-99-16",
+  "lafz": "أَجَلࣰا",
+  "root": "أ-ج-ل",
+  "locations": [
+   "17:99:16"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وقتاً مُحدَّداً للموتِ والحسابِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص65",
+    "text": "الأجل: المدة المضروبة للشيء، قال تعالى: لتبلغوا أجلا مسمى [غافر/ 67]، أيما الأجلين قضيت [القصص/ 28].",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-99-18",
+  "lafz": "رَيۡبَ",
+  "root": "ر-ي-ب",
+  "locations": [
+   "17:99:18"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لا شَكَّ في وقوعِه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «لَّا رَيۡبَ فِيهِ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص368",
+    "text": "يقال رابني كذا، وأرابني، فالريب: أن تتوهم بالشيء أمرا ما",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-99-23",
+  "lafz": "كُفُورࣰا",
+  "root": "ك-ف-ر",
+  "locations": [
+   "17:99:23"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "جُحوداً للحقِّ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص714",
+    "text": "الكفر في اللغة: ستر الشيء",
     "voice": "own",
     "verified": "auto"
    }
@@ -6455,6 +9966,35 @@
     "book": "abu_ubayda_majaz",
     "loc": "ج1/ص392",
     "text": "معناه: لو تملكون أنتم.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-100-6",
+  "lafz": "رَحۡمَةِ رَبِّيٓ",
+  "root": "ر-ح-م",
+  "locations": [
+   "17:100:6",
+   "17:100:7"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "رِزقِه وسائرِ نِعَمِه.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص347",
+    "text": "الرحم: رحم المرأة، وامرأة رحوم تشتكي رحمها.",
     "voice": "own",
     "verified": "auto"
    }
@@ -6570,6 +10110,12 @@
     "text": "مبالغا في البخل.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بخيلاً مَنوعاً.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -6616,6 +10162,33 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «تِسۡعَ ءَايَٰتِۭ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مُعجِزاتٍ واضحاتِ الدَّلالةِ على نُبوَّتِه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ءَايَٰتِۭ بَيِّنَٰتࣲۖ»."
+   }
+  ]
+ },
+ {
+  "id": "17-101-7",
+  "lafz": "فَسۡـَٔلۡ",
+  "root": "س-أ-ل",
+  "locations": [
+   "17:101:7"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "سُؤالَ تقريرٍ على صِدقِك.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَسۡـَٔلۡ»."
    }
   ]
  },
@@ -6636,6 +10209,12 @@
     "text": "مغلوبا على عقلك بالسحر.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أصابَكَ السِّحرُ؛ فاختلَطَ عقلُكَ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -6645,6 +10224,25 @@
     "text": "السحر: طرف الحلقوم، والرئة",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-102-6",
+  "lafz": "هَٰٓؤُلَآءِ",
+  "root": null,
+  "locations": [
+   "17:102:6"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "المعجزاتِ التِّسْعَ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -6665,6 +10263,12 @@
     "text": "دلائل تدل أهل البصيرة على وحدانية الله، وعلى صدقي.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "دَلالاتٍ وعِبَراً يُستَدَلُّ بها على وَحدانيةِ اللهِ وقدرتِه.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -6701,6 +10305,12 @@
     "text": "لأوقن أنك.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لَمُوقِنٌ كَوْنَكَ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -6742,6 +10352,12 @@
     "text": "هالكا مغلوبا ملعونا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مُهلَكاً، أو ممنوعاً عن الخيرِ، مطبوعاً على الشَّرِّ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -6783,6 +10399,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «يَسۡتَفِزَّهُم»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يُزْعِجَهم بعَداوتِه ليُخْرِجَهم.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «يَسۡتَفِزَّهُم»."
    }
   ],
   "ishtiqaq": [
@@ -6813,6 +10436,13 @@
     "text": "اسكنوا أرض الشام.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أرضَ مصرَ والشامِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱلۡأَرۡضَ»."
    }
   ],
   "ishtiqaq": [
@@ -6820,6 +10450,35 @@
     "book": "raghib_mufradat",
     "loc": "ص417",
     "text": "السكون: ثبوت الشيء بعد تحرك",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-104-10",
+  "lafz": "وَعۡدُ ٱلۡأٓخِرَةِ",
+  "root": "و-ع-د",
+  "locations": [
+   "17:104:10",
+   "17:104:11"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يومُ القيامةِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص875",
+    "text": "الوعد يكون في الخير والشر.",
     "voice": "own",
     "verified": "auto"
    }
@@ -6863,6 +10522,12 @@
     "text": "جميعا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "جميعاً، مُختلِطين من كلِّ نوعٍ، لا تَتعارَفون.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -6914,6 +10579,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «فَرَقۡنَٰهُ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أوضَحْناه، وفَرَقْنا فيه بينَ الحقِّ والباطلِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَرَقۡنَٰهُ»."
    }
   ],
   "ishtiqaq": [
@@ -6955,6 +10627,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «مُكۡثࣲ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "على تَمهُّلٍ وتأنٍّ؛ ليَفهَموه، ويَتيسَّرَ لهم حِفظُه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «عَلَىٰ مُكۡثࣲ»."
    }
   ],
   "ishtiqaq": [
@@ -6986,6 +10665,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَنَزَّلۡنَٰهُ تَنزِيلࣰا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "على حَسَبِ الحوادثِ، والمصالحِ، والأحوالِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَنَزَّلۡنَٰهُ تَنزِيلࣰا»."
    }
   ],
   "ishtiqaq": [
@@ -6995,6 +10681,26 @@
     "text": "النزول في الأصل هو انحطاط من علو.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-107-12",
+  "lafz": "قَبۡلِهِۦٓ",
+  "root": "ق-ب-ل",
+  "locations": [
+   "17:107:12"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "من قَبلِ القرآنِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مِن قَبۡلِهِۦٓ»."
    }
   ]
  },
@@ -7014,6 +10720,71 @@
     "book": "khudayri_siraj",
     "loc": "ص129",
     "text": "يسجدون على وجوههم.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يَسقُطون بسُرعةٍ ساجدين على وُجوهِهم؛ تعظيماً للهِ وشُكراً له.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «يَخِرُّونَۤ لِلۡأَذۡقَانِۤ سُجَّدࣰاۤ»."
+   }
+  ]
+ },
+ {
+  "id": "17-108-2",
+  "lafz": "سُبۡحَٰنَ رَبِّنَآ",
+  "root": "س-ب-ح",
+  "locations": [
+   "17:108:2",
+   "17:108:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تنزيهاً له على قُدرتِه التامَّةِ، وأنه لا يُخلِفُ الميعادَ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «سُبۡحَٰنَ رَبِّنَآ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص392",
+    "text": "السبح: المر السريع في الماء",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-108-8",
+  "lafz": "لَمَفۡعُولࣰا",
+  "root": "ف-ع-ل",
+  "locations": [
+   "17:108:8"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مُنجَزاً واقعاً.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص640",
+    "text": "من الأفعال، فقوله: فطرت الله التي فطر الناس عليها [الروم/ 30]، فإشارة منه تعالى إلى ما فطر.",
     "voice": "own",
     "verified": "auto"
    }
@@ -7037,6 +10808,53 @@
     "text": "واحدها ذقن وهو مجمع اللحيين.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-109-5",
+  "lafz": "خُشُوعࣰا۩",
+  "root": "خ-ش-ع",
+  "locations": [
+   "17:109:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "سُكوناً، وضَراعةً، وخُضوعاً.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص283",
+    "text": "الخشوع: الضراعة، وأكثر ما يستعمل الخشوع فيما يوجد على الجوارح.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-110-15",
+  "lafz": "بِصَلَاتِكَ",
+  "root": "ص-ل-و",
+  "locations": [
+   "17:110:15"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بقراءتِك في الصلاةِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -7100,6 +10918,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَلَا تُخَافِتۡ بِهَا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ولا تُسِرَّ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَلَا تُخَافِتۡ»."
    }
   ]
  },
@@ -7129,6 +10954,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَٱبۡتَغِ بَيۡنَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "اقصِدْ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَٱبۡتَغِ»."
    }
   ],
   "ishtiqaq": [
@@ -7136,6 +10968,93 @@
     "book": "raghib_mufradat",
     "loc": "ص136",
     "text": "البغي: طلب تجاوز الاقتصاد فيما يتحرى",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-110-22",
+  "lafz": "سَبِيلࣰا",
+  "root": "س-ب-ل",
+  "locations": [
+   "17:110:22"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "طريقاً وسَطاً.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص395",
+    "text": "السبيل: الطريق الذي فيه سهولة",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-111-17",
+  "lafz": "وَلِيࣱّ مِّنَ ٱلذُّلِّۖ",
+  "root": "و-ل-ي",
+  "locations": [
+   "17:111:17",
+   "17:111:18",
+   "17:111:19"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ناصرٌ ومُعينٌ لذُلٍّ يَلحَقُه، فهو الغنيُّ العزيزُ القويُّ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص885",
+    "text": "الولاء والتوالي: أن يحصل شيئان فصاعدا حصولا ليس بينهما ما ليس منهما",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "17-111-20",
+  "lafz": "وَكَبِّرۡهُ تَكۡبِيرَۢا",
+  "root": "ك-ب-ر",
+  "locations": [
+   "17:111:20",
+   "17:111:21"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "عَظِّمْه تعظيماً تامّاً مع كمالِ التنزيهِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص696",
+    "text": "الكبير والصغير من الأسماء المتضايفة التي تقال عند اعتبار بعضها ببعض",
     "voice": "own",
     "verified": "auto"
    }

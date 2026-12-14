@@ -24,6 +24,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «أَلَمۡ نَشۡرَحۡ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أَلَمْ نُوَسِّعْ -أيُّها النَّبيُّ- لكَ صَدرَكَ لشَرائعِ الدِّينِ، والدَّعوةِ إلى اللهِ، والاتِّصافِ بمَكارِمِ الأخلاقِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «أَلَمۡ نَشۡرَحۡ لَكَ صَدۡرَكَ»."
    }
   ],
   "ishtiqaq": [
@@ -53,6 +60,13 @@
     "text": "حططنا، وغفرنا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وحَطَطْنا عَنكَ بذلكَ حِملَك.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَوَضَعۡنَا عَنكَ وِزۡرَكَ»."
    }
   ]
  },
@@ -94,6 +108,13 @@
     "text": "ذنبك.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وحَطَطْنا عَنكَ بذلكَ حِملَك.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَوَضَعۡنَا عَنكَ وِزۡرَكَ»."
    }
   ],
   "ishtiqaq": [
@@ -165,6 +186,12 @@
     "text": "أثقل.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أثقَلَ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -172,6 +199,36 @@
     "book": "raghib_mufradat",
     "loc": "ص821",
     "text": "النقض: انتثار العقد من البناء والحبل",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "94-5-3",
+  "lafz": "ٱلۡعُسۡرِ يُسۡرًا",
+  "root": "ع-س-ر",
+  "locations": [
+   "94:5:3",
+   "94:5:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فإنَّ مَعَ الضِّيقِ فَرَجاً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص566",
+    "text": "العسر: نقيض اليسر.",
     "voice": "own",
     "verified": "auto"
    }
@@ -231,6 +288,12 @@
     "text": "من أشغال الدنيا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أتمَمْتَ عَمَلاً مِن أُمورِ الدُّنيا.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -260,6 +323,12 @@
     "text": "فجد في العبادة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فجِدَّ في العِبادةِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [

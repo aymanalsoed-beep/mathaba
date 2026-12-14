@@ -38,6 +38,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «بِسۡمِ ٱللَّهِ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أبتدِئُ القراءةَ مُسْتعيناً باللهِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «بِسۡمِ ٱللَّهِ»."
    }
   ]
  },
@@ -79,6 +86,12 @@
     "text": "الذي وسعت رحمته جميع الخلق.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ذي الرَّحمةِ العامَّةِ لجميعِ الخَلْقِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -115,6 +128,12 @@
     "text": "الذي يرحم المؤمنين.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ذي الرَّحمةِ الخاصَّةِ بالمؤمنين.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -122,6 +141,34 @@
     "book": "raghib_mufradat",
     "loc": "ص347",
     "text": "الرحم: رحم المرأة، وامرأة رحوم تشتكي رحمها.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "1-2-1",
+  "lafz": "ٱلۡحَمۡدُ",
+  "root": "ح-م-د",
+  "locations": [
+   "1:2:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الثَّناءُ على اللهِ بصفاتِه، وبنِعَمِه كلِّها.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص254",
+    "text": "/ 15]، إلا حميما وغساقا [عم/ 25]",
     "voice": "own",
     "verified": "auto"
    }
@@ -193,6 +240,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «ٱلۡعَٰلَمِينَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "جميعِ الخَلْقِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱلۡعَٰلَمِينَ»."
    }
   ],
   "ishtiqaq": [
@@ -244,6 +298,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «يَوۡمِ ٱلدِّينِ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يومِ القيامةِ الذي يكونُ فيه الجزاءُ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «يَوۡمِ ٱلدِّينِ»."
    }
   ],
   "ishtiqaq": [
@@ -280,6 +341,13 @@
     "text": "لا نعبد إلا أنت.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «إِيَّاكَ نَعۡبُدُ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "نَخُصُّك بالعبادةِ.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «إِيَّاكَ نَعۡبُدُ»."
    }
   ],
@@ -410,6 +478,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الطَّريقَ الواضحَ، المُوصِلَ إلى رِضوانِ اللهِ، وهو الإسلامُ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ»."
    }
   ],
   "ishtiqaq": [
@@ -453,6 +528,13 @@
     "text": "الإنعام: النفع الذي يستحق به الشكر، وأصله من النعمة، وهي اللين. والنعم: الخفض والدعة، وهو لين العيش ورفاهيته.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مَنَنْتَ عليهم بالهدايةِ والتَّوفيقِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «أَنۡعَمۡتَ عَلَيۡهِمۡ»."
    }
   ],
   "ishtiqaq": [
@@ -519,6 +601,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الذين عَرَفُوا الحقَّ ولم يَعْمَلوا به.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ»."
    }
   ],
   "ishtiqaq": [
@@ -548,6 +637,12 @@
     "text": "النصارى، ومن شابههم في العمل بغير علم.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الذين يَعْمَلُون ويَعْبُدون بِلا عِلْمٍ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  }

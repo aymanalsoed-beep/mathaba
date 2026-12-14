@@ -16,6 +16,12 @@
     "text": "يغطي بظلامه الأرض.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يُغَطِّي بظَلامِه الأرضَ وما عَليها.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -50,6 +56,12 @@
     "text": "انكشف بضيائه.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "انكَشَفَ عَن ظَلامِ اللَّيلِ بضِيائِه.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -72,6 +84,13 @@
     "text": "ومن خلق الذكر والأنثى..",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أقسَمَ اللهُ بخَلقِ الزَّوجَينِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَمَا خَلَقَ ٱلذَّكَرَ وَٱلۡأُنثَىٰٓ»."
    }
   ],
   "ishtiqaq": [
@@ -129,6 +148,13 @@
     "text": "لمختلف.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "عَمَلَكم لَمُختَلِفٌ بَينَ عامِلٍ للدُّنيا وعامِلٍ للآخِرةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «إِنَّ سَعۡيَكُمۡ لَشَتَّىٰ»."
    }
   ],
   "ishtiqaq": [
@@ -158,6 +184,12 @@
     "text": "بذل ماله متصدقا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بَذَلَ مِن مالِه.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -178,6 +210,12 @@
     "text": "بالثواب على أعماله.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بـ«لا إلهَ إلَّا اللهُ» وما دَلَّتْ عَليهِ، وما تَرَتَّبَ عَليها مِنَ الجَزاءِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -230,6 +268,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «لِلۡيُسۡرَىٰ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فسَنُوَفِّقُه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَسَنُيَسِّرُهُۥ»."
    }
   ],
   "ishtiqaq": [
@@ -239,6 +284,44 @@
     "text": "اليسر: ضد العسر.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "92-8-3",
+  "lafz": "بَخِلَ",
+  "root": "ب-خ-ل",
+  "locations": [
+   "92:8:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بمالِه.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "92-8-4",
+  "lafz": "وَٱسۡتَغۡنَىٰ",
+  "root": "غ-ن-ي",
+  "locations": [
+   "92:8:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "عَن جَزاءِ اللهِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -258,6 +341,41 @@
     "book": "ibn_qutayba_gharib",
     "loc": "ص531",
     "text": "أي بالجنة والثواب.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بالعِوَضِ مِنَ اللهِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «بِٱلۡحُسۡنَىٰ»."
+   }
+  ]
+ },
+ {
+  "id": "92-10-1",
+  "lafz": "فَسَنُيَسِّرُهُۥ",
+  "root": "ي-س-ر",
+  "locations": [
+   "92:10:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فسَنُهَيِّئُه في الدُّنيا.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص891",
+    "text": "اليسر: ضد العسر.",
     "voice": "own",
     "verified": "auto"
    }
@@ -280,6 +398,12 @@
     "text": "لكل عسر، وشقاوة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "للخَصلةِ العُسرى، فتَتَعَسَّرُ عَليهِ أسبابُ الخَيرِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -310,6 +434,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَمَا يُغۡنِي»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ولا يَنفَعُه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَمَا يُغۡنِي عَنۡهُ»."
    }
   ]
  },
@@ -351,6 +482,12 @@
     "text": "وقع في النار.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وَقَعَ في النَّارِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -379,6 +516,88 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «إِنَّ عَلَيۡنَا لَلۡهُدَىٰ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بَيانَ طَريقِ الهُدى المُوصِلِ إلى اللهِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "92-13-3",
+  "lafz": "لَلۡأٓخِرَةَ",
+  "root": "أ-خ-ر",
+  "locations": [
+   "92:13:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وإنَّ لَنا مُلكَ الحَياةِ الآخِرةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَإِنَّ لَنَا لَلۡأٓخِرَةَ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص68",
+    "text": "آخر يقابل به الأول، وآخر يقابل به الواحد",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "92-13-4",
+  "lafz": "وَٱلۡأُولَىٰ",
+  "root": "أ-و-ل",
+  "locations": [
+   "92:13:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "والحَياةَ الدُّنيا.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "92-14-1",
+  "lafz": "فَأَنذَرۡتُكُمۡ",
+  "root": "ن-ذ-ر",
+  "locations": [
+   "92:14:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فحَذَّرتُكم.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص797",
+    "text": "النذر: أن توجب على نفسك ما ليس بواجب لحدوث أمر",
+    "voice": "own",
+    "verified": "auto"
    }
   ]
  },
@@ -413,6 +632,13 @@
     "text": "تتوهج.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ناراً تَتَوَهَّجُ، وهيَ نارُ جَهَنَّمَ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «نَارࣰا تَلَظَّىٰ»."
    }
   ]
  },
@@ -454,6 +680,60 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «لَا يَصۡلَىٰهَآ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لا يُقاسي حَرَّها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «لَا يَصۡلَىٰهَآ»."
+   }
+  ]
+ },
+ {
+  "id": "92-16-2",
+  "lafz": "كَذَّبَ",
+  "root": "ك-ذ-ب",
+  "locations": [
+   "92:16:2"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أي: نَبيَّ اللهِ مُحَمَّداً ﷺ.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "92-16-3",
+  "lafz": "وَتَوَلَّىٰ",
+  "root": "و-ل-ي",
+  "locations": [
+   "92:16:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وأعرَضَ عَنِ الإيمانِ باللهِ ورَسولِه، وطاعَتِهما.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص885",
+    "text": "الولاء والتوالي: أن يحصل شيئان فصاعدا حصولا ليس بينهما ما ليس منهما",
+    "voice": "own",
+    "verified": "auto"
    }
   ]
  },
@@ -474,6 +754,12 @@
     "text": "سيبعد عنها.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وسَيُزَحزَحُ عَنها.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -483,6 +769,45 @@
     "text": "أصل الجنب: الجارحة، وجمعه: جنوب",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "92-18-2",
+  "lafz": "يُؤۡتِي مَالَهُۥ",
+  "root": "أ-ت-ي",
+  "locations": [
+   "92:18:2",
+   "92:18:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يَبذُلُ مالَه.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "92-18-4",
+  "lafz": "يَتَزَكَّىٰ",
+  "root": "ز-ك-و",
+  "locations": [
+   "92:18:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يَطلُبُ المَزيدَ مِنَ الخَيرِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -503,6 +828,32 @@
     "text": "تكافأ؛ فليس إنفاقه مكافأة لمن أحسن إليه.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وليسَ إنفاقُه ذاكَ مُكافأةً لِمَنْ أسدى إلَيهِ مَعروفاً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَمَا لِأَحَدٍ عِندَهُۥ مِن نِّعۡمَةࣲ تُجۡزَىٰٓ»."
+   }
+  ]
+ },
+ {
+  "id": "92-20-1",
+  "lafz": "إِلَّا",
+  "root": null,
+  "locations": [
+   "92:20:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لَكِنَّه.",
+    "voice": "own",
+    "verified": false
    }
   ]
  }

@@ -16,6 +16,12 @@
     "text": "قسم بأول النهار، أو كله.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أقسَمَ اللهُ بوَقتِ الضُّحى، والمُرادُ بهِ النَّهارُ كُلُّه.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -70,6 +76,12 @@
     "text": "غطى الكون بظلامه، وسكن.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "اشتَدَّ ظَلامُه.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -104,6 +116,13 @@
     "text": "ما تركك.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «مَا وَدَّعَكَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ما تَرَكَكَ.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «مَا وَدَّعَكَ»."
    }
   ],
@@ -176,6 +195,34 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَمَا قَلَىٰ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وما أبغَضَكَ حينَ أبطَأَ الوَحيُ عَنكَ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَمَا قَلَىٰ»."
+   }
+  ]
+ },
+ {
+  "id": "93-5-2",
+  "lafz": "يُعۡطِيكَ رَبُّكَ",
+  "root": "ع-ط-و",
+  "locations": [
+   "93:5:2",
+   "93:5:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "-أيُّها النَّبيُّ- مِن أنواعِ الإنعامِ في الآخِرةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَلَسَوۡفَ يُعۡطِيكَ رَبُّكَ»."
    }
   ]
  },
@@ -196,6 +243,12 @@
     "text": "فآواك، ورعاك.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فآواكَ ورَعاكَ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -223,6 +276,31 @@
     "text": "لا تدري الوحي، ولا تعلم القرآن.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لا تَدري ما الكِتابُ ولا الإيمانُ؟",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "93-7-3",
+  "lafz": "فَهَدَىٰ",
+  "root": "ه-د-ي",
+  "locations": [
+   "93:7:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فعَلَّمَكَ ما لَم تَكُن تَعلَمُ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -264,6 +342,12 @@
     "text": "فقيرا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فَقيراً.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -273,6 +357,25 @@
     "text": "قال تعالى: وإن خفتم عيلة [التوبة/ 28]، أي: فقرأ.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "93-8-3",
+  "lafz": "فَأَغۡنَىٰ",
+  "root": "غ-ن-ي",
+  "locations": [
+   "93:8:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فسَاقَ لكَ رِزقَكَ، وأغنى نَفسَكَ بالقَناعةِ والصَّبرِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -314,6 +417,13 @@
     "text": "لا تسئ معاملته، وتاخذ ماله.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «فَلَا تَقۡهَرۡ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فلا تُسِئْ مُعامَلَتَه.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «فَلَا تَقۡهَرۡ»."
    }
   ],
@@ -378,6 +488,13 @@
     "text": "لا تزجر.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «فَلَا تَنۡهَرۡ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فلا تَزجُرْه.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «فَلَا تَنۡهَرۡ»."
    }
   ],

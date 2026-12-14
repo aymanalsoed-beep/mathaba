@@ -1,6 +1,7 @@
 // تعاهد: الواجهة. خطة القرآن، وخطة المتون، وعدّاد التكرار. كل شيء محفوظ في المتصفح (localStorage)،
 // ويُرسل رابطًا يحمل الخطة. يُنقل إلى الحساب حين تُفعَّل الحسابات (المرحلة الثانية).
 import { build, ranges, size, ar, quranPlan, runs, defQ, hash, doneKey } from './plan.js';
+import { audioEngine, playCfg } from './player.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -174,6 +175,7 @@ export function start(root) {
   const body = $('#td-body', root);
 
   async function draw() {
+    if (S.tab !== 'r') audioOff();
     root.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === S.tab)));
     if (S.tab === 'r') return drawRep();
     const kind = S.tab;
@@ -307,14 +309,41 @@ export function start(root) {
 
   // ——— عدّاد التكرار ———
   const R = { src: load('taahud.rep.src', null), cfg: { mode: 'each', n: 10, inf: false, hide: false, ...load('taahud.rep.cfg', {}) }, st: load('taahud.rep.st', { i: 0, c: 0, all: false, fin: false }), items: [] };
+  R.audio = { on: false, msg: '', eng: null };
+  // التكرار بصوت القارئ: يقرأ الآية (أو المقدار كله) ثم يعدّ مرة، حتى يتم العدد
+  async function audioLoop() {
+    const E = (R.audio.eng ||= audioEngine(BASE, NAMES)), pc = playCfg();
+    R.audio.msg = '';
+    while (R.audio.on && !R.st.fin && R.items.length) {
+      const phaseAll = R.cfg.mode === 'all' || R.st.all;
+      const idx = phaseAll ? R.items.map((_, i) => i) : [R.st.i];
+      let ms = 0;
+      for (const i of idx) {
+        body.querySelectorAll('.td-it').forEach((el, k) => el.classList.toggle('play', k === i));
+        const [s, a] = R.items[i].sa;
+        const r = await E.play(pc.rec, s, a, { rate: pc.speed });
+        if (r.err) { R.audio.on = false; R.audio.msg = r.err; return drawRep(); }
+        if (!r.ok || !R.audio.on) return;
+        ms += r.ms;
+      }
+      if (R.cfg.agap && !(await E.sleep(ms + 400))) return;
+      if (!R.audio.on) return;
+      step(1);
+      await new Promise((res) => setTimeout(res, 60));
+    }
+    R.audio.on = false; drawRep();
+  }
+  const audioOff = () => { if (R.audio.on) { R.audio.on = false; R.audio.eng?.stop(); } };
   const saveR = () => { save('taahud.rep.src', R.src); save('taahud.rep.cfg', R.cfg); save('taahud.rep.st', R.st); };
   function resetCounter() { R.st = { i: 0, c: 0, all: false, fin: false }; saveR(); }
 
+  // ورد اليوم: الحفظ الجديد، وفي خطة المراجعة فقط مراجعة اليوم
   async function todaySrc(kind) {
     const P = await plan(kind); if (!P) return null;
-    const t = today(), r = P.p.rows.find((x) => ymd(x.date) >= t && x.nw);
+    const t = today(), r = P.p.rows.find((x) => ymd(x.date) >= t && (x.nw || (P.p.perRound && x.rev)));
     if (!r) return null;
-    return kind === 'q' ? { k: 'q', units: qRuns([r.nw], P.st.order) } : { k: 'm', m: S.m.m, a: r.nw[0], b: r.nw[1] };
+    if (kind === 'q') return { k: 'q', units: qRuns(r.nw ? [r.nw] : r.rev, P.st.order) };
+    return { k: 'm', m: S.m.m, a: r.nw[0], b: r.nw[1] };
   }
   async function loadItems(src) {
     if (!src) return [];
@@ -328,7 +357,7 @@ export function start(root) {
           T.page[u[0]] ||= [];
         }
         const key = (s, a) => s * 1000 + a, lo = key(u[2], u[3]), hi = key(u[4], u[5]);
-        for (const [s, a, txt] of T.page[u[0]]) if (key(s, a) >= lo && key(s, a) <= hi) out.push({ ref: `${NAMES[s]} ${ar(a)}`, html: `${esc(txt)} <span class="td-an">۝${ar(a)}</span>` });
+        for (const [s, a, txt] of T.page[u[0]]) if (key(s, a) >= lo && key(s, a) <= hi) out.push({ sa: [s, a], ref: `${NAMES[s]} ${ar(a)}`, html: `${esc(txt)} <span class="td-an">۝${ar(a)}</span>` });
       }
       return out;
     }
@@ -373,7 +402,10 @@ export function start(root) {
         <button type="button" class="td-tap" data-tap aria-label="مرة">${st.fin ? '✓' : `<b>${ar(st.c)}</b><small>${R.cfg.inf ? 'بلا حد' : 'من ' + ar(target)}</small>`}</button>
         <div><p class="td-where">${where}</p>
           <div class="td-tools"><button type="button" data-cnt="-1">رجوع مرة</button><button type="button" data-cnt="next">التالي</button><button type="button" data-cnt="reset" class="ghost">من البداية</button></div>
-          <p class="meta">اضغط الدائرة (أو المسافة) بعد كل قراءة. التكرار بصوت القارئ يأتي مع التسجيلات لاحقًا إن شاء الله.</p></div>
+          ${R.items[0]?.sa ? `<div class="td-tools td-aud"><button type="button" data-aud class="${R.audio.on ? 'on' : ''}">${R.audio.on ? '⏸ إيقاف القارئ' : '▶ بصوت القارئ'}</button>
+            <button type="button" class="td-inf" aria-pressed="${!!R.cfg.agap}" data-agap>سكتة للترديد</button></div>` : ''}
+          ${R.audio.msg ? `<p class="td-alert">${esc(R.audio.msg)}</p>` : ''}
+          <p class="meta">اضغط الدائرة (أو المسافة) بعد كل قراءة${R.items[0]?.sa ? '، أو شغّل القارئ فيعدّ معه وحده (والقارئ وسرعته من إعدادات مصحف تعاهد)' : ''}.</p></div>
       </div>
       <div class="td-items${R.cfg.hide ? ' hide' : ''}">${items}</div>`;
     const cur = $('.td-it.cur', body); if (cur && !phaseAll) cur.scrollIntoView({ block: 'nearest' });
@@ -404,6 +436,8 @@ export function start(root) {
     if (sb) { const f = sb.parentElement.dataset.f; R.cfg[f] = f === 'n' ? +sb.dataset.v : sb.dataset.v; if (f === 'n') R.cfg.inf = false; resetCounter(); saveR(); return drawRep(); }
     if (t.closest('[data-inf]')) { R.cfg.inf = !R.cfg.inf; saveR(); return drawRep(); }
     if (t.closest('[data-hide]')) { R.cfg.hide = !R.cfg.hide; saveR(); return drawRep(); }
+    if (t.closest('[data-aud]')) { if (R.audio.on) { audioOff(); return drawRep(); } if (R.st.fin) resetCounter(); R.audio.on = true; await drawRep(); return audioLoop(); }
+    if (t.closest('[data-agap]')) { R.cfg.agap = R.cfg.agap ? 0 : 1; saveR(); return drawRep(); }
     const s = t.closest('[data-src]')?.dataset.src;
     if (!s) return;
     let src = null;
@@ -420,7 +454,7 @@ export function start(root) {
       if (a > b) return;
       src = { k: 'm', m: k, a, b };
     }
-    R.src = src; resetCounter(); drawRep();
+    audioOff(); R.src = src; resetCounter(); drawRep();
   });
   body.addEventListener('change', (e) => {
     if (S.tab !== 'r') return;

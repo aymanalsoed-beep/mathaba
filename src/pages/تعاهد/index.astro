@@ -95,6 +95,9 @@ const data = {
   .td-it.bayt .td-tx span:last-child { text-align: left; }
   @media (max-width: 600px) { .td-it.bayt .td-tx { grid-template-columns: 1fr; } .td-it.bayt .td-tx span:last-child { text-align: right; padding-right: 24px; } }
   .td-an { color: #a16207; }
+  .td-it.play { border-color: var(--td); background: color-mix(in srgb, var(--td) 8%, var(--surface-raised)); }
+  .td-aud { margin-top: 6px; }
+  .td-aud [data-aud] { background: var(--td); border-color: var(--td); color: #fff; font-weight: 700; }
   .td-items.hide .td-tx { filter: blur(9px); }
   .td-items.hide .td-tx:hover, .td-items.hide .td-tx:active { filter: none; }
   @media print {

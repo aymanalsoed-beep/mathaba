@@ -2,6 +2,7 @@
 // الصفحات تُجلب من /صفحة/N/ (المكوّن المشترك packages/mushaf/components/MushafPage.astro)، وما خرج عن الورد في الوجه يخفت.
 import { ar, quranPlan, runs, savedQ, hasQ, todayStr, doneKey } from './plan.js';
 import { createPlayer } from './player.js';
+import { createRecorder } from './record.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -133,7 +134,12 @@ export function start(root) {
         <button type="button" class="tm-hide" aria-pressed="${V.hide}" data-hide>إخفاء للاختبار</button>
         <span class="meta">${V.hide ? 'اضغط الكلمة لتظهر، أو رقم الآية لتظهر الآية كلها.' : ''}</span>
       </div>
+      <div class="tm-rec"></div>
       <div class="tm-pages${V.hide ? ' tm-hid' : ''}"></div>`;
+    // تسجيل تلاوة الطالب لهذا الجزء من ورد اليوم (record.js)
+    V.rec?.stop();
+    V.rec = createRecorder($('.tm-rec', root), { getKey: () => `${k}:${V.part}`, onCompare: () => player.restart() });
+    V.rec.draw();
     const part = parts.find((x) => x.k === V.part);
     if (part) { drawPages(part); player.set(ayatOf(part.runs), `${part.t}: ${span(part.runs)}`); }
   }

@@ -8,10 +8,10 @@ INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT 
 
 -- إسكان هاء هو وهي بعد الواو والفاء واللام: 232 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'هاء هو وهي'), 'إسكان هاء هو وهي بعد الواو والفاء واللام', 'هاء «هو» و«هي» إذا سبقتها واو أو فاء أو لام: يسكّنها قالون وأبو عمرو والكسائي وأبو جعفر، والباقون بضمها في «هو» وكسرها في «هي». ويقف يعقوب بهاء السكت. وما أُدخل في موضعه من الفرش يبقى على ما أُدخل.', '{"fn": "ha_huwa"}', (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'));
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إسكان هاء هو وهي بعد الواو والفاء واللام'), person('قالون'), riwaya('نافع', 'قالون'), false);
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إسكان هاء هو وهي بعد الواو والفاء واللام'), person('أبو عمرو'), NULL, false);
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إسكان هاء هو وهي بعد الواو والفاء واللام'), person('الكسائي'), NULL, false);
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إسكان هاء هو وهي بعد الواو والفاء واللام'), person('أبو جعفر'), NULL, false);
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إسكان هاء هو وهي بعد الواو والفاء واللام'), person('قالون'), riwaya('نافع', 'قالون'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إسكان هاء هو وهي بعد الواو والفاء واللام'), person('أبو عمرو'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إسكان هاء هو وهي بعد الواو والفاء واللام'), person('الكسائي'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إسكان هاء هو وهي بعد الواو والفاء واللام'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('2:29:16', '2:29:16', 'وَهۡوَ'),
@@ -246,29 +246,31 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('80:9:1', '80:9:1', 'وَهۡوَ'),
   ('85:14:1', '85:14:1', 'وَهۡوَ'),
   ('101:7:1', '101:7:1', 'فَهۡوَ');
-UPDATE occ SET sid = span(k1, k2);
-DELETE FROM occ WHERE EXISTS (SELECT 1 FROM wujuh WHERE span_id = occ.sid);
+UPDATE occ SET sid = span_for_bab(k1, k2, 'هاء هو وهي');
+DELETE FROM occ WHERE sid IS NULL;
 DELETE FROM occ o USING spans s1, spans s2 WHERE s1.id = o.sid AND s2.surah_no = s1.surah_no AND s2.id <> s1.id AND s2.from_slot <= s1.to_slot AND s2.to_slot >= s1.from_slot AND EXISTS (SELECT 1 FROM wujuh w WHERE w.span_id = s2.id AND w.kind = 'farsh');
-WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'هاء هو وهي'), true, 'بتحريك الهاء' FROM occ o ORDER BY o.sid RETURNING id),
+WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'هاء هو وهي'), true, 'بتحريك الهاء' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
-       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i CROSS JOIN (VALUES
-         (person('ورش'), riwaya('نافع', 'ورش'), false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text),
-         (person('ابن كثير'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text),
-         (person('ابن عامر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text),
-         (person('عاصم'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text),
-         (person('حمزة'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text),
-         (person('يعقوب'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, 'ويقف بهاء السكت'::text),
-         (person('خلف'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text)
-       ) v(p, r, k, s, st, vol, pg, n))
+       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
+         (person('ورش'), riwaya('نافع', 'ورش'), false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ابن كثير'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ابن عامر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('عاصم'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('حمزة'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('يعقوب'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, 'ويقف بهاء السكت'::text, NULL::text[], NULL::text[]),
+         (person('خلف'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text, NULL::text[], NULL::text[])
+       ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
+       WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 64);
-WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, o.t, 'usul', (SELECT id FROM abwab WHERE name = 'هاء هو وهي'), false, 'بسكون الهاء' FROM occ o ORDER BY o.sid RETURNING id),
+WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, o.t, 'usul', (SELECT id FROM abwab WHERE name = 'هاء هو وهي'), false, 'بسكون الهاء' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
-       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i CROSS JOIN (VALUES
-         (person('قالون'), riwaya('نافع', 'قالون'), false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text),
-         (person('أبو عمرو'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text),
-         (person('الكسائي'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text),
-         (person('أبو جعفر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text)
-       ) v(p, r, k, s, st, vol, pg, n))
+       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
+         (person('قالون'), riwaya('نافع', 'قالون'), false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('أبو عمرو'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('الكسائي'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('أبو جعفر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'), '1'::text, '27'::text, NULL::text, NULL::text[], NULL::text[])
+       ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
+       WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 449) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 64);
 INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إسكان هاء هو وهي بعد الواو والفاء واللام'), sid FROM occ;
 

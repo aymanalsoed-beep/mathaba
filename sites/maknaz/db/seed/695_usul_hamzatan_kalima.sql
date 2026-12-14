@@ -48,8 +48,8 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('56:72:1', '56:72:1', 'ءَأَنتُمۡ'),
   ('58:13:1', '58:13:1', 'ءَأَشۡفَقۡتُمۡ'),
   ('79:27:1', '79:27:1', 'ءَأَنتُمۡ');
-UPDATE occ SET sid = span(k1, k2);
-DELETE FROM occ WHERE EXISTS (SELECT 1 FROM wujuh WHERE span_id = occ.sid);
+UPDATE occ SET sid = span_for_bab(k1, k2, 'الهمزتان من كلمة');
+DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'الهمزتان من كلمة'), true, 'بتحقيق الهمزتين بلا إدخال' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
        SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
@@ -117,8 +117,8 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('27:64:11', '27:64:11', 'أَءِلَٰهࣱ'),
   ('29:29:1', '29:29:1', 'أَئِنَّكُمۡ'),
   ('37:36:2', '37:36:2', 'أَئِنَّا');
-UPDATE occ SET sid = span(k1, k2);
-DELETE FROM occ WHERE EXISTS (SELECT 1 FROM wujuh WHERE span_id = occ.sid);
+UPDATE occ SET sid = span_for_bab(k1, k2, 'الهمزتان من كلمة');
+DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'الهمزتان من كلمة'), true, 'بتحقيق الهمزتين بلا إدخال' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
        SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
@@ -173,8 +173,8 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('26:41:6', '26:41:6', 'أَئِنَّ'),
   ('37:52:2', '37:52:2', 'أَءِنَّكَ'),
   ('37:86:1', '37:86:1', 'أَئِفۡكًا');
-UPDATE occ SET sid = span(k1, k2);
-DELETE FROM occ WHERE EXISTS (SELECT 1 FROM wujuh WHERE span_id = occ.sid);
+UPDATE occ SET sid = span_for_bab(k1, k2, 'الهمزتان من كلمة');
+DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'الهمزتان من كلمة'), true, 'بتحقيق الهمزتين بلا إدخال' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
        SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
@@ -227,8 +227,8 @@ INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('41:9:2', '41:9:2', 'أَئِنَّكُمۡ');
-UPDATE occ SET sid = span(k1, k2);
-DELETE FROM occ WHERE EXISTS (SELECT 1 FROM wujuh WHERE span_id = occ.sid);
+UPDATE occ SET sid = span_for_bab(k1, k2, 'الهمزتان من كلمة');
+DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'الهمزتان من كلمة'), true, 'بتحقيق الهمزتين بلا إدخال' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
        SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
@@ -284,8 +284,8 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('28:5:10', '28:5:10', 'أَئِمَّةࣰ'),
   ('28:41:2', '28:41:2', 'أَئِمَّةࣰ'),
   ('32:24:3', '32:24:3', 'أَئِمَّةࣰ');
-UPDATE occ SET sid = span(k1, k2);
-DELETE FROM occ WHERE EXISTS (SELECT 1 FROM wujuh WHERE span_id = occ.sid);
+UPDATE occ SET sid = span_for_bab(k1, k2, 'الهمزتان من كلمة');
+DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'الهمزتان من كلمة'), true, 'بتحقيق الهمزتين بلا إدخال' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
        SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
@@ -338,8 +338,8 @@ INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('3:15:2', '3:15:2', 'أَؤُنَبِّئُكُم');
-UPDATE occ SET sid = span(k1, k2);
-DELETE FROM occ WHERE EXISTS (SELECT 1 FROM wujuh WHERE span_id = occ.sid);
+UPDATE occ SET sid = span_for_bab(k1, k2, 'الهمزتان من كلمة');
+DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'الهمزتان من كلمة'), true, 'بتحقيق الهمزتين بلا إدخال' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
        SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
@@ -396,8 +396,8 @@ DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid b
 INSERT INTO occ (k1, k2, t) VALUES
   ('38:8:1', '38:8:1', 'أَءُنزِلَ'),
   ('54:25:1', '54:25:1', 'أَءُلۡقِيَ');
-UPDATE occ SET sid = span(k1, k2);
-DELETE FROM occ WHERE EXISTS (SELECT 1 FROM wujuh WHERE span_id = occ.sid);
+UPDATE occ SET sid = span_for_bab(k1, k2, 'الهمزتان من كلمة');
+DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'الهمزتان من كلمة'), true, 'بتحقيق الهمزتين بلا إدخال' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
        SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES

@@ -381,9 +381,10 @@ for ru in spec['rules']:
     out.append("DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);")
     for i in range(0, len(occ), 500):
         out.append("INSERT INTO occ (k1, k2, t) VALUES\n  " + ",\n  ".join(f"({q(a)}, {q(b)}, {q(t)})" for a, b, t in occ[i:i + 500]) + ";")
-    out.append("UPDATE occ SET sid = span(k1, k2);")
-    # موضع فيه خلاف مُدخل من قبل (فرش على الكلمتين نفسيهما) لا تُضاف إليه القاعدة، ويُنبَّه عليه
-    out.append("DELETE FROM occ WHERE EXISTS (SELECT 1 FROM wujuh WHERE span_id = occ.sid);")
+    # موضع فيه فرش على الكلمات نفسها، أو حكم من الباب نفسه، لا تُضاف إليه القاعدة؛
+    # وما فيه حكم من باب آخر (البأساء: مد متصل) يُجعل للقاعدة موضعًا في طبقة أخرى (db/004_span_layers.sql)
+    out.append(f"UPDATE occ SET sid = span_for_bab(k1, k2, {q(ru['bab'])});")
+    out.append("DELETE FROM occ WHERE sid IS NULL;")
     if ru.get('skip_overlap'):    # ولا ما دخل في موضع فرش أوسع (كلمات متتالية)
         out.append("DELETE FROM occ o USING spans s1, spans s2 WHERE s1.id = o.sid AND s2.surah_no = s1.surah_no AND s2.id <> s1.id "
                    "AND s2.from_slot <= s1.to_slot AND s2.to_slot >= s1.from_slot AND EXISTS (SELECT 1 FROM wujuh w WHERE w.span_id = s2.id AND w.kind = 'farsh');")

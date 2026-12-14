@@ -6,9 +6,9 @@
 مكنز: يبني قاعدته من نسخة مرقوم التي في المستودع (sites/marqum/data/marqum.dump، ويحتاج PostgreSQL عبر PGHOST…)،
   ثم scripts/build_site.py وscripts/fetch_recitations.py.
 ثم يُنسخ الناتج إلى dist/<المسار> ويُعالَج معالجتين:
-  1. الشريط العلوي المشترك (من مشاريع يمن ← مثابة ← الأقسام) يُحقن في أول كل صفحة.
+  1. شريطا يُمن (شعار المؤسسة، ومثابة، والأقسام الخمسة) يُحقنان في أول كل صفحة وآخرها.
   2. خطوط صفحات المصحف تُقرأ من مجلد مثابة المشترك /fonts/pages/ بدل نسخة لكل قسم.
-  3. سكربت خط القراءة المشترك (read-font.js) يُحقن في <head>، وزره «الخطوط والألوان» في الشريط العلوي.
+  3. سكربت خط القراءة المشترك (read-font.js) وتنسيق شريطي يُمن يُحقنان في <head>؛ والخطوط والألوان في صفحة /إعدادات/.
   4. إطار عرض المصحف المشترك (public/mushaf-shell.js) يُركَّب على صفحات مصحف القسم (SHELL أدناه):
      الشريط السفلي، والفهرس، و«أكمل من حيث توقفت»، والعلامات، والتركيز، وعلامات الأرباع، والتثبيت.
 صفحة 404 لكل قسم تبقى في مجلده، ويعرضها Cloudflare لكل رابط مفقود تحته (not_found_handling).
@@ -31,15 +31,18 @@ SECTIONS = [
 ]
 only = sys.argv[1:]
 
-BAR = ('<div class="mth-bar" style="background:#0F172A;color:#F8F7F4;font:14px/1.9 Zain,\'IBM Plex Sans Arabic\',system-ui,sans-serif;direction:rtl">'
-       '<div style="max-width:1320px;margin:0 auto;padding:2px clamp(12px,3vw,32px);display:flex;gap:14px;align-items:center;flex-wrap:wrap">'
-       '<a href="https://aaas.sa/" style="color:inherit;text-decoration:none">من مشاريع يمن</a>'
-       f'<a href="{BASE}" style="color:inherit;text-decoration:none;font-weight:700">مثابة</a>'
-       '<nav style="margin-inline-start:auto;display:flex;gap:14px">{links}</nav></div></div>')
+# شريطا يُمن أعلى كل صفحة وأسفلها: القوالب نفسها التي تستعملها مثابة (packages/mushaf/brand/، وتنسيقهما public/brand/yumn.css)
+BRAND = ROOT / 'packages' / 'mushaf' / 'brand'
+
+
+def yumn(part, current):
+    secs = (BRAND / 'sections.html').read_text('utf-8').strip()
+    secs = secs.replace(f'data-s="{current}"', f'data-s="{current}" aria-current="page"', 1)
+    return (BRAND / f'{part}.html').read_text('utf-8').strip().replace('{SECTIONS}', secs).replace('{B}', BASE)
 
 
 # خط القراءة يختاره القارئ (public/read-font.js): يوجّه --font-naql في فسر وأفنان و--serif في مرقوم
-RF = f'<script src="{BASE}read-font.js"></script>'
+RF = f'<link rel="stylesheet" href="{BASE}brand/yumn.css"><script src="{BASE}read-font.js"></script>'
 # المفضلة المشتركة (public/fav.js): نجمة على المصاحف المرتلة في مكنز والكتب في أفنان، وتظهر في «محفوظاتي»
 RF += f'<script src="{BASE}fav.js"></script>'
 
@@ -73,16 +76,6 @@ def shell_tags(sec):
     body = (f'<script>window.MSHELL={json.dumps(conf, ensure_ascii=False)}</script>'
             f'<script src="{BASE}mushaf-shell.js" defer></script>')
     return cfg, head, body
-
-
-def sites_links(current):
-    out = []
-    for name, href in [('مرقوم', f'{BASE}مرقوم/'), ('فسر', f'{BASE}فسر/'),
-                       ('مكنز', f'{BASE}مكنز/'), ('أفنان', f'{BASE}أفنان/'), ('تعاهد', f'{BASE}تعاهد/')]:
-        cur = ' aria-current="page"' if name == current else ''
-        style = 'color:inherit;text-decoration:none;opacity:%s' % ('1;text-decoration:underline' if cur else '.85')
-        out.append(f'<a href="{href}"{cur} style="{style}">{name}</a>')
-    return ''.join(out)
 
 
 def mushaf_data():
@@ -139,7 +132,7 @@ def build(sec):
         shutil.copytree(src / 'dist', out)
         shutil.rmtree(out / 'fonts' / 'pages', ignore_errors=True)
 
-    bar = BAR.replace('{links}', sites_links(sec['path']))
+    bar, foot = yumn('top', sec['path']), yumn('foot', sec['path'])
     fonts_from = re.compile(re.escape(base) + r'/?fonts/pages/p(\d+)\.(?:woff2|ttf)\'\)(?: format\(\'woff2\'\))?')
     shell = shell_tags(sec)
     n = m = 0
@@ -147,6 +140,9 @@ def build(sec):
         t = f.read_text('utf-8')
         t2 = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + bar, t, count=1)
         t2 = t2.replace('</head>', RF + '</head>', 1)
+        h, end, tail = t2.rpartition('</body>')
+        if end:
+            t2 = h + foot + end + tail
         rel = f.relative_to(out).parts
         cfg = shell and shell[0]
         if cfg and (rel == (cfg['file'],) if 'file' in cfg else len(rel) == 3 and rel[0] == cfg['dir'] and rel[1].isdigit()):

@@ -40,7 +40,8 @@
     }, '');
     document.head.appendChild(st);
   };
-  var DEF = FONTS[0][0];
+  // الخط الافتراضي «ثمانية نسخ»، ويغيّره القارئ من /إعدادات/
+  var DEF = 'Thmanyah Serif Text';
   // نصوص القراءة في كل قسم وحجمها الأصلي بالبكسل: يضربه القارئ في «الحجم»، ويختار «التباعد»
   var READ = [
     ['.site .body', 16], ['.nn', 15],                                   // مثابة: لوحة الآية والحواشي
@@ -223,7 +224,9 @@
     document.addEventListener('click', function () { toggle(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
+  // قائمة «الخطوط والألوان» لم تعد في الشريط العلوي (شريط يُمن): مكانها صفحة /إعدادات/ وحدها.
+  // تبقى ui() لمن أراد إرجاع الزر: window.mathabaFontMenu()
+  window.mathabaFontMenu = ui;
   // قارئ فتح المتصفح في قسمين: يتبع الاختيار الأخير
   addEventListener('storage', function (e) {
     if (e.key === KEY) { cur = apply(e.newValue); markFonts(); }

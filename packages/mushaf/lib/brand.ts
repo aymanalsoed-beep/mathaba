@@ -10,5 +10,5 @@ const fill = (t: string, base: string, current?: string) => {
 };
 
 export const yumnTop = (base: string, current?: string) =>
-  fill(top, base, current).replace('class="ymn-top ', 'class="ymn-top ymn-hub ');
+  fill(top, base, current);
 export const yumnFoot = (base: string, current?: string) => fill(foot, base, current);

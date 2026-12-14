@@ -140,6 +140,8 @@ def build(sec):
         t = f.read_text('utf-8')
         t2 = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + bar, t, count=1)
         t2 = t2.replace('</head>', RF + '</head>', 1)
+        # «وقفٌ لوجه الله» في تذييل فسر: يكفي تذييل مثابة الموحّد (طلب صاحب المستودع)
+        t2 = t2.replace('<span>فسر وقفٌ لوجه الله، مجاني بلا إعلانات.</span>', '')
         h, end, tail = t2.rpartition('</body>')
         if end:
             t2 = h + foot + end + tail

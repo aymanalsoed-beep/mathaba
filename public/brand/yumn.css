@@ -5,28 +5,27 @@
   font: 14px/1.7 Zain, "IBM Plex Sans Arabic", system-ui, sans-serif; }
 .ymn-top a, .ymn-foot a { color: inherit; text-decoration: none; }
 .ymn-in { max-width: 1320px; margin: 0 auto; padding: 4px clamp(12px, 3vw, 32px); display: flex; gap: 6px 16px; align-items: center; flex-wrap: wrap; }
+.ymn-id { display: flex; align-items: center; gap: 10px; }
 .ymn-lg { display: inline-flex; align-items: center; gap: 8px; color: var(--ymn-g); }
 .ymn-lg img { display: block; height: 30px; width: auto; }
-.ymn-home { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.ymn-home { display: inline-flex; border-radius: 8px; }
+.ymn-home img { width: 30px; height: 30px; }
+.ymn-lg span { color: var(--ymn-t); }
 .ymn-s { margin-inline-start: auto; display: flex; gap: 4px 12px; flex-wrap: wrap; }
-.ymn-s a, .ymn-home { display: inline-flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: 99px; opacity: .9; }
-.ymn-s a:hover, .ymn-s a:focus-visible, .ymn-home:hover { opacity: 1; background: rgba(224, 194, 122, .14); outline: none; }
+.ymn-s a { display: inline-flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: 99px; opacity: .9; }
+.ymn-s a:hover, .ymn-s a:focus-visible { opacity: 1; background: rgba(224, 194, 122, .14); outline: none; }
 .ymn-s a[aria-current] { opacity: 1; background: rgba(224, 194, 122, .2); color: var(--ymn-g); }
-.ymn-s img, .ymn-home img { display: block; width: 22px; height: 22px; border-radius: 6px; flex: none; }
+.ymn-home img { display: block; border-radius: 7px; flex: none; }
+.ymn-s img { display: block; width: 22px; height: 22px; border-radius: 6px; flex: none; }
 .ymn-foot.ymn-foot { margin-top: 24px; border-top: 3px solid var(--ymn-g); }
 .ymn-foot .ymn-in { max-width: 1320px; padding: 18px clamp(12px, 3vw, 32px); gap: 14px 24px; justify-content: flex-start; }
-.ymn-foot .ymn-lg img { height: 64px; }
-.ymn-txt { flex: 1 1 280px; }
-.ymn-txt p { margin: 0; }
-.ymn-txt a { color: var(--ymn-g); }
-.ymn-txt a:hover { text-decoration: underline; }
+.ymn-foot .ymn-lg img { height: 56px; }
+.ymn-foot .ymn-home img { width: 56px; height: 56px; border-radius: 13px; }
+.ymn-foot .ymn-src { flex-basis: 100%; margin: 0; }
 .ymn-src { font-size: 13px; opacity: .75; }
-.ymn-foot .ymn-s { margin-inline-start: 0; }
 /* لا يغلب تنسيقُ الأقسام القديم (.yaman و.ftr في global.css) ألوانَ يُمن */
 .ymn-top.ymn-top a, .ymn-foot.ymn-foot a { color: inherit; }
-.ymn-foot.ymn-foot .ymn-txt a, .ymn-foot.ymn-foot .ymn-lg, .ymn-top.ymn-top .ymn-lg { color: var(--ymn-g); }
-/* مثابة: رابطها في الشريط للأقسام، وترويستها تكفي في صفحاتها */
-.ymn-hub .ymn-home { display: none; }
+.ymn-foot.ymn-foot .ymn-lg, .ymn-top.ymn-top .ymn-lg { color: var(--ymn-g); }
 @media (max-width: 700px) {
   .ymn-top .ymn-s span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .ymn-top .ymn-s { gap: 2px; }

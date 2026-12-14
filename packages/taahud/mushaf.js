@@ -11,6 +11,7 @@ const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const fmtH = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab', { day: 'numeric', month: 'long' });
+const cnt = (n, w) => (n === 1 ? w[0] : n === 2 ? w[1] : `${ar(n)} ${n % 100 >= 3 && n % 100 <= 10 ? w[2] : w[3]}`);
 const PARTS = [['nw', 'الحفظ'], ['rb', 'الربط'], ['rev', 'المراجعة'], ['fin', 'التثبيت']];
 
 export function start(root) {
@@ -27,7 +28,12 @@ export function start(root) {
   // اليوم المعروض: ورد اليوم، أو أقرب ورد بعده
   let ri = rows.findIndex((r) => ymd(r.date) >= today);
   if (ri < 0) ri = rows.length - 1;
-  const V = { part: '', hide: false, pages: new Map(), fonts: new Map() };
+  const V = { part: '', hide: false, mark: false, pages: new Map(), fonts: new Map() };
+  // مواضع الخطأ: {سورة:آية:كلمة: {t: 'e' خطأ أو 'h' تردد، p الوجه، at}}، تُعلَّم في كل ورد، ولها تبويب تعود منه
+  const ERR_K = 'taahud.err';
+  const errs = () => load(ERR_K, {});
+  const ERR_T = { e: 'خطأ', h: 'تردد' };
+  const errPages = () => { const E = errs(), P = new Map(); for (const k of Object.keys(E)) { const p = E[k].p; if (p) P.set(p, (P.get(p) || 0) + 1); } return [...P].sort((a, b) => a[0] - b[0]); };
   // الاستماع والمصحف المعلم (player.js): الآية المقروءة تُظلَّل في الصفحات
   const player = createPlayer(document.getElementById('tm-play'), {
     base: D.base, names: NAMES,
@@ -97,16 +103,18 @@ export function start(root) {
   async function drawPages(part) {
     const box = $('.tm-pages', root);
     box.innerHTML = '';
-    const list = part.runs.flatMap((r) => pagesOf([r]));
+    const list = part.err ? part.err.map(([p]) => ({ p, from: [0, 0], to: [999, 999], all: true })) : part.runs.flatMap((r) => pagesOf([r]));
     for (const it of list) {
       const holder = document.createElement('div'); holder.className = 'tm-pg'; box.append(holder);
-      holder.innerHTML = `<p class="meta">الوجه ${ar(it.p)} · ${esc(place(...it.from))}${key(...it.from) === key(...it.to) ? '' : ' – ' + esc(place(...it.to))}</p><p class="meta">…</p>`;
+      holder.innerHTML = `<p class="meta">الوجه ${ar(it.p)}${it.all ? '' : ` · ${esc(place(...it.from))}${key(...it.from) === key(...it.to) ? '' : ' – ' + esc(place(...it.to))}`}</p><p class="meta">…</p>`;
       const [pg] = await Promise.all([page(it.p), font(it.p)]);
       if (!pg) { holder.lastElementChild.textContent = 'تعذّر جلب الوجه.'; continue; }
       const el = document.importNode(pg, true);
       el.classList.add('cur');
       const lo = key(...it.from), hi = key(...it.to);
       el.querySelectorAll('[data-a]').forEach((w) => { const [s, a] = w.dataset.a.split(':').map(Number); const k = key(s, a); w.classList.toggle('tm-out', k < lo || k > hi); });
+      const E = errs();
+      el.querySelectorAll('.w[data-w]').forEach((w) => { const e = E[w.dataset.w]; if (e) w.classList.add(`tm-${e.t}`); });
       holder.lastElementChild.replaceWith(el);
       fit(el);
     }
@@ -117,6 +125,8 @@ export function start(root) {
     const r = rows[ri];
     if (!r) { root.innerHTML = '<p class="meta">لا ورد في الخطة.</p>'; return; }
     const k = ymd(r.date), done = load(KEY, {}), parts = partsOf(r);
+    const ep = errPages();
+    if (ep.length) parts.push({ k: 'err', t: 'مواضع الخطأ', err: ep });
     if (!parts.some((x) => x.k === V.part)) V.part = parts[0]?.k;
     const isT = k === today;
     root.innerHTML = `
@@ -128,11 +138,12 @@ export function start(root) {
       </div>
       <div class="tm-parts" role="tablist">${parts.map((x) => `
         <button type="button" role="tab" data-part="${x.k}" aria-selected="${x.k === V.part}" class="${done[`${k}:${x.k}`] || done[k] ? 'ok' : ''}">
-          <b>${x.t}</b><small>${pagesTxt(x.runs)}</small><small>${esc(span(x.runs))}</small></button>`).join('')}</div>
+          <b>${x.t}</b>${x.err ? `<small>${cnt(x.err.reduce((t, e) => t + e[1], 0), ['كلمة واحدة', 'كلمتان', 'كلمات', 'كلمة'])} في ${cnt(x.err.length, ['وجه واحد', 'وجهين', 'أوجه', 'وجهًا'])}</small><small>تعود إليها حتى تتقنها</small>` : `<small>${pagesTxt(x.runs)}</small><small>${esc(span(x.runs))}</small>`}</button>`).join('')}</div>
       <div class="tm-bar">
-        <label class="tm-ck"><input type="checkbox" data-done ${done[`${k}:${V.part}`] || done[k] ? 'checked' : ''}> أتممتُ ${PARTS.find((x) => x[0] === V.part)?.[1] || ''}</label>
+        ${V.part === 'err' ? '' : `<label class="tm-ck"><input type="checkbox" data-done ${done[`${k}:${V.part}`] || done[k] ? 'checked' : ''}> أتممتُ ${PARTS.find((x) => x[0] === V.part)?.[1] || ''}</label>`}
         <button type="button" class="tm-hide" aria-pressed="${V.hide}" data-hide>إخفاء للاختبار</button>
-        <span class="meta">${V.hide ? 'اضغط الكلمة لتظهر، أو رقم الآية لتظهر الآية كلها.' : ''}</span>
+        <button type="button" class="tm-hide" aria-pressed="${V.mark}" data-mark>تعليم الأخطاء</button>
+        <span class="meta">${V.mark ? 'اضغط الكلمة: مرة «خطأ» (أحمر)، ومرتين «تردد» (برتقالي)، وثالثة تمحوها.' : V.hide ? 'اضغط الكلمة لتظهر، أو رقم الآية لتظهر الآية كلها.' : ''}</span>
       </div>
       <div class="tm-rec"></div>
       <div class="tm-pages${V.hide ? ' tm-hid' : ''}"></div>`;
@@ -141,14 +152,29 @@ export function start(root) {
     V.rec = createRecorder($('.tm-rec', root), { getKey: () => `${k}:${V.part}`, onCompare: () => player.restart() });
     V.rec.draw();
     const part = parts.find((x) => x.k === V.part);
-    if (part) { drawPages(part); player.set(ayatOf(part.runs), `${part.t}: ${span(part.runs)}`); }
+    if (part?.err) {
+      const E = errs(), ay = [...new Set(Object.keys(E).map((k) => k.split(':').slice(0, 2).join(':')))].map((x) => x.split(':').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      drawPages(part); player.set(ay, 'آيات مواضع الخطأ');
+    } else if (part) { drawPages(part); player.set(ayatOf(part.runs), `${part.t}: ${span(part.runs)}`); }
   }
   root.addEventListener('click', (e) => {
     const t = e.target;
     const go = t.closest('[data-go]');
     if (go) { const g = +go.dataset.go; if (g === 0) { const i = rows.findIndex((r) => ymd(r.date) >= today); ri = i < 0 ? ri : i; } else ri = Math.min(Math.max(0, ri + g), rows.length - 1); V.part = ''; return draw(); }
     const pt = t.closest('[data-part]'); if (pt) { V.part = pt.dataset.part; return draw(); }
-    if (t.closest('[data-hide]')) { V.hide = !V.hide; return draw(); }
+    if (t.closest('[data-hide]')) { V.hide = !V.hide; if (V.hide) V.mark = false; return draw(); }
+    if (t.closest('[data-mark]')) { V.mark = !V.mark; if (V.mark) V.hide = false; return draw(); }
+    if (V.mark) {
+      const w = t.closest('.tm-pages .w[data-w]');
+      if (w) {
+        const E = errs(), k = w.dataset.w, cur = E[k]?.t;
+        const pg = +w.dataset.p;
+        if (!cur) E[k] = { t: 'e', p: pg, at: Date.now() }; else if (cur === 'e') E[k] = { t: 'h', p: pg, at: Date.now() }; else delete E[k];
+        save(ERR_K, E);
+        w.classList.remove('tm-e', 'tm-h'); if (E[k]) w.classList.add(`tm-${E[k].t}`);
+      }
+      return;
+    }
     if (!V.hide) {
       const w = t.closest('.tm-pages [data-a]:not(.tm-out)');
       if (w) { const [s, a] = w.dataset.a.split(':').map(Number); player.from(s, a); return; }

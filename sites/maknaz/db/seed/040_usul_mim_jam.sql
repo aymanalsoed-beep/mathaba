@@ -16,9 +16,9 @@ INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT
 
 -- صلة ميم الجمع قبل متحرك غير همز القطع: 3553 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'ميم الجمع'), 'صلة ميم الجمع قبل متحرك غير همز القطع', 'ميم الجمع الساكنة إذا وقع بعدها متحرك في الوصل: يضمها ابن كثير وأبو جعفر ويصلانها بواو، ولقالون الصلة والإسكان، والباقون بالإسكان. وفي الوقف السكون للجميع.', '{"fn": "mim_jam", "args": {"nxt": "harf"}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi111'));
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل متحرك غير همز القطع'), person('قالون'), riwaya('نافع', 'قالون'), true);
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل متحرك غير همز القطع'), person('ابن كثير'), NULL, false);
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل متحرك غير همز القطع'), person('أبو جعفر'), NULL, false);
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل متحرك غير همز القطع'), person('قالون'), riwaya('نافع', 'قالون'), true) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل متحرك غير همز القطع'), person('ابن كثير'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل متحرك غير همز القطع'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('1:7:4', '1:7:5', 'عَلَيۡهِمُو غَيۡرِ'),
@@ -3581,38 +3581,40 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('109:5:2', '109:5:3', 'أَنتُمُو عَٰبِدُونَ'),
   ('109:6:1', '109:6:2', 'لَكُمُو دِينُكُمۡ'),
   ('109:6:2', '109:6:3', 'دِينُكُمُو وَلِيَ');
-UPDATE occ SET sid = span(k1, k2);
-DELETE FROM occ WHERE EXISTS (SELECT 1 FROM wujuh WHERE span_id = occ.sid);
-WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'ميم الجمع'), true, 'بإسكان الميم' FROM occ o ORDER BY o.sid RETURNING id),
+UPDATE occ SET sid = span_for_bab(k1, k2, 'ميم الجمع');
+DELETE FROM occ WHERE sid IS NULL;
+WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'ميم الجمع'), true, 'بإسكان الميم' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
-       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i CROSS JOIN (VALUES
-         (person('قالون'), riwaya('نافع', 'قالون'), true, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi111'), NULL::text, '51'::text, NULL::text),
-         (person('ورش'), riwaya('نافع', 'ورش'), false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text),
-         (person('أبو عمرو'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text),
-         (person('ابن عامر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text),
-         (person('عاصم'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text),
-         (person('حمزة'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text),
-         (person('الكسائي'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text),
-         (person('يعقوب'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:bahja_asl'), NULL::text, '10-11'::text, 'لم يذكره الناظم فهو على أصله (أبي عمرو)'::text),
-         (person('خلف'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:bahja_asl'), NULL::text, '10-11'::text, 'لم يذكره الناظم فهو على أصله (حمزة)'::text)
-       ) v(p, r, k, s, st, vol, pg, n))
+       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
+         (person('قالون'), riwaya('نافع', 'قالون'), true, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi111'), NULL::text, '51'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ورش'), riwaya('نافع', 'ورش'), false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('أبو عمرو'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ابن عامر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('عاصم'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('حمزة'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('الكسائي'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('يعقوب'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:bahja_asl'), NULL::text, '10-11'::text, 'لم يذكره الناظم فهو على أصله (أبي عمرو)'::text, NULL::text[], NULL::text[]),
+         (person('خلف'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:bahja_asl'), NULL::text, '10-11'::text, 'لم يذكره الناظم فهو على أصله (حمزة)'::text, NULL::text[], NULL::text[])
+       ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
+       WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 112);
-WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, o.t, 'usul', (SELECT id FROM abwab WHERE name = 'ميم الجمع'), false, 'بضم الميم وصلتها بواو وصلًا' FROM occ o ORDER BY o.sid RETURNING id),
+WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, o.t, 'usul', (SELECT id FROM abwab WHERE name = 'ميم الجمع'), false, 'بضم الميم وصلتها بواو وصلًا' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
-       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i CROSS JOIN (VALUES
-         (person('قالون'), riwaya('نافع', 'قالون'), true, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi111'), NULL::text, '51'::text, NULL::text),
-         (person('ابن كثير'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi111'), NULL::text, '51'::text, NULL::text),
-         (person('أبو جعفر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:bahja13'), NULL::text, '15'::text, NULL::text)
-       ) v(p, r, k, s, st, vol, pg, n))
+       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
+         (person('قالون'), riwaya('نافع', 'قالون'), true, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi111'), NULL::text, '51'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ابن كثير'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi111'), NULL::text, '51'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('أبو جعفر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:bahja13'), NULL::text, '15'::text, NULL::text, NULL::text[], NULL::text[])
+       ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
+       WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 111) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 13);
 INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل متحرك غير همز القطع'), sid FROM occ;
 
 -- صلة ميم الجمع قبل همز القطع: 758 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'ميم الجمع'), 'صلة ميم الجمع قبل همز القطع', 'ميم الجمع الساكنة إذا وقع بعدها همز قطع: يصلها ورش أيضًا مع ابن كثير وأبي جعفر، ولقالون الوجهان، والباقون بالإسكان. وفي الوقف السكون للجميع.', '{"fn": "mim_jam", "args": {"nxt": "hamz"}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'));
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل همز القطع'), person('قالون'), riwaya('نافع', 'قالون'), true);
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل همز القطع'), person('ورش'), riwaya('نافع', 'ورش'), false);
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل همز القطع'), person('ابن كثير'), NULL, false);
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل همز القطع'), person('أبو جعفر'), NULL, false);
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل همز القطع'), person('قالون'), riwaya('نافع', 'قالون'), true) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل همز القطع'), person('ورش'), riwaya('نافع', 'ورش'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل همز القطع'), person('ابن كثير'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل همز القطع'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('2:6:5', '2:6:6', 'عَلَيۡهِمُو ءَأَنذَرۡتَهُمۡ'),
@@ -4374,29 +4376,31 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('85:8:3', '85:8:4', 'مِنۡهُمُو إِلَّآ'),
   ('90:19:4', '90:19:5', 'هُمُو أَصۡحَٰبُ'),
   ('95:6:6', '95:6:7', 'فَلَهُمُو أَجۡرٌ');
-UPDATE occ SET sid = span(k1, k2);
-DELETE FROM occ WHERE EXISTS (SELECT 1 FROM wujuh WHERE span_id = occ.sid);
-WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'ميم الجمع'), true, 'بإسكان الميم' FROM occ o ORDER BY o.sid RETURNING id),
+UPDATE occ SET sid = span_for_bab(k1, k2, 'ميم الجمع');
+DELETE FROM occ WHERE sid IS NULL;
+WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'ميم الجمع'), true, 'بإسكان الميم' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
-       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i CROSS JOIN (VALUES
-         (person('قالون'), riwaya('نافع', 'قالون'), true, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi111'), NULL::text, '51'::text, NULL::text),
-         (person('أبو عمرو'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text),
-         (person('ابن عامر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text),
-         (person('عاصم'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text),
-         (person('حمزة'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text),
-         (person('الكسائي'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text),
-         (person('يعقوب'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:bahja_asl'), NULL::text, '10-11'::text, 'لم يذكره الناظم فهو على أصله (أبي عمرو)'::text),
-         (person('خلف'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:bahja_asl'), NULL::text, '10-11'::text, 'لم يذكره الناظم فهو على أصله (حمزة)'::text)
-       ) v(p, r, k, s, st, vol, pg, n))
+       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
+         (person('قالون'), riwaya('نافع', 'قالون'), true, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi111'), NULL::text, '51'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('أبو عمرو'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ابن عامر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('عاصم'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('حمزة'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('الكسائي'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('يعقوب'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:bahja_asl'), NULL::text, '10-11'::text, 'لم يذكره الناظم فهو على أصله (أبي عمرو)'::text, NULL::text[], NULL::text[]),
+         (person('خلف'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:bahja_asl'), NULL::text, '10-11'::text, 'لم يذكره الناظم فهو على أصله (حمزة)'::text, NULL::text[], NULL::text[])
+       ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
+       WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 112);
-WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, o.t, 'usul', (SELECT id FROM abwab WHERE name = 'ميم الجمع'), false, 'بضم الميم وصلتها بواو وصلًا' FROM occ o ORDER BY o.sid RETURNING id),
+WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, o.t, 'usul', (SELECT id FROM abwab WHERE name = 'ميم الجمع'), false, 'بضم الميم وصلتها بواو وصلًا' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
-       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i CROSS JOIN (VALUES
-         (person('قالون'), riwaya('نافع', 'قالون'), true, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi111'), NULL::text, '51'::text, NULL::text),
-         (person('ورش'), riwaya('نافع', 'ورش'), false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, 'مع المد المشبع للمنفصل'::text),
-         (person('ابن كثير'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi111'), NULL::text, '51'::text, NULL::text),
-         (person('أبو جعفر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:bahja13'), NULL::text, '15'::text, NULL::text)
-       ) v(p, r, k, s, st, vol, pg, n))
+       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
+         (person('قالون'), riwaya('نافع', 'قالون'), true, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi111'), NULL::text, '51'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ورش'), riwaya('نافع', 'ورش'), false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi112'), NULL::text, '52'::text, 'مع المد المشبع للمنفصل'::text, NULL::text[], NULL::text[]),
+         (person('ابن كثير'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:wafi111'), NULL::text, '51'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('أبو جعفر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '040_mim_jam:bahja13'), NULL::text, '15'::text, NULL::text, NULL::text[], NULL::text[])
+       ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
+       WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 111) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 112) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 13);
 INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'صلة ميم الجمع قبل همز القطع'), sid FROM occ;
 

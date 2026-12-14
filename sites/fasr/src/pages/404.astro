@@ -38,9 +38,9 @@ import { url } from '../lib/data';
           <summary><h3>الإعراب</h3><span class="meta">في صفحة الآية</span></summary>
           <p><a id="w-irab">إعراب الآية ونص التفصيل</a></p>
         </details>
-        <details class="card">
-          <summary><h3>الشواهد</h3><span class="meta">لا شاهد مُدخل</span></summary>
-          <p class="card-empty">الشاهد من الشعر أو كلام العرب، مع قائله وبحره ومن استشهد به.</p>
+        <details class="card" id="w-sh-card">
+          <summary><h3>شواهد الغريب</h3><span class="meta" id="w-sh-meta">لا شاهد في كتب الغريب المُدخلة</span></summary>
+          <div id="w-sh"><p class="card-empty">الشعر وكلام العرب الذي استشهدت به كتب الغريب على هذه الكلمة، يُجمع آليًا من نقولها.</p></div>
         </details>
         <details class="card">
           <summary><h3>القراءات</h3><span class="meta">لم تُدخل بعد</span></summary>
@@ -89,6 +89,11 @@ import { url } from '../lib/data';
         document.getElementById('w-gh-empty').innerHTML = `لم تفسّرها كتب الغريب السبعة، وفسّرها من المعاصرين: <a href="${base}غريب/${s}/">غريب السورة</a>`;
         document.getElementById('w-gh-meta').textContent = 'من كتب الغريب المعاصرة · منقول من النسخة الرقمية';
         document.getElementById('w-gh').innerHTML = w.gharib.map((q) => `<blockquote style="margin:var(--space-3) 0 0">${esc(q.text)}${q.note ? `<div class="meta">${esc(q.note)}</div>` : ''}<footer class="meta">${esc([q.b, q.au, q.loc && ar(q.loc)].filter(Boolean).join('، '))}</footer></blockquote>`).join('');
+      }
+      if (w.shawahid?.length) {
+        document.getElementById('w-sh-card').open = true;
+        document.getElementById('w-sh-meta').textContent = `${ar(w.shawahid.length)} من كتب الغريب`;
+        document.getElementById('w-sh').innerHTML = w.shawahid.map((x) => `<div class="bayt"><span>${esc(x.v)}</span><span class="meta">${esc(x.n || '')}</span></div><p class="meta" style="margin:0">استشهد به: ${esc(x.b.join('، '))}</p>`).join('');
       }
       const rc = document.getElementById('w-root-card');
       if (w.root) { rc.open = true; document.getElementById('w-root').innerHTML = `<p style="margin-top:0"><a href="${rootBase}${w.root}/" style="font-size:24px;font-weight:800">${esc(w.root.replaceAll('-', ' '))}</a></p><p><a href="${rootBase}${w.root}/">مواضع الجذر ونصوص المعاجم</a></p>`; }

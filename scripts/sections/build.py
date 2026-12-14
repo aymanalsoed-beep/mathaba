@@ -40,6 +40,8 @@ BAR = ('<div class="mth-bar" style="background:#0F172A;color:#F8F7F4;font:14px/1
 
 # خط القراءة يختاره القارئ (public/read-font.js): يوجّه --font-naql في فسر وأفنان و--serif في مرقوم
 RF = f'<script src="{BASE}read-font.js"></script>'
+# المفضلة المشتركة (public/fav.js): نجمة على المصاحف المرتلة في مكنز والكتب في أفنان، وتظهر في «محفوظاتي»
+RF += f'<script src="{BASE}fav.js"></script>'
 
 
 # صفحات المصحف في كل قسم، وإعداد الإطار المشترك لها (انظر أول public/mushaf-shell.js)

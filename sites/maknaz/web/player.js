@@ -6,8 +6,6 @@ const Player = (() => {
   const P = {items: [], all: false, cur: null, s: null, t: null, c: null, ay: null, n: 0, follow: true, ok: false};
   const audio = new Audio();
   audio.preload = 'none';
-  // سرعة التلاوة يختارها القارئ من إعدادات مثابة (mathaba-rec-rate)
-  audio.addEventListener('play', () => { const r = +localStorage.getItem('mathaba-rec-rate'); audio.playbackRate = r > 0 ? r : 1; });
   const ICON = {play: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12 8 4 3v10z" fill="currentColor" transform="matrix(-1 0 0 1 16 0)"/></svg>',
     pause: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg>'};
   const sss = s => String(s).padStart(3, '0');

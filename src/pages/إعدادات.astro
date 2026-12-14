@@ -10,6 +10,7 @@ const parts = [
   ['المصحف', 'المصحف والقراءة'],
   ['لوحة-الآية', 'لوحة الآية'],
   ['التلاوة', 'التلاوة'],
+  ['المفضلة', 'المفضلة'],
   ['لقط', 'ما لقطتُه'],
   ['تعاهد', 'تعاهد'],
   ['الملفات', 'الملفات والكتب المحمّلة'],
@@ -91,6 +92,12 @@ const parts = [
             <button type="button" data-v="0.75">٠٫٧٥</button><button type="button" data-v="1">عادية</button><button type="button" data-v="1.25">١٫٢٥</button><button type="button" data-v="1.5">١٫٥</button>
           </div>
         </div>
+      </section>
+
+      <section id="المفضلة" class="card">
+        <h2>المفضلة</h2>
+        <p class="meta">ضع نجمة ☆ على آية (في لوحة الآية)، أو مصحف مرتل (في مشغّل التلاوة في مكنز)، أو كتاب (في مكتبة أفنان)، أو احفظ فائدة من لقط، فتجدها كلها في «محفوظاتي» مع علامات المصحف وآخر قراءة.</p>
+        <div class="st-btns"><a class="btn" href={url.page('محفوظاتي')}>افتح محفوظاتي</a></div>
       </section>
 
       <section id="لقط" class="card">
@@ -358,6 +365,10 @@ const parts = [
         const groups: Record<string, any[]> = {};
         (d.items || []).filter((x: any) => !x.jam).forEach((x: any) => ((groups[`${x.qari}: رواية ${x.rawi}`] ??= []).push(x)));
         const keys = Object.keys(groups).sort((a, b) => (b.includes('حفص') ? 1 : 0) - (a.includes('حفص') ? 1 : 0));
+        // المصاحف المرتلة المفضلة أولًا
+        const fav = (window as any).mathabaFav?.list('rec') || [];
+        const favItems = (d.items || []).filter((x: any) => fav.some((f: any) => f.id === String(x.id)));
+        if (favItems.length) sel.insertAdjacentHTML('beforeend', `<optgroup label="المفضلة">${favItems.map((x: any) => `<option value="${x.id}">★ ${F.esc(x.reciter)}${x.style && x.style !== 'مرتل' ? ` (${F.esc(x.style)})` : ''}</option>`).join('')}</optgroup>`);
         sel.insertAdjacentHTML('beforeend', keys.map((g) => `<optgroup label="${F.esc(g)}">${groups[g].map((x) =>
           `<option value="${x.id}">${F.esc(x.reciter)}${x.style && x.style !== 'مرتل' ? ` (${F.esc(x.style)})` : ''}${x.tariq ? ` ${F.esc(x.tariq)}` : ''}</option>`).join('')}</optgroup>`).join(''));
         sel.value = localStorage.getItem('maknaz.rec') || '';

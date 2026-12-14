@@ -1,6 +1,8 @@
 // مصحف تعاهد: ورد اليوم من خطة القرآن في المصحف نفسه (صفحات مصحف المدينة بخطوطها)، مقسومًا: الحفظ، الربط، المراجعة.
 // الصفحات تُجلب من /صفحة/N/ (المكوّن المشترك packages/mushaf/components/MushafPage.astro)، وما خرج عن الورد في الوجه يخفت.
 import { ar, quranPlan, runs, savedQ, hasQ, todayStr, doneKey } from './plan.js';
+import { createPlayer } from './player.js';
+import { createRecorder } from './record.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -26,6 +28,26 @@ export function start(root) {
   let ri = rows.findIndex((r) => ymd(r.date) >= today);
   if (ri < 0) ri = rows.length - 1;
   const V = { part: '', hide: false, pages: new Map(), fonts: new Map() };
+  // الاستماع والمصحف المعلم (player.js): الآية المقروءة تُظلَّل في الصفحات
+  const player = createPlayer(document.getElementById('tm-play'), {
+    base: D.base, names: NAMES,
+    onAyah(x) {
+      root.querySelectorAll('.tm-pages .tm-now').forEach((w) => w.classList.remove('tm-now'));
+      if (!x) return;
+      const ws = root.querySelectorAll(`.tm-pages [data-a="${x[0]}:${x[1]}"]`);
+      ws.forEach((w) => w.classList.add('tm-now'));
+      if (ws[0]) { const r = ws[0].getBoundingClientRect(); if (r.top < 80 || r.bottom > innerHeight - 160) ws[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    },
+  });
+  // آيات القطعة بالترتيب: [[سورة، آية]]
+  function ayatOf(rr) {
+    const out = [];
+    for (const [i, j] of rr) {
+      let [s, a] = [U[i][2], U[i][3]]; const [s2, a2] = [U[j][4], U[j][5]];
+      while (s < s2 || (s === s2 && a <= a2)) { out.push([s, a]); if (a < D.ayat[s]) a++; else { s++; a = 1; } }
+    }
+    return out;
+  }
 
   const partsOf = (r) => PARTS.filter(([k]) => (k === 'nw' || k === 'rb' ? r[k] : r[k]?.length)).map(([k, t]) => {
     const rs = k === 'nw' || k === 'rb' ? [r[k]] : r[k];
@@ -112,9 +134,14 @@ export function start(root) {
         <button type="button" class="tm-hide" aria-pressed="${V.hide}" data-hide>إخفاء للاختبار</button>
         <span class="meta">${V.hide ? 'اضغط الكلمة لتظهر، أو رقم الآية لتظهر الآية كلها.' : ''}</span>
       </div>
+      <div class="tm-rec"></div>
       <div class="tm-pages${V.hide ? ' tm-hid' : ''}"></div>`;
+    // تسجيل تلاوة الطالب لهذا الجزء من ورد اليوم (record.js)
+    V.rec?.stop();
+    V.rec = createRecorder($('.tm-rec', root), { getKey: () => `${k}:${V.part}`, onCompare: () => player.restart() });
+    V.rec.draw();
     const part = parts.find((x) => x.k === V.part);
-    if (part) drawPages(part);
+    if (part) { drawPages(part); player.set(ayatOf(part.runs), `${part.t}: ${span(part.runs)}`); }
   }
   root.addEventListener('click', (e) => {
     const t = e.target;
@@ -122,6 +149,10 @@ export function start(root) {
     if (go) { const g = +go.dataset.go; if (g === 0) { const i = rows.findIndex((r) => ymd(r.date) >= today); ri = i < 0 ? ri : i; } else ri = Math.min(Math.max(0, ri + g), rows.length - 1); V.part = ''; return draw(); }
     const pt = t.closest('[data-part]'); if (pt) { V.part = pt.dataset.part; return draw(); }
     if (t.closest('[data-hide]')) { V.hide = !V.hide; return draw(); }
+    if (!V.hide) {
+      const w = t.closest('.tm-pages [data-a]:not(.tm-out)');
+      if (w) { const [s, a] = w.dataset.a.split(':').map(Number); player.from(s, a); return; }
+    }
     if (V.hide) {
       const w = t.closest('.tm-pages .w'); if (w) { w.classList.add('tm-show'); return; }
       const mk = t.closest('.tm-pages .mk'); if (mk) { mk.closest('.frame').querySelectorAll(`[data-a="${mk.dataset.a}"]`).forEach((x) => x.classList.add('tm-show')); }

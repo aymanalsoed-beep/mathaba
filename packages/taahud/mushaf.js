@@ -1,0 +1,143 @@
+// مصحف تعاهد: ورد اليوم من خطة القرآن في المصحف نفسه (صفحات مصحف المدينة بخطوطها)، مقسومًا: الحفظ، الربط، المراجعة.
+// الصفحات تُجلب من /صفحة/N/ (المكوّن المشترك packages/mushaf/components/MushafPage.astro)، وما خرج عن الورد في الوجه يخفت.
+import { ar, quranPlan, runs, savedQ, hasQ, todayStr, doneKey } from './plan.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const fmtH = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab', { day: 'numeric', month: 'long' });
+const PARTS = [['nw', 'الحفظ'], ['rb', 'الربط'], ['rev', 'المراجعة'], ['fin', 'التثبيت']];
+
+export function start(root) {
+  const D = JSON.parse($('#tm-data').textContent); // {U, names, base, fonts, page}
+  const U = D.U, NAMES = D.names;
+  if (!hasQ()) {
+    root.innerHTML = `<p>لم تُنشئ خطة حفظ بعد. <a href="${D.base}تعاهد/#قرآن">أنشئ خطتك</a> ثم ارجع إلى المصحف، فيظهر لك فيه ورد كل يوم.</p>`;
+    return;
+  }
+  const c = savedQ(), today = todayStr();
+  const { st, p } = quranPlan(U, c, today);
+  const KEY = doneKey('q', c);
+  const rows = p.rows;
+  // اليوم المعروض: ورد اليوم، أو أقرب ورد بعده
+  let ri = rows.findIndex((r) => ymd(r.date) >= today);
+  if (ri < 0) ri = rows.length - 1;
+  const V = { part: '', hide: false, pages: new Map(), fonts: new Map() };
+
+  const partsOf = (r) => PARTS.filter(([k]) => (k === 'nw' || k === 'rb' ? r[k] : r[k]?.length)).map(([k, t]) => {
+    const rs = k === 'nw' || k === 'rb' ? [r[k]] : r[k];
+    return { k, t, runs: runs(rs, st.order) };
+  });
+  // قطعة متصلة من وحدات المصحف إلى أوجهها، ولكل وجه أول آية وآخرها
+  function pagesOf(rr) {
+    const out = [];
+    for (const [i, j] of rr) for (let x = i; x <= j; x++) {
+      const u = U[x], l = out[out.length - 1];
+      if (l && l.p === u[0]) { l.to = [u[4], u[5]]; l.whole = false; }
+      else out.push({ p: u[0], from: [u[2], u[3]], to: [u[4], u[5]], half: u[1] });
+    }
+    return out;
+  }
+  const place = (s, a) => `${NAMES[s]} ${ar(a)}`;
+  const span = (rr) => rr.map(([i, j]) => { const u = U[i], v = U[j]; return u[2] === v[4] ? `${NAMES[u[2]]} ${ar(u[3])}–${ar(v[5])}` : `${place(u[2], u[3])} – ${place(v[4], v[5])}`; }).join('، ');
+  const pagesTxt = (rr) => { let n = 0; for (const [i, j] of rr) for (let x = i; x <= j; x++) n += U[x][1] ? 0.5 : 1; return n === 0.5 ? 'نصف وجه' : n === 1 ? 'وجه' : n === 2 ? 'وجهان' : `${ar(n)} ${n <= 10 ? 'أوجه' : 'وجهًا'}`; };
+
+  // ——— الصفحات ———
+  function font(n) {
+    if (!V.fonts.has(n)) { const f = new FontFace(`pg${n}`, `url(${D.fonts}p${n}.ttf)`); document.fonts.add(f); V.fonts.set(n, f.load().catch(() => {})); }
+    return V.fonts.get(n);
+  }
+  function page(n) {
+    if (!V.pages.has(n)) V.pages.set(n, fetch(`${D.page}${n}/`).then((x) => x.text())
+      .then((t) => new DOMParser().parseFromString(t, 'text/html').querySelector(`.pg[data-p="${n}"]`)).catch(() => null));
+    return V.pages.get(n);
+  }
+  // ملاءمة حجم الخط لعرض الصفحة، كما في الإطار المشترك (public/mushaf-shell.js)
+  function fit(pg) {
+    const fr = pg.querySelector('.frame'); if (!fr || !fr.clientWidth) return;
+    const W = fr.clientWidth - 12;
+    fr.style.fontSize = (W / 14) + 'px';
+    let worst = 0;
+    fr.querySelectorAll('.ln:not(.hdr):not(.bsm)').forEach((ln) => {
+      let sum = 0, k = 0;
+      for (const ch of ln.children) { if (ch.classList.contains('ms-dm')) continue; sum += ch.getBoundingClientRect().width; k++; }
+      if (ln.classList.contains('c')) sum += parseFloat(getComputedStyle(ln).columnGap || 0) * (k - 1);
+      worst = Math.max(worst, sum / ln.clientWidth);
+    });
+    if (worst > 0) fr.style.fontSize = (W / 14 / worst * 0.965) + 'px';
+  }
+  addEventListener('resize', () => root.querySelectorAll('.tm-pages .pg').forEach(fit));
+  const key = (s, a) => s * 1000 + a;
+
+  async function drawPages(part) {
+    const box = $('.tm-pages', root);
+    box.innerHTML = '';
+    const list = part.runs.flatMap((r) => pagesOf([r]));
+    for (const it of list) {
+      const holder = document.createElement('div'); holder.className = 'tm-pg'; box.append(holder);
+      holder.innerHTML = `<p class="meta">الوجه ${ar(it.p)} · ${esc(place(...it.from))}${key(...it.from) === key(...it.to) ? '' : ' – ' + esc(place(...it.to))}</p><p class="meta">…</p>`;
+      const [pg] = await Promise.all([page(it.p), font(it.p)]);
+      if (!pg) { holder.lastElementChild.textContent = 'تعذّر جلب الوجه.'; continue; }
+      const el = document.importNode(pg, true);
+      el.classList.add('cur');
+      const lo = key(...it.from), hi = key(...it.to);
+      el.querySelectorAll('[data-a]').forEach((w) => { const [s, a] = w.dataset.a.split(':').map(Number); const k = key(s, a); w.classList.toggle('tm-out', k < lo || k > hi); });
+      holder.lastElementChild.replaceWith(el);
+      fit(el);
+    }
+  }
+
+  // ——— الواجهة ———
+  function draw() {
+    const r = rows[ri];
+    if (!r) { root.innerHTML = '<p class="meta">لا ورد في الخطة.</p>'; return; }
+    const k = ymd(r.date), done = load(KEY, {}), parts = partsOf(r);
+    if (!parts.some((x) => x.k === V.part)) V.part = parts[0]?.k;
+    const isT = k === today;
+    root.innerHTML = `
+      <div class="tm-day">
+        <button type="button" class="tm-nav" data-go="-1" ${ri ? '' : 'disabled'} aria-label="اليوم السابق">›</button>
+        <div><b>${isT ? 'ورد اليوم' : k < today ? 'ورد سابق' : 'ورد قادم'}</b> · ${DAYS[r.date.getDay()]} ${fmtH.format(r.date)}${r.rest ? ' · يوم مراجعة' : ''}${r.round ? ` · الختمة ${ar(r.round)}` : ''}
+          ${isT ? '' : ` <button type="button" class="tm-link" data-go="0">إلى اليوم</button>`}</div>
+        <button type="button" class="tm-nav" data-go="1" ${ri < rows.length - 1 ? '' : 'disabled'} aria-label="اليوم التالي">‹</button>
+      </div>
+      <div class="tm-parts" role="tablist">${parts.map((x) => `
+        <button type="button" role="tab" data-part="${x.k}" aria-selected="${x.k === V.part}" class="${done[`${k}:${x.k}`] || done[k] ? 'ok' : ''}">
+          <b>${x.t}</b><small>${pagesTxt(x.runs)}</small><small>${esc(span(x.runs))}</small></button>`).join('')}</div>
+      <div class="tm-bar">
+        <label class="tm-ck"><input type="checkbox" data-done ${done[`${k}:${V.part}`] || done[k] ? 'checked' : ''}> أتممتُ ${PARTS.find((x) => x[0] === V.part)?.[1] || ''}</label>
+        <button type="button" class="tm-hide" aria-pressed="${V.hide}" data-hide>إخفاء للاختبار</button>
+        <span class="meta">${V.hide ? 'اضغط الكلمة لتظهر، أو رقم الآية لتظهر الآية كلها.' : ''}</span>
+      </div>
+      <div class="tm-pages${V.hide ? ' tm-hid' : ''}"></div>`;
+    const part = parts.find((x) => x.k === V.part);
+    if (part) drawPages(part);
+  }
+  root.addEventListener('click', (e) => {
+    const t = e.target;
+    const go = t.closest('[data-go]');
+    if (go) { const g = +go.dataset.go; if (g === 0) { const i = rows.findIndex((r) => ymd(r.date) >= today); ri = i < 0 ? ri : i; } else ri = Math.min(Math.max(0, ri + g), rows.length - 1); V.part = ''; return draw(); }
+    const pt = t.closest('[data-part]'); if (pt) { V.part = pt.dataset.part; return draw(); }
+    if (t.closest('[data-hide]')) { V.hide = !V.hide; return draw(); }
+    if (V.hide) {
+      const w = t.closest('.tm-pages .w'); if (w) { w.classList.add('tm-show'); return; }
+      const mk = t.closest('.tm-pages .mk'); if (mk) { mk.closest('.frame').querySelectorAll(`[data-a="${mk.dataset.a}"]`).forEach((x) => x.classList.add('tm-show')); }
+    }
+  });
+  root.addEventListener('change', (e) => {
+    if (!e.target.matches('[data-done]')) return;
+    const r = rows[ri], k = ymd(r.date), d = load(KEY, {}), parts = partsOf(r);
+    if (e.target.checked) d[`${k}:${V.part}`] = 1;
+    else { delete d[`${k}:${V.part}`]; delete d[k]; }
+    // يُعدّ اليوم منجزًا (في جدول الخطة) إذا تمّت أجزاؤه كلها
+    if (parts.every((x) => d[`${k}:${x.k}`])) d[k] = 1;
+    save(KEY, d);
+    const next = parts.find((x) => !d[`${k}:${x.k}`] && !d[k]);
+    if (e.target.checked && next) V.part = next.k;
+    draw();
+  });
+  draw();
+}

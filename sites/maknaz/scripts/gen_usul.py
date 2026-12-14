@@ -222,9 +222,82 @@ def ha_words(words, keys=()):
     return [(k, k, t) for k, t in words if k in keys]
 
 
+# ——— المد والقصر ———
+MADD_L = 'اىويٰۥۦ'
+HAMZA_C = 'ءأإؤئ\u0654\u0655'
+NIDA = re.compile('^(?:[وفأ]\u064E)?(?:يَٰٓ|هَٰٓ)')    # ياء النداء وهاء التنبيه الموصولتان رسمًا (يا أيها، هؤلاء): منفصل
+NO_BADAL = re.compile('إِسۡرَٰٓءِيلَ|ؤَاخِذ')            # ياء إسرائيل وألف يؤاخذ: القصر للجميع
+SAWAT = re.compile('سَوۡءَٰت')
+NO_LIN = ('18:58:19', '81:8:2')                       # موئلا والموءودة: قصر الواو للجميع
+
+
+def munf_end(w, nxt):
+    """آخر الكلمة حرف مد عليه علامة المد وأول ما بعدها همز: المنفصل."""
+    if not nxt or nxt[0] not in 'ءأإؤئآ': return False
+    tt = re.sub('[\u06D6-\u06DC]+$', '', w).rstrip('\u06DF\u0652\u06E0')
+    if tt.endswith('ا') and len(tt) > 1 and tt[-2] == '\u0653': tt = tt[:-1]    # قالوٓا
+    return bool(re.search('[' + MADD_L + '][\u064E\u064F\u0650\u0670]?\u0653$', tt))
+
+
+def mutt(t):
+    """حرف مد عليه علامة المد بعده همز في الكلمة: المتصل (بعد ياء النداء وهاء التنبيه)."""
+    m = NIDA.match(t)
+    return bool(re.search('[' + MADD_L + ']\u0653ـ?[' + HAMZA_C + ']', t[m.end():] if m else t))
+
+
+def badal(t):
+    """حرف مد بعد همز في الكلمة (آمنوا، أوتوا، إيمان، الآخرة)، إلا بعد ساكن صحيح متصل (القرآن) وما استُثني."""
+    if NO_BADAL.search(t): return False
+    L = []
+    for c in t:
+        if '\u0621' <= c <= '\u064A' or c in 'ٱـ': L.append([c, set()])
+        elif L: L[-1][1].add(c)
+    for i in range(len(L) - 1):
+        c, m = L[i]
+        hamz = c in 'ءأإؤئ' or bool(m & {'\u0654', '\u0655'})
+        if c == 'آ' or (c == 'أ' and '\u0653' in m): ok = True
+        elif not hamz: continue
+        else:
+            n, nm = L[i + 1]
+            har = m & {'\u064E', '\u064F', '\u0650'}
+            ok = ('\u064E' in har and (n == 'ا' or '\u0670' in m)) or ('\u064F' in har and (n == 'و' or '\u06E5' in m)) \
+                or ('\u0650' in har and (n == 'ي' or '\u06E6' in m))
+            if ok and n in 'اوي' and '\u0670' not in m and '\u06E5' not in m and '\u06E6' not in m \
+                    and nm & {'\u064E', '\u064F', '\u0650', '\u0651', '\u06E1', '\u0652', '\u064B', '\u064C', '\u064D'}:
+                ok = False
+        if not ok: continue
+        if i > 0 and '\u06E1' in L[i - 1][1] and L[i - 1][0] not in 'اويى' \
+                and not (L[i - 1][0] == 'ل' and i > 1 and L[i - 2][0] == 'ٱ'): continue    # بعد ساكن صحيح، لا لام التعريف (الآخرة، الإيمان)
+        return True
+    return False
+
+
+def lin(t):
+    """الياء والواو الساكنتان بعد فتح وبعدهما همز في الكلمة (شيء، سوء)."""
+    return bool(re.search('\u064E[يو]\u06E1ـ?[' + HAMZA_C + ']', t))
+
+
+def madd(words, kind):
+    """أنواع المد: munf (منفصل بين كلمتين)، و«نوع» الكلمة الواحدة بما اجتمع فيها:
+    in (منفصل حكمي)، mutt، badal، lin، وما اجتمع منها مفصولًا بـ «+» (in+mutt، mutt+badal، in+badal)، وsawat."""
+    out = []
+    for i, (k, t) in enumerate(words):
+        if kind == 'munf':
+            if i + 1 < len(words) and k.split(':')[:2] == words[i + 1][0].split(':')[:2] and munf_end(t, words[i + 1][1]):
+                out.append((k, words[i + 1][0], t + ' ' + words[i + 1][1]))
+            continue
+        if SAWAT.search(t):
+            if kind == 'sawat': out.append((k, k, t))
+            continue
+        f = [x for x, ok in (('in', bool(NIDA.match(t))), ('mutt', mutt(t)), ('badal', badal(t)),
+                             ('lin', lin(t) and k not in NO_LIN)) if ok]
+        if '+'.join(f) == kind: out.append((k, k, t))
+    return out
+
+
 MATCH = {'mim_jam': mim_jam, 'ha_huwa': ha_huwa, 'mithlayn': mithlayn, 'mithlayn_kalima': mithlayn_kalima,
          'mutaqaribayn': mutaqaribayn, 'mim_ba': mim_ba, 'qaf_kaf': qaf_kaf,
-         'ha_sila': ha_sila, 'ha_words': ha_words}
+         'ha_sila': ha_sila, 'ha_words': ha_words, 'madd': madd}
 
 words = hafs_words()
 W = dict(words)

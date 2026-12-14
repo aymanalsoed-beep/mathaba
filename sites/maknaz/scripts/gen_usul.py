@@ -488,7 +488,12 @@ def idgham_saghir(words, word, letters, only=(), exclude=()):
     return out
 
 
-MATCH = {'mim_jam': mim_jam, 'ha_huwa': ha_huwa, 'mithlayn': mithlayn, 'mithlayn_kalima': mithlayn_kalima,
+def fixed(words, occ):
+    """مواضع معدودة بأعيانها: [[الكلمة الأولى، الأخيرة، صورة الوجه الآخر]، ...] (حروف قربت مخارجها ونحوها)."""
+    return [tuple(o) for o in occ]
+
+
+MATCH = {'fixed': fixed, 'mim_jam': mim_jam, 'ha_huwa': ha_huwa, 'mithlayn': mithlayn, 'mithlayn_kalima': mithlayn_kalima,
          'mutaqaribayn': mutaqaribayn, 'mim_ba': mim_ba, 'qaf_kaf': qaf_kaf,
          'ha_sila': ha_sila, 'ha_words': ha_words, 'madd': madd, 'hamzatan2': hamzatan2, 'hamz_sakin': hamz_sakin, 'naql': naql, 'waqf_hamza': waqf_hamza, 'idgham_saghir': idgham_saghir}
 

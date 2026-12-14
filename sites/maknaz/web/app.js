@@ -738,7 +738,7 @@ async function init() {
   $('#closeP').onclick = closePanel;
   $('#aboutB').onclick = () => $('#about').showModal();
   S.tajweed = !!localStorage.getItem('maknaz.tajweed');
-  META.cover = `الخلاف المدخل: ${(META.farsh_surahs || META.khilaf_surahs).map(x => 'سورة ' + surahName(x)).join('، ')} (${ar(META.counts.spans)} مواضع، ${ar(META.counts.wujuh)} أوجه${META.counts.usul ? `، والأصول المطّردة (ميم الجمع، هاء هو وهي، الإدغام الكبير، هاء الكناية، المد والقصر، الهمزتان من كلمة ومن كلمتين، الهمز المفرد، النقل والسكت، وقف حمزة وهشام على الهمز، الإدغام الصغير) في القرآن كله: ${ar(META.counts.usul)} موضعًا` : ''}، مسودة لم تُراجع)`;
+  META.cover = `الخلاف المدخل: ${(META.farsh_surahs || META.khilaf_surahs).map(x => 'سورة ' + surahName(x)).join('، ')} (${ar(META.counts.spans)} مواضع، ${ar(META.counts.wujuh)} أوجه${META.counts.usul ? `، والأصول المطّردة (ميم الجمع، هاء هو وهي، الإدغام الكبير، هاء الكناية، المد والقصر، الهمزتان من كلمة ومن كلمتين، الهمز المفرد، النقل والسكت، وقف حمزة وهشام على الهمز، الإدغام الصغير، حروف قربت مخارجها) في القرآن كله: ${ar(META.counts.usul)} موضعًا` : ''}، مسودة لم تُراجع)`;
   document.addEventListener('click', e => {
     const b = e.target.closest('.w[data-k]');
     if (b && S.view !== 'tahdir' && S.view !== 'hifz') { const k = b.dataset.k; history.replaceState(null, '', S.view === 'ayah' ? location.hash : `#w/${k}`); openWord(k); }

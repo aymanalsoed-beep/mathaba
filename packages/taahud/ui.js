@@ -1,6 +1,6 @@
 // تعاهد: الواجهة. خطة القرآن، وخطة المتون، وعدّاد التكرار. كل شيء محفوظ في المتصفح (localStorage)،
 // ويُرسل رابطًا يحمل الخطة. يُنقل إلى الحساب حين تُفعَّل الحسابات (المرحلة الثانية).
-import { build, ranges, size, ar, quranOrder, pagesToUnits, firstUnitOfPage } from './plan.js';
+import { build, ranges, size, ar, quranPlan, runs, defQ, hash, doneKey } from './plan.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -11,7 +11,6 @@ const dec = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,
 const clamp = (x, a, b) => Math.min(Math.max(a, Math.round(+x || 0)), b);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const hash = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
 
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const fmtH = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab', { day: 'numeric', month: 'long' });
@@ -26,31 +25,14 @@ export function start(root) {
   const T = { mutun: null, text: {}, page: {} };
 
   // ——— الإعدادات ———
-  const defQ = () => ({ dir: 'down', from: 1, to: 604, n: 2, rk: 5, ru: 'd', rv: 4, rs: '', pv: '', days: [1, 1, 1, 1, 1, 0, 1], off: 'rest', start: today(), fin: 0, who: '' });
   const defM = () => ({ m: '', from: 1, to: 0, n: 3, rk: 3, ru: 'd', rv: 10, rs: '', pv: '', days: [1, 1, 1, 1, 1, 0, 1], off: 'rest', start: today(), fin: 0, who: '' });
   const S = { tab: 'q', q: { ...defQ(), ...load('taahud.q', {}) }, m: { ...defM(), ...load('taahud.m', {}) } };
+  if (!localStorage.getItem('taahud.q')) save('taahud.q', S.q); // يثبت تاريخ البدء من أول زيارة
 
   // ——— القرآن: الوحدات ونصوصها ———
-  const qOrder = () => quranOrder(U, S.q.dir);
-  function qSetup(c) {
-    const order = qOrder();
-    const from = clamp(c.from, 1, 604), to = clamp(c.to, from, 604);
-    const rng = pagesToUnits(U, order, [[from, to]]);
-    const pv = pagesToUnits(U, order, ranges(c.pv, 604));
-    const rs = c.rs ? firstUnitOfPage(U, order, clamp(c.rs, 1, 604)) : 0;
-    return { order, a: rng[0][0], b: rng[rng.length - 1][1], pv, rs };
-  }
   const half = (u) => (u[1] === 1 ? ' أعلاه' : u[1] === 2 ? ' أسفله' : '');
   const place = (s, a) => `${NAMES[s]} ${ar(a)}`;
-  // مقاطع الخطة (بترتيبها) إلى قطع متصلة في المصحف: [[أول وحدة، آخر وحدة]] بأرقام المصحف
-  function qRuns(rs, order) {
-    const ids = [];
-    for (const [x, y] of rs || []) for (let k = x; k <= y; k++) ids.push(order[k - 1]);
-    ids.sort((p, q) => p - q);
-    const runs = [];
-    for (const i of ids) { const l = runs[runs.length - 1]; if (l && i === l[1] + 1) l[1] = i; else runs.push([i, i]); }
-    return runs;
-  }
+  const qRuns = runs;
   function qLabel(rs, order) {
     const runs = qRuns(rs, order);
     if (!runs.length) return null;
@@ -94,28 +76,33 @@ export function start(root) {
   const seg = (f, opts, cur) => `<div class="td-seg" data-f="${f}">${opts.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join('')}</div>`;
   const num = (f, v, min, max, ph = '') => `<input class="td-n" type="number" inputmode="numeric" data-f="${f}" value="${esc(v)}" min="${min}" max="${max}" placeholder="${ph}">`;
   const days = (c) => `<div class="td-days" data-f="days">${DAYS.map((d, i) => `<button type="button" data-i="${i}" aria-pressed="${!!c.days[i]}">${d}</button>`).join('')}</div>`;
-  const common = (c, unit, rvOpts, rvTxt) => `
-    <div class="td-row"><label>الربط</label><div>${num('rk', c.rk, 0, 500)} ${seg('ru', [['d', 'أيام سابقة'], ['u', unit]], c.ru)}
-      <p class="meta">ما يُقرأ من المحفوظ قبل الجديد مباشرة كل يوم، ليتصل القديم بالجديد. ٠ = بلا ربط.</p></div></div>
+  const common = (c, unit, rvOpts, rvTxt, only) => `
+    ${only ? '' : `<div class="td-row"><label>الربط</label><div>${num('rk', c.rk, 0, 500)} ${seg('ru', [['d', 'أيام سابقة'], ['u', unit]], c.ru)}
+      <p class="meta">ما يُقرأ من المحفوظ قبل الجديد مباشرة كل يوم، ليتصل القديم بالجديد. ٠ = بلا ربط.</p></div></div>`}
     <div class="td-row"><label>المراجعة</label><div>${seg('rv', rvOpts, c.rv)}
-      <p class="meta">${rvTxt} تدور على المحفوظ كله دورًا بعد دور، عدا الربط وجديد اليوم.</p>
+      <p class="meta">${rvTxt} تدور على المحفوظ كله دورًا بعد دور${only ? '' : '، عدا الربط وجديد اليوم'}.</p>
       <span class="td-inl">تبدأ من ${num('rs', c.rs, 1, 9999, 'أول المحفوظ')}</span></div></div>
     <div class="td-row"><label>أيام الحفظ</label><div>${days(c)}
       <span class="td-inl">وفي غيرها ${seg('off', [['rest', 'راحة'], ['review', 'مراجعة فقط']], c.off)}</span></div></div>
     <div class="td-row"><label>البدء</label><div><input type="date" data-f="start" value="${esc(c.start)}"></div></div>
-    <div class="td-row"><label>بعد الإتمام</label><div>${seg('fin', [[0, 'لا شيء'], ...rvOpts.filter(([v]) => +v)], c.fin)}<p class="meta">ختمة تثبيت للمحفوظ كله بهذا المقدار اليومي.</p></div></div>
+    ${only ? '' : `<div class="td-row"><label>بعد الإتمام</label><div>${seg('fin', [[0, 'لا شيء'], ...rvOpts.filter(([v]) => +v)], c.fin)}<p class="meta">ختمة تثبيت للمحفوظ كله بهذا المقدار اليومي.</p></div></div>`}
     <div class="td-row"><label>اسم الطالب</label><div><input type="text" data-f="who" value="${esc(c.who)}" placeholder="اختياري، يظهر في الطباعة"></div></div>`;
 
   function qForm(c) {
     const juz = D.juz.map((p, i) => `<option value="${i + 1}">الجزء ${ar(i + 1)}</option>`).join('');
+    const only = c.mode === 'rev';
+    const rvOpts = [[0, 'بلا'], [1, 'نصف وجه'], [2, 'وجه'], [4, 'وجهان'], [6, '٣'], [10, '٥'], [20, '١٠'], [40, 'جزء'], ...(only ? [[80, 'جزءان'], [120, '٣ أجزاء']] : [])].filter(([v]) => !only || +v);
     return `<div class="td-form">
+      <div class="td-row"><label>الخطة</label><div>${seg('mode', [['hifz', 'حفظ وربط ومراجعة'], ['rev', 'مراجعة فقط (للحافظ)']], c.mode || 'hifz')}</div></div>
       <div class="td-row"><label>الاتجاه</label><div>${seg('dir', [['down', 'من الفاتحة نزولًا'], ['up', 'من الناس صعودًا']], c.dir)}</div></div>
+      ${only ? `<div class="td-row"><label>المحفوظ</label><div><input type="text" data-f="pv" value="${esc(c.pv)}" placeholder="القرآن كله، أو أرقام الأوجه مثل: ١-٢٠٠، ٥٨٢-٦٠٤">
+        <p class="meta">ما تحفظه وتريد مراجعته. اتركه فارغًا للقرآن كله.</p></div></div>` : `
       <div class="td-row"><label>النطاق</label><div>من الوجه ${num('from', c.from, 1, 604)} إلى ${num('to', c.to, 1, 604)}
         <select data-x="juz"><option value="">أو اختر جزءًا…</option>${juz}<option value="all">القرآن كله</option></select></div></div>
-      <div class="td-row"><label>الحفظ اليومي</label><div>${seg('n', [[1, 'نصف وجه'], [2, 'وجه'], [4, 'وجهان'], [6, 'ثلاثة'], [8, 'أربعة'], [10, 'خمسة']], c.n)}</div></div>
-      ${common(c, 'أنصاف أوجه', [[0, 'بلا'], [1, 'نصف وجه'], [2, 'وجه'], [4, 'وجهان'], [6, '٣'], [10, '٥'], [20, '١٠'], [40, 'جزء']], 'مقدارها اليومي بالأوجه.')}
-      <div class="td-row"><label>المحفوظ سابقًا</label><div><input type="text" data-f="pv" value="${esc(c.pv)}" placeholder="أرقام الأوجه، مثل: ٥٨٢-٦٠٤، ١-٢١">
-        <p class="meta">يُتخطّى في الحفظ ويدخل في المراجعة.</p></div></div>
+      <div class="td-row"><label>الحفظ اليومي</label><div>${seg('n', [[1, 'نصف وجه'], [2, 'وجه'], [4, 'وجهان'], [6, 'ثلاثة'], [8, 'أربعة'], [10, 'خمسة']], c.n)}</div></div>`}
+      ${common(c, 'أنصاف أوجه', rvOpts, 'مقدارها اليومي بالأوجه.', only)}
+      ${only ? '' : `<div class="td-row"><label>المحفوظ سابقًا</label><div><input type="text" data-f="pv" value="${esc(c.pv)}" placeholder="أرقام الأوجه، مثل: ٥٨٢-٦٠٤، ١-٢١">
+        <p class="meta">يُتخطّى في الحفظ ويدخل في المراجعة.</p></div></div>`}
     </div>`;
   }
   function mForm(c, list, V) {
@@ -135,8 +122,7 @@ export function start(root) {
   async function plan(kind) {
     const c = S[kind];
     if (kind === 'q') {
-      const st = qSetup(c);
-      const p = build({ ...c, ...st });
+      const { st, p } = quranPlan(U, c, today());
       return { c, p, lab: (r) => qLabel(r, st.order), amount: (r) => pagesTxt(qPages(r, st.order)), st, title: 'خطة حفظ القرآن' };
     }
     const list = await mutunIdx();
@@ -148,7 +134,7 @@ export function start(root) {
     const p = build({ ...c, ...st });
     return { c, p, M, lab: (r) => mLabel(r, M.v, M.sec), amount: (r) => `${ar(size(r))} ${size(r) <= 10 && size(r) > 2 ? 'أبيات' : 'بيتًا'}`, st, title: `خطة حفظ ${M.t}` };
   }
-  const planKey = (kind) => `taahud.done.${kind}.${hash(JSON.stringify({ ...S[kind], who: '' }))}`;
+  const planKey = (kind) => doneKey(kind, S[kind]);
   const cell = (L) => (L && L.length ? L.map((x) => `<div><b>${esc(x.pg)}</b>${x.ay ? `<small>${esc(x.ay)}</small>` : ''}</div>`).join('') : '<span class="muted">—</span>');
 
   function sheet(kind, P) {
@@ -156,7 +142,7 @@ export function start(root) {
     if (!p.rows.length) return '<p class="meta">لا شيء في الخطة: تحقّق من النطاق والمحفوظ السابق.</p>';
     const rows = p.rows.map((r, i) => {
       const k = ymd(r.date), isT = k === t;
-      const type = r.fin ? 'تثبيت' : r.rest ? 'مراجعة' : ar(r.lesson);
+      const type = r.fin ? 'تثبيت' : r.rest ? 'مراجعة' : ar(r.lesson || i + 1);
       return `<tr class="${isT ? 'today' : ''}${done[k] ? ' done' : ''}" data-i="${i}">
         <td>${type}</td>
         <td>${DAYS[r.date.getDay()]}<small>${fmtH.format(r.date)} · ${fmtG.format(r.date)}</small></td>
@@ -173,6 +159,7 @@ export function start(root) {
     if (!p.rows.length) return '';
     const first = p.rows.find((r) => r.nw), all = p.rows.filter((r) => r.nw).map((r) => r.nw);
     const done = load(planKey(kind), {}), nd = p.rows.filter((r) => done[ymd(r.date)]).length;
+    if (p.perRound) return `<p>مراجعة ${esc(amount(p.rows[0].rev))} كل يوم، فتتم الختمة في <b>${cn(p.perRound, YAWM)}</b>.${nd ? ` أنجزتَ ${cn(nd, YAWM)}.` : ''}</p>${c.who ? `<p class="meta">الطالب: ${esc(c.who)}</p>` : ''}`;
     return `<p><b>${cn(p.study, YAWM)}</b> حفظ${first ? `، الورد ${esc(amount([first.nw]))}` : ''}، ومجموع الجديد ${esc(amount(all))}.
       ينتهي الحفظ ${p.end ? `يوم ${DAYS[p.end.getDay()]} ${fmtHY.format(p.end)}` : ''}.${nd ? ` أنجزتَ ${cn(nd, YAWM)}.` : ''}${p.cap ? ' (الخطة أطول من أن تُعرض كلها.)' : ''}</p>${c.who ? `<p class="meta">الطالب: ${esc(c.who)}</p>` : ''}`;
   }
@@ -181,7 +168,8 @@ export function start(root) {
   const tabs = [['q', 'خطة القرآن'], ['m', 'خطة المتون'], ['r', 'عدّاد التكرار']];
   const TAB_HASH = { q: 'قرآن', m: 'متون', r: 'تكرار' };
   const HASH_TAB = Object.fromEntries(Object.entries(TAB_HASH).map(([k, v]) => [v, k]));
-  root.innerHTML = `<div class="td-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}">${t}</button>`).join('')}</div>
+  root.innerHTML = `<div class="td-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}">${t}</button>`).join('')}
+    <a class="td-mlink" href="${BASE}تعاهد/مصحف/">مصحف تعاهد ←</a></div>
     <div id="td-body"></div>`;
   const body = $('#td-body', root);
 
@@ -271,7 +259,7 @@ export function start(root) {
   // ——— التصدير ———
   const plain = (L) => (L && L.length ? L.map((x) => x.pg + (x.ay ? ` (${x.ay})` : '')).join('، ') : '');
   function rowsOut(P) {
-    return P.p.rows.map((r) => [r.fin ? 'تثبيت' : r.rest ? 'مراجعة' : ar(r.lesson), DAYS[r.date.getDay()], fmtH.format(r.date), ymd(r.date),
+    return P.p.rows.map((r, i) => [r.fin ? 'تثبيت' : r.rest ? 'مراجعة' : ar(r.lesson || i + 1), DAYS[r.date.getDay()], fmtH.format(r.date), ymd(r.date),
       plain(r.fin ? P.lab(r.fin) : r.nw ? P.lab([r.nw]) : null), plain(r.rb ? P.lab([r.rb]) : null), plain(r.rev ? P.lab(r.rev) : null)]);
   }
   function exportCSV(P) {
@@ -334,7 +322,11 @@ export function start(root) {
       const want = []; for (const [i, j] of src.units) for (let k = i; k <= j; k++) want.push(U[k]);
       const out = [];
       for (const u of want) {
-        if (!T.page[u[0]]) { try { T.page[u[0]] = await (await fetch(`${BASE}تعاهد/ص/${u[0]}.json`)).json(); } catch { T.page[u[0]] = []; } }
+        if (!T.page[u[0]]) {
+          let j = 1; D.juz.forEach((s, i) => { if (s <= u[0]) j = i + 1; });
+          try { Object.assign(T.page, await (await fetch(`${BASE}تعاهد/ج/${j}.json`)).json()); } catch { /* بلا اتصال */ }
+          T.page[u[0]] ||= [];
+        }
         const key = (s, a) => s * 1000 + a, lo = key(u[2], u[3]), hi = key(u[4], u[5]);
         for (const [s, a, txt] of T.page[u[0]]) if (key(s, a) >= lo && key(s, a) <= hi) out.push({ ref: `${NAMES[s]} ${ar(a)}`, html: `${esc(txt)} <span class="td-an">۝${ar(a)}</span>` });
       }

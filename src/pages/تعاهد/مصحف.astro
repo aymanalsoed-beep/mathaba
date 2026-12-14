@@ -1,0 +1,64 @@
+---
+// مصحف تعاهد: ورد كل يوم من خطة القرآن في صفحات المصحف نفسه (الحفظ، الربط، المراجعة).
+// الخطة من المتصفح (packages/taahud/plan.js)، والصفحات من المصحف المشترك (/صفحة/N/).
+import Base from '../../layouts/Base.astro';
+import { surahs, url } from '../../../packages/mushaf/lib/data';
+import { quranUnits } from '../../../packages/taahud/data';
+const data = {
+  U: quranUnits(),
+  names: Object.fromEntries(surahs.map((s) => [s.n, s.name])),
+  base: url.home(),
+  fonts: url.asset('fonts/pages/'),
+  page: url.mushaf(0).replace(/0\/$/, ''),
+};
+---
+<Base title="مصحف تعاهد" description="مصحف تعاهد: ورد اليوم من خطتك في المصحف، الحفظ والربط والمراجعة.">
+  <!-- علامات الهامش (الربع والسجدة) بتنسيق الإطار المشترك -->
+  <link rel="stylesheet" href={url.asset('mushaf-shell.css')} />
+  <div class="page-w td">
+    <header class="td-h">
+      <h1 class="td-brand"><span class="m">مثابة</span><span class="sep" aria-hidden="true">|</span>تعاهد</h1>
+      <p class="meta">مصحفك: ورد كل يوم من خطتك، الحفظ والربط والمراجعة. <a href={url.page('تعاهد') + '#قرآن'}>خطتي</a></p>
+    </header>
+    <script type="application/json" id="tm-data" set:html={JSON.stringify(data)} />
+    <div id="tm" class="ms-on"></div>
+    <noscript><p>مصحف تعاهد يحتاج تفعيل جافاسكربت.</p></noscript>
+  </div>
+  <script>
+    import { start } from '../../../packages/taahud/mushaf.js';
+    start(document.getElementById('tm')!);
+  </script>
+</Base>
+
+<style is:global>
+  .td { --td: #0F766E; }
+  :root[data-theme="dark"] .td { --td: #5eead4; }
+  .td-h { margin-bottom: 12px; }
+  .td-brand { font-family: "Noto Nastaliq Urdu", serif; font-weight: 700; font-size: 40px; line-height: 1.9; color: var(--td); }
+  .td-brand .m { color: var(--ink); } .td-brand .sep { color: var(--line); margin: 0 10px; font-family: var(--font-sans); font-weight: 400; }
+  .td-h a { color: var(--td); font-weight: 700; }
+  .tm-day { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; text-align: center; }
+  .tm-nav { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-raised); color: var(--ink); font-size: 26px; line-height: 1; cursor: pointer; flex: none; }
+  .tm-nav:disabled { opacity: .3; cursor: default; }
+  .tm-link { border: 0; background: none; color: var(--td); font: inherit; text-decoration: underline; cursor: pointer; }
+  .tm-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .tm-parts button { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-raised); color: var(--ink); font: inherit; padding: 8px 12px; text-align: right; cursor: pointer; display: grid; gap: 2px; }
+  .tm-parts button b { font-size: 18px; }
+  .tm-parts button small { color: var(--ink-muted); font-size: 13px; line-height: 1.5; }
+  .tm-parts button[aria-selected="true"] { border-color: var(--td); box-shadow: 0 0 0 2px color-mix(in srgb, var(--td) 30%, transparent); }
+  .tm-parts button.ok b::after { content: " ✓"; color: var(--td); }
+  .tm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 12px; }
+  .tm-ck { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; cursor: pointer; }
+  .tm-ck input { width: 22px; height: 22px; accent-color: var(--td); }
+  .tm-hide { border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+  .tm-hide[aria-pressed="true"] { background: var(--td); border-color: var(--td); color: #fff; }
+  .tm-pages { display: grid; gap: 18px; justify-items: center; }
+  .tm-pg { width: min(100%, 600px); }
+  .tm-pg > .meta { text-align: center; }
+  .tm-pg .pg { width: 100%; }
+  .tm-pages .frame .w, .tm-pages .frame .mk { cursor: default; }
+  .tm-pages .frame .w:hover { background: none; }
+  .tm-pages .tm-out { opacity: .22; }
+  .tm-hid .frame :is(.w, .mk):not(.tm-out):not(.tm-show) { color: transparent; background: color-mix(in srgb, var(--td) 9%, transparent); cursor: pointer; }
+  .tm-hid .frame .mk:not(.tm-out):not(.tm-show) { color: var(--td); background: none; }
+</style>

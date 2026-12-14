@@ -334,9 +334,57 @@ def hamz_sakin(words, exclude=(), forms=None):
     return [(k, k, forms.get(k) or ibdal_sakin(t)) for k, t in words if k not in exclude and HAMZ_SAKIN.search(t)]
 
 
+# ——— النقل والسكت ———
+NAQL_END = re.compile('(?:[^\u0627\u0648\u064A\u0649 ]\u06E1|[\u064C\u064D\u08F1\u08F2]|\u064B\u0627?|\u08F0\u0627?|\u064E[يو]\u06E1)$')
+NAQL_START = re.compile('^(?:[أإآ]|ءَا)')
+LAM_HAMZ = re.compile('(ٱ|لِ)لۡ(أ|إ|ـ)([\u064E\u064F\u0650]?)(\u0670?)(\u0654?)([\u064E\u064F\u0650]?)\u0653?')
+SHAY = re.compile('شَيۡ(?=ء|ـ)')
+
+
+def _haraka(t):
+    m = re.match('^(?:ءَا|[أإآ])([\u064E\u064F\u0650]?)', t)
+    h = m.group(1) or ('\u0650' if t[0] == 'إ' else '\u064E')
+    return h, 'ا' + t[m.end():]
+
+
+def naql(words, kind, exclude=()):
+    """kalimatayn: ساكن صحيح آخر الكلمة (أو تنوين أو لين) قبل همز قطع في الآية نفسها، غير ميم الجمع (موضع كلمتين، بصورة ورش)؛
+    lam: لام التعريف قبل الهمز في كلمة؛ shay: «شيء، شيئا» في غير آخر الآية."""
+    out = []
+    for i, (k, t) in enumerate(words):
+        if k in exclude: continue
+        last = i + 1 == len(words) or words[i + 1][0].split(':')[:2] != k.split(':')[:2]
+        if kind == 'kalimatayn':
+            if last: continue
+            k2, t2 = words[i + 1]
+            b = re.sub('[\u06D6-\u06DC]+$', '', t)
+            if MIM.search(b) or not NAQL_END.search(b) or not NAQL_START.match(t2): continue
+            h, rest = _haraka(t2)
+            if b.endswith('\u06E1'): w1 = b[:-1] + h
+            else: w1, rest = b, 'ا' + h + rest[1:]    # التنوين: تُكتب الحركة على الألف
+            out.append((k, k2, w1 + ' ' + rest))
+        elif kind == 'lam':
+            m = LAM_HAMZ.search(t)
+            if not m or m.start() > 4: continue
+            h = m.group(3) or m.group(6) or ('\u0650' if m.group(2) == 'إ' else '\u064E')
+            out.append((k, k, t[:m.start()] + m.group(1) + 'ل' + h + 'ا' + t[m.end():]))
+        elif kind == 'shay':
+            if not last and SHAY.search(t): out.append((k, k, t))
+    return out
+
+
+def sakt_form(a, pair):
+    """صورة السكت: علامة السكت بعد الساكن (آخر الكلمة الأولى، أو لام التعريف، أو ياء شيء)."""
+    t = W[a]
+    if pair: return re.sub('[\u06D6-\u06DC]+$', '', t) + '\u06DC ' + W[NEXT[a]]
+    m = LAM_HAMZ.search(t)
+    if m: return t[:m.start()] + m.group(1) + 'لۡ\u06DC' + t[m.start() + len(m.group(1)) + 2:]
+    return SHAY.sub('شَيۡ\u06DC', t, count=1)
+
+
 MATCH = {'mim_jam': mim_jam, 'ha_huwa': ha_huwa, 'mithlayn': mithlayn, 'mithlayn_kalima': mithlayn_kalima,
          'mutaqaribayn': mutaqaribayn, 'mim_ba': mim_ba, 'qaf_kaf': qaf_kaf,
-         'ha_sila': ha_sila, 'ha_words': ha_words, 'madd': madd, 'hamzatan2': hamzatan2, 'hamz_sakin': hamz_sakin}
+         'ha_sila': ha_sila, 'ha_words': ha_words, 'madd': madd, 'hamzatan2': hamzatan2, 'hamz_sakin': hamz_sakin, 'naql': naql}
 
 words = hafs_words()
 W = dict(words)
@@ -394,6 +442,7 @@ for ru in spec['rules']:
             fx = {}
             for a, _, _ in occ:
                 if a in w.get('forms', {}): fx[a] = w['forms'][a]
+                elif w.get('form') in ('sakt', 'sakt2'): fx[a] = sakt_form(a, w['form'] == 'sakt2')
                 elif w.get('form'): fx[a] = ha_form(W[a], w['form'], W.get(NEXT.get(a), ''))
             text = ("COALESCE((SELECT x.f FROM (VALUES " + ", ".join(f"({q(a)}, {q(f)})" for a, f in fx.items())
                     + ") x(k, f) WHERE x.k = o.k1), o.t)")

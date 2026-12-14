@@ -635,15 +635,14 @@ async function renderTajweed(arg) {
 async function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   let m;
-  const tah = /^t(\/|$)/.test(h), hz = /^h(\/|$)/.test(h);
-  $('#tahdir').hidden = !tah; $('#lens').hidden = tah || hz; $('#legend').hidden = tah || hz; $('#tajweed').hidden = true; $('#mutun').hidden = true;
-  $('#hifz').hidden = !hz;
-  document.body.classList.toggle('in-tahdir', tah || hz);
-  if (hz) {  // خطة حفظ المتون وإتقانها (hifz.js)
-    S.view = 'hifz'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true; $('#tilawat').hidden = true;
-    Hifz.render(h.slice(2)); scrollTo(0, 0);
+  if (/^h(\/|$)/.test(h)) {  // حفظ المتون انتقل إلى تعاهد: الروابط القديمة #h و#h/<رقم المتن> تحيل إليه
+    const id = /^h\/(\d+)$/.exec(h);
+    location.replace(`../تعاهد/#متون${id ? `/mk${id[1]}` : ''}`);
     return;
   }
+  const tah = /^t(\/|$)/.test(h);
+  $('#tahdir').hidden = !tah; $('#lens').hidden = tah; $('#legend').hidden = tah; $('#tajweed').hidden = true; $('#mutun').hidden = true;
+  document.body.classList.toggle('in-tahdir', tah);
   if (tah) {  // منصة التحضير (tahdir.js)
     S.view = 'tahdir'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
     renderTahdir(h.slice(2)); scrollTo(0, 0);
@@ -713,7 +712,7 @@ async function init() {
   META.cover = `الخلاف المدخل: ${(META.farsh_surahs || META.khilaf_surahs).map(x => 'سورة ' + surahName(x)).join('، ')} (${ar(META.counts.spans)} مواضع، ${ar(META.counts.wujuh)} أوجه${META.counts.usul ? `، وميم الجمع في القرآن كله: ${ar(META.counts.usul)} موضعًا` : ''}، مسودة لم تُراجع)`;
   document.addEventListener('click', e => {
     const b = e.target.closest('.w[data-k]');
-    if (b && S.view !== 'tahdir' && S.view !== 'hifz') { const k = b.dataset.k; history.replaceState(null, '', S.view === 'ayah' ? location.hash : `#w/${k}`); openWord(k); }
+    if (b && S.view !== 'tahdir') { const k = b.dataset.k; history.replaceState(null, '', S.view === 'ayah' ? location.hash : `#w/${k}`); openWord(k); }
   });
   document.addEventListener('keydown', e => {
     if (e.target.matches('input,select')) return;

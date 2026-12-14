@@ -442,6 +442,7 @@ export function start(root) {
   function alertMsg(t) { const p = document.createElement('p'); p.className = 'td-alert'; p.textContent = t; body.prepend(p); setTimeout(() => p.remove(), 5000); }
 
   // ——— التبويب من الرابط: #قرآن #متون #تكرار، والخطة المرسلة: #قرآن/c<مرمّز> ———
+  // والإحالة من مكنز ومرقوم إلى متن بعينه: #متون/mk<رقم المتن في مكنز> أو #متون/mq-<معرّفه في مرقوم>
   function route() {
     const h = decodeURIComponent(location.hash.slice(1));
     const [tab, cfg] = h.split('/');
@@ -449,6 +450,9 @@ export function start(root) {
     if (cfg && cfg[0] === 'c' && S.tab !== 'r') {
       try { S[S.tab] = { ...(S.tab === 'q' ? defQ() : defM()), ...JSON.parse(dec(cfg.slice(1))) }; persist(); } catch { /* رابط تالف */ }
       history.replaceState(null, '', `#${TAB_HASH[S.tab]}`);
+    } else if (cfg && S.tab === 'm' && /^(mk\d+|mq-.+)$/.test(cfg)) {
+      if (S.m.m !== cfg) { S.m = { ...S.m, m: cfg, from: 1, to: 0 }; persist(); }
+      history.replaceState(null, '', `#${TAB_HASH.m}`);
     }
     draw();
   }

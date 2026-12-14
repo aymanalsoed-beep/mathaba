@@ -173,10 +173,62 @@ def qaf_kaf(words, extra=()):
     return out
 
 
+# ——— هاء الكناية ———
+WAQF = re.compile('[\u06D6-\u06DC]+$')
+SMALL = {'\u0650': '\u06E6', '\u064F': '\u06E5'}    # الكسرة توصل بياء صغيرة، والضمة بواو صغيرة
+
+
+def ha_split(t):
+    """كلمة آخرها هاء الكناية: (ما قبل الهاء مع الهاء، حركتها، علامة الوقف بعدها). وحركتها الكسرة إن كانت ساكنة في حفص."""
+    w = WAQF.search(t)
+    mark = w.group(0) if w else ''
+    body = t[:len(t) - len(mark)].rstrip('\u06E5\u06E6\u0653')
+    m = re.search('\u0647([\u064F\u0650\u06E1])$', body)
+    if not m: return None
+    return body[:-1], ('\u0650' if m.group(1) == '\u06E1' else m.group(1)), mark
+
+
+def ha_form(t, mode, nxt=''):
+    """صورة الهاء: sukun إسكان، qasr قصر (حركة بلا صلة)، ishba إشباع (صلة)، ومعها المد قبل الهمز في الصلة."""
+    b, h, mark = ha_split(t)
+    if mode == 'sukun': return b + '\u06E1' + mark
+    if mode == 'qasr': return b + h + mark
+    return b + h + SMALL[h] + ('\u0653' if nxt[:1] in HAMZ else '') + mark
+
+
+def ha_sila(words, exclude=(), add=()):
+    """هاء الكناية بعد ساكن وقبل متحرك في الآية نفسها (منه، فيه، اجتباه، عقلوه): يصلها ابن كثير.
+    الساكن قبلها: حرف عليه سكون، أو حرف مد بلا حركة، أو ألف صغيرة. ما بعده همزة وصل ساكن فلا صلة،
+    وآخر الآية يوقف عليه بالسكون. والهاء الأصلية (وجه) وما ليس ضميرًا مفردًا يُستثنى بـ exclude."""
+    out = []
+    for i, (k, t) in enumerate(words[:-1]):
+        if k in exclude: continue
+        k2, t2 = words[i + 1]
+        if k not in add:
+            sp = ha_split(t)
+            if not sp or t.rstrip('\u06D6\u06D7\u06D8\u06D9\u06DA\u06DB\u06DC')[-1] not in '\u064F\u0650': continue
+            L = letters(sp[0])
+            if len(L) < 2: continue
+            c, marks = L[-2]
+            if not ('\u06E1' in marks or '\u0670' in marks or (c in 'اىيو' and not set(marks) & (HARAKA | TANWIN | {'\u0651'}))):
+                continue
+            if k.split(':')[:2] != k2.split(':')[:2] or t2[0] == 'ٱ': continue
+        out.append((k, k, ha_form(t, 'ishba', t2)))
+    return out
+
+
+def ha_words(words, keys=()):
+    """كلمات هاء الكناية المسماة في الباب (يؤده، يرضه...)؛ صورها لكل وجه بـ "form" في الوجه."""
+    return [(k, k, t) for k, t in words if k in keys]
+
+
 MATCH = {'mim_jam': mim_jam, 'ha_huwa': ha_huwa, 'mithlayn': mithlayn, 'mithlayn_kalima': mithlayn_kalima,
-         'mutaqaribayn': mutaqaribayn, 'mim_ba': mim_ba, 'qaf_kaf': qaf_kaf}
+         'mutaqaribayn': mutaqaribayn, 'mim_ba': mim_ba, 'qaf_kaf': qaf_kaf,
+         'ha_sila': ha_sila, 'ha_words': ha_words}
 
 words = hafs_words()
+W = dict(words)
+NEXT = {k: k2 for (k, _), (k2, _) in zip(words, words[1:]) if k.split(':')[:2] == k2.split(':')[:2]}
 out = [f"-- مولَّد بـ scripts/gen_usul.py من {spec_path} — لا يُحرَّر يدويًا", f"-- {spec['title']}",
        "-- كل السجلات «مسودة» حتى تُراجع.", "SET search_path = maknaz, quran, public;", ""]
 for s in spec.get('sources', []):
@@ -225,6 +277,13 @@ for ru in spec['rules']:
                    "AND s2.from_slot <= s1.to_slot AND s2.to_slot >= s1.from_slot AND EXISTS (SELECT 1 FROM wujuh w WHERE w.span_id = s2.id AND w.kind = 'farsh');")
     for w in sorted(ru['wujuh'], key=lambda w: not w.get('hafs')):    # وجه حفص أولًا ثم وجه القاعدة، بترتيب ثابت
         text = 'hafs_text(o.k1, o.k2)' if w.get('hafs') else 'o.t'
+        if not w.get('hafs') and (w.get('form') or w.get('forms')):    # صورة لكل وجه: "form" اسم صورة الهاء، و"forms" نص لكل موضع
+            fx = {}
+            for a, _, _ in occ:
+                if a in w.get('forms', {}): fx[a] = w['forms'][a]
+                elif w.get('form'): fx[a] = ha_form(W[a], w['form'], W.get(NEXT.get(a), ''))
+            text = ("COALESCE((SELECT x.f FROM (VALUES " + ", ".join(f"({q(a)}, {q(f)})" for a, f in fx.items())
+                    + ") x(k, f) WHERE x.k = o.k1), o.t)")
         rows = []
         for a in w['who']:
             riwaya = f"riwaya({q(a['qari'])}, {q(a['p'])})" if a.get('qari') else 'NULL::int'

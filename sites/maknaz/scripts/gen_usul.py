@@ -104,7 +104,77 @@ def mithlayn_kalima(words, forms):
     return [(k, k, forms[k]) for k, t in words if k in forms]
 
 
-MATCH = {'mim_jam': mim_jam, 'ha_huwa': ha_huwa, 'mithlayn': mithlayn, 'mithlayn_kalima': mithlayn_kalima}
+# ——— الإدغام الكبير: المتقاربان والمتجانسان (الشاطبية 136–153) ———
+# الحرف الأول ← ما يدغم فيه
+TAQARUB = {'ح': 'ع', 'ق': 'ك', 'ك': 'ق', 'ج': 'تش', 'ش': 'س', 'ض': 'ش', 'س': 'زش', 'د': 'تسذشضثزصظج',
+           'ت': 'ثذزسشصضظجط', 'ث': 'تسذشض', 'ذ': 'سص', 'ر': 'ل', 'ل': 'ر', 'ن': 'رل', 'م': 'ب', 'ب': 'م'}
+# ما لم يقع إلا في مواضع معدودة: الحرفان ← مواضعهما (بمعرّف الكلمة الأولى)
+ONLY = {'حع': {'3:185:11'}, 'جت': {'70:3:4'}, 'جش': {'48:29:33'}, 'شس': {'17:42:12'}, 'ضش': {'24:62:27'},
+        'سز': {'81:7:2'}, 'سش': {'19:4:8'}}
+MADD_SMALL = set('\u06E5\u06E6\u06E7')
+skel = lambda t: ''.join(x for x, _ in letters(t)).replace('أ', 'ا')
+
+
+def sakin_before(L):
+    """ما قبل الحرف الأخير ساكن: حرف بلا حركة (مد أو سكون)، أو حرف مد صغير مكتوب (داوۥد، إبراهـۧم)."""
+    if len(L) < 2: return False
+    m = L[-2][1]
+    return not (m & HARAKA) or bool(m & MADD_SMALL) or ('\u0651' not in m and '\u06E1' in m)
+
+
+def mutaqaribayn(words, exclude=(), add=(), forms=None):
+    """المتقاربان في كلمتين للسوسي بشروط الشاطبية: الأول متحرك غير منوّن ولا مشدد ولا تاء خطاب ولا مجزوم،
+    وقيود كل حرف: القاف والكاف والنون بعد متحرك (إلا «نحن» عند اللام)، والدال والراء واللام لا تدغم مفتوحة بعد ساكن
+    (إلا الدال في التاء و«قال»)، والتاء المفتوحة بعد ساكن تاء خطاب (إلا ما بعد ألف فمعدود)، والباء في «يعذب من» وحدها.
+    والميم عند الباء لها قاعدة مستقلة (إخفاء لا إدغام)."""
+    out = []
+    for i, (k, t) in enumerate(words[:-1]):
+        k2, t2 = words[i + 1]
+        if k.split(':')[0] != k2.split(':')[0] or k in exclude: continue
+        if forms and k in forms:        # ما خالف فيه نص حفص قراءة السوسي (كاد يزيغ: تزيغ)
+            out.append((k, k2, forms[k])); continue
+        L = letters(t); c, m = L[-1]; c = SAME.get(c, c) if c == 'ة' else c
+        c2 = letters(t2)[0][0]
+        if c2 == 'ٱ' or c not in TAQARUB or c2 not in TAQARUB[c] or c == 'م': continue
+        if k not in add:
+            if not (m & HARAKA) or '\u0651' in m or m & TANWIN: continue
+            pair, sk, fat, sak = c + c2, skel(t), '\u064E' in m, sakin_before(L)
+            if pair in ONLY and k not in ONLY[pair]: continue
+            if c in 'قكن' and sak and not (sk.endswith('نحن') and c2 == 'ل'): continue
+            if c in 'درل' and fat and sak and not (c == 'د' and c2 == 'ت') and not (c == 'ل' and sk.endswith('قال')): continue
+            if c == 'ت' and letters(t)[-1][0] == 'ت' and sak: continue      # تاء الخطاب والمتكلم
+            if c == 'ت' and fat and sak: continue                            # التاء المفتوحة بعد ألف: معدودة في add
+            if c == 'ب' and not (sk.endswith('عذب') and skel(t2) == 'من'): continue
+        out.append((k, k2, idgham_form(t, t2)))
+    return out
+
+
+def mim_ba(words, exclude=()):
+    """الميم المتحركة قبل الباء بعد متحرك: تسكن فتخفى عند الباء."""
+    out = []
+    for i, (k, t) in enumerate(words[:-1]):
+        k2, t2 = words[i + 1]
+        if k.split(':')[0] != k2.split(':')[0] or k in exclude: continue
+        L = letters(t); c, m = L[-1]
+        if c != 'م' or letters(t2)[0][0] != 'ب': continue
+        if not (m & HARAKA) or '\u0651' in m or m & TANWIN or sakin_before(L): continue
+        out.append((k, k2, re.sub('[\u064E\u064F\u0650]+$', '\u06E1', t) + ' ' + t2))
+    return out
+
+
+def qaf_kaf(words, extra=()):
+    """القاف في الكاف في كلمة: بعد متحرك وبعد الكاف ميم جمع (خلقكم، يرزقكم)، ومعه ما سُمّي (طلقكن)."""
+    out = []
+    for k, t in words:
+        x = re.search('[\u064E\u064F\u0650\u0651](ق[\u064E\u064F\u0650])(ك\u064Fم)', t)
+        if x or k in extra:
+            f = re.sub('ق[\u064E\u064F\u0650]ك', 'ك\u0651', t, count=1)
+            out.append((k, k, f))
+    return out
+
+
+MATCH = {'mim_jam': mim_jam, 'ha_huwa': ha_huwa, 'mithlayn': mithlayn, 'mithlayn_kalima': mithlayn_kalima,
+         'mutaqaribayn': mutaqaribayn, 'mim_ba': mim_ba, 'qaf_kaf': qaf_kaf}
 
 words = hafs_words()
 out = [f"-- مولَّد بـ scripts/gen_usul.py من {spec_path} — لا يُحرَّر يدويًا", f"-- {spec['title']}",

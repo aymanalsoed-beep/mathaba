@@ -74,9 +74,12 @@ def main():
     mdiff = []          # مواضع اختلفت فيها مصاحف نظام المدينة الخمسة فيما بينها
     both = 0            # مواضع وقف فيها النظامان معًا
     habti_only = madina_only = 0
+    allm = {}           # علامات المصاحف السبعة لكل كلمة فيها علامة وقف (سوى رأس الآية وحده)
     for i in sorted(words):
         w = words[i]
         m = {rw: marks(w, rw) for rw in RIWAYAT}
+        if any(set((v or '').split()) - {'۝'} for v in m.values()):
+            allm[i] = m
         for rw, v in m.items():
             for x in (v or '').split():
                 stat[rw][x] += 1
@@ -104,6 +107,11 @@ def main():
         if key not in pos:
             sys.exit(f'entries.tsv:{ln}: لا توجد كلمة في الموضع {key}')
         e = {'b': bk, 'g': grade, 'q': quote, 'l': loc}
+        status, source_url = (f[9:11] + ['', ''])[:2]
+        if status or source_url:
+            if status != 'draft' or not source_url.startswith('https://'):
+                sys.exit(f'entries.tsv:{ln}: النقل الجديد يحتاج draft ورابط مصدر https')
+            e.update(status=status, source_url=source_url, page_id=int(pid))
         if note:
             e['n'] = note
         ent[pos[key]].append(e)
@@ -122,6 +130,14 @@ def main():
         'w': {str(k): v for k, v in sorted(ent.items())},
         'ctx': {str(i): [words[i]['s'], words[i]['a'][5], first_page[i], words[i].get('h') or ''] for i in sorted(ent)},
     }
+    # الجدول المقارن (waqf.html): كل كلمة فيها علامة وقف في مصحف أو نقل من كتاب:
+    # [السورة، الآية، الصفحة، الكلمة، علامات المصاحف بترتيب RIWAYAT (null حيث لا نص للرواية)]
+    table = {'riwayat': RIWAYAT, 'rows': [
+        [i, words[i]['s'], words[i]['a'][5], first_page[i], words[i].get('h') or '',
+         [(allm.get(i) or {rw: marks(words[i], rw) for rw in RIWAYAT})[rw] for rw in RIWAYAT]]
+        for i in sorted(set(ent) | set(allm))]}
+    with open(os.path.join(WEB, 'waqf-table.json'), 'w', encoding='utf-8') as fh:
+        json.dump(table, fh, ensure_ascii=False, separators=(',', ':'))
     p = os.path.join(WEB, 'waqf.json')
     with open(p, 'w', encoding='utf-8') as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(',', ':'))
@@ -134,3 +150,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

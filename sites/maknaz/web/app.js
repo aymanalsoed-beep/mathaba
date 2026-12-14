@@ -41,7 +41,14 @@ function MUSHAF() {
 }
 const RW = () => { const M = MUSHAF(); return {...M.r, count: M.count}; };
 const rwName = r => `${r.rawi} عن ${r.qari}`;
-const spanOf = new Map();  // المعرّف -> موضع الخلاف
+const spanOf = new Map();  // المعرّف -> موضع الخلاف (الفرش أولى)
+const spansOf = new Map();  // المعرّف -> مواضع الخلاف كلها فيه: فرش وأصول (كلمة فيها إدغام كبير وصلة ميم جمع معًا)
+function addSpan(k, sp) {
+  spanOf.set(k, sp);
+  const a = spansOf.get(k) || [];
+  if (!a.some(x => x.id === sp.id)) a.push(sp);
+  spansOf.set(k, a);
+}
 const waqfOf = new Map();  // المعرّف -> موضع وقف يتغير حكمه بالقراءة
 // هل يختلف حكم الوقف على الكلمة بين المختارين، أو بينهم وبين حفص: بصمة كل رواية = أحكام المصادر التي تشملها
 function waqfDiffers(k) {
@@ -58,9 +65,10 @@ const oneRid = () => { const t = SEL().filter(r => r.m === 'tayyiba'); return t.
 function tariqLine(id) { const t = (META.turuq[oneRid()] || []), out = []; let x = t.find(y => y.id === id); while (x) { out.push(x.id); x = t.find(y => y.id === x.parent); } return out; }
 const tariqOk = (a, r) => !(r.m === 'tayyiba' && S.tariq && oneRid() && a.tid) || tariqLine(S.tariq).includes(a.tid) || tariqLine(a.tid).includes(S.tariq);
 const forRiwaya = (a, r) => (a.rid === r.id || (a.level === 'qari' && a.who === r.qari)) && tariqOk(a, r);
-// مصدر النسبة بحسب المتن: «البدور الزاهرة» للشاطبية والدرة، و«النشر» للطيبة
-const MATN_SRC = {shatibiyya: 'البدور الزاهرة', durra: 'البدور الزاهرة', tayyiba: 'النشر'};
-const srcIds = m => Object.entries(META.sources).filter(([, x]) => (x.short || '').startsWith(MATN_SRC[m]) || x.title.startsWith(MATN_SRC[m])).map(([i]) => +i);
+// مصادر النسبة بحسب المتن (المرجع): «البدور الزاهرة» للشاطبية والدرة في الفرش، وفي الأصول شرحاهما «الوافي» و«البهجة المرضية»،
+// و«النشر» للطيبة. فيُعرف من مصدر النسبة أي مرجع تتبعه
+const MATN_SRC = {shatibiyya: ['البدور الزاهرة', 'الوافي'], durra: ['البدور الزاهرة', 'البهجة المرضية'], tayyiba: ['النشر']};
+const srcIds = m => Object.entries(META.sources).filter(([, x]) => MATN_SRC[m].some(n => (x.short || '').startsWith(n) || x.title.startsWith(n))).map(([i]) => +i);
 // الموضع كما يراه متن: نسب مصدره وحده، فإن لم يُدخل منه شيء عُرض ما في غيره
 function lensSpan(sp, m = S.matn) {
   const ids = srcIds(m);
@@ -71,8 +79,8 @@ function lensSpan(sp, m = S.matn) {
 const okFor = (a, r, sp) => forRiwaya(a, r) && (lensSpan(sp, r.m).other || srcIds(r.m).includes(a.src));
 const wajhOf = (sp, r) => sp.wujuh.filter(w => w.attrs.some(a => okFor(a, r, sp)));
 // هل في الكلمة خلاف يخص المختارين: يخالف أحدهم حفصًا، أو يختلفون فيما بينهم
-function differs(k) {
-  const sp = spanOf.get(k);
+const differs = k => (spansOf.get(k) || []).some(spanDiffers);
+function spanDiffers(sp) {
   if (!sp) return false;
   if (!S.picks.length) return false;  // لم يُختر أحد: حفص بلا علامات
   const reads = new Set();
@@ -216,7 +224,7 @@ async function renderMushaf() {
   const ss = new Set(datas.flatMap(d => d.l.flatMap(L => (L.k || []).filter(w => w.k).map(w => surahOfKey(w.k)))));
   for (const s of ss) {
     const kd = await khilafOf(s);
-    if (kd) { for (const sp of kd.spans) for (const k of sp.keys) spanOf.set(k, sp); for (const pt of kd.waqf || []) waqfOf.set(pt.k, pt); }
+    if (kd) { for (const sp of kd.spans) for (const k of sp.keys) addSpan(k, sp); for (const pt of kd.waqf || []) waqfOf.set(pt.k, pt); }
   }
   if (my !== seq) return;
   sp.classList.toggle('two', pages.length > 1);
@@ -251,7 +259,7 @@ function srcLabel(id, vol, page) {
 }
 function attrChip(a) {
   const sub = [];
-  if (a.level === 'rawi' && a.qari && a.qari !== a.who) sub.push(`عن ${a.qari}`);
+  if (a.level === 'rawi' && a.qari && a.qari !== a.who) sub.push(`عن ${({'أبو عمرو': 'أبي عمرو', 'أبو جعفر': 'أبي جعفر'})[a.qari] || a.qari}`);
   if (a.tariq) sub.push(`من طريق ${a.tariq}`);
   if (a.khulf) sub.push('بخلف عنه');
   if (a.mode && a.mode !== 'qara') sub.push(MODE[a.mode] || a.mode);
@@ -284,15 +292,35 @@ function baytHTML(b) {
     <div class="rumuz">${b.rumuz.map(r => `<span><b>${esc(r.ramz)}</b> ← ${esc(r.persons.join(' و'))}${r.khulf ? ' (بخلف)' : ''}</span>`).join('')}</div>
     <div class="src">${esc(src ? src.title : '')}، البيت ${ar(b.no)}</div>`;
 }
+// خلاصة الكلمة: ما فيها من فرش وأصول، كل باب في سطر بمن يقرأ بغير وجه حفص على المرجع المختار
+// (مع المختارين: هم وحدهم؛ وبلا اختيار: كل من نُسب إليه من مصدر المرجع)
+function wordSummary(spans, d) {
+  const sel = SEL();
+  const rows = spans.map(sp => {
+    const w0 = sp.wujuh.find(w => !w.hafs) || sp.wujuh[0];
+    const name = w0.kind === 'farsh' ? 'فرش' : (sp.rule != null && d?.rules?.[sp.rule]?.title) || w0.bab || 'أصول';
+    let who;
+    if (sel.length) who = sel.filter(r => wajhOf(sp, r).some(w => !w.hafs)).map(r => r.rawi + (wajhOf(sp, r).some(w => w.hafs) ? ' (بخلف)' : ''));
+    else {
+      const L = lensSpan(sp, S.matn);
+      who = [...new Set(L.wujuh.filter(w => !w.hafs).flatMap(w => w.attrs.map(a => a.who + (a.who === 'الدوري' && a.qari ? ` عن ${a.qari === 'أبو عمرو' ? 'أبي عمرو' : a.qari}` : '') + (a.khulf ? ' (بخلف)' : ''))))];
+    }
+    return {name, kind: w0.kind, who};
+  }).filter(x => x.who.length || !sel.length);
+  if (!rows.length) return '';
+  return `<div class="lay wsum"><h3>في الكلمة <small class="muted">على ${esc(sel.length ? [...new Set(sel.map(r => MATN[r.m]))].join(' و') : MATN[S.matn])}</small></h3>
+    ${rows.map(x => `<div><span class="tag ${(KIND[x.kind] || [])[1] || ''}">${esc(x.name)}</span> ${x.who.length ? esc(x.who.join('، ')) : '<span class="muted">لا يخالف أحدٌ حفصًا</span>'}</div>`).join('')}</div>`;
+}
 function spanHTML(sp0, d) {
   const sel = SEL(), multi = new Set(sel.map(r => r.m)).size > 1;
   // يُعرض من الأوجه ما قرأ به المختارون، ومن النسب نسبتهم وحدهم (كلٌّ من مصدر متنه)، إلا مع «إظهار الكل»
-  const shown = S.all || !sel.length ? sp0.wujuh : sp0.wujuh.map(w => ({...w, attrs: w.attrs.filter(a => sel.some(r => okFor(a, r, sp0)))})).filter(w => w.attrs.length);
+  // وبلا اختيار: نسب المرجع المختار وحده (الشاطبية أو الطيبة...)، فلا تختلط نسبة السوسي على الشاطبية بنسبته على الطيبة
+  const shown = S.all ? sp0.wujuh : !sel.length ? lensSpan(sp0, S.matn).wujuh : sp0.wujuh.map(w => ({...w, attrs: w.attrs.filter(a => sel.some(r => okFor(a, r, sp0)))})).filter(w => w.attrs.length);
   let h = `<div class="lay"><h3>المتواتر <button class="lnk" data-all>${S.all ? 'المختارون فقط' : 'إظهار كل القراء'}</button></h3>`;
   const lacking = [...new Set(sel.map(r => r.m))].filter(m => lensSpan(sp0, m).other);
-  if (lacking.length) h += `<p class="note">لم يُدخل هذا الموضع من «${[...new Set(lacking.map(m => MATN_SRC[m]))].join('» ولا «')}» بعد، والمعروض لمختاري ${lacking.map(m => MATN[m]).join(' و')} من مصدر آخر.</p>`;
+  if (lacking.length) h += `<p class="note">لم يُدخل هذا الموضع من «${[...new Set(lacking.map(m => MATN_SRC[m][0]))].join('» ولا «')}» بعد، والمعروض لمختاري ${lacking.map(m => MATN[m]).join(' و')} من مصدر آخر.</p>`;
   if (!shown.length && sel.length) h += `<p class="note">لم يُدخل بعد وجه ${sel.map(r => esc(r.rawi)).join(' ولا ')} في هذا الموضع.</p>`;
-  else if (!S.all && !differs(sp0.keys[0])) h += `<p class="note">لا يخالف المختارون حفصًا هنا.</p>`;
+  else if (sel.length && !S.all && !spanDiffers(sp0)) h += `<p class="note">لا يخالف المختارون حفصًا هنا.</p>`;
   const verses = new Set(), texts = new Set();
   for (const w of shown) {
     const who = [...new Set(sel.filter(r => wajhOf(sp0, r).some(x => x.id === w.id)).map(r => r.rawi + (multi ? ` (${MATN[r.m]})` : '')))];
@@ -384,7 +412,7 @@ async function openWord(k) {
   const {d, spans} = await spansFor([k]);
   let h = `<div class="wh"><span class="big">${esc(w.h || '')}</span><span class="key">${k}</span></div>
     <div class="muted">سورة ${esc(surahName(s))}، الآية ${ar(a)}</div>`;
-  if (spans.length) h += spans.map(sp => spanHTML(sp, d)).join('');
+  if (spans.length) h += wordSummary(spans, d) + spans.map(sp => spanHTML(sp, d)).join('');
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
   if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا خلاف مسجّلًا في هذه الكلمة بعد. المدخل حتى الآن: ${(META.farsh_surahs || META.khilaf_surahs).map(x => 'سورة ' + surahName(x)).join('، ')}.</div></div>`;
   const tjh = await tajweedHTML(k);
@@ -417,7 +445,7 @@ async function renderAyah(s, a) {
   const r = RW(), useRw = !MUSHAF().glyph;
   const keys = x.w.map(w => w[0]);
   const {d, spans} = await spansFor(keys);
-  for (const sp of spans) for (const k of sp.keys) spanOf.set(k, sp);
+  for (const sp of spans) for (const k of sp.keys) addSpan(k, sp);
   for (const pt of d?.waqf || []) waqfOf.set(pt.k, pt);
   const total = META.surahs[s - 1].ayat;
   const prev = a > 1 ? `#a/${s}/${a - 1}` : s > 1 ? `#a/${s - 1}/${META.surahs[s - 2].ayat}` : null;
@@ -710,7 +738,7 @@ async function init() {
   $('#closeP').onclick = closePanel;
   $('#aboutB').onclick = () => $('#about').showModal();
   S.tajweed = !!localStorage.getItem('maknaz.tajweed');
-  META.cover = `الخلاف المدخل: ${(META.farsh_surahs || META.khilaf_surahs).map(x => 'سورة ' + surahName(x)).join('، ')} (${ar(META.counts.spans)} مواضع، ${ar(META.counts.wujuh)} أوجه${META.counts.usul ? `، وميم الجمع في القرآن كله: ${ar(META.counts.usul)} موضعًا` : ''}، مسودة لم تُراجع)`;
+  META.cover = `الخلاف المدخل: ${(META.farsh_surahs || META.khilaf_surahs).map(x => 'سورة ' + surahName(x)).join('، ')} (${ar(META.counts.spans)} مواضع، ${ar(META.counts.wujuh)} أوجه${META.counts.usul ? `، والأصول المطّردة (ميم الجمع، هاء هو وهي، الإدغام الكبير، هاء الكناية، المد والقصر، الهمزتان من كلمة ومن كلمتين، الهمز المفرد) في القرآن كله: ${ar(META.counts.usul)} موضعًا` : ''}، مسودة لم تُراجع)`;
   document.addEventListener('click', e => {
     const b = e.target.closest('.w[data-k]');
     if (b && S.view !== 'tahdir' && S.view !== 'hifz') { const k = b.dataset.k; history.replaceState(null, '', S.view === 'ayah' ? location.hash : `#w/${k}`); openWord(k); }

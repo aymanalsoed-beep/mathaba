@@ -3,3 +3,4 @@ __pycache__/
 _site/
 !data/count/*.tsv
 !data/waqf/*.tsv
+data/waqf/sources/sajawandi.json

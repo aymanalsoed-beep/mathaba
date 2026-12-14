@@ -22,7 +22,9 @@ SRC = os.path.join(ROOT, 'data', 'waqf', 'sources', 'sajawandi.json')
 KEY = 'sajawandi'
 SIGNS = ['لا', 'م', 'ط', 'ج', 'ز', 'ص']
 DASH = r'[-–—ـ]'
+ORD = {'الأول': 1, 'الأولى': 1, 'الثاني': 2, 'الثانية': 2, 'الثالث': 3, 'الثالثة': 3}
 ENTRY = re.compile(r'(﴿)?(?P<f>[^﴾﴿\[\]().،؛:]{1,80}?)\s*' + DASH + r'\s*(?:(?P<n>[٠-٩0-9]{1,3})\s*' + DASH + r'?\s*)?'
+                   r'(?:(?P<o>' + '|'.join(sorted(ORD, key=len, reverse=True)) + r'|كذلك)\s*' + DASH + r'?\s*)?'
                    r'(?P<g>' + '|'.join(SIGNS) + r')\s*﴾')
 HEAD = re.compile(r'(?m)^\s*\(?\s*سورة\s+[^\s\]\[]+(?:\s+[^\s\]\[]+)?\s*(?:\[[^\]]*\])?\s*\)?\s*$')
 DIG = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
@@ -50,12 +52,16 @@ def page_at(marks, i):
     return marks[lo]
 
 
-def in_ayah(words, frag, ayah):
-    """آخر كلمة من اللفظ داخل الآية المذكورة (أو ما يمتد إليها من الآية قبلها)."""
+def in_ayah(words, frag, ayah, nth=None):
+    """آخر كلمة من اللفظ داخل الآية المذكورة (أو ما يمتد إليها من الآية قبلها).
+    nth: ترتيب الموضع في الآية إذا تكرر اللفظ فيها («الأول»، «الثاني»…)، وإلا فآخر موضع."""
     target = squeeze(skel(frag))
     if not target:
         return None
     idx = [j for j, w in enumerate(words) if w[0] == ayah]
+    if nth:
+        hits = [j for j in idx if in_ayah(words[:j + 1], frag, ayah) == j]
+        return hits[nth - 1] if len(hits) >= nth else None
     for j in reversed(idx):
         acc = ''
         for k in range(j, max(-1, j - 12), -1):
@@ -73,8 +79,9 @@ def main():
     book = json.load(open(src, encoding='utf-8'))
     text, marks = stream(book)
     heads = [m.start() for m in HEAD.finditer(text)]
-    if len(heads) != 114 and '--src' not in sys.argv:
-        print(f'تنبيه: وُجد {len(heads)} عنوان سورة لا 114', file=sys.stderr)
+    # ينتهي الكتاب بالإخلاص، ثم يقول: «ولا وقف في المعوذتين إلى آخرهما» (ج3/ص1182)
+    if len(heads) != 112 and '--src' not in sys.argv:
+        print(f'تنبيه: وُجد {len(heads)} عنوان سورة لا 112', file=sys.stderr)
     sw = surah_words()
     rows, miss, seen = [], [], set()
     for n, h in enumerate(heads, 1):
@@ -86,10 +93,13 @@ def main():
             frag = ' '.join(m.group('f').split()[-5:])
             grade = m.group('g')
             ayah = int(m.group('n').translate(DIG)) if m.group('n') else None
-            j = in_ayah(words, frag, ayah) if ayah else None
+            nth = ORD.get(m.group('o'))
+            j = in_ayah(words, frag, ayah, nth) if ayah else None
             if j is None:
+                # الرقم مفقود أو مصحَّف: يُقبل أقرب موضع بعد السابق إن لم يبعد عنه أكثر من 3 آيات
                 hit = find(words, frag, cursor)
-                j = hit[0] if hit else None
+                prev = words[cursor - 1][0] if cursor else 0
+                j = hit[0] if hit and words[hit[0]][0] <= prev + 3 else None
             if j is None:
                 miss.append((n, ayah, frag, grade))
                 continue

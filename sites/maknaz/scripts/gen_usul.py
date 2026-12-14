@@ -315,9 +315,28 @@ def hamzatan2(words, kind, exclude=(), only=()):
     return out
 
 
+# ——— الهمز المفرد ———
+HAMZ_SAKIN = re.compile('[أؤئء]\u06E1|ـ\u0654\u06E1|ـ\u06E1\u0654')
+
+
+def ibdal_sakin(t):
+    """إبدال كل همز ساكن حرف مد من جنس حركة ما قبله: يُؤۡمِنُونَ ← يُومِنُونَ، يَأۡكُلُ ← يَاكُلُ، بِئۡسَ ← بِيسَ."""
+    def rep(m):
+        before = t[:m.start()]
+        h = next((c for c in reversed(before) if c in '\u064E\u064F\u0650'), '\u064E')
+        return {'\u064E': 'ا', '\u064F': 'و', '\u0650': 'ي'}[h]
+    return HAMZ_SAKIN.sub(rep, t)
+
+
+def hamz_sakin(words, exclude=(), forms=None):
+    """كل كلمة فيها همز ساكن في نص حفص، وصورة الإبدال؛ ومن يبدل في أي كلمة يُقيَّد بـ only/except في الوجه."""
+    forms = forms or {}
+    return [(k, k, forms.get(k) or ibdal_sakin(t)) for k, t in words if k not in exclude and HAMZ_SAKIN.search(t)]
+
+
 MATCH = {'mim_jam': mim_jam, 'ha_huwa': ha_huwa, 'mithlayn': mithlayn, 'mithlayn_kalima': mithlayn_kalima,
          'mutaqaribayn': mutaqaribayn, 'mim_ba': mim_ba, 'qaf_kaf': qaf_kaf,
-         'ha_sila': ha_sila, 'ha_words': ha_words, 'madd': madd, 'hamzatan2': hamzatan2}
+         'ha_sila': ha_sila, 'ha_words': ha_words, 'madd': madd, 'hamzatan2': hamzatan2, 'hamz_sakin': hamz_sakin}
 
 words = hafs_words()
 W = dict(words)

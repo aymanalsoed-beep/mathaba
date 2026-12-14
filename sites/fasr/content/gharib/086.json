@@ -44,6 +44,61 @@
     "text": "النجم الذي يطلع ليلا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أقسَمَ اللهُ سُبحانَه بالنَّجمِ الذي يَطرُقُ ليلاً.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص518",
+    "text": "الطريق: السبيل الذي يطرق بالأرجل، أي يضرب.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "86-2-2",
+  "lafz": "أَدۡرَىٰكَ",
+  "root": "د-ر-ي",
+  "locations": [
+   "86:2:2"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وأيُّ شَيءٍ أعلَمَكَ؟",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَمَآ أَدۡرَىٰكَ»."
+   }
+  ]
+ },
+ {
+  "id": "86-2-4",
+  "lafz": "ٱلطَّارِقُ",
+  "root": "ط-ر-ق",
+  "locations": [
+   "86:2:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ما عِظَمُ هذا النَّجمِ؟",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مَا ٱلطَّارِقُ»."
    }
   ],
   "ishtiqaq": [
@@ -108,6 +163,13 @@
     "text": "المضيء المتوهج.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "النَّجمُ المُضيءُ المُتَوَهِّجُ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱلنَّجۡمُ ٱلثَّاقِبُ»."
    }
   ],
   "ishtiqaq": [
@@ -117,6 +179,25 @@
     "text": "الثاقب: المضيء الذي يثقب بنوره وإضاءته ما يقع عليه.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "86-4-1",
+  "lafz": "إِن",
+  "root": null,
+  "locations": [
+   "86:4:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ما.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -143,6 +224,25 @@
   ]
  },
  {
+  "id": "86-4-4",
+  "lafz": "لَّمَّا",
+  "root": null,
+  "locations": [
+   "86:4:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "إلَّا.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
   "id": "86-4-6",
   "lafz": "حَافِظࣱ",
   "root": "ح-ف-ظ",
@@ -159,6 +259,13 @@
     "text": "ملك يحفظ أعمالها.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أُوكِلَ بها مَلَكٌ رَقيبٌ يَحفَظُ عَليها أعمالَها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «عَلَيۡهَا حَافِظࣱ»."
    }
   ],
   "ishtiqaq": [
@@ -188,6 +295,13 @@
     "text": "منصب بسرعة في الرحم.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مَنِيٍّ مُنصَبٍّ بسُرعةٍ في الرَّحِمِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مَّآءࣲ دَافِقࣲ»."
    }
   ]
  },
@@ -215,6 +329,12 @@
     "text": "الظهر.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "العَمودِ العَظمِيِّ في وَسَطِ الظَّهرِ، وهو ذو الفِقْراتِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -279,6 +399,12 @@
     "text": "عظام الصدر.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "جَمعُ تَريبةٍ، وهيَ عِظامُ الصَّدرِ التي بَينَ التَّرقُوَتَينِ والثَّديَينِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -308,6 +434,12 @@
     "text": "رده حيا بعد الموت.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "إعادَتِه إلى الحَياةِ بَعدَ المَوتِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -347,6 +479,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «تُبۡلَى ٱلسَّرَآئِرُ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تُختَبَرُ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «تُبۡلَى»."
    }
   ],
   "ishtiqaq": [
@@ -356,6 +495,25 @@
     "text": "اليوم يعبر به عن وقت طلوع الشمس إلى غروبها.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "86-10-4",
+  "lafz": "قُوَّةࣲ",
+  "root": "ق-و-ي",
+  "locations": [
+   "86:10:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يَدفَعُ بها عَن نَفسِه.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -424,6 +582,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «ذَاتِ ٱلرَّجۡعِ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ذاتِ المَطَرِ الذي يَرجِعُ ويَتَكَرَّرُ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ذَاتِ ٱلرَّجۡعِ»."
    }
   ],
   "ishtiqaq": [
@@ -484,6 +649,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «ذَاتِ ٱلصَّدۡعِ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "التَّشَقُّقِ بما يَتَخَلَّلُها مِن نَباتٍ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱلصَّدۡعِ»."
    }
   ],
   "ishtiqaq": [
@@ -520,6 +692,12 @@
     "text": "فاصل بين الحق، والباطل.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فاصِلٌ بَينَ الحَقِّ والباطِلِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -556,6 +734,12 @@
     "text": "أي باللعب.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "باللَّعِبِ والباطِلِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -577,6 +761,12 @@
     "text": "يحتالون حيلة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يُخفونَ قَصدَ الضُّرِّ ويُظهِرونَ خِلافَه.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -607,6 +797,12 @@
     "text": "أجازيهم جزاء كيدهم.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لإظهارِ الحَقِّ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -636,6 +832,32 @@
     "text": "أي أرفق بهم وأخر أمرهم، وهو وعيد كمعنى",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فأنظِرْهم.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَمَهِّلِ ٱلۡكَٰفِرِينَ»."
+   }
+  ]
+ },
+ {
+  "id": "86-17-3",
+  "lafz": "أَمۡهِلۡهُمۡ",
+  "root": "م-ه-ل",
+  "locations": [
+   "86:17:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أنظِرْهم.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -663,6 +885,12 @@
     "text": "قليلا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مُهلةً غَيرَ طَويلةٍ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [

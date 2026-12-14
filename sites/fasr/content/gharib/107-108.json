@@ -1,5 +1,33 @@
 [
  {
+  "id": "107-1-4",
+  "lafz": "بِٱلدِّينِ",
+  "root": "د-ي-ن",
+  "locations": [
+   "107:1:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بالبَعثِ والجَزاءِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص323",
+    "text": "يقال: دنت الرجل: أخذت منه دينا، وأدنته: جعلته دائنا، وذلك بأن تعطيه دينا.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
   "id": "yaduu",
   "lafz": "يَدُعُّ",
   "root": "د-ع-ع",
@@ -67,6 +95,13 @@
     "text": "يَدْفَعُ اليَتِيمَ بِعُنْفٍ عَنْ حَقِّهِ",
     "voice": "own",
     "verified": true
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يَدفَعُ اليَتيمَ بعُنفٍ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «يَدُعُّ ٱلۡيَتِيمَ»."
    }
   ],
   "ishtiqaq": [
@@ -87,6 +122,89 @@
    }
   ],
   "occurrences_note": "ومن الجذر: «يوم يُدَعّون إلى نار جهنم دعًّا» (الطور 13)."
+ },
+ {
+  "id": "107-3-2",
+  "lafz": "يَحُضُّ عَلَىٰ طَعَامِ ٱلۡمِسۡكِينِ",
+  "root": "ح-ض-ض",
+  "locations": [
+   "107:3:2",
+   "107:3:3",
+   "107:3:4",
+   "107:3:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ولا يَحُضُّ غَيرَه على إطعامِ المِسكينِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَلَا يَحُضُّ عَلَىٰ طَعَامِ ٱلۡمِسۡكِينِ»."
+   }
+  ]
+ },
+ {
+  "id": "107-4-1",
+  "lafz": "فَوَيۡلࣱ",
+  "root": null,
+  "locations": [
+   "107:4:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فعَذابٌ شَديدٌ.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "107-5-4",
+  "lafz": "صَلَاتِهِمۡ سَاهُونَ",
+  "root": "ص-ل-و",
+  "locations": [
+   "107:5:4",
+   "107:5:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لاهُونَ، لا يُقيمونَها على وَجهِها، ولا يُؤَدُّونَها في وَقتِها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «عَن صَلَاتِهِمۡ سَاهُونَ»."
+   }
+  ]
+ },
+ {
+  "id": "107-6-3",
+  "lafz": "يُرَآءُونَ",
+  "root": "ر-أ-ي",
+  "locations": [
+   "107:6:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الذينَ هم يَعمَلونَ الخَيرَ مُراءاةً للنَّاسِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱلَّذِينَ هُمۡ يُرَآءُونَ»."
+   }
+  ]
  },
  {
   "id": "maun",
@@ -183,6 +301,13 @@
     "text": "يَمْنَعُونَ إِعَارَةَ مَا لَا تَضُرُّ إِعَارَتُهُ مِنَ الآنِيَةِ وَغَيْرِهَا؛ لِبُخْلِهِمْ",
     "voice": "own",
     "verified": true
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ويَمنَعونَ إعارةَ ما لا تَضُرُّ إعارَتُه مِنَ الآنيةِ وغَيرِها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَيَمۡنَعُونَ ٱلۡمَاعُونَ»."
    }
   ],
   "ishtiqaq": [
@@ -281,6 +406,12 @@
     "text": "الخَيْرَ الكَثِيرَ، وَمِنْهَ نَهْرُ الكَوْثَرِ فِي الجَنَّةِ",
     "voice": "own",
     "verified": true
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الخَيرَ الكَثيرَ في الدُّنيا والآخِرةِ، ومِن ذلكَ نَهرُ الكَوثَرِ في الجَنَّةِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -372,6 +503,12 @@
     "text": "اذْبَحْ ذَبِيحَتَكَ للهِ وَحْدَهُ",
     "voice": "own",
     "verified": true
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "واذبَحْ ذَبيحَتَكَ للهِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -462,6 +599,12 @@
     "text": "مُبْغِضَكَ",
     "voice": "own",
     "verified": true
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مُبغِضَكَ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -550,6 +693,13 @@
     "text": "المُنْقَطِعُ أَثَرُهُ، المَقْطُوعُ مِنْ كُلِّ خَيْرٍ",
     "voice": "own",
     "verified": true
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "هو المُنقَطِعُ أثَرُه، المَقطوعُ مِن كُلِّ خَيرٍ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «هُوَ ٱلۡأَبۡتَرُ»."
    }
   ],
   "ishtiqaq": [

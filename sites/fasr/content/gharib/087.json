@@ -18,6 +18,12 @@
     "text": "نزه ربك ذاكرا اسمه بلسانك.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "نَزِّهِ اسمَ رَبِّكَ عَن كُلِّ ما لا يَليقُ بهِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -67,6 +73,12 @@
     "text": "أتقن خلقه، وأحسنه.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فأتقَنَ خَلقَ الإنسانِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -116,6 +128,12 @@
     "text": "يسر له ما يناسبه.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الإنسانَ لسَبيلِ الخَيرِ والشَّرِّ، وهَدى الأنعامَ لمَراتِعِها.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -136,6 +154,12 @@
     "text": "الكلأ الأخضر.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الكَلأَ الأخضَرَ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -206,6 +230,41 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «غُثَآءً»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "هَشيماً جافّاً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «غُثَآءً»."
+   }
+  ]
+ },
+ {
+  "id": "87-6-1",
+  "lafz": "سَنُقۡرِئُكَ",
+  "root": "ق-ر-أ",
+  "locations": [
+   "87:6:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "سنُعلِمُكَ بقِراءةِ جِبريلَ عَليكَ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص668",
+    "text": "قرأت المرأة: رأت الدم، وأقرأت: صارت ذات قرء، وقرأت الجارية: استبرأتها بالقرء.",
+    "voice": "own",
+    "verified": "auto"
    }
   ]
  },
@@ -227,6 +286,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «إِلَّا مَا شَآءَ ٱللَّهُۚ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أن تَنساهُ وما نَسَخَ اللهُ تِلاوَتَه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «إِلَّا مَا شَآءَ ٱللَّهُۚ»."
    }
   ],
   "ishtiqaq": [
@@ -234,6 +300,34 @@
     "book": "raghib_mufradat",
     "loc": "ص471",
     "text": "الشيء قيل: هو الذي يصح أن يعلم ويخبر عنه",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "87-8-1",
+  "lafz": "وَنُيَسِّرُكَ",
+  "root": "ي-س-ر",
+  "locations": [
+   "87:8:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ونُهَوِّنُ عَليكَ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص891",
+    "text": "اليسر: ضد العسر.",
     "voice": "own",
     "verified": "auto"
    }
@@ -256,6 +350,12 @@
     "text": "للطريقة الميسرة في شريعتك، وحياتك.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "عَمَلِ أهلِ الجَنَّةِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -265,6 +365,111 @@
     "text": "اليسر: ضد العسر.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "87-9-1",
+  "lafz": "فَذَكِّرۡ",
+  "root": "ذ-ك-ر",
+  "locations": [
+   "87:9:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فعِظْ بالقُرآنِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص328",
+    "text": "الذكر: تارة يقال ويراد به هيئة للنفس بها يمكن للإنسان أن يحفظ ما يقتنيه من المعرفة",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "87-9-3",
+  "lafz": "نَّفَعَتِ ٱلذِّكۡرَىٰ",
+  "root": "ن-ف-ع",
+  "locations": [
+   "87:9:3",
+   "87:9:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "إن رُجِيَ مِنهُ التَّذَكُّرُ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «إِن نَّفَعَتِ ٱلذِّكۡرَىٰ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص819",
+    "text": "النفع: ما يستعان به في الوصول إلى الخيرات، وما يتوصل به إلى الخير فهو خير، فالنفع خير، وضده الضر.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "87-10-1",
+  "lafz": "سَيَذَّكَّرُ",
+  "root": "ذ-ك-ر",
+  "locations": [
+   "87:10:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "سيَتَّعِظُ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص328",
+    "text": "الذكر: تارة يقال ويراد به هيئة للنفس بها يمكن للإنسان أن يحفظ ما يقتنيه من المعرفة",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "87-11-2",
+  "lafz": "ٱلۡأَشۡقَى",
+  "root": "ش-ق-و",
+  "locations": [
+   "87:11:2"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الذي لا يَخشى رَبَّه، وشَقِيَ في عِلمِ اللهِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -286,6 +491,53 @@
     "text": "يدخلها، ويقاسي حرها.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يُقاسي حَرَّها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «يَصۡلَى»."
+   }
+  ]
+ },
+ {
+  "id": "87-13-3",
+  "lafz": "يَمُوتُ",
+  "root": "م-و-ت",
+  "locations": [
+   "87:13:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فيَستَريحَ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «لَا يَمُوتُ فِيهَا»."
+   }
+  ]
+ },
+ {
+  "id": "87-13-6",
+  "lafz": "يَحۡيَىٰ",
+  "root": "ح-ي-ي",
+  "locations": [
+   "87:13:6"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "حَياةً تَنفَعُه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَلَا يَحۡيَىٰ»."
    }
   ]
  },
@@ -306,6 +558,12 @@
     "text": "فاز، وظفر بالمطلوب.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فازَ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -349,6 +607,40 @@
     "text": "طهر نفسه من المعاصي، وحلاها بالطاعة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "طَهَّرَ نَفسَه مِنَ الأخلاقِ السَّيِّئةِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "87-16-2",
+  "lafz": "تُؤۡثِرُونَ",
+  "root": "أ-ث-ر",
+  "locations": [
+   "87:16:2"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تُفَضِّلونَ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص62",
+    "text": "أثر الشيء: حصول ما يدل على وجوده، يقال: أثر وأثر، والجمع: الآثار.",
+    "voice": "own",
+    "verified": "auto"
    }
   ]
  },
@@ -370,6 +662,26 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «إِنَّ»."
+   }
+  ]
+ },
+ {
+  "id": "87-18-4",
+  "lafz": "ٱلصُّحُفِ ٱلۡأُولَىٰ",
+  "root": "ص-ح-ف",
+  "locations": [
+   "87:18:4",
+   "87:18:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الكُتُبِ الأُولى التي أُنزِلَتْ قَبلَ القُرآنِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  }

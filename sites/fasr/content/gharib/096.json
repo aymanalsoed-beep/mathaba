@@ -18,6 +18,13 @@
     "text": "مجازه: اقرأ اسم ربك..",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "اقرَأْ -أيُّها النَّبيُّ- ما أُنزِلَ إلَيكَ مِنَ القُرآنِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱقۡرَأۡ»."
    }
   ],
   "ishtiqaq": [
@@ -25,6 +32,35 @@
     "book": "raghib_mufradat",
     "loc": "ص668",
     "text": "قرأت المرأة: رأت الدم، وأقرأت: صارت ذات قرء، وقرأت الجارية: استبرأتها بالقرء.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "96-1-5",
+  "lafz": "خَلَقَ",
+  "root": "خ-ل-ق",
+  "locations": [
+   "96:1:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "المُتَفَرِّدِ بالخَلقِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «ٱلَّذِي خَلَقَ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص296",
+    "text": "الخلق أصله: التقدير المستقيم",
     "voice": "own",
     "verified": "auto"
    }
@@ -47,6 +83,12 @@
     "text": "قطعة دم غليظ.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "قِطعةِ دَمٍ غَليظٍ أحمَرَ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -54,6 +96,34 @@
     "book": "raghib_mufradat",
     "loc": "ص579",
     "text": "مضنة لما يتعلق به، والمعقل: جبل أو حصن يعتقل به، والعقال: داء يعرض في قوائم الخيل، والعقل: اصطكاك فيها.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "96-3-3",
+  "lafz": "ٱلۡأَكۡرَمُ",
+  "root": "ك-ر-م",
+  "locations": [
+   "96:3:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الكَثيرُ الإحسانِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص707",
+    "text": "الكرم إذا وصف الله تعالى به فهو اسم لإحسانه وإنعامه المتظاهر",
     "voice": "own",
     "verified": "auto"
    }
@@ -89,6 +159,34 @@
   ]
  },
  {
+  "id": "96-4-3",
+  "lafz": "بِٱلۡقَلَمِ",
+  "root": "ق-ل-م",
+  "locations": [
+   "96:4:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الكِتابةَ بالقَلَمِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص683",
+    "text": "أصل القلم: القص من الشيء الصلب، كالظفر وكعب الرمح والقصب، ويقال للمقلوم: قلم.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
   "id": "96-6-1",
   "lafz": "كَلَّآ",
   "root": null,
@@ -105,6 +203,12 @@
     "text": "حقا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "حَقّاً.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -133,6 +237,13 @@
     "text": "ليتجاوز الحد في العصيان، والكبر.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «لَيَطۡغَىٰٓ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لِيَتَجاوَزَ حُدودَ اللهِ.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «لَيَطۡغَىٰٓ»."
    }
   ],
@@ -164,6 +275,13 @@
     "text": "بسبب أن رأى نفسه مستغنيا بماله.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «أَن رَّءَاهُ ٱسۡتَغۡنَىٰٓ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لأجْلِ أنَّه وَجَدَ نَفسَه مُستَغنِياً شَديدَ الغِنى.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «أَن رَّءَاهُ ٱسۡتَغۡنَىٰٓ»."
    }
   ]
@@ -199,6 +317,12 @@
     "text": "الرجوع، والمصير.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "المَصيرَ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -229,6 +353,65 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «أَرَءَيۡتَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أرأيتَ أعجَبَ مِن طُغيانِ هذا الرَّجُلِ -وهو أبو جَهلٍ- الذي يَنهى.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «أَرَءَيۡتَ ٱلَّذِي يَنۡهَىٰ»."
+   }
+  ]
+ },
+ {
+  "id": "96-10-1",
+  "lafz": "عَبۡدًا",
+  "root": "ع-ب-د",
+  "locations": [
+   "96:10:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "هو مُحَمَّدٌ ﷺ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص542",
+    "text": "العبودية: إظهار التذلل، والعبادة أبلغ منها",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "96-11-1",
+  "lafz": "أَرَءَيۡتَ إِن كَانَ عَلَى ٱلۡهُدَىٰٓ",
+  "root": "ر-أ-ي",
+  "locations": [
+   "96:11:1",
+   "96:11:2",
+   "96:11:3",
+   "96:11:4",
+   "96:11:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أرأيتَ إن كانَ المَنهِيُّ عَنِ الصَّلاةِ على الهُدى فكَيفَ يَنهاهُ؟",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «أَرَءَيۡتَ إِن كَانَ عَلَى ٱلۡهُدَىٰٓ»."
    }
   ]
  },
@@ -249,6 +432,12 @@
     "text": "أعرض عن الإيمان.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وأعرَضَ عَنهُ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -258,6 +447,25 @@
     "text": "الولاء والتوالي: أن يحصل شيئان فصاعدا حصولا ليس بينهما ما ليس منهما",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "96-15-1",
+  "lafz": "كَلَّا",
+  "root": null,
+  "locations": [
+   "96:15:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ليسَ الأمرُ كما يَزعُمُ أبو جَهلٍ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -322,6 +530,12 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «لَنَسۡفَعَۢا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لَنَأخُذَنَّ بمُقَدَّمِ رَأسِه أخذاً عَنيفاً، ولَيُطرَحَنَّ في النَّارِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -407,6 +621,13 @@
     "text": "فليحضر، وليناد.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فلْيُحضِرْ أهلَ نادِيهِ الذينَ يَستَنصِرُ بهم.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَلۡيَدۡعُ نَادِيَهُۥ»."
    }
   ]
  },
@@ -462,6 +683,13 @@
     "text": "أهل مجلسه من قومه، وعشيرته.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فلْيُحضِرْ أهلَ نادِيهِ الذينَ يَستَنصِرُ بهم.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَلۡيَدۡعُ نَادِيَهُۥ»."
    }
   ]
  },
@@ -517,6 +745,13 @@
     "text": "ملائكة العذاب.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "سَندعو ملائِكةَ العَذابِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «سَنَدۡعُ ٱلزَّبَانِيَةَ»."
    }
   ]
  },
@@ -535,6 +770,41 @@
     "book": "khudayri_siraj",
     "loc": "ص412",
     "text": "ليس الأمر على ما يظن أبو جهل.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ليسَ الأمرُ على ما يَظُنُّ. إنَّه لَن يَنالَكَ -أيُّها الرَّسولُ- بسُوءٍ.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "96-19-3",
+  "lafz": "تُطِعۡهُ",
+  "root": "ط-و-ع",
+  "locations": [
+   "96:19:3"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فلا تُطِعْهُ فيما دَعاكَ إلَيهِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «لَا تُطِعۡهُ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص529",
+    "text": "الطوع: الانقياد، ويضاده الكره قال عز وجل: ائتيا طوعا أو كرها [فصلت/ 11]",
     "voice": "own",
     "verified": "auto"
    }
@@ -557,6 +827,12 @@
     "text": "ادن منه بالطاعة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "واجتَهِدْ في القُربِ مِنَ اللهِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [

@@ -16,6 +16,12 @@
     "text": "تصدعت، وتفطرت بالغمام يوم القيامة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تَصَدَّعَتْ يَومَ القِيامةِ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -86,6 +92,12 @@
     "text": "أطاعت لأمر ربها.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وأطاعَتْ أمرَ رَبِّها.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -115,6 +127,12 @@
     "text": "وحق لها أن تطيع.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وحُقَّ لها أن تَنقادَ لأمرِه.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -135,6 +153,12 @@
     "text": "بسطت، ووسعت، ودكت جبالها.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بُسِطَتْ ووُسِّعَتْ.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -155,6 +179,13 @@
     "text": "قذفت ما في بطنها من الأموات.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وقَذَفَتْ ما في بَطنِها مِنَ الأمواتِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَأَلۡقَتۡ مَا فِيهَا»."
    }
   ]
  },
@@ -180,6 +211,41 @@
     "book": "ibn_haim_tibyan",
     "loc": "ص340",
     "text": "تفعلت من الخلوة.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لَم يَبقَ شَيءٌ مِمَّا في بَطنِها.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "84-5-1",
+  "lafz": "وَأَذِنَتۡ لِرَبِّهَا",
+  "root": "أ-ذ-ن",
+  "locations": [
+   "84:5:1",
+   "84:5:2"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وانقادَتْ لِرَبِّها فيما أمَرَها بهِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص70",
+    "text": "الأذن: الجارحة، وشبه به من حيث الحلقة أذن القدر وغيرها",
     "voice": "own",
     "verified": "auto"
    }
@@ -238,6 +304,12 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «كَادِحٌ إِلَىٰ رَبِّكَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ساعٍ إلى اللهِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -247,6 +319,26 @@
     "text": "الكدح: السعي والعناء.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "84-6-8",
+  "lafz": "فَمُلَٰقِيهِ",
+  "root": "ل-ق-ي",
+  "locations": [
+   "84:6:8"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تُلاقي اللهَ يَومَ القِيامةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَمُلَٰقِيهِ»."
    }
   ]
  },
@@ -267,6 +359,98 @@
     "text": "صحيفة عمله.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «كِتَٰبَهُۥ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أُعطيَ صَحيفةَ أعمالِه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «أُوتِيَ كِتَٰبَهُۥ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص699",
+    "text": "الكتب: ضم أديم إلى أديم بالخياطة",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "84-8-4",
+  "lafz": "يَسِيرࣰا",
+  "root": "ي-س-ر",
+  "locations": [
+   "84:8:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "سَهلاً.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص891",
+    "text": "اليسر: ضد العسر.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "84-9-1",
+  "lafz": "وَيَنقَلِبُ",
+  "root": "ق-ل-ب",
+  "locations": [
+   "84:9:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ويَرجِعُ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص681",
+    "text": "قلب الشيء: تصريفه وصرفه عن وجه إلى وجه، كقلب الثوب، وقلب الإنسان، أي: صرفه عن طريقته.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "84-10-4",
+  "lafz": "كِتَٰبَهُۥ",
+  "root": "ك-ت-ب",
+  "locations": [
+   "84:10:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "صَحيفةَ أعمالِه.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «كِتَٰبَهُۥ»."
    }
   ],
@@ -306,6 +490,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «يَدۡعُواْ ثُبُورࣰا»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أي: بالهَلاكِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «يَدۡعُواْ ثُبُورࣰا»."
    }
   ]
  },
@@ -325,6 +516,40 @@
     "book": "khudayri_siraj",
     "loc": "ص396",
     "text": "يدخل النار يقاسي حرها.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "ويَدخُلُ النَّارَ مُقاسِياً حَرَّها.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "id": "84-13-5",
+  "lafz": "مَسۡرُورًا",
+  "root": "س-ر-ر",
+  "locations": [
+   "84:13:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مَغروراً لا يُفَكِّرُ في العَواقِبِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص404",
+    "text": "الإسرار: خلاف الإعلان، قال تعالى: سرا وعلانية [إبراهيم/ 31]",
     "voice": "own",
     "verified": "auto"
    }
@@ -383,6 +608,12 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «لَّن يَحُورَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يَرجِعَ إلى خالِقِه للحِسابِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -463,6 +694,12 @@
     "text": "باحمرار الأفق عند الغروب.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "باحمِرارِ الأُفُقِ عِندَ الغُروبِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -527,6 +764,13 @@
     "text": "جمع.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وما جَمَعَ مِنَ الدَّوابِّ والحَشَراتِ والهَوامِّ وغَيرِ ذلكَ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَمَا وَسَقَ»."
    }
   ],
   "ishtiqaq": [
@@ -591,6 +835,12 @@
     "text": "تكامل نوره، وأبدر.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تَكامَلَ نورُه.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -670,6 +920,12 @@
     "text": "أطوارا متعددة، وأحوالا متباينة: نطفة، ثم علقة، وهكذا.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أطواراً مُتَعَدِّدةً وأحوالاً مُتَبايِنةً: مِنَ النُّطفةِ إلى العَلَقةِ إلى المُضغةِ إلى نَفخِ الرُّوحِ، إلى المَوتِ، إلى البَعثِ والنُّشورِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -677,6 +933,64 @@
     "book": "raghib_mufradat",
     "loc": "ص516",
     "text": "المطابقة من الأسماء المتضايفة",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "84-20-4",
+  "lafz": "يُؤۡمِنُونَ",
+  "root": "أ-م-ن",
+  "locations": [
+   "84:20:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فأيُّ شَيءٍ يَمنَعُهم مِنَ الإيمانِ بَعدَ ما وُضِّحَتْ لَهمُ الآياتُ؟",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَمَا لَهُمۡ لَا يُؤۡمِنُونَ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص90",
+    "text": "أصل الأمن: طمأنينة النفس وزوال الخوف",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "84-21-6",
+  "lafz": "يَسۡجُدُونَۤ۩",
+  "root": "س-ج-د",
+  "locations": [
+   "84:21:6"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لا يَخضَعونَ للهِ، ولا يُسَلِّمونَ بما جاءَ في القُرآنِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «لَا يَسۡجُدُونَۤ۩»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص396",
+    "text": "السجود أصله: التطامن والتذلل",
     "voice": "own",
     "verified": "auto"
    }
@@ -720,6 +1034,41 @@
     "text": "يكتمون في صدورهم من العناد، والتكذيب.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بما يَكتُمونَ مِنَ العِنادِ مَعَ عِلمِهم بأنَّ ما جاءَ بهِ القُرآنُ حَقٌّ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «بِمَا يُوعُونَ»."
+   }
+  ]
+ },
+ {
+  "id": "84-24-1",
+  "lafz": "فَبَشِّرۡهُم",
+  "root": "ب-ش-ر",
+  "locations": [
+   "84:24:1"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أي: بَشِّرْ هَؤلاءِ المُكَذِّبينَ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص124",
+    "text": "البشرة: ظاهر الجلد، والأدمة: باطنه",
+    "voice": "own",
+    "verified": "auto"
    }
   ]
  },
@@ -755,6 +1104,12 @@
     "text": "غير مقطوع، ولا منقوص.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "غَيرُ مَقطوعٍ ولا مَنقوصٍ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [

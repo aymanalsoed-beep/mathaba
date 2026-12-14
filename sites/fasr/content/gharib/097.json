@@ -24,6 +24,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «أَنزَلۡنَٰهُ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أنزَلْنا القُرآنَ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «أَنزَلۡنَٰهُ»."
    }
   ],
   "ishtiqaq": [
@@ -54,6 +61,12 @@
     "text": "ليلة الشرف، والعظمة، وكتاب المقادير.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "لَيلةِ الشَّرَفِ والفَضلِ، وهيَ إحدى لَيالي شَهرِ رَمَضانَ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -61,6 +74,57 @@
     "book": "raghib_mufradat",
     "loc": "ص751",
     "text": "يقال: ليل وليلة، وجمعها: ليال وليائل وليلات، وقيل: ليل أليل، وليلة ليلاء.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "97-2-2",
+  "lafz": "أَدۡرَىٰكَ",
+  "root": "د-ر-ي",
+  "locations": [
+   "97:2:2"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وأيُّ شَيءٍ أعلَمَكَ؟",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَمَآ أَدۡرَىٰكَ»."
+   }
+  ]
+ },
+ {
+  "id": "97-3-3",
+  "lafz": "خَيۡرࣱ مِّنۡ أَلۡفِ شَهۡرࣲ",
+  "root": "خ-ي-ر",
+  "locations": [
+   "97:3:3",
+   "97:3:4",
+   "97:3:5",
+   "97:3:6"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "فَضلُها خَيرٌ مِن فَضلِ أَلفِ شَهرٍ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص300",
+    "text": "الخير: ما يرغب فيه الكل، كالعقل مثلا، والعدل، والفضل، والشيء النافع، وضده: الشر.",
     "voice": "own",
     "verified": "auto"
    }
@@ -88,6 +152,42 @@
     "book": "khudayri_siraj",
     "loc": "ص413",
     "text": "جبريل عليه السلام.",
+    "voice": "own",
+    "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "يَكثُرُ نُزولُ الملائِكةِ وجِبريلَ عَلَيهِ السَّلامُ فيها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «تَنَزَّلُ ٱلۡمَلَٰٓئِكَةُ وَٱلرُّوحُ فِيهَا»."
+   }
+  ]
+ },
+ {
+  "id": "97-4-5",
+  "lafz": "بِإِذۡنِ رَبِّهِم",
+  "root": "أ-ذ-ن",
+  "locations": [
+   "97:4:5",
+   "97:4:6"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أي: في النُّزولِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص70",
+    "text": "الأذن: الجارحة، وشبه به من حيث الحلقة أذن القدر وغيرها",
     "voice": "own",
     "verified": "auto"
    }
@@ -119,6 +219,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «أَمۡرࣲ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مِنْ أجْلِ كُلِّ أمرٍ أرادَ اللهُ قَضاءَه في تِلكَ السَّنةِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مِّن كُلِّ أَمۡرࣲ»."
    }
   ]
  },
@@ -161,6 +268,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «سَلَٰمٌ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "هيَ أمنٌ كُلُّها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «سَلَٰمٌ هِيَ»."
    }
   ],
   "ishtiqaq": [
@@ -190,6 +304,13 @@
     "text": "أي إلى طلوع الفجر، فهو مصدر؛",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "إلى طُلوعِ الفَجرِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «حَتَّىٰ مَطۡلَعِ ٱلۡفَجۡرِ»."
    }
   ],
   "ishtiqaq": [

@@ -78,6 +78,12 @@
     "text": "تاركين كفرهم.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تارِكينَ كُفرَهم.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -107,6 +113,12 @@
     "text": "العلامة التي وعدوا بها في الكتب السابقة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "العَلامةُ التي وُعِدوا بها في الكُتُبِ السَّابِقةِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -180,6 +192,25 @@
   ]
  },
  {
+  "id": "98-2-5",
+  "lafz": "صُحُفࣰا",
+  "root": "ص-ح-ف",
+  "locations": [
+   "98:2:5"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "قُرآناً في صُحُفٍ.",
+    "voice": "own",
+    "verified": false
+   }
+  ]
+ },
+ {
   "id": "98-2-6",
   "lafz": "مُّطَهَّرَةࣰ",
   "root": "ط-ه-ر",
@@ -240,6 +271,12 @@
     "text": "أخبار صادقة، وأوامر عادلة.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أخبارٌ صادِقةٌ، تَهدي إلى الحَقِّ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -320,6 +357,13 @@
     "text": "من بعد ما تبينوا أنه نبي حقا، تفرقوا، وكانوا مجتمعين على صحة نبوته قبل ذلك.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "تَبَيَّنوا أنَّه النَّبيُّ الذي وُعِدوا بهِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «جَآءَتۡهُمُ ٱلۡبَيِّنَةُ»."
    }
   ],
   "ishtiqaq": [
@@ -349,6 +393,13 @@
     "text": "قاصدين وجه الله وحده.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "قاصِدينَ بعِبادَتِهم وَجهَه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مُخۡلِصِينَ لَهُ ٱلدِّينَ»."
    }
   ],
   "ishtiqaq": [
@@ -378,6 +429,12 @@
     "text": "مائلين عن الشرك إلى الإيمان.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مائِلينَ عَنِ الشِّركِ إلى الإيمانِ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -416,6 +473,12 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «ٱلۡقَيِّمَةِ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "دِينُ الاستِقامةِ، وهو الإسلامُ.",
+    "voice": "own",
+    "verified": false
    }
   ],
   "ishtiqaq": [
@@ -425,6 +488,25 @@
     "text": "يقال: دنت الرجل: أخذت منه دينا، وأدنته: جعلته دائنا، وذلك بأن تعطيه دينا.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "98-6-15",
+  "lafz": "شَرُّ",
+  "root": "ش-ر-ر",
+  "locations": [
+   "98:6:15"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أشَدُّ شَرّاً.",
+    "voice": "own",
+    "verified": false
    }
   ]
  },
@@ -472,6 +554,54 @@
   ]
  },
  {
+  "id": "98-7-9",
+  "lafz": "ٱلۡبَرِيَّةِ",
+  "root": "ب-ر-أ",
+  "locations": [
+   "98:7:9"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "الخَلقِ.",
+    "voice": "own",
+    "verified": false
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص121",
+    "text": "أصل البرء والبراء والتبري: التقصي مما يكره مجاورته",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "98-8-4",
+  "lafz": "جَنَّٰتُ",
+  "root": "ج-ن-ن",
+  "locations": [
+   "98:8:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "جَنَّاتُ إقامةٍ واستِقرارٍ في مُنتَهى الحُسنِ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «جَنَّٰتُ عَدۡنࣲ»."
+   }
+  ]
+ },
+ {
   "id": "98-8-5",
   "lafz": "عَدۡنࣲ",
   "root": null,
@@ -488,6 +618,55 @@
     "text": "إقامة، واستقرار.",
     "voice": "own",
     "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "98-8-8",
+  "lafz": "تَحۡتِهَا",
+  "root": "ت-ح-ت",
+  "locations": [
+   "98:8:8"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "مِن تَحتِ قُصورِها وأشجارِها.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «مِن تَحۡتِهَا»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص164",
+    "text": "تحت مقابل لفوق، قال تعالى: لأكلوا من فوقهم ومن تحت أرجلهم [المائدة/ 66]",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "98-8-20",
+  "lafz": "خَشِيَ رَبَّهُۥ",
+  "root": "خ-ش-ي",
+  "locations": [
+   "98:8:20",
+   "98:8:21"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "خافَ اللهَ واجتَنَبَ مَعاصيَه.",
+    "voice": "own",
+    "verified": false
    }
   ]
  }

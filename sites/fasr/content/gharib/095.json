@@ -74,6 +74,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَطُورِ سِينِينَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أقسَمَ اللهُ بجَبَلِ «طُورِ سَيناءَ» الذي كَلَّمَ اللهُ عَليهِ مُوسى تَكليماً.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَطُورِ سِينِينَ»."
    }
   ],
   "ishtiqaq": [
@@ -126,6 +133,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «وَهَٰذَا ٱلۡبَلَدِ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "وأقسَمَ اللهُ بمَكَّةَ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «وَهَٰذَا ٱلۡبَلَدِ»."
    }
   ],
   "ishtiqaq": [
@@ -164,6 +178,13 @@
     "voice": "own",
     "verified": "auto",
     "note": "تفسيرٌ لقوله: «تَقۡوِيمࣲ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "في أحسَنِ صورةٍ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فِيٓ أَحۡسَنِ تَقۡوِيمࣲ»."
    }
   ],
   "ishtiqaq": [
@@ -229,6 +250,13 @@
     "text": "النار؛ إن لم يطع الله.",
     "voice": "own",
     "verified": "auto",
+    "note": "تفسيرٌ لقوله: «أَسۡفَلَ سَٰفِلِينَ»."
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أي: إلى النَّارِ.",
+    "voice": "own",
+    "verified": false,
     "note": "تفسيرٌ لقوله: «أَسۡفَلَ سَٰفِلِينَ»."
    }
   ],
@@ -310,6 +338,13 @@
     "text": "غير مقطوع، ولا منقوص.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أجرٌ عَظيمٌ غَيرُ مَقطوعٍ.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «أَجۡرٌ غَيۡرُ مَمۡنُونࣲ»."
    }
   ],
   "ishtiqaq": [
@@ -339,6 +374,13 @@
     "text": "بالبعث، والجزاء.",
     "voice": "own",
     "verified": "auto"
+   },
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "أيُّ شَيءٍ يَحمِلُكَ -أيُّها الإنسانُ- على أن تُكَذِّبَ بالبَعثِ والجَزاءِ مَعَ وُضوحِ الأدِلَّةِ على قُدرةِ اللهِ تعالى؟",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «فَمَا يُكَذِّبُكَ بَعۡدُ بِٱلدِّينِ»."
    }
   ],
   "ishtiqaq": [
@@ -346,6 +388,36 @@
     "book": "raghib_mufradat",
     "loc": "ص323",
     "text": "يقال: دنت الرجل: أخذت منه دينا، وأدنته: جعلته دائنا، وذلك بأن تعطيه دينا.",
+    "voice": "own",
+    "verified": "auto"
+   }
+  ]
+ },
+ {
+  "id": "95-8-3",
+  "lafz": "بِأَحۡكَمِ ٱلۡحَٰكِمِينَ",
+  "root": "ح-ك-م",
+  "locations": [
+   "95:8:3",
+   "95:8:4"
+  ],
+  "degree": 0,
+  "status": "draft",
+  "auto": true,
+  "nuqul": [
+   {
+    "book": "majma_muyassar_gharib",
+    "text": "بأحكَمِ مَنْ حَكَمَ في أحكامِه وفَصلِ قَضائِه.",
+    "voice": "own",
+    "verified": false,
+    "note": "تفسيرٌ لقوله: «بِأَحۡكَمِ ٱلۡحَٰكِمِينَ»."
+   }
+  ],
+  "ishtiqaq": [
+   {
+    "book": "raghib_mufradat",
+    "loc": "ص248",
+    "text": "حكم أصله: منع منعا لإصلاح",
     "voice": "own",
     "verified": "auto"
    }

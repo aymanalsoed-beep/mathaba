@@ -1,5 +1,5 @@
-import re, json, bisect
-Q=json.load(open('/home/claude/fasr/src/data/quran.json'))
+import re, json, bisect, os
+Q=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../src/data/quran.json'),encoding='utf-8'))
 SNAME={s['n']:s['name'] for s in Q['surahs']}
 NAYAT={s['n']:s['ayat'] for s in Q['surahs']}
 W=Q['words']; AY=Q['ayat']

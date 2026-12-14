@@ -219,3 +219,16 @@ a { color: inherit; text-underline-offset: 4px; }
 .save { font: inherit; font-size: 13px; border: 1px solid var(--line); background: none; color: var(--ink-muted); border-radius: 99px; padding: 0 10px; cursor: pointer; margin-inline-start: 6px; }
 .save[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); font-weight: 700; }
 .saved-h { font-size: 20px; margin: 20px 0 6px; }
+
+/* جدول اختصارات لوحة المفاتيح (Reader وصفحة الإعدادات) */
+.keys { border-collapse: collapse; margin: 8px 0; }
+.keys td { padding: 4px 10px; border-bottom: 1px solid var(--line); }
+kbd { font-family: "IBM Plex Sans Arabic", Zain, sans-serif; font-size: 14px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 0 6px; background: var(--surface-raised); }
+
+/* جرس تنبيهات لقط */
+.bell { position: relative; margin-inline-start: 8px; }
+.bell-btn { position: relative; width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-raised); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.bell-btn svg { width: 20px; height: 20px; }
+.bell-btn b { position: absolute; top: -4px; inset-inline-end: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: #b3261e; color: #fff; font: 700 12px/18px "IBM Plex Sans Arabic", sans-serif; padding: 0 4px; }
+.bell-menu { min-width: 260px; max-width: min(340px, 90vw); }
+.bell-menu p { padding: 8px 14px; margin: 0; }

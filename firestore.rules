@@ -2,11 +2,19 @@ rules_version = '2';
 // قواعد حماية Firestore لمثابة: تُلصق في لوحة Firebase ← Firestore Database ← Rules.
 // submissions: ما يرسله أصحاب الحسابات (يقرؤه صاحبه والمشرفون فقط).
 // fawaid: الفوائد المقبولة (يقرؤها الجميع، ويكتبها المشرف فقط).
+// admins: بلا sections مدير كامل، ومعها مشرف على تلك الأقسام.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function adminPath() { return /databases/$(database)/documents/admins/$(request.auth.uid); }
+    // المدير الكامل: مستند في admins بلا الحقل sections (يُضاف من لوحة Firebase)
     function isAdmin() {
-      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      return signedIn() && exists(adminPath()) && !('sections' in get(adminPath()).data);
+    }
+    // مشرف القسم site: المدير الكامل، أو من في مستنده sections تضم هذا القسم
+    function isMod(site) {
+      return signedIn() && exists(adminPath())
+        && (!('sections' in get(adminPath()).data) || site in get(adminPath()).data.sections);
     }
     function validSource(src) {
       return src is map && (
@@ -39,9 +47,9 @@ service cloud.firestore {
 
     match /submissions/{id} {
       allow create: if signedIn() && validNew(request.resource.data);
-      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
-      // المشرف يغيّر الحالة والملاحظة فقط
-      allow update: if (isAdmin()
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isMod(resource.data.site));
+      // المشرف (على قسم الفائدة) يغيّر الحالة والملاحظة فقط
+      allow update: if (isMod(resource.data.site)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'reviewedBy'])
         && request.resource.data.status in ['pending', 'needs_edit', 'published', 'rejected'])
       // صاحبها يعدّلها بعد طلب التعديل فتعود إلى المراجعة
@@ -53,19 +61,26 @@ service cloud.firestore {
         && request.resource.data.note == ''
         && validContent(request.resource.data));
       // صاحبها يحذفها ما لم تُنشر، والمشرف يحذف أي فائدة
-      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status != 'published');
+      // صاحبها يحذفها (ومنها المنشورة عند حذف حسابه)، والمشرف يحذف فوائد قسمه
+      allow delete: if isMod(resource.data.site) || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
     match /fawaid/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update: if isMod(request.resource.data.site);
+      // المشرف يحذف فوائد قسمه، وصاحب الفائدة يحذف ما نُشر له (المعرّف نفسه في submissions)
+      allow delete: if isMod(resource.data.site)
+        || (signedIn() && get(/databases/$(database)/documents/submissions/$(id)).data.uid == request.auth.uid);
     }
 
     match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      // الاسم الظاهر، والصورة: '' (صورة Google) أو 'none' (الحرف الأول) أو صورة مصغّرة data URL
+      // صاحب الصفحة العامة (public) يقرؤها الجميع
+      allow read: if (signedIn() && (request.auth.uid == uid || isAdmin())) || resource.data.public == true;
+      // الاسم الظاهر، والصورة: '' (صورة Google) أو 'none' (الحرف الأول) أو صورة مصغّرة data URL، والنبذة، وإظهار الصفحة العامة
       allow write: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'photo'])
+        && request.resource.data.keys().hasOnly(['name', 'photo', 'bio', 'public'])
+        && (!('bio' in request.resource.data) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 500))
+        && (!('public' in request.resource.data) || request.resource.data.public is bool)
         && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 80))
         && (!('photo' in request.resource.data) || (request.resource.data.photo is string
           && request.resource.data.photo.size() <= 90000
@@ -78,8 +93,14 @@ service cloud.firestore {
     }
 
     match /admins/{uid} {
-      allow read: if signedIn() && request.auth.uid == uid;
-      allow write: if false; // يُضاف المشرف من لوحة Firebase فقط
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // المدير الكامل يعيّن مشرفي الأقسام ويزيلهم، ولا يُنشأ مدير كامل ولا يُحذف إلا من لوحة Firebase
+      allow create, update: if isAdmin() && request.auth.uid != uid
+        && request.resource.data.keys().hasOnly(['sections'])
+        && request.resource.data.sections is list && request.resource.data.sections.size() > 0
+        && request.resource.data.sections.hasOnly(['fasr', 'marqum', 'maknaz', 'afnan'])
+        && (!exists(/databases/$(database)/documents/admins/$(uid)) || 'sections' in resource.data);
+      allow delete: if isAdmin() && request.auth.uid != uid && 'sections' in resource.data;
     }
   }
 }

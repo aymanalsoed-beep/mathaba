@@ -55,6 +55,9 @@
     return t;
   }
   var cur = apply();
+  // حجم الواجهة كلها (mathaba-ui): يكبّر الأزرار والقوائم والمصحف معًا
+  var uiScale = function () { var z = +get('mathaba-ui'); root.style.zoom = z && z !== 1 ? String(z) : ''; };
+  uiScale();
   // زر القمر: ينقل بين آخر طراز نهاري وآخر طراز ليلي
   window.mathabaToggleNight = function () {
     var dark = cur[3];
@@ -63,6 +66,25 @@
     choose(to);
   };
   var choose = function (id) { skin = id; put(KEY, id); cur = apply(); mark(); };
+  // الوضع الليلي التلقائي (mathaba-night): 'system' يتبع الجهاز، أو 'م-ص' بالساعات (مثل 19-5)، أو فارغ يدوي.
+  // عند تحوّل الوقت ينتقل إلى آخر طراز ليلي أو نهاري اختاره القارئ، ويبقى زر القمر يدويًّا بينهما.
+  var DARK = matchMedia('(prefers-color-scheme: dark)'), WAS = 'mathaba-night-was';
+  function autoNight() {
+    var m = get('mathaba-night') || '', want = null;
+    if (m === 'system') want = DARK.matches;
+    else if (/^\d+-\d+$/.test(m)) {
+      var a = +m.split('-')[0], b = +m.split('-')[1], h = new Date().getHours();
+      want = a <= b ? (h >= a && h < b) : (h >= a || h < b);
+    }
+    if (want === null) { put(WAS, null); return; }
+    if (get(WAS) === (want ? '1' : '0')) return; // لا يغلب اختيار القارئ اليدوي حتى يتحوّل الوقت
+    put(WAS, want ? '1' : '0');
+    if (!!cur[3] !== want) window.mathabaToggleNight();
+  }
+  window.mathabaAutoNight = function () { put(WAS, null); autoNight(); };
+  autoNight();
+  setInterval(autoNight, 60000);
+  if (DARK.addEventListener) DARK.addEventListener('change', autoNight);
   var CSS =
     '.mth-cp{font:15px/1.6 Zain,system-ui,sans-serif;text-align:start;color:#0F172A}' +
     '.mth-cp p{margin:2px 6px 6px;color:#475569;font-size:13px}' +
@@ -128,5 +150,8 @@
   addEventListener('storage', function (e) {
     if (e.key === KEY && find(e.newValue)) { skin = e.newValue; cur = apply(); mark(); }
     if (e.key === FKEY) { frame = e.newValue || ''; cur = apply(); mark(); }
+    if (e.key === 'mathaba-ui') uiScale();
+    if (e.key === 'mathaba-night') window.mathabaAutoNight();
   });
+  window.mathabaUiScale = uiScale;
 })();

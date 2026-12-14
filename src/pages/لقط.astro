@@ -26,7 +26,7 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
         <article class="card">
           <header><strong>${F.esc(f.title)}</strong><span class="badge">${F.KINDS[f.kind ?? 'faida']}</span></header>
           ${F.bodyHtml(f.body)}
-          <p class="meta"><a href="${base}${f.s}/${f.from || 1}/#لقط">${F.esc(F.place(f, names))}</a>${F.metaLine(f.author, F.sourceText(f.source)) ? ' · ' + F.metaLine(f.author, F.sourceText(f.source)) : ''} ${F.saveBtn(f)}</p>
+          <p class="meta"><a href="${base}${f.s}/${f.from || 1}/#لقط">${F.esc(F.place(f, names))}</a>${F.authorLine(f, base) ? ' · ' + F.authorLine(f, base) : ''} ${F.saveBtn(f)}</p>
         </article>`).join('');
     };
     list.addEventListener('click', (e) => {

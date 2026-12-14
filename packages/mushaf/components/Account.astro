@@ -6,6 +6,13 @@ const meta = Object.fromEntries(surahs.map((s) => [s.n, [s.name, s.ayat]]));
 const on = !!firebaseConfig;
 ---
 {on && (
+<div class="bell" id="bell" hidden>
+  <button class="bell-btn" id="bell-btn" type="button" aria-label="تنبيهات لقط" title="تنبيهات لقط">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    <b id="bell-n" hidden></b>
+  </button>
+  <div class="acct-menu bell-menu" id="bell-menu" hidden data-mine={url.page('إعدادات') + '#لقط'}></div>
+</div>
 <div class="acct" id="acct" data-meta={JSON.stringify(meta)} data-mine={url.page('حسابي')} data-review={url.page('مراجعة')}>
   <button class="acct-btn" id="acct-btn" type="button">دخول</button>
   <div class="acct-menu" id="acct-menu" hidden>
@@ -104,6 +111,34 @@ const on = !!firebaseConfig;
         + `<span class="acct-nm">${F.esc(name.split(' ')[0])}</span>`;
     }
     document.addEventListener('mathaba:profile', (e) => face((e as CustomEvent).detail));
+
+    // تنبيهات لقط: ما تغيّرت حالته من فوائد صاحب الحساب منذ آخر مرة رآها (mathaba-laqt-seen: المعرّف ← الحالة)
+    const bell = document.getElementById('bell')!, bellN = document.getElementById('bell-n')!, bellM = document.getElementById('bell-menu')!;
+    const SEEN = 'mathaba-laqt-seen', NOTE: Record<string, string> = { published: 'نُشرت', needs_edit: 'طُلب تعديلها', rejected: 'لم تُقبل' };
+    let fresh: F.Faida[] = [], allRows: F.Faida[] = [];
+    async function checkBell() {
+      if (!F.user()) { bell.hidden = true; return; }
+      try { allRows = await F.mine(); } catch { return; }
+      const raw = localStorage.getItem(SEEN), seen: Record<string, string> = raw ? JSON.parse(raw) : null;
+      const now = Object.fromEntries(allRows.map((f) => [f.id, f.status]));
+      if (!seen) { localStorage.setItem(SEEN, JSON.stringify(now)); fresh = []; } // أول مرة: لا تنبيه بما سبق
+      else fresh = allRows.filter((f) => NOTE[f.status!] && seen[f.id!] !== f.status);
+      bell.hidden = false;
+      bellN.hidden = !fresh.length; bellN.textContent = F.ar(fresh.length);
+    }
+    document.getElementById('bell-btn')!.onclick = (e) => {
+      e.stopPropagation();
+      if (!bellM.hidden) { bellM.hidden = true; return; }
+      bellM.innerHTML = (fresh.length ? fresh.map((f) => `<a href="${bellM.dataset.mine}"><b>${F.esc(f.title)}</b> ${NOTE[f.status!]}${f.note ? `: ${F.esc(f.note)}` : ''}</a>`).join('')
+        : '<p class="meta">لا جديد.</p>') + `<a href="${bellM.dataset.mine}">كل ما لقطتُه</a>`;
+      bellM.hidden = false;
+      localStorage.setItem(SEEN, JSON.stringify(Object.fromEntries(allRows.map((f) => [f.id, f.status]))));
+      fresh = []; bellN.hidden = true;
+    };
+    document.addEventListener('click', () => (bellM.hidden = true));
+    F.onUser(() => checkBell());
+    document.addEventListener('mathaba:faida-sent', () => checkBell());
+    addEventListener('focus', () => checkBell());
     btn.onclick = () => { if (F.user()) menu.hidden = !menu.hidden; else login.showModal(); };
     document.addEventListener('click', (e) => { if (!box.contains(e.target as Node)) menu.hidden = true; });
     document.getElementById('acct-out')!.onclick = () => F.logout();
@@ -131,6 +166,7 @@ const on = !!firebaseConfig;
       form.reset(); el('s').value = String(s); el('from').value = String(a); el('to').value = String(a);
       form.querySelector<HTMLInputElement>(`[name=kind][value=${kind}]`)!.checked = true; el('body').value = draft;
       el('author').value = await F.displayName();
+      el('showName').checked = localStorage.getItem('mathaba-show-name') !== '0'; // الاختيار الافتراضي من الإعدادات
       document.getElementById('faida-msg')!.textContent = '';
       sync(); dlg.showModal();
     }

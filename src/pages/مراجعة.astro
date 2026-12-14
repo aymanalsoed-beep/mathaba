@@ -1,5 +1,6 @@
 ---
-// مراجعة الفوائد قبل نشرها. لا تظهر محتوياتها إلا لمن في مجموعة admins.
+// مراجعة الفوائد قبل نشرها. لا تظهر محتوياتها إلا لمن في مجموعة admins (مشرف القسم يرى قسمه فقط).
+// والمدير الكامل يعيّن هنا المشرفين على الأقسام.
 import Base from '../layouts/Base.astro';
 import { surahs, url } from '../../packages/mushaf/lib/data';
 const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
@@ -9,6 +10,12 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
     <h1>مراجعة لقط</h1>
     <p class="meta" id="rev-msg">…</p>
     <div id="rev-list"></div>
+    <section id="mods" hidden>
+      <h2>المشرفون على الأقسام</h2>
+      <p class="meta">اختر لكل صاحب حساب الأقسام التي يراجع لقطها. المشرف على قسم يرى فوائد قسمه فقط ويقبلها أو يطلب تعديلها. المدير الكامل يُضاف من لوحة Firebase.</p>
+      <input type="search" id="mods-q" placeholder="ابحث باسم" class="mods-q" />
+      <div id="mods-list"></div>
+    </section>
   </div>
   <script>
     import * as F from '../../packages/mushaf/lib/fawaid';
@@ -26,7 +33,10 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
       msg.textContent = '…';
       try {
         rows = await F.pending();
-        msg.textContent = rows.length ? `${F.ar(rows.length)} فائدة تنتظر المراجعة.` : 'لا شيء ينتظر المراجعة.';
+        const secs = F.modSections();
+        msg.textContent = (rows.length ? `${F.ar(rows.length)} فائدة تنتظر المراجعة.` : 'لا شيء ينتظر المراجعة.')
+          + (secs ? ` أنت مشرف على: ${secs.map((x) => F.SITE_NAMES[x]).join('، ')}.` : '');
+        if (F.isFullAdmin()) loadMods();
         list.innerHTML = rows.map((f, i) => `
           <article class="card">
             <header><strong>${F.esc(f.title)}</strong><span class="badge">${F.SITE_NAMES[f.site]}</span></header>
@@ -56,5 +66,36 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
       } catch (err) { F.alertMsg(F.errText(err)); }
     });
     F.onUser(() => load());
+
+    // المشرفون على الأقسام (للمدير الكامل)
+    const mods = document.getElementById('mods')!, mlist = document.getElementById('mods-list')!, mq = document.getElementById('mods-q') as HTMLInputElement;
+    let ppl: F.Person[] = [];
+    const SITES = Object.keys(F.SITE_NAMES) as F.SiteId[];
+    function drawMods() {
+      const q = mq.value.trim();
+      const shown = ppl.filter((x) => x.uid !== F.user()!.uid && (!q || x.name.includes(q)));
+      mlist.innerHTML = shown.map((x) => `<div class="mod" data-uid="${x.uid}">
+        <span class="who">${x.photo && x.photo !== 'none' ? `<img alt="" src="${F.esc(x.photo)}" />` : `<i>${F.esc((x.name || '؟')[0])}</i>`} ${F.esc(x.name || 'بلا اسم')}</span>
+        ${x.sections === undefined ? '<span class="meta">مدير كامل</span>' : SITES.map((s) => `<label><input type="checkbox" data-s="${s}" ${x.sections!.includes(s) ? 'checked' : ''}/> ${F.SITE_NAMES[s]}</label>`).join('')}
+      </div>`).join('') || '<p class="meta">لا أحد.</p>';
+    }
+    async function loadMods() {
+      mods.hidden = false;
+      try { ppl = await F.people(); drawMods(); } catch (e) { mlist.textContent = F.errText(e); }
+    }
+    mq.addEventListener('input', drawMods);
+    mlist.addEventListener('change', async (e) => {
+      const row = (e.target as HTMLElement).closest<HTMLElement>('.mod')!;
+      const secs = [...row.querySelectorAll<HTMLInputElement>('input:checked')].map((x) => x.dataset.s as F.SiteId);
+      try { await F.setMod(row.dataset.uid!, secs); const p = ppl.find((x) => x.uid === row.dataset.uid); if (p) p.sections = secs; }
+      catch (err) { F.alertMsg(F.errText(err)); drawMods(); }
+    });
   </script>
+  <style>
+    #mods { margin-top: 28px; }
+    .mods-q { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; padding: 3px 10px; margin: 6px 0; }
+    .mod { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; border-bottom: 1px solid var(--line); padding: 6px 0; }
+    .mod .who { display: inline-flex; align-items: center; gap: 8px; min-width: 180px; font-weight: 700; }
+    .mod img, .mod i { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; font-style: normal; display: inline-grid; place-items: center; background: var(--accent, #0F172A); color: var(--on-accent, #fff); }
+  </style>
 </Base>

@@ -59,7 +59,7 @@ const base = url.home();
       body.querySelector('.body').innerHTML = list.length ? list.map((f) => `
         <details class="fd"><summary>${F.esc(f.title)} <span class="kind">${F.KINDS[f.kind ?? 'faida']}${f.from === 0 ? '، في السورة' : ''}</span></summary>
           ${F.bodyHtml(f.body)}
-          <p class="fd-m">${F.metaLine(f.author, F.sourceText(f.source))} ${F.saveBtn(f)}</p>
+          <p class="fd-m">${F.authorLine(f, base)} ${F.saveBtn(f)}</p>
         </details>`).join('') : '<p class="muted">لم يُلقط على هذه الآية شيء بعد.</p>';
     }).catch((e) => { body.querySelector('.body').textContent = 'تعذّر جلب لقط: ' + F.errText(e); });
   }
@@ -118,6 +118,17 @@ const base = url.home();
   const SHEET = matchMedia('(max-width: 640px)');
   document.getElementById('sheet-h')?.addEventListener('click', () => panel.classList.toggle('full'));
 
+  // ترتيب أقسام اللوحة وإخفاء ما لا يريده القارئ (من الإعدادات: mathaba-lens-order و mathaba-lens-hide)
+  {
+    const js = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
+    const order = js('mathaba-lens-order'), hide = js('mathaba-lens-hide');
+    const bar = panel.querySelector('.lenses');
+    const btns = [...bar.querySelectorAll('.lens')];
+    const rank = (id) => { const i = order.indexOf(id); return i < 0 ? 99 + btns.findIndex((b) => b.dataset.lens === id) : i; };
+    btns.sort((x, y) => rank(x.dataset.lens) - rank(y.dataset.lens)).forEach((b) => { b.hidden = hide.includes(b.dataset.lens); bar.appendChild(b); });
+    const vis = btns.filter((b) => !b.hidden);
+    if (vis.length && !vis.some((b) => b.dataset.lens === lens)) lens = vis[0].dataset.lens;
+  }
   document.querySelectorAll('.lens').forEach((b) => b.addEventListener('click', () => {
     lens = b.dataset.lens; localStorage.setItem('mathaba-lens', lens); render();
   }));

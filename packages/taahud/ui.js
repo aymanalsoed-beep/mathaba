@@ -1,6 +1,6 @@
 // تعاهد: الواجهة. خطة القرآن، وخطة المتون، وعدّاد التكرار. كل شيء محفوظ في المتصفح (localStorage)،
 // ويُرسل رابطًا يحمل الخطة. يُنقل إلى الحساب حين تُفعَّل الحسابات (المرحلة الثانية).
-import { build, ranges, size, ar, quranPlan, runs, defQ, hash, doneKey } from './plan.js';
+import { build, ranges, size, ar, quranPlan, runs, defQ, defM, doneKey, vRange, mSetup } from './plan.js';
 import { audioEngine, playCfg } from './player.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -26,7 +26,6 @@ export function start(root) {
   const T = { mutun: null, text: {}, page: {} };
 
   // ——— الإعدادات ———
-  const defM = () => ({ m: '', from: 1, to: 0, n: 3, rk: 3, ru: 'd', rv: 10, rs: '', pv: '', days: [1, 1, 1, 1, 1, 0, 1], off: 'rest', start: today(), fin: 0, who: '' });
   const S = { tab: 'q', q: { ...defQ(), ...load('taahud.q', {}) }, m: { ...defM(), ...load('taahud.m', {}) } };
   if (!localStorage.getItem('taahud.q')) save('taahud.q', S.q); // يثبت تاريخ البدء من أول زيارة
 
@@ -59,15 +58,6 @@ export function start(root) {
   }
   const curMatn = () => (T.mutun || []).find((x) => x.k === S.m.m);
   // أرقام الأبيات إلى ترتيبها في المتن (وقد تقفز الأرقام في بعض النسخ)
-  const vOrd = (V, n) => { const k = V.findIndex((x) => x[0] >= n); return k < 0 ? V.length + 1 : k + 1; };
-  // [أول بيت رقمه >= x، آخر بيت رقمه <= y] بترتيبهما في المتن
-  const vRange = (V, x, y) => { const a = vOrd(V, x); let b = a - 1; while (b < V.length && V[b][0] <= y) b++; return [a, b]; };
-  function mSetup(c, V) {
-    const N = V.length;
-    const [a, b0] = vRange(V, c.from || V[0][0], c.to || V[N - 1][0]);
-    const pv = ranges(c.pv, V[N - 1][0]).map(([x, y]) => vRange(V, x, y)).filter(([x, y]) => x <= y);
-    return { a: Math.min(a, N), b: Math.max(Math.min(a, N), b0), pv, rs: c.rs ? Math.min(vOrd(V, +c.rs), N) : 0 };
-  }
   const mLabel = (rs, V, sec) => (rs || []).map(([x, y]) => {
     const s = (sec || []).find((q) => V[x - 1][0] >= q[1] && V[x - 1][0] <= q[2]);
     return { pg: x === y ? `البيت ${ar(V[x - 1][0])}` : `الأبيات ${ar(V[x - 1][0])}–${ar(V[y - 1][0])}`, ay: s ? s[0] : '' };
@@ -176,6 +166,7 @@ export function start(root) {
 
   async function draw() {
     if (S.tab !== 'r') audioOff();
+    $('.td-mlink', root).href = `${BASE}تعاهد/مصحف/${S.tab === 'm' ? '#متون' : '#قرآن'}`;
     root.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === S.tab)));
     if (S.tab === 'r') return drawRep();
     const kind = S.tab;

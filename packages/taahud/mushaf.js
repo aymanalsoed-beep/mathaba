@@ -1,6 +1,6 @@
 // مصحف تعاهد: ورد اليوم من خطة القرآن في المصحف نفسه (صفحات مصحف المدينة بخطوطها)، مقسومًا: الحفظ، الربط، المراجعة.
 // الصفحات تُجلب من /صفحة/N/ (المكوّن المشترك packages/mushaf/components/MushafPage.astro)، وما خرج عن الورد في الوجه يخفت.
-import { ar, quranPlan, runs, savedQ, hasQ, todayStr, doneKey } from './plan.js';
+import { ar, quranPlan, runs, savedQ, hasQ, todayStr, doneKey, build, size, savedM, hasM, mSetup } from './plan.js';
 import { createPlayer } from './player.js';
 import { createRecorder } from './record.js';
 
@@ -14,8 +14,23 @@ const fmtH = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab', { da
 const cnt = (n, w) => (n === 1 ? w[0] : n === 2 ? w[1] : `${ar(n)} ${n % 100 >= 3 && n % 100 <= 10 ? w[2] : w[3]}`);
 const PARTS = [['nw', 'الحفظ'], ['rb', 'الربط'], ['rev', 'المراجعة'], ['fin', 'التثبيت']];
 
+// المبدّل بين القرآن والمتون: #قرآن أو #متون في الرابط
 export function start(root) {
   const D = JSON.parse($('#tm-data').textContent); // {U, names, base, fonts, page}
+  const sw = document.getElementById('tm-sw');
+  const want = decodeURIComponent(location.hash.slice(1)).split('/')[0];
+  const kind = want === 'متون' || (want !== 'قرآن' && !hasQ() && hasM()) ? 'm' : 'q';
+  if (sw) {
+    sw.innerHTML = [['q', 'قرآن', 'القرآن'], ['m', 'متون', 'المتون']].map(([k, h, t]) => `<a href="#${h}" role="tab" aria-selected="${k === kind}">${t}</a>`).join('');
+    addEventListener('hashchange', () => location.reload());
+  }
+  // وقت التذكير اليومي (يُضبط في الإعدادات، components/Remind.astro)
+  const rm = document.getElementById('tm-remind'), rt = localStorage.getItem('mathaba-remind');
+  if (rm && rt) rm.textContent = `التذكير اليومي ${ar(rt)}`;
+  return kind === 'm' ? mutun(root, D) : quran(root, D);
+}
+
+function quran(root, D) {
   const U = D.U, NAMES = D.names;
   if (!hasQ()) {
     root.innerHTML = `<p>لم تُنشئ خطة حفظ بعد. <a href="${D.base}تعاهد/#قرآن">أنشئ خطتك</a> ثم ارجع إلى المصحف، فيظهر لك فيه ورد كل يوم.</p>`;
@@ -190,6 +205,109 @@ export function start(root) {
     if (e.target.checked) d[`${k}:${V.part}`] = 1;
     else { delete d[`${k}:${V.part}`]; delete d[k]; }
     // يُعدّ اليوم منجزًا (في جدول الخطة) إذا تمّت أجزاؤه كلها
+    if (parts.every((x) => d[`${k}:${x.k}`])) d[k] = 1;
+    save(KEY, d);
+    const next = parts.find((x) => !d[`${k}:${x.k}`] && !d[k]);
+    if (e.target.checked && next) V.part = next.k;
+    draw();
+  });
+  draw();
+}
+
+// ——— مصحف المتون: ورد اليوم من خطة المتون أبياتًا (صدرًا وعجزًا)، بأجزائه، مع الإخفاء للاختبار والتسجيل ومواضع الخطأ ———
+async function mutun(root, D) {
+  if (!hasM()) {
+    root.innerHTML = `<p>لم تُنشئ خطة لحفظ متن بعد. <a href="${D.base}تعاهد/#متون">أنشئ خطتك</a> ثم ارجع إلى هنا، فيظهر لك ورد كل يوم من المتن.</p>`;
+    return;
+  }
+  const c = savedM(), today = todayStr();
+  root.innerHTML = '<p class="meta">…</p>';
+  const M = await fetch(`${D.base}تعاهد/mutun/${c.m}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!M || !M.v?.length) { root.innerHTML = `<p class="meta">تعذّر جلب المتن. <a href="${D.base}تعاهد/#متون">خطتي</a></p>`; return; }
+  const Vs = M.v, rows = build({ ...c, ...mSetup(c, Vs) }).rows;
+  const KEY = doneKey('m', c);
+  let ri = rows.findIndex((r) => ymd(r.date) >= today);
+  if (ri < 0) ri = rows.length - 1;
+  const V = { part: '', hide: false, mark: false };
+  // مواضع الخطأ في المتون: {متن:رقم البيت:0 للصدر أو 1 للعجز: {t, at}}
+  const ERR_K = 'taahud.errm';
+  const errs = () => load(ERR_K, {});
+  const errOrd = () => { const E = errs(), out = new Set(); for (const k of Object.keys(E)) { const [m, n] = k.split(':'); if (m === c.m) { const i = Vs.findIndex((v) => String(v[0]) === n); if (i >= 0) out.add(i + 1); } } return [...out].sort((a, b) => a - b); };
+  const lab = (rs) => rs.map(([x, y]) => (x === y ? `البيت ${ar(Vs[x - 1][0])}` : `الأبيات ${ar(Vs[x - 1][0])}–${ar(Vs[y - 1][0])}`)).join('، ');
+  const amount = (rs) => { const n = size(rs); return cnt(n, ['بيت واحد', 'بيتان', 'أبيات', 'بيتًا']); };
+  const secOf = (num) => (M.sec || []).find((q) => num >= q[1] && num <= q[2]);
+  const partsOf = (r) => PARTS.filter(([k]) => (k === 'nw' || k === 'rb' ? r[k] : r[k]?.length)).map(([k, t]) => ({ k, t, rs: k === 'nw' || k === 'rb' ? [r[k]] : r[k] }));
+
+  function verses(rs) {
+    const E = errs();
+    let last = null;
+    return rs.map(([x, y]) => {
+      let h = '';
+      for (let i = x; i <= y; i++) {
+        const [n, a, b] = Vs[i - 1], sc = secOf(n);
+        if (sc && sc !== last) { h += `<h3 class="tmm-sec">${esc(sc[0])}</h3>`; last = sc; }
+        const cl = (j) => { const e = E[`${c.m}:${n}:${j}`]; return e ? ` tm-${e.t}` : ''; };
+        h += `<div class="tmm-b" data-n="${n}"><span class="tmm-n">${ar(n)}</span><span class="tmm-h${cl(0)}" data-j="0">${esc(a)}</span><span class="tmm-h${cl(1)}" data-j="1">${esc(b)}</span></div>`;
+      }
+      return `<div class="tmm-run">${h}</div>`;
+    }).join('');
+  }
+
+  function draw() {
+    const r = rows[ri];
+    if (!r) { root.innerHTML = '<p class="meta">لا ورد في الخطة.</p>'; return; }
+    const k = ymd(r.date), done = load(KEY, {}), parts = partsOf(r);
+    const eo = errOrd();
+    if (eo.length) parts.push({ k: 'err', t: 'مواضع الخطأ', rs: eo.map((i) => [i, i]), err: true });
+    if (!parts.some((x) => x.k === V.part)) V.part = parts[0]?.k;
+    const part = parts.find((x) => x.k === V.part), isT = k === today;
+    root.innerHTML = `
+      <h2 class="tmm-t">${esc(M.t)}${M.a ? ` <small>${esc(M.a)}</small>` : ''}</h2>
+      <div class="tm-day">
+        <button type="button" class="tm-nav" data-go="-1" ${ri ? '' : 'disabled'} aria-label="اليوم السابق">›</button>
+        <div><b>${isT ? 'ورد اليوم' : k < today ? 'ورد سابق' : 'ورد قادم'}</b> · ${DAYS[r.date.getDay()]} ${fmtH.format(r.date)}${r.rest ? ' · يوم مراجعة' : ''}${r.round ? ` · الختمة ${ar(r.round)}` : ''}
+          ${isT ? '' : ` <button type="button" class="tm-link" data-go="0">إلى اليوم</button>`}</div>
+        <button type="button" class="tm-nav" data-go="1" ${ri < rows.length - 1 ? '' : 'disabled'} aria-label="اليوم التالي">‹</button>
+      </div>
+      <div class="tm-parts" role="tablist">${parts.map((x) => `
+        <button type="button" role="tab" data-part="${x.k}" aria-selected="${x.k === V.part}" class="${!x.err && (done[`${k}:${x.k}`] || done[k]) ? 'ok' : ''}">
+          <b>${x.t}</b><small>${amount(x.rs)}</small><small>${x.err ? 'تعود إليها حتى تتقنها' : esc(lab(x.rs))}</small></button>`).join('')}</div>
+      <div class="tm-bar">
+        ${part?.err ? '' : `<label class="tm-ck"><input type="checkbox" data-done ${done[`${k}:${V.part}`] || done[k] ? 'checked' : ''}> أتممتُ ${part?.t || ''}</label>`}
+        <button type="button" class="tm-hide" aria-pressed="${V.hide}" data-hide>إخفاء للاختبار</button>
+        <button type="button" class="tm-hide" aria-pressed="${V.mark}" data-mark>تعليم الأخطاء</button>
+        <a class="tm-link" href="${D.base}تعاهد/#تكرار">عدّاد التكرار</a>
+        <span class="meta">${V.mark ? 'اضغط الشطر: مرة «خطأ» (أحمر)، ومرتين «تردد» (برتقالي)، وثالثة تمحوه.' : V.hide ? 'اضغط الشطر ليظهر، أو رقم البيت ليظهر البيت كله.' : ''}</span>
+      </div>
+      <div class="tm-rec"></div>
+      <div class="tmm${V.hide ? ' tm-hid' : ''}">${part ? verses(part.rs) : ''}</div>`;
+    V.rec?.stop();
+    V.rec = createRecorder($('.tm-rec', root), { getKey: () => `m:${c.m}:${k}:${V.part}` });
+    V.rec.draw();
+  }
+  root.addEventListener('click', (e) => {
+    const t = e.target;
+    const go = t.closest('[data-go]');
+    if (go) { const g = +go.dataset.go; if (g === 0) { const i = rows.findIndex((r) => ymd(r.date) >= today); ri = i < 0 ? ri : i; } else ri = Math.min(Math.max(0, ri + g), rows.length - 1); V.part = ''; return draw(); }
+    const pt = t.closest('[data-part]'); if (pt) { V.part = pt.dataset.part; return draw(); }
+    if (t.closest('[data-hide]')) { V.hide = !V.hide; if (V.hide) V.mark = false; return draw(); }
+    if (t.closest('[data-mark]')) { V.mark = !V.mark; if (V.mark) V.hide = false; return draw(); }
+    const h = t.closest('.tmm-h'), b = t.closest('.tmm-b');
+    if (V.mark && h) {
+      const E = errs(), id = `${c.m}:${b.dataset.n}:${h.dataset.j}`, cur = E[id]?.t;
+      if (!cur) E[id] = { t: 'e', at: Date.now() }; else if (cur === 'e') E[id] = { t: 'h', at: Date.now() }; else delete E[id];
+      save(ERR_K, E);
+      h.classList.remove('tm-e', 'tm-h'); if (E[id]) h.classList.add(`tm-${E[id].t}`);
+      return;
+    }
+    if (V.hide && h) { h.classList.add('tm-show'); return; }
+    if (V.hide && t.closest('.tmm-n')) b.querySelectorAll('.tmm-h').forEach((x) => x.classList.add('tm-show'));
+  });
+  root.addEventListener('change', (e) => {
+    if (!e.target.matches('[data-done]')) return;
+    const r = rows[ri], k = ymd(r.date), d = load(KEY, {}), parts = partsOf(r);
+    if (e.target.checked) d[`${k}:${V.part}`] = 1;
+    else { delete d[`${k}:${V.part}`]; delete d[k]; }
     if (parts.every((x) => d[`${k}:${x.k}`])) d[k] = 1;
     save(KEY, d);
     const next = parts.find((x) => !d[`${k}:${x.k}`] && !d[k]);

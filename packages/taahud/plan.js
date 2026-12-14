@@ -171,3 +171,17 @@ export const savedQ = () => ({ ...defQ(), ...loadJ('taahud.q', {}) });
 export const hasQ = () => !!localStorage.getItem('taahud.q');
 // علامات الإنجاز: {تاريخ: 1} لليوم كله، و{تاريخ:nw|rb|rev: 1} لكل جزء منه (من المصحف)
 export const doneKey = (kind, c) => `taahud.done.${kind}.${hash(JSON.stringify({ ...c, who: '' }))}`;
+
+// ——— المتون: الوحدة بيت، وV أبيات المتن [[رقم، صدر، عجز]] (وقد تقفز الأرقام في بعض النسخ) ———
+export const defM = () => ({ m: '', from: 1, to: 0, n: 3, rk: 3, ru: 'd', rv: 10, rs: '', pv: '', days: [1, 1, 1, 1, 1, 0, 1], off: 'rest', start: todayStr(), fin: 0, who: '' });
+export const savedM = () => ({ ...defM(), ...loadJ('taahud.m', {}) });
+export const hasM = () => !!localStorage.getItem('taahud.m');
+export const vOrd = (V, n) => { const k = V.findIndex((x) => x[0] >= n); return k < 0 ? V.length + 1 : k + 1; };
+// [أول بيت رقمه >= x، آخر بيت رقمه <= y] بترتيبهما في المتن
+export const vRange = (V, x, y) => { const a = vOrd(V, x); let b = a - 1; while (b < V.length && V[b][0] <= y) b++; return [a, b]; };
+export function mSetup(c, V) {
+  const N = V.length;
+  const [a, b0] = vRange(V, c.from || V[0][0], c.to || V[N - 1][0]);
+  const pv = ranges(c.pv, V[N - 1][0]).map(([x, y]) => vRange(V, x, y)).filter(([x, y]) => x <= y);
+  return { a: Math.min(a, N), b: Math.max(Math.min(a, N), b0), pv, rs: c.rs ? Math.min(vOrd(V, +c.rs), N) : 0 };
+}

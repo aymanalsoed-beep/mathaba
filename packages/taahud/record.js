@@ -29,7 +29,7 @@ export function createRecorder(box, { getKey, onCompare }) {
       <div class="tr-bar">
         <button type="button" class="tr-btn${recording ? ' on' : ''}" data-r="${recording ? 'stop' : 'start'}">${recording ? '⏹ إنهاء التسجيل' : '🎙 سجّل تلاوتي'}</button>
         ${recording ? `<span class="tr-t" aria-live="polite">${mmss(Date.now() - R.t0)}</span>` : ''}
-        ${recs.length ? `<button type="button" class="tr-cmp" data-r="cmp">استمع إلى القارئ للمقارنة</button>` : ''}
+        ${recs.length && onCompare ? `<button type="button" class="tr-cmp" data-r="cmp">استمع إلى القارئ للمقارنة</button>` : ''}
       </div>
       ${msg ? `<p class="tp-msg">${esc(msg)}</p>` : ''}
       ${recs.length ? `<ol class="tr-list">${recs.reverse().map((r) => { const u = URL.createObjectURL(r.blob); R.urls.push(u); return `
@@ -58,7 +58,7 @@ export function createRecorder(box, { getKey, onCompare }) {
     const r = e.target.closest('[data-r]')?.dataset.r;
     if (r === 'start') return start();
     if (r === 'stop') return R.mr?.stop();
-    if (r === 'cmp') return onCompare();
+    if (r === 'cmp') return onCompare?.();
     const d = e.target.closest('[data-del]');
     if (d) { await del(+d.dataset.del); draw(); }
   });

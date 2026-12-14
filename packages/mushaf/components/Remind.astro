@@ -4,9 +4,9 @@
 // وإن أذن بالإشعارات وكانت مثابة مفتوحة عند الوقت، جاءه إشعار. والتذكير خارج الموقع بملف تقويم من الإعدادات.
 import { url } from '../lib/data';
 ---
-<div class="remind" id="remind" hidden data-href={url.page('تعاهد')}>
+<div class="remind" id="remind" hidden data-href={url.page('تعاهد') + 'مصحف/'} data-scope={url.page('تعاهد')}>
   <span>لم تُتمّ وِرد تعاهد اليوم.</span>
-  <a id="remind-go">افتح تعاهد</a>
+  <a id="remind-go">افتح وردك</a>
   <button type="button" id="remind-x" aria-label="إخفاء إلى الغد">✕</button>
 </div>
 <script>
@@ -28,7 +28,7 @@ import { url } from '../lib/data';
   let notified = '';
   function tick() {
     const d = due();
-    box.hidden = !d || location.pathname.startsWith(decodeURI(new URL(box.dataset.href!, location.href).pathname));
+    box.hidden = !d || location.pathname.startsWith(decodeURI(new URL(box.dataset.scope!, location.href).pathname));
     if (d && notified !== ymd() && 'Notification' in window && Notification.permission === 'granted') {
       notified = ymd();
       navigator.serviceWorker?.ready.then((r) => r.showNotification('مثابة | تعاهد', { body: 'حان وقت وِردك. لم تُتمّه اليوم بعد.', icon: '/icons/icon-192.png', tag: 'taahud-' + ymd() }))

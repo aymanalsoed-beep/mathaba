@@ -17,6 +17,19 @@ const next = a < sura.ayat ? [s, a + 1] : s < 114 ? [s + 1, 1] : null;
 ---
 <Base title={`${sura.name} ${ar(a)}`} description={`${text} (${sura.name}: ${a}). علوم الآية في مرقوم وفسر ومكنز وأفنان.`}>
   <style is:inline set:html={`@font-face{font-family:'hafs';src:url('${hafsFont}');font-display:swap}`}></style>
+  {/* ?embed: الصفحة داخل لوحة الآية في مصاحف الأقسام (public/mushaf-tap.js): بلا رأس ولا تذييل، وروابطها تفتح في الصفحة الأم */}
+  <script is:inline>
+    if (new URLSearchParams(location.search).has('embed')) {
+      document.documentElement.classList.add('embed');
+      const b = document.createElement('base'); b.target = '_top'; document.head.append(b);
+    }
+  </script>
+  <style is:inline>
+    .embed :is(.yaman, .hdr, .ftr, .ayah-nav, .mth-bar) { display: none !important; }
+    .embed main { padding-top: 0; }
+    .embed .ayah-page { padding-top: 8px; }
+    .embed .ayah-h { font-size: 1.05rem; margin: 0 0 4px; }
+  </style>
   <div class="ayah-page" data-p={p}>
     <nav class="ayah-nav">
       {next ? <a href={url.ayah(next[0], next[1])} rel="next">‹ {surahByNum.get(next[0])!.name} {ar(next[1])}</a> : <span></span>}

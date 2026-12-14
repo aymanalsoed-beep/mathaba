@@ -71,6 +71,19 @@ const parts = [
             <button type="button" data-v="1">ظاهر</button><button type="button" data-v="0">مخفي</button>
           </div>
         </div>
+        <h3>الضغط على المصحف</h3>
+        <p class="meta">الضغط على الآية يفتح كل ما في الأقسام عنها، والضغط على الكلمة يفتح ما يخصها هي. ويُغيَّر أيضًا من زر الضغطة في الشريط السفلي للمصحف، ومنه تحديد عدة آيات لنسخها أو مشاركتها.</p>
+        {[['hub', 'مثابة', 'a'], ['fasr', 'فسر', 'a'], ['afnan', 'أفنان', 'a'], ['marqum', 'مرقوم', 'w'], ['maknaz', 'مكنز', 'w']].map(([id, name, def]) =>
+          <div class="st-row"><span>في {name}</span>
+            <div class="seg" data-key={`mathaba-tap-${id}`} data-def={def}>
+              <button type="button" data-v="a">على الآية</button><button type="button" data-v="w">على الكلمة</button>
+            </div>
+          </div>)}
+        <div class="st-row"><span>معلومة الكلمة عند المرور بالمؤشر</span>
+          <div class="seg" data-key="mathaba-hover" data-def="1">
+            <button type="button" data-v="1">تظهر</button><button type="button" data-v="0">لا تظهر</button>
+          </div>
+        </div>
         <h3>آخر قراءة</h3>
         <div id="st-last"></div>
         <h3>العلامات</h3>

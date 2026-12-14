@@ -477,4 +477,6 @@
   dataP.then(label).catch(() => {});
   label(); remember(); marksAll();
   if (vertical) { sbtn?.setAttribute('aria-pressed', 'true'); enterV(); } else if (!X) prefetch();
+  // الضغط على المصحف (آية أو كلمة)، وبطاقة الكلمة، وتحديد الآيات: public/mushaf-tap.js
+  const tap = D.createElement('script'); tap.type = 'module'; tap.src = `${ROOT}mushaf-tap.js`; D.body.append(tap);
 })();

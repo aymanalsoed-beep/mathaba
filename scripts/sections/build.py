@@ -11,12 +11,15 @@
   3. سكربت خط القراءة المشترك (read-font.js) يُحقن في <head>، وزره «الخطوط والألوان» في الشريط العلوي.
   4. إطار عرض المصحف المشترك (public/mushaf-shell.js) يُركَّب على صفحات مصحف القسم (SHELL أدناه):
      الشريط السفلي، والفهرس، و«أكمل من حيث توقفت»، والعلامات، والتركيز، وعلامات الأرباع، والتثبيت.
+     ومعه public/mushaf-tap.js: الضغط على الآية أو الكلمة، ولوحة الآية من مثابة، وتحديد الآيات.
+  5. فسر يُفتح رابطه على المصحف مباشرة، وصفحته الرئيسة (السور والبحث) في /فسر/السور/ (HOME_MUSHAF).
 صفحة 404 لكل قسم تبقى في مجلده، ويعرضها Cloudflare لكل رابط مفقود تحته (not_found_handling).
 MUSHAF_DATA: مجلد data/mushaf-data من مستودع مرقوم (الخطوط، وملفات المجمع، ونص التجويد)؛ لا يُنقل إلى مثابة لحجمه.
 الاستعمال: BASE=/ MUSHAF_DATA=… python3 scripts/sections/build.py [القسم…]
 """
 import json, os, re, shutil, subprocess, sys
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[2]
 DIST = ROOT / 'dist'
@@ -117,6 +120,32 @@ def build_static(sec, out):
         two_pages(out / 'app.js', 'innerWidth >= 1150', 3)
 
 
+# أقسام يُفتح رابطها (/فسر/) على المصحف مباشرة، عند آخر صفحة قرأها القارئ (mathaba-last).
+# صفحة القسم الرئيسة (السور والبحث) تنتقل إلى <القسم>/السور/، وروابطها داخل القسم تتبعها.
+HOME_MUSHAF = {'fasr': 'صفحة'}
+
+
+def home_to_mushaf(sec, out, base):
+    idx = out / 'index.html'
+    (out / 'السور').mkdir(exist_ok=True)
+    shutil.move(idx, out / 'السور' / 'index.html')
+    olds = {f'href="{base}"', f'href="{quote(base)}"'}
+    for f in out.rglob('*.html'):
+        t = f.read_text('utf-8')
+        t2 = t
+        for o in olds:
+            t2 = t2.replace(o, f'href="{base}السور/"')
+        if t2 != t:
+            f.write_text(t2, 'utf-8')
+    mushaf = f"{base}{HOME_MUSHAF[sec['id']]}/"
+    idx.write_text(
+        '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>المصحف</title>'
+        f'<meta http-equiv="refresh" content="0;url={mushaf}1/"><link rel="canonical" href="{mushaf}1/">'
+        "<script>try{var l=JSON.parse(localStorage.getItem('mathaba-last'));var n=l&&+l.p;"
+        f"location.replace('{mushaf}'+(n>0&&n<605?n:1)+'/'+location.hash)}}catch(e){{location.replace('{mushaf}1/')}}</script>"
+        f'</head><body><a href="{mushaf}1/">المصحف</a> · <a href="{base}السور/">السور</a></body></html>', 'utf-8')
+
+
 def two_pages(app, old, count):
     t = app.read_text('utf-8')
     assert t.count(old) == count, f'تغيّر شرط الوجهين في {app}'
@@ -138,6 +167,9 @@ def build(sec):
         subprocess.run(['npm', 'run', 'build'], cwd=src, check=True, env=env)
         shutil.copytree(src / 'dist', out)
         shutil.rmtree(out / 'fonts' / 'pages', ignore_errors=True)
+
+    if sec['id'] in HOME_MUSHAF:
+        home_to_mushaf(sec, out, base)
 
     bar = BAR.replace('{links}', sites_links(sec['path']))
     fonts_from = re.compile(re.escape(base) + r'/?fonts/pages/p(\d+)\.(?:woff2|ttf)\'\)(?: format\(\'woff2\'\))?')

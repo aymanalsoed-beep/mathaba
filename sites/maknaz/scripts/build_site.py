@@ -107,10 +107,16 @@ def khilaf(db):
         d = by_surah[sp['s']]
         r = occ_rule.get(sid)
         if r:
+            # القالب للقاعدة، وما اختلفت نسبته في بعض مواضعها (كلمات يعقوب في الإدغام الكبير) قالب آخر لها: «رقم.ترتيب»
             rules = d.setdefault('rules', {})
-            if r not in rules:
-                rules[r] = {'title': rule_title[r], 'wujuh': [{k: v for k, v in w.items() if k not in ('id', 'text')} for w in sp['wujuh']]}
-            d.setdefault('occ', []).append([sid, r, sp['keys'], [w['id'] for w in sp['wujuh']], [w['text'] for w in sp['wujuh']]])
+            tpl = [{k: v for k, v in w.items() if k not in ('id', 'text')} for w in sp['wujuh']]
+            sig = json.dumps(tpl, ensure_ascii=False, sort_keys=True)
+            tk = d.setdefault('_tk', {}).get((r, sig))
+            if tk is None:
+                n = sum(1 for x in d['_tk'] if x[0] == r)
+                tk = d['_tk'][(r, sig)] = str(r) if not n else f'{r}.{n}'
+                rules[tk] = {'title': rule_title[r], 'wujuh': tpl}
+            d.setdefault('occ', []).append([sid, tk, sp['keys'], [w['id'] for w in sp['wujuh']], [w['text'] for w in sp['wujuh']]])
         else:
             d['spans'].append({'id': sid, 'keys': sp['keys'], 'notes': sp['notes'], 'wujuh': sp['wujuh']})
         for w in sp['wujuh']:
@@ -359,6 +365,7 @@ def main(db, marqum, out):
                             for a, v in sorted(aa.items())],
               'c': starts[s]})
     for s, d in by_surah.items():
+        d.pop('_tk', None)
         dump(os.path.join(out, 'data', 'khilaf', f'{s}.json'), d)
 
     lay = mmeta['layouts']['v2']

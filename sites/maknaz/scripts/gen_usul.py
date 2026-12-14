@@ -468,9 +468,29 @@ def waqf_hamza(words, ops, hisham, zaid=()):
     return out
 
 
+# ——— الإدغام الصغير: ذال إذ، دال قد، تاء التأنيث، لام هل وبل ———
+SAGHIR = {'idh': '^[وف]?َ?إِذۡ$', 'qad': '^[وف]?َ?(?:لَ)?قَدۡ$', 'ta': '[^ٱ]َتۡ$', 'hal': '^[وفأ]?َ?(?:هَلۡ|بَلۡ)$', 'hal_only': '^[وفأ]?َ?هَلۡ$'}
+
+
+def idgham_saghir(words, word, letters, only=(), exclude=()):
+    """الكلمة (word: idh، qad، ta، hal) ساكنة الآخر، وأول الكلمة بعدها في الآية نفسها أحد الحروف letters؛
+    موضع كلمتين بصورة الإدغام (الحرف الأخير يُدغم في الأول فيُشدَّد)."""
+    out = []
+    rx = re.compile(SAGHIR[word])
+    for i, (k, t) in enumerate(words[:-1]):
+        if (only and k not in only) or k in exclude: continue
+        b = re.sub('[\u06D6-\u06DC]+$', '', t)
+        if not rx.search(b): continue
+        k2, t2 = words[i + 1]
+        if k2.split(':')[:2] != k.split(':')[:2] or t2[0] not in letters: continue
+        t2d = t2[0] + ('' if t2[1:2] == '\u0651' else '\u0651') + t2[1:]
+        out.append((k, k2, b[:-1] + ' ' + t2d))
+    return out
+
+
 MATCH = {'mim_jam': mim_jam, 'ha_huwa': ha_huwa, 'mithlayn': mithlayn, 'mithlayn_kalima': mithlayn_kalima,
          'mutaqaribayn': mutaqaribayn, 'mim_ba': mim_ba, 'qaf_kaf': qaf_kaf,
-         'ha_sila': ha_sila, 'ha_words': ha_words, 'madd': madd, 'hamzatan2': hamzatan2, 'hamz_sakin': hamz_sakin, 'naql': naql, 'waqf_hamza': waqf_hamza}
+         'ha_sila': ha_sila, 'ha_words': ha_words, 'madd': madd, 'hamzatan2': hamzatan2, 'hamz_sakin': hamz_sakin, 'naql': naql, 'waqf_hamza': waqf_hamza, 'idgham_saghir': idgham_saghir}
 
 words = hafs_words()
 W = dict(words)

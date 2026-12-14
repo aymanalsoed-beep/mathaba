@@ -21,6 +21,7 @@ const base = url.home();
     {!ayah && <button class="icon-btn" id="panel-x" type="button" aria-label="إغلاق">✕</button>}
   </div>
   <div class="lenses" role="tablist">
+    <button type="button" role="tab" class="lens" data-lens="all" style="--c:#0F172A">الكل</button>
     {sites.map((x) => <button type="button" role="tab" class="lens" data-lens={x.id} style={`--c:${x.color}`}>{x.name}</button>)}
     {laqtOn && <button type="button" role="tab" class="lens" data-lens="laqt" style="--c:#7c4a03">لقط</button>}
   </div>
@@ -31,6 +32,7 @@ const base = url.home();
   import { sites, site, byName, fill, ar } from '../lib/lenses.js';
   import SURAHS from '../data/surahs.json';
   import * as F from '../lib/fawaid';
+  import { ALL } from '../lib/words.js'; // يزيد لوح فسر التفسيرَ والغريب، ويضيف لوح «الكل»
   const LAQT = 'laqt';
   const panel = document.getElementById('panel');
   const base = panel.dataset.base;
@@ -38,8 +40,8 @@ const base = url.home();
   const names = Object.fromEntries(SURAHS.map((s) => [s.n, s.name]));
   let cur = null;
   const hashLens = inlineAyah && decodeURIComponent(location.hash.slice(1));
-  let lens = (hashLens === 'لقط' ? LAQT : hashLens && byName[hashLens]) || localStorage.getItem('mathaba-lens') || sites[0].id;
-  if (!site[lens] && !(lens === LAQT && F.enabled)) lens = sites[0].id;
+  let lens = (hashLens === 'لقط' ? LAQT : hashLens === ALL.name ? ALL.id : hashLens && byName[hashLens]) || localStorage.getItem('mathaba-lens') || ALL.id;
+  if (!site[lens] && lens !== ALL.id && !(lens === LAQT && F.enabled)) lens = ALL.id;
 
   // «لقط»: خانة لذكر فائدة أو اقتباس أو تدبّر، وتحتها ما نُشر على الآية من أصحاب الحسابات
   function renderLaqt(body, s, a) {
@@ -81,16 +83,18 @@ const base = url.home();
 
   function render() {
     if (!cur) return;
-    const { s, a, p } = cur, x = site[lens];
+    const { s, a, p } = cur, x = lens === ALL.id ? ALL : site[lens];
     document.querySelectorAll('.lens').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lens === lens)));
     const body = document.getElementById('panel-b');
     if (lens === LAQT) { renderLaqt(body, s, a); if (inlineAyah) history.replaceState(null, '', '#لقط'); return; }
-    const more = x.link.replace('{s}', s).replace('{a}', a).replace('{p}', p);
-    body.innerHTML = `<section class="site" style="--c:${x.color}"><h3>${x.name} <small>${x.about}</small></h3>
-      <div class="body">${fill[lens] ? '…' : ''}</div><a class="more" href="${more}">المزيد في ${x.name} ←</a></section>`;
+    const more = x.link ? `<a class="more" href="${x.link.replace('{s}', s).replace('{a}', a).replace('{p}', p)}">المزيد في ${x.name} ←</a>` : '';
+    body.innerHTML = `<section class="site${lens === ALL.id ? ' all' : ''}" style="--c:${x.color}"><h3>${x.name} <small>${x.about}</small></h3>
+      <div class="body">${fill[lens] ? '…' : ''}</div>${more}</section>`;
     if (fill[lens]) {
       const want = `${lens}|${s}:${a}`;
-      fill[lens](s, a, p).then((h) => {
+      // «الكل» بترتيب الأقسام الذي اختاره القارئ في الإعدادات
+      const order = [...panel.querySelectorAll('.lens:not([hidden])')].map((b) => b.dataset.lens).filter((id) => site[id]);
+      fill[lens](s, a, p, order).then((h) => {
         if (want !== `${lens}|${cur.s}:${cur.a}`) return;
         body.querySelector('.body').innerHTML = h || '<p class="muted">لا بيانات في هذا القسم لهذه الآية بعد.</p>';
       });
@@ -98,7 +102,8 @@ const base = url.home();
     if (inlineAyah) history.replaceState(null, '', `#${x.name}`);
   }
 
-  function open(s, a, p) {
+  function open(s, a, p, want) {
+    if (want && (site[want] || want === ALL.id)) lens = want;
     cur = { s, a, p };
     document.querySelectorAll('.on').forEach((w) => w.classList.remove('on'));
     document.querySelectorAll(`[data-a="${s}:${a}"]`).forEach((w) => w.classList.add('on'));
@@ -120,6 +125,8 @@ const base = url.home();
   const favStar = window.mathabaFav?.star('ayah', () => cur && { id: `${cur.s}:${cur.a}`, t: `${names[cur.s]} · الآية ${ar(cur.a)}`, u: `${base}${cur.s}/${cur.a}/` }, 'هذه الآية');
   if (favStar) document.getElementById('panel-t').after(favStar);
   const SHEET = matchMedia('(max-width: 640px)');
+  // يفتح به إطار الضغط (public/mushaf-tap.js) الآيةَ على قسم بعينه، كالضغط على كلمة ملوّنة
+  window.mathabaPanel = { open: (s, a, p, want) => open(s, a, p, want) };
   document.getElementById('sheet-h')?.addEventListener('click', () => panel.classList.toggle('full'));
 
   // ترتيب أقسام اللوحة وإخفاء ما لا يريده القارئ (من الإعدادات: mathaba-lens-order و mathaba-lens-hide)

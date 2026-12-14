@@ -32,7 +32,7 @@ a { color: inherit; text-underline-offset: 4px; }
 .yaman .sites a:hover { opacity: 1; text-decoration: underline; }
 .hdr { border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 10; }
 .hdr-in { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: 8px clamp(12px, 3vw, 32px); }
-.brand { font-family: "Noto Nastaliq Urdu", serif; font-weight: 700; font-size: 30px; line-height: 1.6; color: var(--brand, var(--ink)); text-decoration: none; }
+.brand { font-family: "Noto Nastaliq Urdu", serif; font-weight: 700; font-size: 30px; line-height: 1.6; padding-bottom: 12px; margin-top: -4px; color: var(--brand, var(--ink)); text-decoration: none; }
 .tag-line { color: var(--ink-muted); font-size: 16px; }
 .icon-btn { margin-inline-start: auto; width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-raised); cursor: pointer; display: grid; place-items: center; color: var(--ink); }
 .icon-btn svg { width: 20px; height: 20px; }

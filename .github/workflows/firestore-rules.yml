@@ -1,0 +1,39 @@
+# ينشر قواعد حماية Firestore (firestore.rules) على مشروع Firebase عند كل دمج في main يغيّرها،
+# فلا تُلصق باليد في لوحة Firebase. ويُشغَّل يدويًّا من تبويب Actions أيضًا.
+# يحتاج سرًّا في إعدادات المستودع: FIREBASE_SERVICE_ACCOUNT (مفتاح JSON لحساب خدمة صلاحياته
+# Firebase Rules Admin و Service Usage Consumer فقط).
+name: نشر قواعد Firestore
+on:
+  push:
+    branches: [main]
+    paths: [firestore.rules]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: firestore-rules
+  cancel-in-progress: false
+env:
+  PROJECT: mathaba-78f48
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: مفتاح حساب الخدمة
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::السرّ FIREBASE_SERVICE_ACCOUNT غير موجود في إعدادات المستودع"; exit 1; fi
+          printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: نشر القواعد
+        run: |
+          echo '{"firestore":{"rules":"firestore.rules"}}' > firebase.json
+          npx -y firebase-tools@14 deploy --only firestore:rules --project "$PROJECT" --non-interactive
+      - name: حذف المفتاح
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"

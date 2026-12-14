@@ -15,7 +15,7 @@ const cite = `${b.title}، ${b.author}، ${b.tahqiq ? b.tahqiq + '، ' : ''}`;
 <Base title={b.title} section="library" description={`${b.title} لـ${b.author}، النص كاملًا بترقيم الطبعة المعتمدة.`}>
   <Crumbs items={[['الرئيسة', url.home()], ['المكتبة', libUrl.index()], [b.title, libUrl.book(m.key)]]} />
   <div id="bk-home">
-    <h1>{b.title}</h1>
+    <h1>{b.title} <span id="bk-fav" data-id={m.key} data-t={`${b.title}، ${b.author}`}></span></h1>
     <p class="meta">{b.author}{b.death && ` (ت ${ar(b.death)}هـ)`}{b.alt && ` · ويُسمّى: ${b.alt}`}</p>
     <Edition k={m.key} />
     <LibSearch book={m.key} placeholder={`ابحث في ${b.title}…`} />
@@ -56,6 +56,14 @@ const cite = `${b.title}، ${b.author}، ${b.tahqiq ? b.tahqiq + '، ' : ''}`;
     </nav>
   </div>
 
+  <script is:inline>
+    // نجمة المفضلة للكتاب (public/fav.js من مثابة، يُحقن حين يُبنى أفنان داخلها)
+    (function () {
+      var el = document.getElementById('bk-fav');
+      if (!el || !window.mathabaFav) return;
+      el.appendChild(window.mathabaFav.star('book', { id: el.dataset.id, t: el.dataset.t, u: location.pathname }, 'هذا الكتاب'));
+    })();
+  </script>
   <script define:vars={{ title: b.title, cite, one: m.volumes.length === 1, dataBase: libUrl.data(m.key, '') .replace(/\.json$/, '') }}>
     const AR = '٠١٢٣٤٥٦٧٨٩';
     const ar = (s) => String(s).replace(/\d/g, (d) => AR[d]);

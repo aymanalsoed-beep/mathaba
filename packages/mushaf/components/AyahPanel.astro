@@ -103,6 +103,7 @@ const base = url.home();
     document.querySelectorAll('.on').forEach((w) => w.classList.remove('on'));
     document.querySelectorAll(`[data-a="${s}:${a}"]`).forEach((w) => w.classList.add('on'));
     document.getElementById('panel-t').textContent = `${names[s]} · الآية ${ar(a)}`;
+    favStar?.refresh();
     const pageLink = document.getElementById('panel-page');
     if (pageLink) pageLink.href = `${base}${s}/${a}/`;
     panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
@@ -115,6 +116,9 @@ const base = url.home();
       if (w) { const r = w.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight * 0.4) requestAnimationFrame(() => scrollBy(0, r.top - innerHeight * 0.15)); }
     }
   }
+  // نجمة المفضلة للآية المفتوحة (public/fav.js)
+  const favStar = window.mathabaFav?.star('ayah', () => cur && { id: `${cur.s}:${cur.a}`, t: `${names[cur.s]} · الآية ${ar(cur.a)}`, u: `${base}${cur.s}/${cur.a}/` }, 'هذه الآية');
+  if (favStar) document.getElementById('panel-t').after(favStar);
   const SHEET = matchMedia('(max-width: 640px)');
   document.getElementById('sheet-h')?.addEventListener('click', () => panel.classList.toggle('full'));
 

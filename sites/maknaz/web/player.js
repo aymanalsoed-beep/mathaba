@@ -39,8 +39,11 @@ const Player = (() => {
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push(it);
     }
-    const opts = [...groups].map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(it =>
-      `<option value="${it.id}"${it.id === P.cur ? ' selected' : ''}>${esc(label(it))}${it.timing ? '' : ' · بلا تظليل'}</option>`).join('')}</optgroup>`).join('');
+    // المفضلة من إعدادات مثابة (public/fav.js) تتقدّم القائمة
+    const FAV = window.mathabaFav, favs = FAV ? list.filter(it => FAV.has('rec', it.id)) : [];
+    const favOpts = favs.length ? `<optgroup label="المفضلة">${favs.map(it => `<option value="${it.id}"${it.id === P.cur ? ' selected' : ''}>★ ${esc(label(it))}</option>`).join('')}</optgroup>` : '';
+    const opts = favOpts + [...groups].map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(it =>
+      `<option value="${it.id}"${it.id === P.cur && !favs.includes(it) ? ' selected' : ''}>${esc(label(it))}${it.timing ? '' : ' · بلا تظليل'}</option>`).join('')}</optgroup>`).join('');
     const playing = !audio.paused;
     el.innerHTML = `<div class="pl-in">
       <button type="button" class="pl-b" id="plPrev" title="الآية السابقة" aria-label="الآية السابقة">›</button>
@@ -55,6 +58,12 @@ const Player = (() => {
     $('#plNext').onclick = () => step(1);
     $('#plAll').onchange = e => { P.all = e.target.checked; render(); };
     const sel = $('#plRec');
+    // نجمة المصحف المرتل المختار
+    if (sel && FAV) {
+      const cur = () => { const it = item(+sel.value); return it && {id: it.id, t: label(it)}; };
+      sel.after(FAV.star('rec', cur, 'هذا المصحف المرتل'));
+      sel.addEventListener('change', () => document.querySelectorAll('#player .mth-star').forEach(b => b.refresh()));
+    }
     if (sel) sel.onchange = () => {
       const was = !audio.paused, at = P.s && P.n ? keyAt(P.n) : null;
       P.cur = +sel.value; localStorage.setItem('maknaz.rec', P.cur);

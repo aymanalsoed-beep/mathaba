@@ -1,17 +1,20 @@
 ---
-// «محفوظاتي»: ما حفظه القارئ من لقط، وعلامات صفحات المصحف، وآخر موضع قرأه.
+// «محفوظاتي»: المفضلة (آيات، ومصاحف مرتلة، وكتب: public/fav.js)، وما حفظه القارئ من لقط، وعلامات صفحات المصحف، وآخر موضع قرأه.
 // كله في المتصفح، ويُزامن مع الحساب لمن دخل (packages/mushaf/lib/sync.ts).
 import Base from '../layouts/Base.astro';
 import { surahs, url } from '../../packages/mushaf/lib/data';
 const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
 ---
 <Base title="محفوظاتي">
-  <div class="page-w" id="sv" data-names={JSON.stringify(names)} data-base={url.home()} data-taahud={url.page('تعاهد')}>
+  <div class="page-w" id="sv" data-names={JSON.stringify(names)} data-base={url.home()} data-taahud={url.page('تعاهد')} data-maknaz={url.page('مكنز')}>
     <h1>محفوظاتي</h1>
     <p class="meta" id="sv-msg"></p>
     <h2 class="saved-h">أكمل القراءة</h2><div id="sv-last"></div>
     <h2 class="saved-h">علامات المصحف</h2><div id="sv-marks"></div>
     <h2 class="saved-h">ما حفظته من لقط</h2><div id="sv-laqt"></div>
+    <h2 class="saved-h">الآيات المفضلة</h2><div id="sv-ayah"></div>
+    <h2 class="saved-h">المصاحف المرتلة المفضلة</h2><div id="sv-rec"></div>
+    <h2 class="saved-h">الكتب المفضلة</h2><div id="sv-book"></div>
   </div>
   <script>
     import * as F from '../../packages/mushaf/lib/fawaid';
@@ -33,6 +36,32 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
             <button type="button" class="save" data-save="${F.esc(f.id)}" aria-pressed="true">إزالة</button></p>
         </article>`).join('') : '<p class="muted">لم تحفظ شيئًا بعد. اضغط «احفظ» تحت أي فائدة في تبويب «لقط».</p>';
     }
+    // المفضلة: لكل نوع قائمة، وزر إزالة
+    const FAV = (window as any).mathabaFav;
+    const EMPTY: Record<string, string> = {
+      ayah: 'لا آيات بعد. انقر آية في المصحف، ثم النجمة ☆ بجانب اسمها في لوحة الآية.',
+      rec: 'لا مصاحف مرتلة بعد. اختر قارئًا في مشغّل التلاوة في مكنز، ثم النجمة ☆ بجانبه.',
+      book: 'لا كتب بعد. افتح كتابًا في مكتبة أفنان، ثم النجمة ☆ بجانب عنوانه.',
+    };
+    function drawFav() {
+      if (!FAV) return;
+      for (const kind of ['ayah', 'rec', 'book']) {
+        const l = FAV.list(kind), el = document.getElementById(`sv-${kind}`)!;
+        el.innerHTML = l.length ? `<ul class="fav-l">${l.map((x: any) => `<li>
+          <a href="${kind === 'rec' ? root.dataset.maknaz : F.esc(x.u)}" data-k="${kind}" data-id="${F.esc(x.id)}">${kind === 'ayah' ? '' : '★ '}${F.esc(x.t)}</a>
+          <button type="button" class="save" data-unfav="${kind}" data-id="${F.esc(x.id)}">إزالة</button></li>`).join('')}</ul>`
+          : `<p class="muted">${EMPTY[kind]}</p>`;
+      }
+    }
+    document.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const un = t.closest<HTMLElement>('[data-unfav]');
+      if (un) { FAV.toggle(un.dataset.unfav, { id: un.dataset.id }); drawFav(); return; }
+      // المصحف المرتل: يُختار في مشغّل مكنز ثم يُفتح مكنز
+      const a = t.closest<HTMLElement>('a[data-k="rec"]');
+      if (a) localStorage.setItem('maknaz.rec', a.dataset.id!);
+    });
+    document.addEventListener('mathaba:fav', drawFav);
     document.getElementById('sv-laqt')!.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-save]'); if (!b) return;
       const f = F.savedList().find((x) => x.id === b.dataset.save); if (f) { F.toggleSaved(f as F.Faida); draw(); }
@@ -41,7 +70,11 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
       document.getElementById('sv-msg')!.textContent = !F.enabled ? '' : u
         ? 'محفوظاتك وإعداداتك وخطط حفظك في تعاهد تُزامن مع حسابك، فتجدها على كل أجهزتك.'
         : 'هذه المحفوظات في هذا المتصفح فقط. ادخل بحسابك لتجدها على كل أجهزتك.';
-      draw();
+      draw(); drawFav();
     });
   </script>
+  <style>
+    .fav-l { list-style: none; padding: 0; margin: 4px 0; }
+    .fav-l li { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding: 6px 0; }
+  </style>
 </Base>

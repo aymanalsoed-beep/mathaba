@@ -123,7 +123,7 @@ function main(W, M) {
   setup('books', ws, i => W.ctx[i], rows => {
     document.querySelector('#book-table tbody').innerHTML = rows.length ? rows.map(i => {
       const c = W.ctx[i], row = W.w[i];
-      return `<tr><td class="n">${esc(S(c[0]))} ${ar(c[1])}</td><td class="qt">${button(i, c[3])}</td>${used.map(b => `<td>${row.filter(e => e.b === b.key).map(e => `<span class="tag ${NEG.test(e.g) ? 'r' : 'g'}">${esc(e.g)}</span>`).join(' ') || '—'}</td>`).join('')}</tr>`;
+      return `<tr><td class="n">${esc(S(c[0]))} ${ar(c[1])}</td><td class="qt">${button(i, c[3])}</td>${used.map(b => `<td>${row.filter(e => e.b === b.key).map(e => `<span class="tag ${NEG.test(e.g) ? 'r' : 'g'}">${esc(e.g)}${e.status === 'draft' ? ' · مسودة' : ''}</span>`).join(' ') || '—'}</td>`).join('')}</tr>`;
     }).join('') : `<tr><td colspan="${used.length + 2}">لم تُدخل أقوال في هذا النطاق بعد.</td></tr>`;
   });
   document.getElementById('body').addEventListener('click', event => {
@@ -137,7 +137,7 @@ function main(W, M) {
     let html = `<p>الجزء ${ar(juz(c[0], c[1]))} · <a href="${link(c[2], id)}">فتح الكلمة في المصحف</a></p>`;
     if (m) html += `<h3>علامات مصاحف المدينة</h3><ul>${[1,6,3,4,7].map(r => `<li>${RWN[r]}: ${esc(m[5][r] || 'لا علامة مسجلة')}</li>`).join('')}</ul>`;
     html += '<h3>أقوال الكتب في الكلمة</h3>';
-    html += entries.length ? entries.map(e => `<article><h4>${esc(bk[e.b].title)} — ${esc(e.g)}${e.status === 'draft' ? ' · مسودة' : ''}</h4><blockquote>${esc(e.q)}</blockquote><p>${esc(e.l)}${e.n ? ' · ' + esc(e.n) : ''}</p></article>`).join('') : '<p>لم تُدخل أقوال للكتب في هذه الكلمة بعد.</p>';
+    html += entries.length ? entries.map(e => `<article><h4>${esc(bk[e.b].title)} — ${esc(e.g)}${e.status === 'draft' ? ' · مسودة' : ''}</h4><blockquote>${esc(e.q)}</blockquote><p>${esc(e.l)}${e.source_url ? ` · <a href="${esc(e.source_url)}">المصدر</a>` : ''}${e.n ? ' · ' + esc(e.n) : ''}</p></article>`).join('') : '<p>لم تُدخل أقوال للكتب في هذه الكلمة بعد.</p>';
     html += '<p class="muted">تُقرأ درجات الوقف مع سياق النقل وشروطه؛ اختلاف التسمية وحده لا يثبت اختلاف الحكم.</p>';
     document.getElementById('word-content').innerHTML = html;
     document.getElementById('word-detail').showModal();

@@ -104,6 +104,11 @@ def main():
         if key not in pos:
             sys.exit(f'entries.tsv:{ln}: لا توجد كلمة في الموضع {key}')
         e = {'b': bk, 'g': grade, 'q': quote, 'l': loc}
+        status, source_url = (f[9:11] + ['', ''])[:2]
+        if status or source_url:
+            if status != 'draft' or not source_url.startswith('https://'):
+                sys.exit(f'entries.tsv:{ln}: النقل الجديد يحتاج draft ورابط مصدر https')
+            e.update(status=status, source_url=source_url, page_id=int(pid))
         if note:
             e['n'] = note
         ent[pos[key]].append(e)
@@ -134,3 +139,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

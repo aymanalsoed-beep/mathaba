@@ -25,7 +25,8 @@ for (const p of pages) for (const L of mushafPages[p - 1].l) {
 }
 const surahsHere = [...new Set(items.map((x) => x.s))];
 const views = [['mushaf', 'المصحف'], ['flow', 'النص المتصل'], ['notes', 'الحواشي']];
-const colors = SITES.map((x) => ({ id: x.id, name: x.name, color: x.color, label: { marqum: 'الرسم في الروايات', fasr: 'الغريب', maknaz: 'خلاف القراءات', afnan: 'علوم القرآن' }[x.id] }));
+// «تمييز»: زر واحد تُفتح منه الأقسام بترتيبها، ولكل قسم شعاره وما يميّزه في الصفحة ومفتاح تشغيل
+const colors = SITES.map((x) => ({ id: x.id, name: x.name, color: x.color, logo: url.asset(`brand/${x.id}.svg`), label: { marqum: 'الرسم في المصاحف', fasr: 'التفسير القرآني', maknaz: 'خلاف القراءات', afnan: 'علوم القرآن' }[x.id] }));
 const ayahNo = (a: number) => `۝${ar(a)}`;
 ---
 <style is:inline set:html={`@font-face{font-family:'hafs';src:url('${hafsFont}');font-display:swap}`}></style>
@@ -34,8 +35,14 @@ const ayahNo = (a: number) => `۝${ar(a)}`;
     {views.map(([id, name]) => <button type="button" role="tab" data-view={id}>{name}</button>)}
   </div>
   <div class="vtools" data-for="mushaf">
-    <span class="muted">لوّن:</span>
-    {colors.map((c) => <button type="button" class="chip" data-color={c.id} style={`--c:${c.color}`} title={c.name}>{c.label}</button>)}
+    <div class="tmz">
+      <button type="button" class="tmz-b" aria-haspopup="true" aria-expanded="false">تمييز <span class="tmz-dots"></span><i aria-hidden="true">▾</i></button>
+      <div class="tmz-m" hidden>
+        <p>ميّز في الصفحة الكلمات التي فيها مادة من:</p>
+        {colors.map((c) => <button type="button" class="tmz-i" role="switch" aria-checked="false" data-color={c.id} style={`--c:${c.color}`}><img src={c.logo} alt="" width="32" height="32" /><span><b>{c.name}</b><small>{c.label}</small></span><em aria-hidden="true"></em></button>)}
+        <div class="tmz-f"><small>يُحفظ اختيارك في متصفحك</small><button type="button" data-off>إطفاء الكل</button></div>
+      </div>
+    </div>
   </div>
   <div class="vtools" data-for="flow notes">
     <button type="button" class="chip" data-fs="-1" aria-label="تصغير الخط">أ−</button>
@@ -68,7 +75,9 @@ const ayahNo = (a: number) => `۝${ar(a)}`;
   const note = document.getElementById('vnote');
   let view = localStorage.getItem('mathaba-view') || 'mushaf';
   let fs = +localStorage.getItem('mathaba-fs') || 0;
-  let color = localStorage.getItem('mathaba-color') || '';
+  // الأقسام المميَّزة (أكثر من قسم معًا)، محفوظة مفصولة بفواصل في mathaba-color
+  let on = (localStorage.getItem('mathaba-color') || '').split(',').filter((id) => sites.some((x) => x.id === id));
+  let paintN = 0;
   let notesDone = false;
 
   function setView(v) {
@@ -87,22 +96,26 @@ const ayahNo = (a: number) => `۝${ar(a)}`;
     document.documentElement.style.setProperty('--qfs', `${28 + fs * 3}px`);
   }
 
-  // تلوين كلمات المصحف أو آياته بالعلم المختار
+  // تمييز كلمات المصحف أو آياته بالأقسام المختارة؛ الكلمة في أكثر من قسم تأخذ لونين
   async function paint() {
-    document.querySelectorAll('.frame .hl').forEach((w) => w.classList.remove('hl'));
-    bar.querySelectorAll('[data-color]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.color === color)));
-    if (!color || view !== 'mushaf') { note.hidden = true; return; }
-    const c = sites.find((x) => x.id === color);
-    spread.style.setProperty('--hl', c.color);
-    const want = color;
-    const set = await marks[color](surahs(), pages());
-    if (want !== color) return;
+    document.querySelectorAll('.frame .hl').forEach((w) => { w.classList.remove('hl', 'hl2'); w.style.removeProperty('--hl'); w.style.removeProperty('--hl2'); });
+    bar.querySelectorAll('[data-color]').forEach((b) => b.setAttribute('aria-checked', String(on.includes(b.dataset.color))));
+    bar.querySelector('.tmz-dots').innerHTML = sites.filter((x) => on.includes(x.id)).map((x) => `<span style="background:${x.color}"></span>`).join('');
+    if (!on.length || view !== 'mushaf') { note.hidden = true; return; }
+    const my = ++paintN;
+    const chosen = sites.filter((x) => on.includes(x.id));
+    const sets = await Promise.all(chosen.map((c) => marks[c.id](surahs(), pages()).catch(() => new Set())));
+    if (my !== paintN) return;
     let n = 0;
     document.querySelectorAll('.frame .w').forEach((w) => {
-      if (set.has(w.dataset.w) || set.has(w.dataset.a)) { w.classList.add('hl'); n++; }
+      const hit = chosen.filter((c, i) => sets[i].has(w.dataset.w) || sets[i].has(w.dataset.a));
+      if (!hit.length) return;
+      w.classList.add('hl'); w.style.setProperty('--hl', hit[0].color); n++;
+      if (hit[1]) { w.classList.add('hl2'); w.style.setProperty('--hl2', hit[1].color); }
     });
+    const names = chosen.map((c) => c.name).join(' و');
     note.hidden = false;
-    note.textContent = n ? `الملوّن: ما فيه بيانات في ${c.name}. انقر أي كلمة لترى التفصيل.` : `لا بيانات في ${c.name} لهذه الصفحة بعد.`;
+    note.textContent = n ? `المميَّز: ما فيه مادة في ${names}. انقر أي كلمة لترى التفصيل.` : `لا مادة في ${names} لهذه الصفحة بعد.`;
   }
 
   // الحواشي: خلاصة كل قسم تحت كل آية، تُملأ حين تظهر الآية على الشاشة
@@ -125,9 +138,20 @@ const ayahNo = (a: number) => `۝${ar(a)}`;
 
   bar.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
   bar.querySelectorAll('[data-fs]').forEach((b) => b.addEventListener('click', () => setFs(+b.dataset.fs)));
+  const save = () => { localStorage.setItem('mathaba-color', on.join(',')); paint(); };
   bar.querySelectorAll('[data-color]').forEach((b) => b.addEventListener('click', () => {
-    color = color === b.dataset.color ? '' : b.dataset.color; localStorage.setItem('mathaba-color', color); paint();
+    const id = b.dataset.color;
+    on = on.includes(id) ? on.filter((x) => x !== id) : sites.map((x) => x.id).filter((x) => x === id || on.includes(x));
+    save();
   }));
+  bar.querySelector('[data-off]').addEventListener('click', () => { on = []; save(); });
+  // فتح قائمة «تمييز» وإغلاقها (بالنقر خارجها أو Esc)
+  const tb = bar.querySelector('.tmz-b'), tm = bar.querySelector('.tmz-m');
+  const openT = (v) => { tm.hidden = !v; tb.setAttribute('aria-expanded', String(v)); };
+  tb.addEventListener('click', (e) => { e.stopPropagation(); openT(tm.hidden); });
+  tm.addEventListener('click', (e) => e.stopPropagation());
+  document.addEventListener('click', () => openT(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openT(false); });
   // تقليب بلا إعادة تحميل: تُعاد الحواشي والتلوين للوجه الجديد
   addEventListener('mathaba:spread', () => {
     notesDone = false;

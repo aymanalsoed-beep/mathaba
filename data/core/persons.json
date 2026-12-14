@@ -1,0 +1,4780 @@
+{
+ "_note": "سجلّ الأعلام الموحّد لأقسام مثابة، يولّده scripts/core/build_persons.py ولا يُعدَّل باليد. names: كل أسمائه في الأقسام. sites: اسمه في كل قسم. books: معرّفات كتبه في data/core/books.json. المعرّف ثابت لا يتغير بإعادة التوليد.",
+ "persons": [
+  {
+   "id": "p0099",
+   "name": "أبو بكر الصديق",
+   "death": 13,
+   "tabaqa": "sahabi",
+   "names": [
+    "أبو بكر الصديق"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو بكر الصديق",
+     "athar": 37
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0107",
+   "name": "أبو مالك الأشعري",
+   "death": 18,
+   "tabaqa": "sahabi",
+   "names": [
+    "أبو مالك الأشعري"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو مالك الأشعري",
+     "athar": 15
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0155",
+   "name": "معاذ بن جبل",
+   "death": 18,
+   "tabaqa": "sahabi",
+   "names": [
+    "معاذ بن جبل"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "معاذ بن جبل",
+     "athar": 66
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0056",
+   "name": "عمر بن الخطاب",
+   "death": 23,
+   "tabaqa": "sahabi",
+   "names": [
+    "عمر بن الخطاب"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عمر بن الخطاب",
+     "athar": 271
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0050",
+   "name": "أُبَيّ بن كعب",
+   "death": 30,
+   "tabaqa": "sahabi",
+   "names": [
+    "أُبَيّ بن كعب"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أُبَيّ بن كعب",
+     "athar": 178
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0086",
+   "name": "أبو الدرداء",
+   "death": 32,
+   "tabaqa": "sahabi",
+   "names": [
+    "أبو الدرداء"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو الدرداء",
+     "athar": 129
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0157",
+   "name": "أبو ذر الغفاري",
+   "death": 32,
+   "tabaqa": "sahabi",
+   "names": [
+    "أبو ذر الغفاري"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو ذر الغفاري",
+     "athar": 84
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0231",
+   "name": "العباس بن عبد المطلب",
+   "death": 32,
+   "tabaqa": "sahabi",
+   "names": [
+    "العباس بن عبد المطلب"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "العباس بن عبد المطلب",
+     "athar": 9
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0210",
+   "name": "عبد الرحمن بن عوف",
+   "death": 32,
+   "tabaqa": "sahabi",
+   "names": [
+    "عبد الرحمن بن عوف"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الرحمن بن عوف",
+     "athar": 24
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0036",
+   "name": "عبد الله بن مسعود",
+   "death": 32,
+   "tabaqa": "sahabi",
+   "names": [
+    "عبد الله بن مسعود"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الله بن مسعود",
+     "athar": 1064
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0049",
+   "name": "كعب الأحبار",
+   "death": 32,
+   "tabaqa": "tabii",
+   "names": [
+    "كعب الأحبار"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "كعب الأحبار",
+     "athar": 208
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0156",
+   "name": "سلمان الفارسي",
+   "death": 33,
+   "tabaqa": "sahabi",
+   "names": [
+    "سلمان الفارسي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "سلمان الفارسي",
+     "athar": 77
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0234",
+   "name": "أبو طلحة",
+   "death": 34,
+   "tabaqa": "sahabi",
+   "names": [
+    "أبو طلحة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو طلحة",
+     "athar": 1
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0110",
+   "name": "عبادة بن الصامت",
+   "death": 34,
+   "tabaqa": "sahabi",
+   "names": [
+    "عبادة بن الصامت"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبادة بن الصامت",
+     "athar": 41
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0133",
+   "name": "عثمان بن عفان",
+   "death": 35,
+   "tabaqa": "sahabi",
+   "names": [
+    "عثمان بن عفان"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عثمان بن عفان",
+     "athar": 25
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0131",
+   "name": "الزبير بن العوام",
+   "death": 36,
+   "tabaqa": "sahabi",
+   "names": [
+    "الزبير بن العوام"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الزبير بن العوام",
+     "athar": 25
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0100",
+   "name": "حذيفة بن اليمان",
+   "death": 36,
+   "tabaqa": "sahabi",
+   "names": [
+    "حذيفة بن اليمان"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "حذيفة بن اليمان",
+     "athar": 114
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0223",
+   "name": "عمار بن ياسر",
+   "death": 37,
+   "tabaqa": "sahabi",
+   "names": [
+    "عمار بن ياسر"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عمار بن ياسر",
+     "athar": 13
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0116",
+   "name": "أبو رافع",
+   "death": 40,
+   "tabaqa": "sahabi",
+   "names": [
+    "أبو رافع"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو رافع",
+     "athar": 15
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0029",
+   "name": "علي بن أبي طالب",
+   "death": 40,
+   "tabaqa": "sahabi",
+   "names": [
+    "علي بن أبي طالب"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "علي بن أبي طالب",
+     "athar": 615
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0190",
+   "name": "عبد الله بن سلام",
+   "death": 43,
+   "tabaqa": "sahabi",
+   "names": [
+    "عبد الله بن سلام"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الله بن سلام",
+     "athar": 24
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0098",
+   "name": "أبو موسى الأشعري",
+   "death": 44,
+   "tabaqa": "sahabi",
+   "names": [
+    "أبو موسى الأشعري"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو موسى الأشعري",
+     "athar": 108
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0229",
+   "name": "حفصة",
+   "death": 45,
+   "tabaqa": "sahabi",
+   "names": [
+    "حفصة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "حفصة",
+     "athar": 2
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0170",
+   "name": "زيد بن ثابت",
+   "death": 45,
+   "tabaqa": "sahabi",
+   "names": [
+    "زيد بن ثابت"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "زيد بن ثابت",
+     "athar": 58
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0199",
+   "name": "الحسن بن علي",
+   "death": 50,
+   "tabaqa": "sahabi",
+   "names": [
+    "الحسن بن علي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الحسن بن علي",
+     "athar": 13
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0209",
+   "name": "المغيرة بن شعبة",
+   "death": 50,
+   "tabaqa": "sahabi",
+   "names": [
+    "المغيرة بن شعبة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "المغيرة بن شعبة",
+     "athar": 13
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0191",
+   "name": "كعب بن مالك",
+   "death": 50,
+   "tabaqa": "sahabi",
+   "names": [
+    "كعب بن مالك"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "كعب بن مالك",
+     "athar": 16
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0159",
+   "name": "جرير بن عبد الله",
+   "death": 51,
+   "tabaqa": "sahabi",
+   "names": [
+    "جرير بن عبد الله"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "جرير بن عبد الله",
+     "athar": 12
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0128",
+   "name": "أبو أيوب الأنصاري",
+   "death": 52,
+   "tabaqa": "sahabi",
+   "names": [
+    "أبو أيوب الأنصاري"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو أيوب الأنصاري",
+     "athar": 45
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0154",
+   "name": "عمران بن حصين",
+   "death": 52,
+   "tabaqa": "sahabi",
+   "names": [
+    "عمران بن حصين"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عمران بن حصين",
+     "athar": 25
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0145",
+   "name": "أسامة بن زيد",
+   "death": 54,
+   "tabaqa": "sahabi",
+   "names": [
+    "أسامة بن زيد"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أسامة بن زيد",
+     "athar": 13
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0188",
+   "name": "ثوبان",
+   "death": 54,
+   "tabaqa": "sahabi",
+   "names": [
+    "ثوبان"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "ثوبان",
+     "athar": 21
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0092",
+   "name": "سعد بن أبي وقاص",
+   "death": 55,
+   "tabaqa": "sahabi",
+   "names": [
+    "سعد بن أبي وقاص"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "سعد بن أبي وقاص",
+     "athar": 49
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0030",
+   "name": "أبو هريرة",
+   "death": 57,
+   "tabaqa": "sahabi",
+   "names": [
+    "أبو هريرة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو هريرة",
+     "athar": 988
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0162",
+   "name": "سمرة بن جندب",
+   "death": 58,
+   "tabaqa": "sahabi",
+   "names": [
+    "سمرة بن جندب"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "سمرة بن جندب",
+     "athar": 27
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0046",
+   "name": "عائشة",
+   "death": 58,
+   "tabaqa": "sahabi",
+   "names": [
+    "عائشة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عائشة",
+     "athar": 495
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0158",
+   "name": "عقبة بن عامر",
+   "death": 58,
+   "tabaqa": "sahabi",
+   "names": [
+    "عقبة بن عامر"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عقبة بن عامر",
+     "athar": 36
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0201",
+   "name": "معاوية بن أبي سفيان",
+   "death": 60,
+   "tabaqa": "sahabi",
+   "names": [
+    "معاوية بن أبي سفيان"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "معاوية بن أبي سفيان",
+     "athar": 11
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0153",
+   "name": "الحسين بن علي",
+   "death": 61,
+   "tabaqa": "sahabi",
+   "names": [
+    "الحسين بن علي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الحسين بن علي",
+     "athar": 8
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0197",
+   "name": "الربيع بن خثيم",
+   "death": 61,
+   "tabaqa": "tabii",
+   "names": [
+    "الربيع بن خثيم"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الربيع بن خثيم",
+     "athar": 43
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0034",
+   "name": "أم سلمة",
+   "death": 62,
+   "tabaqa": "sahabi",
+   "names": [
+    "أم سلمة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أم سلمة",
+     "athar": 63
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0164",
+   "name": "علقمة بن قيس",
+   "death": 62,
+   "tabaqa": "tabii",
+   "names": [
+    "علقمة بن قيس"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "علقمة بن قيس",
+     "athar": 28
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0038",
+   "name": "بريدة بن الحصيب",
+   "death": 63,
+   "tabaqa": "sahabi",
+   "names": [
+    "بريدة بن الحصيب"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "بريدة بن الحصيب",
+     "athar": 41
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0142",
+   "name": "مسروق بن الأجدع",
+   "death": 63,
+   "tabaqa": "tabii",
+   "names": [
+    "مسروق بن الأجدع"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "مسروق بن الأجدع",
+     "athar": 115
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0205",
+   "name": "النعمان بن بشير",
+   "death": 65,
+   "tabaqa": "sahabi",
+   "names": [
+    "النعمان بن بشير"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "النعمان بن بشير",
+     "athar": 22
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0091",
+   "name": "عبد الله بن عمرو",
+   "death": 65,
+   "tabaqa": "sahabi",
+   "names": [
+    "عبد الله بن عمرو"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الله بن عمرو",
+     "athar": 266
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0175",
+   "name": "زيد بن أرقم",
+   "death": 66,
+   "tabaqa": "sahabi",
+   "names": [
+    "زيد بن أرقم"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "زيد بن أرقم",
+     "athar": 26
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0035",
+   "name": "عبد الله بن عباس",
+   "death": 68,
+   "tabaqa": "sahabi",
+   "names": [
+    "عبد الله بن عباس"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الله بن عباس",
+     "athar": 10588
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0126",
+   "name": "عبيد بن عمير",
+   "death": 68,
+   "tabaqa": "tabii",
+   "names": [
+    "عبيد بن عمير"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبيد بن عمير",
+     "athar": 106
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0073",
+   "name": "عدي بن حاتم",
+   "death": 68,
+   "tabaqa": "sahabi",
+   "names": [
+    "عدي بن حاتم"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عدي بن حاتم",
+     "athar": 21
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0104",
+   "name": "البراء بن عازب",
+   "death": 72,
+   "tabaqa": "sahabi",
+   "names": [
+    "البراء بن عازب"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "البراء بن عازب",
+     "athar": 102
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0204",
+   "name": "عبيدة السلماني",
+   "death": 72,
+   "tabaqa": "tabii",
+   "names": [
+    "عبيدة السلماني"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبيدة السلماني",
+     "athar": 39
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0192",
+   "name": "أسماء بنت أبي بكر",
+   "death": 73,
+   "tabaqa": "sahabi",
+   "names": [
+    "أسماء بنت أبي بكر"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أسماء بنت أبي بكر",
+     "athar": 17
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0068",
+   "name": "عبد الله بن الزبير",
+   "death": 73,
+   "tabaqa": "sahabi",
+   "names": [
+    "عبد الله بن الزبير"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الله بن الزبير",
+     "athar": 158
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0041",
+   "name": "عبد الله بن عمر",
+   "death": 73,
+   "tabaqa": "sahabi",
+   "names": [
+    "عبد الله بن عمر"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الله بن عمر",
+     "athar": 667
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0043",
+   "name": "أبو سعيد الخدري",
+   "death": 74,
+   "tabaqa": "sahabi",
+   "names": [
+    "أبو سعيد الخدري"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو سعيد الخدري",
+     "athar": 299
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0166",
+   "name": "أبو عبد الرحمن السلمي",
+   "death": 74,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو عبد الرحمن السلمي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو عبد الرحمن السلمي",
+     "athar": 29
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0186",
+   "name": "الأسود بن يزيد",
+   "death": 75,
+   "tabaqa": "tabii",
+   "names": [
+    "الأسود بن يزيد"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الأسود بن يزيد",
+     "athar": 6
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0124",
+   "name": "عمرو بن ميمون الأودي",
+   "death": 75,
+   "tabaqa": "tabii",
+   "names": [
+    "عمرو بن ميمون الأودي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عمرو بن ميمون الأودي",
+     "athar": 42
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0171",
+   "name": "مرة الهمداني",
+   "death": 76,
+   "tabaqa": "tabii",
+   "names": [
+    "مرة الهمداني"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "مرة الهمداني",
+     "athar": 22
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0064",
+   "name": "جابر بن عبد الله",
+   "death": 78,
+   "tabaqa": "sahabi",
+   "names": [
+    "جابر بن عبد الله"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "جابر بن عبد الله",
+     "athar": 372
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0232",
+   "name": "عبد الله بن جعفر",
+   "death": 80,
+   "tabaqa": "sahabi",
+   "names": [
+    "عبد الله بن جعفر"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الله بن جعفر",
+     "athar": 1
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0121",
+   "name": "عبد الله بن شداد بن الهاد",
+   "death": 81,
+   "tabaqa": "tabii",
+   "names": [
+    "عبد الله بن شداد بن الهاد"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الله بن شداد بن الهاد",
+     "athar": 20
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0065",
+   "name": "محمد بن الحنفية",
+   "death": 81,
+   "tabaqa": "tabii",
+   "names": [
+    "محمد بن الحنفية"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "محمد بن الحنفية",
+     "athar": 7
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0172",
+   "name": "أبو وائل شقيق بن سلمة",
+   "death": 82,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو وائل شقيق بن سلمة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو وائل شقيق بن سلمة",
+     "athar": 40
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0176",
+   "name": "زر بن حبيش",
+   "death": 82,
+   "tabaqa": "tabii",
+   "names": [
+    "زر بن حبيش"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "زر بن حبيش",
+     "athar": 21
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0138",
+   "name": "أبو الجوزاء",
+   "death": 83,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو الجوزاء"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو الجوزاء",
+     "athar": 26
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0221",
+   "name": "طارق بن شهاب",
+   "death": 83,
+   "tabaqa": "sahabi",
+   "names": [
+    "طارق بن شهاب"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "طارق بن شهاب",
+     "athar": 11
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0087",
+   "name": "عبد الرحمن بن أبي ليلى",
+   "death": 83,
+   "tabaqa": "tabii",
+   "names": [
+    "عبد الرحمن بن أبي ليلى"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الرحمن بن أبي ليلى",
+     "athar": 45
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0103",
+   "name": "واثلة بن الأسقع",
+   "death": 85,
+   "tabaqa": "sahabi",
+   "names": [
+    "واثلة بن الأسقع"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "واثلة بن الأسقع",
+     "athar": 14
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0123",
+   "name": "أبو أمامة الباهلي",
+   "death": 86,
+   "tabaqa": "sahabi",
+   "names": [
+    "أبو أمامة الباهلي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو أمامة الباهلي",
+     "athar": 174
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0203",
+   "name": "ابن أبي أوفى",
+   "death": 87,
+   "tabaqa": "sahabi",
+   "names": [
+    "ابن أبي أوفى"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "ابن أبي أوفى",
+     "athar": 12
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0194",
+   "name": "سهل بن سعد",
+   "death": 88,
+   "tabaqa": "sahabi",
+   "names": [
+    "سهل بن سعد"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "سهل بن سعد",
+     "athar": 24
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0184",
+   "name": "يحيى بن يعمر",
+   "death": 89,
+   "tabaqa": "atba",
+   "names": [
+    "يحيى بن يعمر"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "يحيى بن يعمر",
+     "athar": 22
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0084",
+   "name": "أبو العالية الرياحي",
+   "death": 90,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو العالية الرياحي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو العالية الرياحي",
+     "athar": 579
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0122",
+   "name": "إبراهيم التيمي",
+   "death": 92,
+   "tabaqa": "tabii",
+   "names": [
+    "إبراهيم التيمي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "إبراهيم التيمي",
+     "athar": 34
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0039",
+   "name": "أنس بن مالك",
+   "death": 93,
+   "tabaqa": "sahabi",
+   "names": [
+    "أنس بن مالك"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أنس بن مالك",
+     "athar": 658
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0045",
+   "name": "جابر بن زيد",
+   "death": 93,
+   "tabaqa": "tabii",
+   "names": [
+    "جابر بن زيد"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "جابر بن زيد",
+     "athar": 32
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0233",
+   "name": "أبو سلمة بن عبد الرحمن",
+   "death": 94,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو سلمة بن عبد الرحمن"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو سلمة بن عبد الرحمن",
+     "athar": 2
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0101",
+   "name": "سعيد بن المسيب",
+   "death": 94,
+   "tabaqa": "tabii",
+   "names": [
+    "سعيد بن المسيب"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "سعيد بن المسيب",
+     "athar": 231
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0093",
+   "name": "عروة بن الزبير",
+   "death": 94,
+   "tabaqa": "tabii",
+   "names": [
+    "عروة بن الزبير"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عروة بن الزبير",
+     "athar": 176
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0102",
+   "name": "علي بن الحسين",
+   "death": 94,
+   "tabaqa": "tabii",
+   "names": [
+    "علي بن الحسين"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "علي بن الحسين",
+     "athar": 17
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0042",
+   "name": "سعيد بن جبير",
+   "death": 95,
+   "tabaqa": "tabii",
+   "names": [
+    "سعيد بن جبير"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "سعيد بن جبير",
+     "athar": 1817
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0112",
+   "name": "إبراهيم النخعي",
+   "death": 96,
+   "tabaqa": "tabii",
+   "names": [
+    "إبراهيم النخعي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "إبراهيم النخعي",
+     "athar": 496
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0216",
+   "name": "أبو الضحى",
+   "death": 100,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو الضحى"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو الضحى",
+     "athar": 13
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0070",
+   "name": "شهر بن حوشب",
+   "death": 100,
+   "tabaqa": "tabii",
+   "names": [
+    "شهر بن حوشب"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "شهر بن حوشب",
+     "athar": 58
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0130",
+   "name": "عمر بن عبد العزيز",
+   "death": 101,
+   "tabaqa": "tabii",
+   "names": [
+    "عمر بن عبد العزيز"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عمر بن عبد العزيز",
+     "athar": 40
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0213",
+   "name": "مقسم",
+   "death": 101,
+   "tabaqa": "tabii",
+   "names": [
+    "مقسم"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "مقسم",
+     "athar": 16
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0105",
+   "name": "خالد بن معدان",
+   "death": 103,
+   "tabaqa": "tabii",
+   "names": [
+    "خالد بن معدان"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "خالد بن معدان",
+     "athar": 18
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0109",
+   "name": "عطاء بن يسار",
+   "death": 103,
+   "tabaqa": "tabii",
+   "names": [
+    "عطاء بن يسار"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عطاء بن يسار",
+     "athar": 58
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0058",
+   "name": "يحيى بن وثاب",
+   "death": 103,
+   "tabaqa": "tabii",
+   "names": [
+    "يحيى بن وثاب"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "يحيى بن وثاب",
+     "athar": 11
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0057",
+   "name": "أبو قلابة",
+   "death": 104,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو قلابة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو قلابة",
+     "athar": 19
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0033",
+   "name": "عامر الشعبي",
+   "death": 104,
+   "tabaqa": "tabii",
+   "names": [
+    "عامر الشعبي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عامر الشعبي",
+     "athar": 498
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0031",
+   "name": "مجاهد بن جبر",
+   "death": 104,
+   "tabaqa": "tabii",
+   "names": [
+    "مجاهد بن جبر"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "مجاهد بن جبر",
+     "athar": 4987
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0181",
+   "name": "أبو رجاء العطاردي",
+   "death": 105,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو رجاء العطاردي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو رجاء العطاردي",
+     "athar": 26
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0044",
+   "name": "الضحاك بن مزاحم",
+   "death": 105,
+   "tabaqa": "tabii",
+   "names": [
+    "الضحاك بن مزاحم"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الضحاك بن مزاحم",
+     "athar": 2188
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0075",
+   "name": "عكرمة مولى ابن عباس",
+   "death": 105,
+   "tabaqa": "tabii",
+   "names": [
+    "عكرمة مولى ابن عباس"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عكرمة مولى ابن عباس",
+     "athar": 1556
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0096",
+   "name": "أبو مجلز",
+   "death": 106,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو مجلز"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو مجلز",
+     "athar": 60
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0212",
+   "name": "القاسم بن محمد",
+   "death": 106,
+   "tabaqa": "tabii",
+   "names": [
+    "القاسم بن محمد"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "القاسم بن محمد",
+     "athar": 19
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0066",
+   "name": "بكر بن عبد الله المزني",
+   "death": 106,
+   "tabaqa": "tabii",
+   "names": [
+    "بكر بن عبد الله المزني"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "بكر بن عبد الله المزني",
+     "athar": 23
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0196",
+   "name": "سالم بن عبد الله",
+   "death": 106,
+   "tabaqa": "tabii",
+   "names": [
+    "سالم بن عبد الله"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "سالم بن عبد الله",
+     "athar": 8
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0139",
+   "name": "طاووس بن كيسان",
+   "death": 106,
+   "tabaqa": "tabii",
+   "names": [
+    "طاووس بن كيسان"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "طاووس بن كيسان",
+     "athar": 154
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0218",
+   "name": "سليمان بن يسار",
+   "death": 107,
+   "tabaqa": "tabii",
+   "names": [
+    "سليمان بن يسار"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "سليمان بن يسار",
+     "athar": 16
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0040",
+   "name": "محمد بن كعب القرظي",
+   "death": 108,
+   "tabaqa": "tabii",
+   "names": [
+    "محمد بن كعب القرظي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "محمد بن كعب القرظي",
+     "athar": 463
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0037",
+   "name": "الحسن البصري",
+   "death": 110,
+   "tabaqa": "tabii",
+   "names": [
+    "الحسن البصري"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الحسن البصري",
+     "athar": 3420
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0078",
+   "name": "محمد بن سيرين",
+   "death": 110,
+   "tabaqa": "tabii",
+   "names": [
+    "محمد بن سيرين"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "محمد بن سيرين",
+     "athar": 170
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0117",
+   "name": "عطية العوفي",
+   "death": 111,
+   "tabaqa": "tabii",
+   "names": [
+    "عطية العوفي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عطية العوفي",
+     "athar": 215
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0095",
+   "name": "مكحول",
+   "death": 112,
+   "tabaqa": "tabii",
+   "names": [
+    "مكحول"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "مكحول",
+     "athar": 93
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0147",
+   "name": "الحكم بن عتيبة",
+   "death": 113,
+   "tabaqa": "tabii",
+   "names": [
+    "الحكم بن عتيبة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الحكم بن عتيبة",
+     "athar": 71
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0195",
+   "name": "عبد الله بن عبيد بن عمير",
+   "death": 113,
+   "tabaqa": "tabii",
+   "names": [
+    "عبد الله بن عبيد بن عمير"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الله بن عبيد بن عمير",
+     "athar": 19
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0132",
+   "name": "أبو جعفر الباقر",
+   "death": 114,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو جعفر الباقر"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو جعفر الباقر",
+     "athar": 44
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0081",
+   "name": "عطاء بن أبي رباح",
+   "death": 114,
+   "tabaqa": "tabii",
+   "names": [
+    "عطاء بن أبي رباح"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عطاء بن أبي رباح",
+     "athar": 779
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0051",
+   "name": "وهب بن منبه",
+   "death": 114,
+   "tabaqa": "tabii",
+   "names": [
+    "وهب بن منبه"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "وهب بن منبه",
+     "athar": 376
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0106",
+   "name": "القاسم بن أبي بزة",
+   "death": 115,
+   "tabaqa": "tabii",
+   "names": [
+    "القاسم بن أبي بزة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "القاسم بن أبي بزة",
+     "athar": 29
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0129",
+   "name": "عبد الله بن بريدة",
+   "death": 115,
+   "tabaqa": "tabii",
+   "names": [
+    "عبد الله بن بريدة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الله بن بريدة",
+     "athar": 18
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0094",
+   "name": "ابن أبي مليكة",
+   "death": 117,
+   "tabaqa": "tabii",
+   "names": [
+    "ابن أبي مليكة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "ابن أبي مليكة",
+     "athar": 32
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0113",
+   "name": "الأعرج",
+   "death": 117,
+   "tabaqa": "tabii",
+   "names": [
+    "الأعرج"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الأعرج",
+     "athar": 15
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0032",
+   "name": "قتادة بن دعامة",
+   "death": 117,
+   "tabaqa": "tabii",
+   "names": [
+    "قتادة بن دعامة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "قتادة بن دعامة",
+     "athar": 6373
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0120",
+   "name": "ميمون بن مهران",
+   "death": 117,
+   "tabaqa": "tabii",
+   "names": [
+    "ميمون بن مهران"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "ميمون بن مهران",
+     "athar": 66
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0146",
+   "name": "عمرو بن شعيب",
+   "death": 118,
+   "tabaqa": "tabii",
+   "names": [
+    "عمرو بن شعيب"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عمرو بن شعيب",
+     "athar": 50
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0140",
+   "name": "حبيب بن أبي ثابت",
+   "death": 119,
+   "tabaqa": "tabii",
+   "names": [
+    "حبيب بن أبي ثابت"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "حبيب بن أبي ثابت",
+     "athar": 25
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0002",
+   "name": "ابن كثير",
+   "full_name": "عبد الله بن كثير المكي",
+   "death": 120,
+   "tabaqa": "atba",
+   "roles": [
+    "qari"
+   ],
+   "names": [
+    "ابن كثير",
+    "عبد الله بن كثير المكي"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "ابن كثير"
+    },
+    "fasr": {
+     "name": "ابن كثير",
+     "athar": 2
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0063",
+   "name": "ابن كثير المكي",
+   "death": 120,
+   "tabaqa": "tabii",
+   "names": [
+    "ابن كثير المكي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "ابن كثير المكي",
+     "athar": 39
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0180",
+   "name": "عون بن عبد الله",
+   "death": 120,
+   "tabaqa": "tabii",
+   "names": [
+    "عون بن عبد الله"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عون بن عبد الله",
+     "athar": 9
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0055",
+   "name": "ابن شهاب الزهري",
+   "death": 124,
+   "tabaqa": "tabii",
+   "names": [
+    "ابن شهاب الزهري"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "ابن شهاب الزهري",
+     "athar": 502
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0193",
+   "name": "أبو الزبير",
+   "death": 126,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو الزبير"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو الزبير",
+     "athar": 13
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0143",
+   "name": "عطاء بن دينار",
+   "death": 126,
+   "tabaqa": "tabii",
+   "names": [
+    "عطاء بن دينار"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عطاء بن دينار",
+     "athar": 11
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0168",
+   "name": "عمرو بن دينار",
+   "death": 126,
+   "tabaqa": "tabii",
+   "names": [
+    "عمرو بن دينار"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عمرو بن دينار",
+     "athar": 60
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0069",
+   "name": "أبو إسحاق السبيعي",
+   "death": 127,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو إسحاق السبيعي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو إسحاق السبيعي",
+     "athar": 25
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0052",
+   "name": "إسماعيل السدي",
+   "death": 127,
+   "tabaqa": "tabii",
+   "names": [
+    "إسماعيل السدي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "إسماعيل السدي",
+     "athar": 3322
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0136",
+   "name": "ثابت البناني",
+   "death": 127,
+   "tabaqa": "tabii",
+   "names": [
+    "ثابت البناني"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "ثابت البناني",
+     "athar": 25
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0005",
+   "name": "عاصم",
+   "full_name": "عاصم بن أبي النجود",
+   "death": 127,
+   "tabaqa": "tabii",
+   "roles": [
+    "qari"
+   ],
+   "names": [
+    "عاصم",
+    "عاصم بن أبي النجود"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "عاصم"
+    },
+    "fasr": {
+     "name": "عاصم بن أبي النجود",
+     "athar": 181
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0134",
+   "name": "مالك بن دينار",
+   "death": 127,
+   "tabaqa": "tabii",
+   "names": [
+    "مالك بن دينار"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "مالك بن دينار",
+     "athar": 35
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0152",
+   "name": "أبو عمران الجوني",
+   "death": 128,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو عمران الجوني"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو عمران الجوني",
+     "athar": 33
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0217",
+   "name": "يزيد بن أبي حبيب",
+   "death": 128,
+   "tabaqa": "tabii",
+   "names": [
+    "يزيد بن أبي حبيب"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "يزيد بن أبي حبيب",
+     "athar": 24
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0111",
+   "name": "يحيى بن أبي كثير",
+   "death": 129,
+   "tabaqa": "tabii",
+   "names": [
+    "يحيى بن أبي كثير"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "يحيى بن أبي كثير",
+     "athar": 41
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0061",
+   "name": "حميد الأعرج",
+   "death": 130,
+   "tabaqa": "tabii",
+   "names": [
+    "حميد الأعرج"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "حميد الأعرج",
+     "athar": 7
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0135",
+   "name": "محمد بن المنكدر",
+   "death": 130,
+   "tabaqa": "tabii",
+   "names": [
+    "محمد بن المنكدر"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "محمد بن المنكدر",
+     "athar": 21
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0144",
+   "name": "يزيد بن رومان",
+   "death": 130,
+   "tabaqa": "tabii",
+   "names": [
+    "يزيد بن رومان"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "يزيد بن رومان",
+     "athar": 46
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0219",
+   "name": "أيوب السختياني",
+   "death": 131,
+   "tabaqa": "tabii",
+   "names": [
+    "أيوب السختياني"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أيوب السختياني",
+     "athar": 15
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0125",
+   "name": "ابن أبي نجيح",
+   "death": 131,
+   "tabaqa": "atba",
+   "names": [
+    "ابن أبي نجيح"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "ابن أبي نجيح",
+     "athar": 51
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0047",
+   "name": "عطاء الخراساني",
+   "death": 135,
+   "tabaqa": "tabii",
+   "names": [
+    "عطاء الخراساني"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عطاء الخراساني",
+     "athar": 332
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0076",
+   "name": "زيد بن أسلم",
+   "death": 136,
+   "tabaqa": "tabii",
+   "names": [
+    "زيد بن أسلم"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "زيد بن أسلم",
+     "athar": 383
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0202",
+   "name": "عطاء بن السائب",
+   "death": 136,
+   "tabaqa": "tabii",
+   "names": [
+    "عطاء بن السائب"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عطاء بن السائب",
+     "athar": 14
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0161",
+   "name": "خصيف",
+   "death": 137,
+   "tabaqa": "tabii",
+   "names": [
+    "خصيف"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "خصيف",
+     "athar": 12
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0071",
+   "name": "الربيع بن أنس",
+   "death": 139,
+   "tabaqa": "tabii",
+   "names": [
+    "الربيع بن أنس"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الربيع بن أنس",
+     "athar": 922
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0200",
+   "name": "داود بن أبي هند",
+   "death": 139,
+   "tabaqa": "atba",
+   "names": [
+    "داود بن أبي هند"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "داود بن أبي هند",
+     "athar": 13
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0207",
+   "name": "يونس بن عبيد",
+   "death": 139,
+   "tabaqa": "tabii",
+   "names": [
+    "يونس بن عبيد"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "يونس بن عبيد",
+     "athar": 2
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0148",
+   "name": "سليمان التيمي",
+   "death": 143,
+   "tabaqa": "tabii",
+   "names": [
+    "سليمان التيمي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "سليمان التيمي",
+     "athar": 21
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0077",
+   "name": "علي بن أبي طلحة",
+   "death": 143,
+   "tabaqa": "atba",
+   "names": [
+    "علي بن أبي طلحة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "علي بن أبي طلحة",
+     "athar": 122
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0167",
+   "name": "يحيى بن سعيد الأنصاري",
+   "death": 143,
+   "tabaqa": "tabii",
+   "names": [
+    "يحيى بن سعيد الأنصاري"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "يحيى بن سعيد الأنصاري",
+     "athar": 18
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0074",
+   "name": "إسماعيل بن أبي خالد",
+   "death": 146,
+   "tabaqa": "tabii",
+   "names": [
+    "إسماعيل بن أبي خالد"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "إسماعيل بن أبي خالد",
+     "athar": 30
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0225",
+   "name": "عوف الأعرابي",
+   "death": 146,
+   "tabaqa": "atba",
+   "names": [
+    "عوف الأعرابي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عوف الأعرابي",
+     "athar": 1
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0088",
+   "name": "محمد بن السائب الكلبي",
+   "death": 146,
+   "tabaqa": "atba",
+   "names": [
+    "محمد بن السائب الكلبي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "محمد بن السائب الكلبي",
+     "athar": 1031
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0222",
+   "name": "هشام بن عروة",
+   "death": 146,
+   "tabaqa": "tabii",
+   "names": [
+    "هشام بن عروة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "هشام بن عروة",
+     "athar": 9
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0089",
+   "name": "الأعمش",
+   "death": 147,
+   "tabaqa": "atba",
+   "names": [
+    "الأعمش"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الأعمش",
+     "athar": 192
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0149",
+   "name": "جعفر الصادق",
+   "death": 148,
+   "tabaqa": "atba",
+   "names": [
+    "جعفر الصادق"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "جعفر الصادق",
+     "athar": 61
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0115",
+   "name": "ليث بن أبي سليم",
+   "death": 148,
+   "tabaqa": "atba",
+   "names": [
+    "ليث بن أبي سليم"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "ليث بن أبي سليم",
+     "athar": 23
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0097",
+   "name": "سعيد بن أبي هلال",
+   "death": 149,
+   "tabaqa": "atba",
+   "names": [
+    "سعيد بن أبي هلال"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "سعيد بن أبي هلال",
+     "athar": 12
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0211",
+   "name": "عيسى بن عمر",
+   "death": 149,
+   "tabaqa": "atba",
+   "names": [
+    "عيسى بن عمر"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عيسى بن عمر",
+     "athar": 2
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0054",
+   "name": "عبد الملك ابن جريج",
+   "death": 150,
+   "tabaqa": "atba",
+   "names": [
+    "عبد الملك ابن جريج"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الملك ابن جريج",
+     "athar": 1276
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0060",
+   "name": "مقاتل (غير مميَّز)",
+   "death": 150,
+   "tabaqa": "atba",
+   "names": [
+    "مقاتل (غير مميَّز)"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "مقاتل (غير مميَّز)",
+     "athar": 134
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0053",
+   "name": "مقاتل بن حيان",
+   "death": 150,
+   "tabaqa": "atba",
+   "names": [
+    "مقاتل بن حيان"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "مقاتل بن حيان",
+     "athar": 709
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0048",
+   "name": "مقاتل بن سليمان",
+   "death": 150,
+   "tabaqa": "atba",
+   "names": [
+    "مقاتل بن سليمان"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "مقاتل بن سليمان",
+     "athar": 11059
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0182",
+   "name": "ابن عون",
+   "death": 151,
+   "tabaqa": "tabii",
+   "names": [
+    "ابن عون"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "ابن عون",
+     "athar": 21
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0083",
+   "name": "محمد بن إسحاق",
+   "death": 151,
+   "tabaqa": "atba",
+   "names": [
+    "محمد بن إسحاق"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "محمد بن إسحاق",
+     "athar": 916
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0085",
+   "name": "عباد بن منصور",
+   "death": 152,
+   "tabaqa": "atba",
+   "names": [
+    "عباد بن منصور"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عباد بن منصور",
+     "athar": 31
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0169",
+   "name": "معمر بن راشد",
+   "death": 153,
+   "tabaqa": "atba",
+   "names": [
+    "معمر بن راشد"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "معمر بن راشد",
+     "athar": 83
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0003",
+   "name": "أبو عمرو",
+   "full_name": "أبو عمرو بن العلاء البصري",
+   "death": 154,
+   "tabaqa": "atba",
+   "roles": [
+    "qari"
+   ],
+   "names": [
+    "أبو عمرو",
+    "أبو عمرو بن العلاء البصري"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "أبو عمرو"
+    },
+    "fasr": {
+     "name": "أبو عمرو",
+     "athar": 3
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0006",
+   "name": "حمزة",
+   "full_name": "حمزة بن حبيب الزيات",
+   "death": 156,
+   "tabaqa": "atba",
+   "roles": [
+    "qari"
+   ],
+   "names": [
+    "حمزة",
+    "حمزة بن حبيب الزيات"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "حمزة"
+    },
+    "fasr": {
+     "name": "حمزة",
+     "athar": 1
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0215",
+   "name": "سعيد بن أبي عروبة",
+   "death": 156,
+   "tabaqa": "tabii",
+   "names": [
+    "سعيد بن أبي عروبة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "سعيد بن أبي عروبة",
+     "athar": 8
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0179",
+   "name": "الأوزاعي",
+   "death": 157,
+   "tabaqa": "atba",
+   "names": [
+    "الأوزاعي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الأوزاعي",
+     "athar": 35
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0295",
+   "name": "شعبة",
+   "death": 160,
+   "tabaqa": "atba",
+   "names": [
+    "شعبة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "شعبة",
+     "athar": 13
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0082",
+   "name": "سفيان الثوري",
+   "death": 161,
+   "tabaqa": "atba",
+   "names": [
+    "سفيان الثوري"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "سفيان الثوري",
+     "athar": 587
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0227",
+   "name": "زهير بن محمد التميمي",
+   "death": 162,
+   "tabaqa": "atba",
+   "names": [
+    "زهير بن محمد التميمي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "زهير بن محمد التميمي",
+     "athar": 22
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0226",
+   "name": "أبو بكر الهذلي",
+   "death": 167,
+   "tabaqa": "atba",
+   "names": [
+    "أبو بكر الهذلي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو بكر الهذلي",
+     "athar": 2
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0228",
+   "name": "حماد بن سلمة",
+   "death": 167,
+   "tabaqa": "atba",
+   "names": [
+    "حماد بن سلمة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "حماد بن سلمة",
+     "athar": 4
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0177",
+   "name": "سعيد بن عبد العزيز",
+   "death": 167,
+   "tabaqa": "tabii",
+   "names": [
+    "سعيد بن عبد العزيز"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "سعيد بن عبد العزيز",
+     "athar": 13
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0220",
+   "name": "الحسن بن صالح",
+   "death": 169,
+   "tabaqa": "atba",
+   "names": [
+    "الحسن بن صالح"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الحسن بن صالح",
+     "athar": 9
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0001",
+   "name": "نافع",
+   "full_name": "نافع بن عبد الرحمن بن أبي نعيم",
+   "death": 169,
+   "tabaqa": "atba",
+   "roles": [
+    "qari"
+   ],
+   "names": [
+    "نافع",
+    "نافع بن عبد الرحمن بن أبي نعيم"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "نافع"
+    },
+    "fasr": {
+     "name": "نافع",
+     "athar": 50
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0235",
+   "name": "الخليل بن أحمد الفراهيدي",
+   "death": 170,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "الخليل بن أحمد الفراهيدي"
+   ],
+   "books": [
+    "khalil_ayn"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0198",
+   "name": "ابن لهيعة",
+   "death": 174,
+   "tabaqa": "atba",
+   "names": [
+    "ابن لهيعة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "ابن لهيعة",
+     "athar": 21
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0119",
+   "name": "الليث بن سعد",
+   "death": 175,
+   "tabaqa": "atba",
+   "names": [
+    "الليث بن سعد"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الليث بن سعد",
+     "athar": 21
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0141",
+   "name": "شريك",
+   "death": 177,
+   "tabaqa": "atba",
+   "names": [
+    "شريك"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "شريك",
+     "athar": 5
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0160",
+   "name": "مالك بن أنس",
+   "death": 179,
+   "tabaqa": "atba",
+   "names": [
+    "مالك بن أنس"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "مالك بن أنس",
+     "athar": 103
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0165",
+   "name": "عبد الله بن المبارك",
+   "death": 181,
+   "tabaqa": "atba",
+   "names": [
+    "عبد الله بن المبارك"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الله بن المبارك",
+     "athar": 21
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0067",
+   "name": "عبد الرحمن بن زيد بن أسلم",
+   "death": 182,
+   "tabaqa": "atba",
+   "names": [
+    "عبد الرحمن بن زيد بن أسلم"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الرحمن بن زيد بن أسلم",
+     "athar": 2290
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0127",
+   "name": "الفضيل بن عياض",
+   "death": 187,
+   "tabaqa": "atba",
+   "names": [
+    "الفضيل بن عياض"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الفضيل بن عياض",
+     "athar": 21
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0007",
+   "name": "الكسائي",
+   "full_name": "علي بن حمزة الكسائي",
+   "death": 189,
+   "tabaqa": "atba",
+   "roles": [
+    "qari"
+   ],
+   "names": [
+    "الكسائي",
+    "علي بن حمزة الكسائي"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "الكسائي"
+    },
+    "fasr": {
+     "name": "الكسائي",
+     "athar": 6
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0189",
+   "name": "شعبة",
+   "full_name": "شعبة بن عياش",
+   "death": 193,
+   "tabaqa": "tabii",
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "شعبة",
+    "شعبة بن عياش",
+    "أبو بكر بن عياش"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "شعبة"
+    },
+    "fasr": {
+     "name": "أبو بكر بن عياش",
+     "athar": 8
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0208",
+   "name": "الوليد بن مسلم",
+   "death": 195,
+   "tabaqa": "atba",
+   "names": [
+    "الوليد بن مسلم"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الوليد بن مسلم",
+     "athar": 11
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0185",
+   "name": "ابن وهب",
+   "death": 197,
+   "tabaqa": "atba",
+   "names": [
+    "ابن وهب"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "ابن وهب",
+     "athar": 49
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0072",
+   "name": "وكيع",
+   "death": 197,
+   "tabaqa": "atba",
+   "names": [
+    "وكيع"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "وكيع",
+     "athar": 5
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0090",
+   "name": "سفيان بن عيينة",
+   "death": 198,
+   "tabaqa": "atba",
+   "names": [
+    "سفيان بن عيينة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "سفيان بن عيينة",
+     "athar": 232
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0059",
+   "name": "يحيى بن سلام",
+   "death": 200,
+   "tabaqa": "atba",
+   "names": [
+    "يحيى بن سلام"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "يحيى بن سلام",
+     "athar": 2799
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0187",
+   "name": "الشافعي",
+   "death": 204,
+   "tabaqa": "atba",
+   "names": [
+    "الشافعي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الشافعي",
+     "athar": 14
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0137",
+   "name": "الواقدي",
+   "death": 207,
+   "tabaqa": "atba",
+   "names": [
+    "الواقدي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "الواقدي",
+     "athar": 15
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0236",
+   "name": "أبو عبيدة معمر بن المثنى",
+   "death": 209,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "أبو عبيدة معمر بن المثنى"
+   ],
+   "books": [
+    "abu_ubayda_majaz"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0237",
+   "name": "محمد بن سعدان الضرير",
+   "death": 231,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "محمد بن سعدان الضرير"
+   ],
+   "books": [
+    "ibnsaadan"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0238",
+   "name": "اليزيدي",
+   "death": 237,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "اليزيدي"
+   ],
+   "books": [
+    "yazidi_gharib"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0239",
+   "name": "البخاري",
+   "death": 256,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "البخاري"
+   ],
+   "books": [
+    "bukhari"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0240",
+   "name": "مسلم بن الحجاج",
+   "death": 261,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "مسلم بن الحجاج"
+   ],
+   "books": [
+    "muslim"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0241",
+   "name": "ابن قتيبة",
+   "death": 276,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "ابن قتيبة"
+   ],
+   "books": [
+    "ibn_qutayba_gharib"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0242",
+   "name": "الترمذي",
+   "death": 279,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "الترمذي"
+   ],
+   "books": [
+    "tirmidhi"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0243",
+   "name": "ابن جرير الطبري",
+   "death": 310,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "ابن جرير الطبري"
+   ],
+   "books": [
+    "tabari"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0244",
+   "name": "ابن دريد",
+   "death": 321,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "ابن دريد"
+   ],
+   "books": [
+    "ibn_durayd_jamhara"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0245",
+   "name": "أبو بكر ابن الأنباري",
+   "death": 328,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "أبو بكر ابن الأنباري"
+   ],
+   "books": [
+    "anbari"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0246",
+   "name": "ابن عزير السجستاني",
+   "death": 330,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "ابن عزير السجستاني"
+   ],
+   "books": [
+    "sijistani_nuzha"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0247",
+   "name": "أبو جعفر النحاس",
+   "death": 338,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "أبو جعفر النحاس"
+   ],
+   "books": [
+    "marqum_nahhas",
+    "nahhas"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0249",
+   "name": "أبو بكر الجصاص",
+   "death": 370,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "أبو بكر الجصاص"
+   ],
+   "books": [
+    "jassas"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0248",
+   "name": "أبو منصور الأزهري",
+   "death": 370,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "أبو منصور الأزهري"
+   ],
+   "books": [
+    "azhari_tahdhib"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0250",
+   "name": "أبو نصر الجوهري",
+   "death": 393,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "أبو نصر الجوهري"
+   ],
+   "books": [
+    "jawhari_sihah"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0251",
+   "name": "ابن فارس",
+   "death": 395,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "ابن فارس"
+   ],
+   "books": [
+    "ibn_faris_maqayis"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0252",
+   "name": "الخطيب الإسكافي",
+   "death": 420,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "الخطيب الإسكافي"
+   ],
+   "books": [
+    "durra"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0253",
+   "name": "مكي بن أبي طالب القيسي",
+   "death": 437,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "مكي بن أبي طالب القيسي"
+   ],
+   "books": [
+    "makki"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0254",
+   "name": "أبو عمرو الداني",
+   "death": 444,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "أبو عمرو الداني"
+   ],
+   "books": [
+    "dani",
+    "marqum_dani"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0255",
+   "name": "ابن سيده",
+   "death": 458,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "ابن سيده"
+   ],
+   "books": [
+    "ibn_sida_muhkam"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0256",
+   "name": "أبو القاسم الهذلي",
+   "death": 465,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "أبو القاسم الهذلي"
+   ],
+   "books": [
+    "hudhali"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0257",
+   "name": "أبو الحسن الواحدي",
+   "death": 468,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "أبو الحسن الواحدي"
+   ],
+   "books": [
+    "wahidi"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0258",
+   "name": "الراغب الأصفهاني",
+   "death": 502,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "الراغب الأصفهاني"
+   ],
+   "books": [
+    "raghib_mufradat"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0259",
+   "name": "إلكيا الهراسي",
+   "death": 504,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "إلكيا الهراسي"
+   ],
+   "books": [
+    "kiya"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0260",
+   "name": "ابن الأخشيذ",
+   "death": 524,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "ابن الأخشيذ"
+   ],
+   "books": [
+    "ikhshid"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0261",
+   "name": "أبو القاسم الكرماني",
+   "death": 531,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "أبو القاسم الكرماني"
+   ],
+   "books": [
+    "karmani"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0262",
+   "name": "أبو بكر ابن العربي",
+   "death": 543,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "أبو بكر ابن العربي"
+   ],
+   "books": [
+    "ibnarabi"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0263",
+   "name": "محمد بن طيفور السجاوندي",
+   "death": 560,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "محمد بن طيفور السجاوندي"
+   ],
+   "books": [
+    "sajawandi"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0264",
+   "name": "الشاطبي",
+   "death": 590,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "الشاطبي"
+   ],
+   "books": [
+    "shatibi_hirz"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0265",
+   "name": "ابن الجوزي",
+   "death": 597,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "ابن الجوزي"
+   ],
+   "books": [
+    "musaffa"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0266",
+   "name": "القرطبي",
+   "death": 671,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "القرطبي"
+   ],
+   "books": [
+    "qurtubi"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0267",
+   "name": "النكزاوي",
+   "death": 683,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "النكزاوي"
+   ],
+   "books": [
+    "nakzawi"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0268",
+   "name": "أبو جعفر ابن الزبير الغرناطي",
+   "death": 708,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "أبو جعفر ابن الزبير الغرناطي"
+   ],
+   "books": [
+    "gharnati",
+    "malak"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0269",
+   "name": "ابن منظور",
+   "death": 711,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "ابن منظور"
+   ],
+   "books": [
+    "ibn_manzur_lisan"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0270",
+   "name": "إبراهيم بن عمر الجعبري",
+   "death": 732,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "إبراهيم بن عمر الجعبري"
+   ],
+   "books": [
+    "jabari"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0271",
+   "name": "السمين الحلبي",
+   "death": 756,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "السمين الحلبي"
+   ],
+   "books": [
+    "samin_umda"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0296",
+   "name": "ابن كثير",
+   "death": 774,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "ابن كثير"
+   ],
+   "books": [
+    "ibnkathir"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0273",
+   "name": "ابن الهائم",
+   "death": 815,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "ابن الهائم"
+   ],
+   "books": [
+    "ibn_haim_tibyan"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0275",
+   "name": "الفيروزآبادي",
+   "death": 817,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "الفيروزآبادي"
+   ],
+   "books": [
+    "firuzabadi_qamus"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0274",
+   "name": "مجد الدين الفيروزآبادي",
+   "death": 817,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "مجد الدين الفيروزآبادي"
+   ],
+   "books": [
+    "basair"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0276",
+   "name": "ابن الجزري",
+   "death": 833,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "ابن الجزري"
+   ],
+   "books": [
+    "ibnjazari_durra",
+    "ibnjazari_nashr",
+    "ibnjazari_tayyiba"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0277",
+   "name": "ابن حجر العسقلاني",
+   "death": 852,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "ابن حجر العسقلاني"
+   ],
+   "books": [
+    "ajab"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0278",
+   "name": "برهان الدين البقاعي",
+   "death": 885,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "برهان الدين البقاعي"
+   ],
+   "books": [
+    "masaid",
+    "nazm"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0279",
+   "name": "جلال الدين السيوطي",
+   "death": 911,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "جلال الدين السيوطي"
+   ],
+   "books": [
+    "itqan",
+    "lubab",
+    "suyuti-tanasuq"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0280",
+   "name": "زكريا الأنصاري",
+   "death": 926,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "زكريا الأنصاري"
+   ],
+   "books": [
+    "ansari"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0281",
+   "name": "محمد بن أبي جمعة الهبطي",
+   "death": 930,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "محمد بن أبي جمعة الهبطي"
+   ],
+   "books": [
+    "habti"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0282",
+   "name": "أحمد بن عبد الكريم الأشموني",
+   "death": 1100,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "أحمد بن عبد الكريم الأشموني"
+   ],
+   "books": [
+    "ashmuni"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0283",
+   "name": "محمد الأمين الشنقيطي",
+   "death": 1393,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "محمد الأمين الشنقيطي"
+   ],
+   "books": [
+    "shinqiti-daf"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0284",
+   "name": "محمد الطاهر ابن عاشور",
+   "death": 1393,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "محمد الطاهر ابن عاشور"
+   ],
+   "books": [
+    "tahrir"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0285",
+   "name": "عبد الفتاح القاضي",
+   "death": 1403,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "عبد الفتاح القاضي"
+   ],
+   "books": [
+    "qadi_budur"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0286",
+   "name": "حسنين محمد مخلوف",
+   "death": 1410,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "حسنين محمد مخلوف"
+   ],
+   "books": [
+    "makhluf_kalimat"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0287",
+   "name": "مقبل بن هادي الوادعي",
+   "death": 1422,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "مقبل بن هادي الوادعي"
+   ],
+   "books": [
+    "wadii"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0288",
+   "name": "وهبة الزحيلي",
+   "death": 1436,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "وهبة الزحيلي"
+   ],
+   "books": [
+    "zuhaili"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0022",
+   "name": "أبو الحارث",
+   "full_name": "الليث بن خالد",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "أبو الحارث",
+    "الليث بن خالد"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "أبو الحارث"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0008",
+   "name": "أبو جعفر",
+   "full_name": "يزيد بن القعقاع",
+   "death": null,
+   "roles": [
+    "qari"
+   ],
+   "names": [
+    "أبو جعفر",
+    "يزيد بن القعقاع"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "أبو جعفر"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0062",
+   "name": "أبو رزين الأسدي",
+   "death": null,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو رزين الأسدي"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو رزين الأسدي",
+     "athar": 53
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0079",
+   "name": "أبو روق عطية بن الحارث",
+   "death": null,
+   "tabaqa": "atba",
+   "names": [
+    "أبو روق عطية بن الحارث"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو روق عطية بن الحارث",
+     "athar": 37
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0224",
+   "name": "أبو سنان",
+   "death": null,
+   "tabaqa": "atba",
+   "names": [
+    "أبو سنان"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو سنان",
+     "athar": 16
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0118",
+   "name": "أبو صالح باذام",
+   "death": null,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو صالح باذام"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو صالح باذام",
+     "athar": 253
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0214",
+   "name": "أبو مالك الغفاري",
+   "death": null,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو مالك الغفاري"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو مالك الغفاري",
+     "athar": 42
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0080",
+   "name": "أبو مالك غزوان الغفاري",
+   "death": null,
+   "tabaqa": "tabii",
+   "names": [
+    "أبو مالك غزوان الغفاري"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أبو مالك غزوان الغفاري",
+     "athar": 287
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0294",
+   "name": "أبو محمد الحسن بن علي العماني",
+   "death": null,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "أبو محمد الحسن بن علي العماني"
+   ],
+   "books": [
+    "umani"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0108",
+   "name": "أسماء بنت يزيد",
+   "death": null,
+   "tabaqa": "sahabi",
+   "names": [
+    "أسماء بنت يزيد"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "أسماء بنت يزيد",
+     "athar": 15
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0028",
+   "name": "إدريس",
+   "full_name": "إدريس بن عبد الكريم الحداد",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "إدريس",
+    "إدريس بن عبد الكريم الحداد"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "إدريس"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0027",
+   "name": "إسحاق",
+   "full_name": "إسحاق بن إبراهيم الوراق",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "إسحاق",
+    "إسحاق بن إبراهيم الوراق"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "إسحاق"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0024",
+   "name": "ابن جماز",
+   "full_name": "سليمان بن مسلم بن جماز",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "ابن جماز",
+    "سليمان بن مسلم بن جماز"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "ابن جماز"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0018",
+   "name": "ابن ذكوان",
+   "full_name": "عبد الله بن أحمد بن ذكوان",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "ابن ذكوان",
+    "عبد الله بن أحمد بن ذكوان"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "ابن ذكوان"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0004",
+   "name": "ابن عامر",
+   "full_name": "عبد الله بن عامر اليحصبي",
+   "death": null,
+   "roles": [
+    "qari"
+   ],
+   "names": [
+    "ابن عامر",
+    "عبد الله بن عامر اليحصبي"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "ابن عامر"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0023",
+   "name": "ابن وردان",
+   "full_name": "عيسى بن وردان",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "ابن وردان",
+    "عيسى بن وردان"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "ابن وردان"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0013",
+   "name": "البزي",
+   "full_name": "أحمد بن محمد البزي",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "البزي",
+    "أحمد بن محمد البزي"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "البزي"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0015",
+   "name": "الدوري",
+   "full_name": "حفص بن عمر الدوري",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "الدوري",
+    "حفص بن عمر الدوري"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "الدوري"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0016",
+   "name": "السوسي",
+   "full_name": "صالح بن زياد السوسي",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "السوسي",
+    "صالح بن زياد السوسي"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "السوسي"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0020",
+   "name": "حفص",
+   "full_name": "حفص بن سليمان",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "حفص",
+    "حفص بن سليمان"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "حفص"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0292",
+   "name": "خالد المزيني",
+   "death": null,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "خالد المزيني"
+   ],
+   "books": [
+    "muzaini"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0021",
+   "name": "خلاد",
+   "full_name": "خلاد بن خالد",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "خلاد",
+    "خلاد بن خالد"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "خلاد"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0010",
+   "name": "خلف",
+   "full_name": "خلف بن هشام البزار",
+   "death": null,
+   "roles": [
+    "qari",
+    "rawi"
+   ],
+   "names": [
+    "خلف",
+    "خلف بن هشام البزار",
+    "خلف العاشر",
+    "خلف البزار"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "خلف"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0026",
+   "name": "روح",
+   "full_name": "روح بن عبد المؤمن",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "روح",
+    "روح بن عبد المؤمن"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "روح"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0025",
+   "name": "رويس",
+   "full_name": "محمد بن المتوكل",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "رويس",
+    "محمد بن المتوكل"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "رويس"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0206",
+   "name": "سفيان بن حسين",
+   "death": null,
+   "tabaqa": "atba",
+   "names": [
+    "سفيان بن حسين"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "سفيان بن حسين",
+     "athar": 14
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0150",
+   "name": "شمر بن عطية",
+   "death": null,
+   "tabaqa": "tabii",
+   "names": [
+    "شمر بن عطية"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "شمر بن عطية",
+     "athar": 31
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0230",
+   "name": "عباد بن عبد الله بن الزبير",
+   "death": null,
+   "tabaqa": "tabii",
+   "names": [
+    "عباد بن عبد الله بن الزبير"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عباد بن عبد الله بن الزبير",
+     "athar": 26
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0178",
+   "name": "عبد الله بن الحارث",
+   "death": null,
+   "tabaqa": "tabii",
+   "names": [
+    "عبد الله بن الحارث"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبد الله بن الحارث",
+     "athar": 15
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0183",
+   "name": "عبيد بن سليمان",
+   "death": null,
+   "tabaqa": "atba",
+   "names": [
+    "عبيد بن سليمان"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "عبيد بن سليمان",
+     "athar": 10
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0011",
+   "name": "قالون",
+   "full_name": "عيسى بن مينا",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "قالون",
+    "عيسى بن مينا"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "قالون"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0014",
+   "name": "قنبل",
+   "full_name": "محمد بن عبد الرحمن المخزومي",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "قنبل",
+    "محمد بن عبد الرحمن المخزومي"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "قنبل"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0289",
+   "name": "مؤسسة الدرر السنية",
+   "death": null,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "مؤسسة الدرر السنية"
+   ],
+   "books": [
+    "dorar"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0151",
+   "name": "محمد بن جعفر بن الزبير",
+   "death": null,
+   "tabaqa": "tabii",
+   "names": [
+    "محمد بن جعفر بن الزبير"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "محمد بن جعفر بن الزبير",
+     "athar": 62
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0293",
+   "name": "محمد بن رزق الطرهوني",
+   "death": null,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "محمد بن رزق الطرهوني"
+   ],
+   "books": [
+    "tarhouni"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0290",
+   "name": "محمد بن عبد العزيز الخضيري",
+   "death": null,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "محمد بن عبد العزيز الخضيري"
+   ],
+   "books": [
+    "khudayri_siraj"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0163",
+   "name": "محمد بن قيس",
+   "death": null,
+   "tabaqa": "tabii",
+   "names": [
+    "محمد بن قيس"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "محمد بن قيس",
+     "athar": 34
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0291",
+   "name": "مركز الدراسات القرآنية بمجمع الملك فهد",
+   "death": null,
+   "roles": [
+    "muallif"
+   ],
+   "names": [
+    "مركز الدراسات القرآنية بمجمع الملك فهد"
+   ],
+   "books": [
+    "majma_muyassar_gharib"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "p0174",
+   "name": "ميسرة",
+   "death": null,
+   "tabaqa": "tabii",
+   "names": [
+    "ميسرة"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "ميسرة",
+     "athar": 7
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0173",
+   "name": "مِحْجَن بن الأدْرَع",
+   "death": null,
+   "tabaqa": "sahabi",
+   "names": [
+    "مِحْجَن بن الأدْرَع"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "مِحْجَن بن الأدْرَع",
+     "athar": 2
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0114",
+   "name": "هارون",
+   "death": null,
+   "tabaqa": "atba",
+   "names": [
+    "هارون"
+   ],
+   "sites": {
+    "fasr": {
+     "name": "هارون",
+     "athar": 40
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0017",
+   "name": "هشام",
+   "full_name": "هشام بن عمار",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "هشام",
+    "هشام بن عمار"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "هشام"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0012",
+   "name": "ورش",
+   "full_name": "عثمان بن سعيد المصري",
+   "death": null,
+   "roles": [
+    "rawi"
+   ],
+   "names": [
+    "ورش",
+    "عثمان بن سعيد المصري"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "ورش"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0009",
+   "name": "يعقوب",
+   "full_name": "يعقوب بن إسحاق الحضرمي",
+   "death": null,
+   "roles": [
+    "qari"
+   ],
+   "names": [
+    "يعقوب",
+    "يعقوب بن إسحاق الحضرمي"
+   ],
+   "sites": {
+    "maknaz": {
+     "name": "يعقوب"
+    }
+   },
+   "status": "draft"
+  }
+ ]
+}

@@ -15,6 +15,9 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 export const playCfg = () => ({ rec: 0, mode: 'listen', each: 1, all: 1, speed: 1, gap: 1, ...load('taahud.play', {}) });
 export const savePlayCfg = (c) => save('taahud.play', c);
+// تعديل توقيت كل قارئ بالملّي ثانية {رقم التلاوة: ms}، يشترك فيه المصحف وعدّاد التكرار
+export const offOf = (id) => +(load('taahud.off', {})[id] || 0);
+export const setOff = (id, ms) => { const o = load('taahud.off', {}); if (ms) o[id] = ms; else delete o[id]; save('taahud.off', o); };
 const TEST_CUT = 0.3; // «اختبرني»: يقرأ القارئ هذا القدر من أول الآية
 
 export function audioEngine(base, names) {
@@ -55,7 +58,9 @@ export function audioEngine(base, names) {
     const t = await timing(it, s);
     if (r !== E.run) return { stopped: true };
     if (!t || !t[a]) return { err: 'تعذّر جلب توقيت الآيات لهذا القارئ. جرّب قارئًا آخر أو تحقق من الاتصال.' };
-    const [A, B] = t[a], st = A + (B - A) * from, en = A + (B - A) * to;
+    // تعديل التوقيت لهذا القارئ (ms): بعض التلاوات توقيتها في mp3quran يسبق الصوت أو يتأخر عنه
+    const off = offOf(it.id);
+    const [A, B] = t[a], st = Math.max(0, A + off + (B - A) * from), en = B + off - (B - A) * (1 - to);
     const src = `${it.server}${sss(s)}.mp3`;
     if (audio.src !== src) {
       audio.src = src;
@@ -143,6 +148,9 @@ export function createPlayer(box, { base, names, onAyah }) {
         ${cfg.mode !== 'listen' ? `<div>${cfg.mode === 'test' ? 'مهلة الإكمال' : 'سكتة الترديد'} ${seg('gap', [[1, 'بقدر الآية'], [1.5, 'مرة ونصف'], [2, 'ضعفها']])}</div>` : ''}
         <div>تكرار الآية ${seg('each', [[1, '١'], [2, '٢'], [3, '٣'], [5, '٥'], [10, '١٠']])}</div>
         <div>تكرار الورد ${seg('all', [[1, '١'], [2, '٢'], [3, '٣'], [0, 'بلا حد']])}</div>
+        <div>ضبط التوقيت <span class="tp-seg"><button type="button" data-off="-250">قدّم البدء</button><button type="button" data-off="250">أخّر البدء</button>${offOf(cur?.id) ? `<button type="button" data-off="0">إعادة</button>` : ''}</span>
+          <small class="meta">${offOf(cur?.id) ? `${offOf(cur.id) > 0 ? 'مؤخَّر' : 'مقدَّم'} ${ar(String(Math.abs(offOf(cur.id)) / 1000).replace('.', '٫'))} ث` : ''}</small>
+          <p class="meta">إن سمعت آخر الآية السابقة فاضغط «أخّر البدء»، وإن فاتك أول الآية فاضغط «قدّم البدء». يُحفظ لكل قارئ وحده.</p></div>
         <div>السرعة ${seg('speed', [[0.75, 'أبطأ'], [1, 'عادية'], [1.25, 'أسرع']])}</div>
         <p class="meta">الصوت من موقع mp3quran، ويحتاج اتصالًا بالإنترنت.</p>
       </div>`;
@@ -158,6 +166,13 @@ export function createPlayer(box, { base, names, onAyah }) {
         if (P.playing) { E.stop(); return run(); }
         onAyah(P.list[P.i]); return draw();
       }
+    }
+    const ob = e.target.closest('[data-off]');
+    if (ob) {
+      const id = E.pick(cfg.rec)?.id; if (id == null) return;
+      const d = +ob.dataset.off; setOff(id, d ? Math.max(-5000, Math.min(5000, offOf(id) + d)) : 0);
+      if (P.playing) { E.stop(); run(); } else draw();
+      return;
     }
     const sb = e.target.closest('.tp-seg button');
     if (sb) { const f = sb.parentElement.dataset.f; cfg[f] = isNaN(+sb.dataset.v) ? sb.dataset.v : +sb.dataset.v; savePlayCfg(cfg); draw(); }

@@ -334,9 +334,168 @@ def hamz_sakin(words, exclude=(), forms=None):
     return [(k, k, forms.get(k) or ibdal_sakin(t)) for k, t in words if k not in exclude and HAMZ_SAKIN.search(t)]
 
 
-MATCH = {'mim_jam': mim_jam, 'ha_huwa': ha_huwa, 'mithlayn': mithlayn, 'mithlayn_kalima': mithlayn_kalima,
+# ——— النقل والسكت ———
+NAQL_END = re.compile('(?:[^\u0627\u0648\u064A\u0649 ]\u06E1|[\u064C\u064D\u08F1\u08F2]|\u064B\u0627?|\u08F0\u0627?|\u064E[يو]\u06E1)$')
+NAQL_START = re.compile('^(?:[أإآ]|ءَا)')
+LAM_HAMZ = re.compile('(ٱ|لِ)لۡ(أ|إ|ـ)([\u064E\u064F\u0650]?)(\u0670?)(\u0654?)([\u064E\u064F\u0650]?)\u0653?')
+SHAY = re.compile('شَيۡ(?=ء|ـ)')
+
+
+def _haraka(t):
+    m = re.match('^(?:ءَا|[أإآ])([\u064E\u064F\u0650]?)', t)
+    h = m.group(1) or ('\u0650' if t[0] == 'إ' else '\u064E')
+    return h, 'ا' + t[m.end():]
+
+
+def naql(words, kind, exclude=()):
+    """kalimatayn: ساكن صحيح آخر الكلمة (أو تنوين أو لين) قبل همز قطع في الآية نفسها، غير ميم الجمع (موضع كلمتين، بصورة ورش)؛
+    lam: لام التعريف قبل الهمز في كلمة؛ shay: «شيء، شيئا» في غير آخر الآية."""
+    out = []
+    for i, (k, t) in enumerate(words):
+        if k in exclude: continue
+        last = i + 1 == len(words) or words[i + 1][0].split(':')[:2] != k.split(':')[:2]
+        if kind == 'kalimatayn':
+            if last: continue
+            k2, t2 = words[i + 1]
+            b = re.sub('[\u06D6-\u06DC]+$', '', t)
+            if MIM.search(b) or not NAQL_END.search(b) or not NAQL_START.match(t2): continue
+            h, rest = _haraka(t2)
+            if b.endswith('\u06E1'): w1 = b[:-1] + h
+            else: w1, rest = b, 'ا' + h + rest[1:]    # التنوين: تُكتب الحركة على الألف
+            out.append((k, k2, w1 + ' ' + rest))
+        elif kind == 'lam':
+            m = LAM_HAMZ.search(t)
+            if not m or m.start() > 4: continue
+            h = m.group(3) or m.group(6) or ('\u0650' if m.group(2) == 'إ' else '\u064E')
+            out.append((k, k, t[:m.start()] + m.group(1) + 'ل' + h + 'ا' + t[m.end():]))
+        elif kind == 'shay':
+            if not last and SHAY.search(t): out.append((k, k, t))
+    return out
+
+
+def sakt_form(a, pair):
+    """صورة السكت: علامة السكت بعد الساكن (آخر الكلمة الأولى، أو لام التعريف، أو ياء شيء)."""
+    t = W[a]
+    if pair: return re.sub('[\u06D6-\u06DC]+$', '', t) + '\u06DC ' + W[NEXT[a]]
+    m = LAM_HAMZ.search(t)
+    if m: return t[:m.start()] + m.group(1) + 'لۡ\u06DC' + t[m.start() + len(m.group(1)) + 2:]
+    return SHAY.sub('شَيۡ\u06DC', t, count=1)
+
+
+# ——— وقف حمزة وهشام على الهمز (القياسي) ———
+WH_MARK = re.compile('[ً-ٰٟۖ-ࣰۭ-ࣳ]')
+TANW = {'ً': 'َ', 'ࣰ': 'َ', 'ٌ': 'ُ', 'ࣱ': 'ُ', 'ٍ': 'ِ', 'ࣲ': 'ِ'}
+MADDA = {'َ': 'ا', 'ُ': 'و', 'ِ': 'ي'}
+
+
+def _toks(t):
+    """حروف الكلمة بعلاماتها [[الحرف، العلامات]]؛ والهمزة على الكرسي (ـٔ) حرف واحد."""
+    out = []
+    for c in t:
+        if c == 'ٔ' and out and out[-1][0] == 'ـ': out[-1][0] = 'ـٔ'
+        elif WH_MARK.match(c) and out: out[-1][1] += c
+        else: out.append([c, ''])
+    return out
+
+
+def _har(m):
+    for c in m:
+        if c in MADDA: return c
+        if c in TANW: return TANW[c]
+    return None
+
+
+def hamza_waqf(k, t, final_only=False, zaid_keys=()):
+    """صورة الوقف على الكلمة لحمزة (ولهشام في المتطرفة وحدها: final_only) على قياس الشاطبية، وأنواع التغيير فيها.
+    لا يدخل: الهمز أول الكلمة، والمتوسط بزائد (وأنتم، بأي، يا أيها، ها أنتم، لام التعريف)، ووجوه اتباع الرسم."""
+    T = _toks(re.sub('[ۖ-ۜ]+$', '', t))
+    n = len(T)
+    while n and T[n - 1][0] in 'اى' and '۟' in T[n - 1][1]: n -= 1     # ألف مزيدة رسمًا (يبدؤا)
+    out, ops = [list(x) for x in T], []
+    for i in range(1, n):
+        c, m = T[i]
+        if not (c in 'ءأإؤئ' or c == 'ـٔ'): continue
+        pre = ''.join(x[0] for x in T[:i])
+        if re.fullmatch('[وفبلك]|[وف][بلك]|.{0,2}[ٱل]ل', pre): continue     # متوسط بزائد
+        if re.fullmatch('[وفأ]?[يه]', pre) and '\u0670' in T[i - 1][1]: continue     # يا أيها، ها أنتم
+        talif = i == n - 2 and T[n - 1][0] == 'ا' and set(m) & {'ً', 'ࣰ'}     # دعاءً، جزءًا: متوسطة
+        final = i == n - 1
+        if final_only and not final: continue
+        h, sak = _har(m), 'ۡ' in m
+        if not h and not sak: ops.append('odd'); continue
+        j = i - 1
+        while j > 0 and T[j][0] == 'ا' and set(T[j][1]) & {'\u06DF', '\u0652'}: j -= 1                     # ألف مزيدة رسمًا (مائة)
+        p, pm = T[j]
+        ph = _har(pm)
+        alif = (p == 'ا' and not ph) or 'ٰ' in pm
+        if (sak or (final and ph and not alif)) and ph:
+            out[i] = [MADDA[ph], '']; ops.append('ibdal')
+        elif alif:
+            if final: out[i] = ['', '']; ops.append('alif_final')
+            else: ops.append('alif_mid')
+        elif not ph and not sak:                                            # قبلها ساكن
+            zaid = k in zaid_keys and p in 'وي' and 'ۡ' not in pm
+            pm2 = pm.replace('ٓ', '')
+            if zaid:
+                out[j] = [p, 'ّ' + ('' if final else (h or '') + ('ٰ' if 'ٰ' in m else ''))]; out[i] = ['', '']; ops.append('idgham')
+            else:
+                out[j] = [p, pm2.replace('ۡ', '') + ('ۡ' if final else (h or '') + ('ٰ' if 'ٰ' in m else ''))]; out[i] = ['', '']; ops.append('naql')
+        elif h == 'َ' and ph in 'ُِ':
+            out[i] = [MADDA[ph] if ph == 'ِ' else 'و', 'َ']
+            if c == 'ئ' or ph == 'ِ': out[i][0] = 'ي'
+            ops.append('ya' if ph == 'ِ' else 'waw')
+        else:
+            ops.append('bb')
+    if not ops: return None, ()
+    s = ''.join(a + b for a, b in out) + ''.join(a + b for a, b in T[n:])
+    return s, tuple(ops)
+
+
+WH_ZAID = set()
+
+
+def waqf_hamza(words, ops, hisham, zaid=()):
+    """مواضع وقف حمزة التي أنواع تغييرها ops بالضبط؛ hisham: none (لا تغيير لهشام)، same (صورته صورة حمزة)، diff.
+    zaid: الكلمات التي قبل همزها واو أو ياء زائدتان (قروء، بريء، خطيئة) — من ملف الصرف."""
+    WH_ZAID.update(zaid)
+    out = []
+    for k, t in words:
+        f, o = hamza_waqf(k, t, False, WH_ZAID)
+        if not o or sorted(set(o)) != sorted(ops): continue
+        g, _ = hamza_waqf(k, t, True, WH_ZAID)
+        h = 'none' if not g else 'same' if g == f else 'diff'
+        if h == hisham: out.append((k, k, f))
+    return out
+
+
+# ——— الإدغام الصغير: ذال إذ، دال قد، تاء التأنيث، لام هل وبل ———
+SAGHIR = {'idh': '^[وف]?َ?إِذۡ$', 'qad': '^[وف]?َ?(?:لَ)?قَدۡ$', 'ta': '[^ٱ]َتۡ$', 'hal': '^[وفأ]?َ?(?:هَلۡ|بَلۡ)$', 'hal_only': '^[وفأ]?َ?هَلۡ$'}
+
+
+def idgham_saghir(words, word, letters, only=(), exclude=()):
+    """الكلمة (word: idh، qad، ta، hal) ساكنة الآخر، وأول الكلمة بعدها في الآية نفسها أحد الحروف letters؛
+    موضع كلمتين بصورة الإدغام (الحرف الأخير يُدغم في الأول فيُشدَّد)."""
+    out = []
+    rx = re.compile(SAGHIR[word])
+    for i, (k, t) in enumerate(words[:-1]):
+        if (only and k not in only) or k in exclude: continue
+        b = re.sub('[\u06D6-\u06DC]+$', '', t)
+        if not rx.search(b): continue
+        k2, t2 = words[i + 1]
+        if k2.split(':')[:2] != k.split(':')[:2] or t2[0] not in letters: continue
+        t2d = t2[0] + ('' if t2[1:2] == '\u0651' else '\u0651') + t2[1:]
+        out.append((k, k2, b[:-1] + ' ' + t2d))
+    return out
+
+
+def fixed(words, occ):
+    """مواضع معدودة بأعيانها: [[الكلمة الأولى، الأخيرة، صورة الوجه الآخر]، ...] (حروف قربت مخارجها ونحوها)."""
+    return [tuple(o) for o in occ]
+
+
+MATCH = {'fixed': fixed, 'mim_jam': mim_jam, 'ha_huwa': ha_huwa, 'mithlayn': mithlayn, 'mithlayn_kalima': mithlayn_kalima,
          'mutaqaribayn': mutaqaribayn, 'mim_ba': mim_ba, 'qaf_kaf': qaf_kaf,
-         'ha_sila': ha_sila, 'ha_words': ha_words, 'madd': madd, 'hamzatan2': hamzatan2, 'hamz_sakin': hamz_sakin}
+         'ha_sila': ha_sila, 'ha_words': ha_words, 'madd': madd, 'hamzatan2': hamzatan2, 'hamz_sakin': hamz_sakin, 'naql': naql, 'waqf_hamza': waqf_hamza, 'idgham_saghir': idgham_saghir}
 
 words = hafs_words()
 W = dict(words)
@@ -394,6 +553,8 @@ for ru in spec['rules']:
             fx = {}
             for a, _, _ in occ:
                 if a in w.get('forms', {}): fx[a] = w['forms'][a]
+                elif w.get('form') in ('sakt', 'sakt2'): fx[a] = sakt_form(a, w['form'] == 'sakt2')
+                elif w.get('form') == 'hisham': fx[a] = hamza_waqf(a, W[a], True, WH_ZAID)[0]
                 elif w.get('form'): fx[a] = ha_form(W[a], w['form'], W.get(NEXT.get(a), ''))
             text = ("COALESCE((SELECT x.f FROM (VALUES " + ", ".join(f"({q(a)}, {q(f)})" for a, f in fx.items())
                     + ") x(k, f) WHERE x.k = o.k1), o.t)")

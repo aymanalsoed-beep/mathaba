@@ -3,7 +3,8 @@
 // ويظلّل الآية التي يقرؤها القارئ على عدّ روايته، ويقلب الصفحة معه.
 // الفهرس data/recitations.json يولّده scripts/fetch_recitations.py من mp3quran، والصوت يُشغَّل من خوادمه.
 const Player = (() => {
-  const P = {items: [], all: false, cur: null, s: null, t: null, c: null, ay: null, n: 0, follow: true, ok: false};
+  const P = {items: [], all: false, cur: null, s: null, t: null, c: null, ay: null, n: 0, follow: true, ok: false,
+    opt: false, rep: 1, left: 0, to: null, loop: false, rate: 1, from: null};
   const audio = new Audio();
   audio.preload = 'none';
   const ICON = {play: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12 8 4 3v10z" fill="currentColor" transform="matrix(-1 0 0 1 16 0)"/></svg>',
@@ -47,11 +48,34 @@ const Player = (() => {
       ${list.length ? `<select id="plRec" aria-label="المصحف المرتل">${opts}</select>`
         : `<span class="pl-st">لا مصحف مرتلًا لمن اخترت بعد.</span>`}
       <label class="pl-all"><input type="checkbox" id="plAll"${P.all ? ' checked' : ''}> كل الروايات</label>
-      <span class="pl-st" id="plSt">${esc(status())}</span></div>`;
+      <button type="button" class="pl-o${P.opt ? ' on' : ''}" id="plOpt" aria-expanded="${P.opt}">خيارات التشغيل</button>
+      <span class="pl-st" id="plSt">${esc(status())}</span></div>
+      <div class="pl-opt" id="plOptBox"${P.opt ? '' : ' hidden'}>
+        <label class="pl-f">من سورة<select id="plFs">${META.surahs.map(x => `<option value="${x.n}"${x.n === (P.from ? +P.from.split(':')[0] : P.s || 1) ? ' selected' : ''}>${ar(x.n)}. ${esc(x.name)}</option>`).join('')}</select></label>
+        <label class="pl-f">الآية<input id="plFa" type="number" min="1" value="${P.from ? +P.from.split(':')[1] : 1}" inputmode="numeric"></label>
+        <button type="button" class="pl-go" id="plGo">ابدأ من هنا</button>
+        <label class="pl-f">إلى سورة<select id="plTs"><option value="">آخر المصحف</option>${META.surahs.map(x => `<option value="${x.n}"${P.to && x.n === P.to.s ? ' selected' : ''}>${ar(x.n)}. ${esc(x.name)}</option>`).join('')}</select></label>
+        <label class="pl-f">الآية<input id="plTa" type="number" min="1" value="${P.to ? P.to.a : ''}" inputmode="numeric"></label>
+        <label class="pl-f">تكرار كل آية<select id="plRep">${[1, 2, 3, 5, 7, 10].map(n => `<option value="${n}"${n === P.rep ? ' selected' : ''}>${n === 1 ? 'بلا تكرار' : ar(n) + ' مرات'}</option>`).join('')}</select></label>
+        <label class="pl-c"><input type="checkbox" id="plLoop"${P.loop ? ' checked' : ''}> إعادة المقطع</label>
+        <label class="pl-f">السرعة<select id="plRate">${[0.75, 1, 1.25, 1.5].map(r => `<option value="${r}"${r === P.rate ? ' selected' : ''}>${r === 1 ? 'عادية' : ar(r) + '×'}</option>`).join('')}</select></label>
+        <span class="pl-note">أرقام الآي هنا على العدّ الكوفي، ويمكن أيضًا الضغط على رقم أي آية في المصحف أو على كلمة ثم «استمع من هنا».</span>
+      </div>`;
     $('#plPlay').onclick = () => playing ? audio.pause() : start();
     $('#plPrev').onclick = () => step(-1);
     $('#plNext').onclick = () => step(1);
     $('#plAll').onchange = e => { P.all = e.target.checked; render(); };
+    $('#plOpt').onclick = () => { P.opt = !P.opt; render(); };
+    const setTo = () => { const ts = +$('#plTs').value, ta = +$('#plTa').value;
+      P.to = ts ? {s: ts, a: Math.min(ta || META.surahs[ts - 1].ayat, META.surahs[ts - 1].ayat)} : null; };
+    $('#plTs').onchange = setTo; $('#plTa').onchange = setTo;
+    $('#plRep').onchange = e => { P.rep = +e.target.value; P.left = P.rep - 1; };
+    $('#plLoop').onchange = e => { P.loop = e.target.checked; };
+    $('#plRate').onchange = e => { P.rate = +e.target.value; audio.playbackRate = P.rate; wa.playbackRate = P.rate; };
+    $('#plGo').onclick = () => {
+      const fs = +$('#plFs').value, fa = Math.min(Math.max(1, +$('#plFa').value || 1), META.surahs[fs - 1].ayat);
+      setTo(); P.from = `${fs}:${fa}:1`; goAyah(fs, fa); playKey(P.from);
+    };
     const sel = $('#plRec');
     if (sel) sel.onchange = () => {
       const was = !audio.paused, at = P.s && P.n ? keyAt(P.n) : null;
@@ -88,6 +112,8 @@ const Player = (() => {
         for (const x of rows) a[x.ayah] = [x.start_time, x.end_time];
         return a;
       }).catch(() => null);
+    // الفاتحة عند بعض قراء حفص: العنصر 0 للبسملة (وهي الآية الأولى في الكوفي) والبقية من الثانية، فتُزاح
+    if (t && s === 1 && t.length === 7) t = [null, ...t];
     return t;
   }
   // عدّ التوقيت: عدّ رواية القارئ إن طابق عدد آي السورة، وإلا الكوفي، وإلا أي عدّ يطابق
@@ -129,14 +155,21 @@ const Player = (() => {
     if (!it) { toast('لا مصحف مرتلًا مختارًا'); return; }
     if (!hasSurah(it, s)) { toast('ليست هذه السورة في هذا المصحف'); return; }
     await prepare(s);
-    P.follow = true;
+    P.follow = true; P.left = P.rep - 1; audio.playbackRate = P.rate;
+    if (!P.from || +P.from.split(':')[0] !== s) P.from = k;
     if (!P.c) { P.n = 0; seek(0); render(); return; }
     const n = Math.max(1, ayahOfKey(k));
     seek(n === 1 || !P.t[n] ? 0 : P.t[n][0] / 1000);
     paint(n); render();
   }
+  async function goAyah(s, a) {
+    if (S.view !== 'mushaf') return;
+    const ay = await ayatOf(s), x = ay?.a.find(v => v.n === a);
+    if (x) go(x.p);
+  }
   function start() {
     if (P.s && audio.getAttribute('src') && audio.currentTime > 0) { audio.play().catch(fail); render(); return; }
+    P.from = null;
     // من الكلمة المختارة، وإلا من أول ما يظهر من الصفحة
     const k = S.sel || document.querySelector(S.view === 'ayah' ? '#ayah .atext .w[data-k]' : '#mushaf .w[data-k]')?.dataset.k;
     if (k) playKey(k);
@@ -182,14 +215,36 @@ const Player = (() => {
     const ms = audio.currentTime * 1000;
     let n = 0;
     for (let i = 1; i < P.t.length; i++) if (P.t[i] && P.t[i][0] <= ms) n = i; else if (P.t[i]) break;
-    if (n !== P.n) paint(n);
+    if (n !== P.n) {
+      const prev = P.n;
+      // تكرار الآية: يعود إلى أولها حتى يتم العدد
+      if (prev >= 1 && n === prev + 1 && P.left > 0 && P.t[prev]) { P.left--; audio.currentTime = P.t[prev][0] / 1000; return; }
+      P.left = P.rep - 1;
+      // نهاية المقطع: الآية بعد «إلى»
+      if (P.to && P.to.s === P.s && n >= 1 && pastTo(n)) { endRange(); return; }
+      paint(n);
+    }
     follow(ms);
   });
+  // هل بلغت الآية n (على عدّ القارئ) ما بعد آية النهاية (بالكوفي)
+  function pastTo(n) {
+    const i = P.ay.keys.indexOf(`${P.to.s}:${P.to.a}:1`);
+    if (i < 0) return false;
+    const endN = ayahOfKey(P.ay.keys[i]);   // الآية التي تبدأ فيها آية النهاية
+    // آخر كلمات آية النهاية الكوفية
+    let j = i; while (j + 1 < P.ay.keys.length && P.ay.keys[j + 1].split(':')[1] === String(P.to.a)) j++;
+    return n > ayahOfKey(P.ay.keys[j]) && n > endN;
+  }
+  function endRange() {
+    if (P.loop && P.from) { playKey(P.from); return; }
+    audio.pause(); paint(0); toast('تمّ المقطع');
+  }
   audio.addEventListener('play', render);
   audio.addEventListener('pause', render);
   audio.addEventListener('ended', async () => {
     // إلى السورة التالية في المصحف نفسه
     const it = item(P.cur);
+    if (P.to && P.to.s <= P.s) { endRange(); return; }
     let s = P.s + 1;
     while (s <= 114 && !hasSurah(it, s)) s++;
     if (s > 114) { paint(0); render(); return; }
@@ -256,6 +311,83 @@ const Player = (() => {
     playKey(`${s}:1:1`);
   }
 
+  // ——— صوت الكلمة في لوحة الكلمة: مقطع الكلمة نفسها بكل رواية (توقيت بالمحاذاة الآلية، تجربة) ———
+  const wa = new Audio(); wa.preload = 'none';
+  let waEnd = null, waDone = null;
+  const waStop = () => { wa.pause(); waEnd = null; const d = waDone; waDone = null; if (d) d(); };
+  wa.addEventListener('timeupdate', () => { if (waEnd !== null && wa.currentTime >= waEnd) waStop(); });
+  wa.addEventListener('ended', waStop);
+  async function wordAudio(k, el) {
+    const s = +k.split(':')[0];
+    const d = await getJSON(`data/word_timings/${sss(s)}.json`);
+    const rows = d ? Object.entries(d).filter(([, x]) => x.words[k]) : [];
+    if (!rows.length || !el.isConnected) return;
+    const rid = x => META.riwayat.find(r => r.qari === x.qari && r.rawi === x.rawi)?.id;
+    rows.sort((a, b) => (rid(a[1]) || 99) - (rid(b[1]) || 99));
+    el.innerHTML = `<div class="lay"><h3>الصوت</h3><div class="wau">${rows.map(([id, x]) =>
+      `<button type="button" class="btn o wa-b" data-wa="${id}"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M12 8 4 3v10z" fill="currentColor" transform="matrix(-1 0 0 1 16 0)"/></svg> ${esc(x.rawi)} <small class="muted">${esc(x.reciter)}</small></button>`).join('')}</div>
+      <div class="src">مقطع الكلمة من مصاحف mp3quran المرتلة، وحدوده بالمحاذاة الآلية، فقد يزيد أو ينقص قليلًا. تجربة على سورة الفاتحة.</div></div>`;
+    el.querySelectorAll('[data-wa]').forEach(b => b.onclick = () => {
+      const x = d[b.dataset.wa], [t0, t1] = x.words[k];
+      clip(`${x.server}${sss(s)}.mp3`, t0 - 40, t1 + 60);
+    });
+  }
+
+  // ——— المقارنة: الآية نفسها بالروايات، متتابعة أو واحدة واحدة (صفحة الآية) ———
+  function clip(src, t0, t1) {
+    return new Promise(res => {
+      audio.pause();
+      if (wa.getAttribute('src') !== src) wa.src = src;
+      wa.playbackRate = P.rate;
+      waEnd = t1 / 1000; waDone = res;
+      const go = () => { wa.currentTime = Math.max(0, t0) / 1000; wa.play().catch(() => { toast('تعذّر التشغيل'); res(); }); };
+      if (wa.readyState >= 1 && wa.getAttribute('src') === src) go(); else { wa.addEventListener('loadedmetadata', go, {once: true}); wa.load(); }
+    });
+  }
+  // حدود الآية الكوفية (s:a) في توقيت المصحف it: من آية أول كلمة فيها إلى آية آخر كلمة على عدّ القارئ
+  async function ayahSpan(it, s, a) {
+    const ay = await loadSurah(s), t = await loadTiming(it, s), c = pickCount(it, t, ay.starts);
+    if (!c) return null;
+    const st = ay.starts[c], ks = ay.keys.map((k, i) => [k, i]).filter(([k]) => k.split(':')[1] === String(a));
+    if (!ks.length) return null;
+    const nOf = i => { let n = 0; while (n < st.length && st[n] <= i) n++; return n; };
+    const n0 = nOf(ks[0][1]), n1 = nOf(ks[ks.length - 1][1]);
+    if (!t[n0] || !t[n1]) return null;
+    return [n0 ? t[n0][0] : 0, t[n1][1]];
+  }
+  async function compare(s, a, el) {
+    if (!P.ok || !el) return;
+    // مصحف واحد لكل رواية فيها توقيت: المصحف المختار إن كان منها، وإلا الأول
+    const by = new Map();
+    for (const it of P.items) {
+      if (it.jam || !it.timing || !it.rid || !hasSurah(it, s)) continue;
+      const cur = by.get(it.rid);
+      if (!cur || (it.id === P.cur) || (cur.reciter !== item(P.cur)?.reciter && it.reciter === item(P.cur)?.reciter)) by.set(it.rid, it);
+    }
+    const list = META.riwayat.filter(r => by.has(r.id)).map(r => ({r, it: by.get(r.id)}));
+    if (!list.length) { el.innerHTML = '<div class="none">لا تلاوات بتوقيت للآيات في هذه السورة بعد.</div>'; return; }
+    const mine = new Set(RIDS());
+    el.innerHTML = `<p class="muted">اختر الروايات ثم «استمع متتابعًا»، أو استمع لكل رواية وحدها. المختار في العدسة مؤشَّر عليه.</p>
+      <div class="cmp">${list.map(({r, it}) => `<div class="cmp-r"><label><input type="checkbox" data-cr="${r.id}"${mine.has(r.id) || (!mine.size && list.length <= 3) ? ' checked' : ''}> ${esc(r.rawi)} عن ${esc(r.qari)}</label>
+        <span class="muted">${esc(it.reciter)}</span><button type="button" class="btn o" data-c1="${r.id}">استمع</button></div>`).join('')}</div>
+      <div class="acts"><button type="button" class="btn" id="cmpGo">استمع متتابعًا</button><button type="button" class="btn o" id="cmpStop">إيقاف</button></div>`;
+    let run = 0;
+    const one = async (rid, my) => {
+      const it = by.get(rid), sp = await ayahSpan(it, s, a);
+      if (my !== run) return;
+      el.querySelectorAll('.cmp-r').forEach(e => e.classList.toggle('on', e.querySelector(`[data-c1="${rid}"]`) !== null));
+      if (!sp) { toast('لم يطابق التوقيت عدّ الآي'); return; }
+      await clip(`${it.server}${sss(s)}.mp3`, sp[0], sp[1]);
+    };
+    el.querySelectorAll('[data-c1]').forEach(b => b.onclick = () => one(+b.dataset.c1, ++run));
+    $('#cmpStop').onclick = () => { run++; wa.pause(); waEnd = null; el.querySelectorAll('.cmp-r.on').forEach(e => e.classList.remove('on')); };
+    $('#cmpGo').onclick = async () => {
+      const my = ++run;
+      for (const c of el.querySelectorAll('[data-cr]:checked')) { if (my !== run) return; await one(+c.dataset.cr, my); }
+      el.querySelectorAll('.cmp-r.on').forEach(e => e.classList.remove('on'));
+    };
+  }
+
   async function init() {
     const d = await getJSON('data/recitations.json');
     if (!d || !d.items?.length) return;
@@ -266,5 +398,5 @@ const Player = (() => {
     render();
     if (S.view === 'tilawat') renderIndex();
   }
-  return {init, render, renderIndex, paint: () => paint(), playKey, has: () => P.ok && !!P.cur};
+  return {init, render, renderIndex, wordAudio, compare, paint: () => paint(), playKey, has: () => P.ok && !!P.cur};
 })();

@@ -418,10 +418,12 @@ async function openWord(k) {
   const tjh = await tajweedHTML(k);
   h = S.tajweed && tjh ? h.replace(/<div class="muted">سورة [^<]*<\/div>/, m => m + tjh) : h + tjh;
   h += wordInMushafs(w);
+  h += '<div id="wordAudio"></div>';
   const issue = `${REPO}/issues/new?title=${encodeURIComponent('خطأ في ' + k)}&body=${encodeURIComponent('الكلمة: ' + (w.h || '') + ' (' + k + ')\nالرابط: ' + location.href + '\n\nالخطأ:\n')}`;
   h += `<div class="acts"><a class="btn" href="#a/${s}/${a}">صفحة الآية</a>${typeof Player !== 'undefined' && Player.has() ? '<button class="btn o" id="listen">استمع من هنا</button>' : ''}<button class="btn o" id="cite">نسخ للاستشهاد</button><a class="btn o" href="${issue}" target="_blank" rel="noopener">إبلاغ عن خطأ</a></div>`;
   $('#pbody').innerHTML = h;
   $('#panel').hidden = false;
+  if (typeof Player !== 'undefined') Player.wordAudio(k, $('#wordAudio'));
   $('#pbody').querySelectorAll('[data-all]').forEach(b => b.onclick = () => { S.all = !S.all; openWord(k); });
   if ($('#listen')) $('#listen').onclick = () => Player.playKey(k);
   $('#cite').onclick = () => navigator.clipboard.writeText(citation(k, spans[0])).then(() => toast('نُسخ'));
@@ -462,10 +464,11 @@ async function renderAyah(s, a) {
   h += `</section>
     <section><h2>الآية في مصاحف الروايات</h2>${ayahInMushafs(x)}</section>
     <section><h2>أثر القراءات في الوقف والابتداء</h2>${waqfHTML(keys, d) || `<div class="none">لا موضع وقف يتغير بالقراءة مسجّلًا في هذه الآية بعد.${META.waqf_surahs?.length ? ' المدخل حتى الآن: ' + META.waqf_surahs.map(x => 'سورة ' + surahName(x)).join('، ') + '.' : ''}</div>`}</section>
-    <section><h2>قريبًا في صفحة الآية</h2><div class="none">مواضعها في المتون وشروحها، والتلاوات، والمظانّ.</div></section>
+    <section><h2>الآية بالروايات مسموعة</h2><div id="cmpBox"><div class="none">جارٍ التحميل…</div></div></section>
+    <section><h2>قريبًا في صفحة الآية</h2><div class="none">مواضعها في المتون وشروحها، والمظانّ.</div></section>
     <div class="anav">${prev ? `<a class="btn o" href="${prev}">› الآية السابقة</a>` : '<span></span>'}${next ? `<a class="btn o" href="${next}">الآية التالية ‹</a>` : ''}</div>`;
   el.innerHTML = h;
-  if (typeof Player !== 'undefined') Player.paint();
+  if (typeof Player !== 'undefined') { Player.paint(); Player.compare(s, a, $('#cmpBox')); }
   scrollTo(0, 0);
 }
 
@@ -742,6 +745,11 @@ async function init() {
   const where = fs.length >= 114 ? 'القرآن كله' : fs.length > 3 ? `${ar(fs.length)} سورة` : fs.map(x => 'سورة ' + surahName(x)).join('، ');
   META.cover = `الخلاف المدخل: الفرش في ${where} (${ar(META.counts.spans)} موضعًا، ${ar(META.counts.wujuh)} وجهًا)${META.counts.usul ? `، والأصول في القرآن كله (${ar(META.counts.usul)} موضعًا)` : ''}، مسودة لم تُراجع`;
   document.addEventListener('click', e => {
+    const mk = e.target.closest('#mushaf .mk');
+    if (mk && typeof Player !== 'undefined' && Player.has()) {
+      let p = mk.previousElementSibling; while (p && !p.dataset.k) p = p.previousElementSibling;
+      if (p) { Player.playKey(p.dataset.k); return; }
+    }
     const b = e.target.closest('.w[data-k]');
     if (b && S.view !== 'tahdir' && S.view !== 'hifz') { const k = b.dataset.k; history.replaceState(null, '', S.view === 'ayah' ? location.hash : `#w/${k}`); openWord(k); }
   });

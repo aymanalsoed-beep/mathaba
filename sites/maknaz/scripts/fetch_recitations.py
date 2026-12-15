@@ -118,6 +118,10 @@ def main():
     if os.path.abspath(cache) != os.path.abspath(dst) and os.path.isdir(cache):
         shutil.copytree(cache, dst, dirs_exist_ok=True)
     print(f'توقيت الآيات: {len(jobs)} سورة مطلوبة، تعذّر منها {failed}.')
+    # توقيت الكلمات (تجربة بالمحاذاة الآلية، scripts/align_words.py) يُنسخ كما هو
+    wt = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'word_timings')
+    if os.path.isdir(wt):
+        shutil.copytree(wt, os.path.join(out, 'data', 'word_timings'), dirs_exist_ok=True)
 
 
 if __name__ == '__main__':

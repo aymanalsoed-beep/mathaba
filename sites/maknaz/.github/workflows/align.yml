@@ -1,0 +1,40 @@
+# تجربة توقيت الكلمات بالمحاذاة الآلية: يحاذي تلاوات السورة بالروايات السبع ويحفظ النتيجة في data/word_timings
+name: محاذاة الكلمات
+on:
+  workflow_dispatch:
+    inputs:
+      surah:
+        description: رقم السورة
+        default: '1'
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/align_words.py', '.github/workflows/align.yml']
+permissions:
+  contents: write
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - id: ref
+        run: echo "sha=$(cat MARQUM_REF)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: aymanalsoed-beep/marqum
+          ref: ${{ steps.ref.outputs.sha }}
+          path: .marqum
+          sparse-checkout: web/data/v2
+      - name: الأدوات
+        run: |
+          sudo apt-get install -y -q ffmpeg
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q git+https://github.com/MahmoudAshraf97/ctc-forced-aligner.git
+      - name: المحاذاة
+        run: python3 scripts/align_words.py .marqum "${{ github.event.inputs.surah || '1' }}"
+      - name: حفظ النتيجة في الفرع
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/word_timings
+          git diff --cached --quiet || (git commit -m "توقيت الكلمات بالمحاذاة الآلية: السورة ${{ github.event.inputs.surah || '1' }}" && git push)

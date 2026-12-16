@@ -18,6 +18,7 @@ const files = [
   ...fs.readdirSync('content/fadail').filter((f) => f.endsWith('.json')).map((f) => `fadail/${f}`),
   ...fs.readdirSync('content/ahkam').filter((f) => f.endsWith('.json')).map((f) => `ahkam/${f}`),
   ...fs.readdirSync('content/asma').filter((f) => f.endsWith('.json')).map((f) => `asma/${f}`),
+  ...fs.readdirSync('content/tanasub').filter((f) => f.endsWith('.json')).map((f) => `tanasub/${f}`),
   ...fs.readdirSync('content/maqati').filter((f) => f.endsWith('.json')).map((f) => `maqati/${f}`),
 ];
 const LEVELS = ['sahih', 'hasan', 'mukhtalaf', 'daif', 'daif_jiddan', 'mawdu', 'mawquf', 'mursal', 'nohukm'];

@@ -12,6 +12,12 @@ def ia_loc(pid):
     for start, vol in ((1891, 4), (1264, 3), (653, 2), (1, 1)):
         if pid >= start: return f'ج{vol}/ص{pid - start + 3}'
 OK = vok()
+# نقول فهرس ابن العربي والكيا المستخرجة بـquotes.py: (الكتاب، المفتاح) → (الموضع، النص)
+CQ = {}
+if os.path.exists(f'{D}/cq.tsv'):
+    for line in open(f'{D}/cq.tsv'):
+        if line.startswith('#') or not line.strip(): continue
+        b, k, l, t = line.rstrip('\n').split('\t'); CQ[(b, k)] = (l, t)
 def ev(b, l, sp, t):
     return {'book': b, 'loc': l, 'speaker': sp, 'text': t, 'verified': key(b, l, t) in OK}
 out = {}  # s -> list
@@ -50,6 +56,11 @@ for p in sorted(glob.glob(f'{D}/c*.py')):
         if hit:
             if not any(v.get('book') == 'ibnarabi' and v.get('note') for v in hit['evidence']): hit['evidence'].append(cite)
             continue
+        quotes = []
+        if (q := CQ.get(('ibnarabi', f'{pid}|{frag}'))):  # أول كلامه في الآية، وقد يكون في الصفحة التالية لعنوانها
+            cite = {**ev('ibnarabi', q[0], None, q[1]), 'note': cite['note']}; cite.pop('speaker')
+        if a and (q := CQ.get(('kiya', f'{s}:{a}'))):
+            k = ev('kiya', q[0], None, q[1]); k.pop('speaker'); quotes.append(k)
         label = frag.split('|')[0].lstrip('#0123456789 ')
         if parts[0] == '*': title = f'سورة {N[s]}'
         elif re.match(r'^\d+:\d+$', parts[0]):
@@ -57,7 +68,7 @@ for p in sorted(glob.glob(f'{D}/c*.py')):
         else: title = label + (' …' if to else '')
         anchors = [dict(s=s)] if parts[0] == '*' else ([dict(s=s2, a=a2)] if re.match(r'^\d+:\d+$', parts[0]) else [dict(s=s, a=a, **({'to': to} if to and to > a else {}))])
         out.setdefault(s, []).append({'id': mkid(s, a), 'kind': 'hukm', 'title': f'﴿{title}﴾' if parts[0] != '*' and not re.match(r'^\d', parts[0]) else title,
-                                      'status': 'draft', 'anchors': anchors, 'evidence': [cite]})
+                                      'status': 'draft', 'anchors': anchors, 'evidence': [cite] + quotes})
 os.makedirs(f'{ROOT}/content/ahkam', exist_ok=True)
 for f in glob.glob(f'{ROOT}/content/ahkam/*.json'): os.remove(f)
 def order(x):

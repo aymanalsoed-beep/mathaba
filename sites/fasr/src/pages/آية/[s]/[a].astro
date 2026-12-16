@@ -3,6 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import AyahText from '../../../components/AyahText.astro';
 import Crumbs from '../../../components/Crumbs.astro';
 import Naql from '../../../components/Naql.astro';
+import Tafseel from '../../../components/Tafseel.astro';
 import Balagha from '../../../components/Balagha.astro';
 import Athar from '../../../components/Athar.astro';
 import TafsirSection from '../../../components/TafsirSection.astro';
@@ -55,10 +56,7 @@ const pg = (p: [number, number]) => p[0] === p[1] ? `ص${ar(p[0])}` : `ص${ar(p[
       <details class="card" open>
         <summary><h3>الإعراب</h3><span class="meta">(الإعراب المعتمد: التفصيل في إعراب آيات التنزيل{tafseel ? ` · ${pg(tafseel.pages)}` : ''})</span></summary>
         {tafseel ? (
-          <>
-            <div style="white-space:pre-wrap;line-height:2">{tafseel.text}</div>
-            {tafseel.footnotes?.length ? <div class="meta" style="margin-top:var(--space-2)"><p style="margin:0">الحواشي:</p>{tafseel.footnotes.map((f) => <p style="margin:0">[{ar(f.n)}] {f.text}</p>)}</div> : null}
-          </>
+          <Tafseel id={ayah.id} text={tafseel.text} footnotes={tafseel.footnotes} />
         ) : <p class="card-empty">لم يُدخل إعراب هذه الآية بعد.</p>}
       </details>
 

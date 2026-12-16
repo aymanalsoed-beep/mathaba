@@ -368,7 +368,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('53:51:1') AND text = hafs_
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
        SELECT w.id, v.p, v.r, v.t, 'mutawatir', v.k, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '099_sd_najm:thamud'), '1', '308', v.n
        FROM w CROSS JOIN (VALUES
-         (person('حفص'), riwaya('عاصم', 'حفص'), NULL::int, false, NULL::text),
+         (person('عاصم'), NULL::int, NULL::int, false, NULL::text),
          (person('حمزة'), NULL::int, NULL::int, false, NULL::text),
          (person('يعقوب'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
@@ -383,7 +383,6 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('53:51:1') AND text = 'وَ
          (person('ابن كثير'), NULL::int, NULL::int, false, NULL::text),
          (person('أبو عمرو'), NULL::int, NULL::int, false, NULL::text),
          (person('ابن عامر'), NULL::int, NULL::int, false, NULL::text),
-         (person('شعبة'), riwaya('عاصم', 'شعبة'), NULL::int, false, NULL::text),
          (person('الكسائي'), NULL::int, NULL::int, false, NULL::text),
          (person('أبو جعفر'), NULL::int, NULL::int, false, NULL::text),
          (person('خلف'), NULL::int, NULL::int, false, NULL::text)

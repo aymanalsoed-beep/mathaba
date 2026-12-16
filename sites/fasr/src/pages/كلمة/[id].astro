@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import AyahText from '../../components/AyahText.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import Naql from '../../components/Naql.astro';
+import Tafseel from '../../components/Tafseel.astro';
 import Balagha from '../../components/Balagha.astro';
 import {
   words, wordById, ayahById, surahByNum, wordsByRoot, gharibByWord, lexiconByRoot, irabByAyah, workVisible,
@@ -102,7 +103,7 @@ const POS: Record<string, string> = { N: 'اسم', V: 'فعل', P: 'حرف' };
 
       <details class="card">
         <summary><h3>الإعراب</h3><span class="meta">(الإعراب المعتمد: التفصيل في إعراب آيات التنزيل)</span></summary>
-        {tafseel ? <div style="white-space:pre-wrap;line-height:2">{tafseel.text}</div> : <p class="card-empty">لم يُدخل إعراب هذه الآية بعد.</p>}
+        {tafseel ? <Tafseel id={`${s}:${a}`} text={tafseel.text} footnotes={tafseel.footnotes} /> : <p class="card-empty">لم يُدخل إعراب هذه الآية بعد.</p>}
         <p><a href={url.ayah(s, a)}>صفحة الآية</a></p>
       </details>
 

@@ -941,10 +941,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('20:80:7') AND text = hafs_
          (person('نافع'), NULL::int, NULL::int, false, NULL::text),
          (person('ابن كثير'), NULL::int, NULL::int, false, NULL::text),
          (person('ابن عامر'), NULL::int, NULL::int, false, NULL::text),
-         (person('عاصم'), NULL::int, NULL::int, false, NULL::text),
-         (person('حمزة'), NULL::int, NULL::int, false, NULL::text),
-         (person('الكسائي'), NULL::int, NULL::int, false, NULL::text),
-         (person('خلف'), NULL::int, NULL::int, false, NULL::text)
+         (person('عاصم'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
 SELECT 1 FROM w;
 WITH f AS (SELECT id FROM wujuh WHERE span_id = span('20:80:7') AND text = 'وَوَعَدۡنَٰكُمۡ' AND is_hafs = false ORDER BY id LIMIT 1),

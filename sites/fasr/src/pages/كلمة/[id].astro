@@ -6,7 +6,7 @@ import Naql from '../../components/Naql.astro';
 import Balagha from '../../components/Balagha.astro';
 import {
   words, wordById, ayahById, surahByNum, wordsByRoot, gharibByWord, lexiconByRoot, irabByAyah, workVisible,
-  deathOf, balaghaForWord, books, hasStaticPage, url, ar, rootDisplay, counted, TIMES,
+  deathOf, balaghaForWord, shawahidFor, bookLabel, books, hasStaticPage, url, ar, rootDisplay, counted, TIMES,
 } from '../../lib/data';
 export function getStaticPaths() {
   return words.filter((w) => hasStaticPage(w.id)).map((w) => ({ params: { id: w.id } }));
@@ -23,7 +23,7 @@ const allNuqul = gh.flatMap((g) => g.nuqul);
 const nuqul = allNuqul.filter((n) => books[n.book]?.core !== false).sort(byDeath);
 const modern = allNuqul.filter((n) => books[n.book]?.core === false).sort(byDeath);
 const ishtiqaq = gh.flatMap((g) => g.ishtiqaq ?? []).sort(byDeath);
-const shawahid = allNuqul.flatMap((n) => (n.shahid ?? []).map((sh) => ({ ...sh, book: n.book })));
+const shawahid = shawahidFor(id);
 const rootWords = w.root ? wordsByRoot.get(w.root) ?? [] : [];
 const lex = w.root ? lexiconByRoot.get(w.root) : undefined;
 const tafseel = workVisible('tafseel') ? irabByAyah.get(`${s}:${a}`)?.tafseel ?? null : null;
@@ -107,8 +107,8 @@ const POS: Record<string, string> = { N: 'اسم', V: 'فعل', P: 'حرف' };
       </details>
 
       <details class="card" open={shawahid.length > 0}>
-        <summary><h3>الشواهد</h3>{!shawahid.length && <span class="meta">لا شاهد مُدخل</span>}</summary>
-        {shawahid.length ? shawahid.map((sh) => <div class="bayt"><span>{sh.v}</span><span class="meta">{sh.n}</span></div>) : <p class="card-empty">الشاهد من الشعر أو كلام العرب، مع قائله وبحره ومن استشهد به.</p>}
+        <summary><h3>شواهد الغريب</h3><span class="meta">{shawahid.length ? `${ar(shawahid.length)} من كتب الغريب` : 'لا شاهد في كتب الغريب المُدخلة'}</span></summary>
+        {shawahid.length ? shawahid.map((sh) => <div class="shahid"><div class="bayt"><span>{sh.v}</span><span class="meta">{sh.n}</span></div><p class="meta" style="margin:0">استشهد به: {sh.books.map((b) => bookLabel(b).title).join('، ')}</p></div>) : <p class="card-empty">الشعر وكلام العرب الذي استشهدت به كتب الغريب على هذه الكلمة، يُجمع آليًا من نقولها.</p>}
       </details>
 
       <details class="card">

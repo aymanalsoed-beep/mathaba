@@ -145,6 +145,25 @@ for (const f of Object.values(irabFiles) as any[]) {
   }
 }
 /** النكات البلاغية التي يشمل نطاقها الكلمة. */
+/** شواهد الغريب: كل شاهد في نقول كتب الغريب (المعنى والاشتقاق) للمداخل التي تشمل الكلمة،
+ * بلا تكرار، ومع كل شاهد الكتب التي استشهدت به. يُجمع آليًا فيظهر كل شاهد يُضاف إلى نقل. */
+export function shawahidFor(id: string): { v: string; n?: string; books: string[] }[] {
+  const out = new Map<string, { v: string; n?: string; books: string[] }>();
+  const key = (v: string) => v.replace(/[\u064B-\u0652\u0670\s.…،,()«»]/g, '');
+  for (const g of gharibByWord.get(id) ?? []) {
+    for (const q of [...g.nuqul, ...(g.ishtiqaq ?? [])]) {
+      for (const sh of q.shahid ?? []) {
+        const k = key(sh.v);
+        const cur = out.get(k) ?? { v: sh.v, n: sh.n, books: [] };
+        if (!cur.n || cur.n === 'غير منسوب') cur.n = sh.n ?? cur.n;
+        if (!cur.books.includes(q.book)) cur.books.push(q.book);
+        out.set(k, cur);
+      }
+    }
+  }
+  return [...out.values()];
+}
+
 export function balaghaForWord(id: string): BalaghaNote[] {
   const [s, a, w] = id.split(':').map(Number);
   const list = irabByAyah.get(`${s}:${a}`)?.balagha;

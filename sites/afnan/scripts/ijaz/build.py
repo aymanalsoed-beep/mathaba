@@ -48,8 +48,9 @@ def main():
               'text': it['text'], 'verified': True}
         if it.get('note'): ev['note'] = it['note']
         e = {'id': f"ijaz-{it['key']}", 'kind': 'ijaz', 'scope': 'ayah', 'status': 'draft',
-             'title': f"{it['type']} عند {SPEAKER[it['book']]}", 'summary': it['summary'],
+             'title': it.get('title') or f"{it['type']} عند {SPEAKER[it['book']]}",
              'anchors': anchors, 'evidence': [ev]}
+        if it.get('summary'): e['summary'] = it['summary']
         by_s.setdefault(anchors[0]['s'], []).append(e)
     OUT.mkdir(exist_ok=True)
     for f in OUT.glob('*.json'): f.unlink()

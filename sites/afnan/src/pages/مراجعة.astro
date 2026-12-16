@@ -1,0 +1,53 @@
+---
+// لوحة المراجعة: حال كل علم (موثّق، النقل موثّق، مسودة)، وتفعيل وضع المراجعة في صفحات العلوم.
+// المراجع يحدد المداخل في صفحات العلوم، فينسخ معرّفاتها، فتُرفع إلى «موثّق» بـ:
+//   node scripts/promote.mjs <ملف المعرّفات>     (أو المعرّفات نفسها بعد اسم السكربت)
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { KINDS, STATUS, url, ar, kindEntries, shownStatus, type Shown } from '../lib/data';
+const rows = Object.entries(KINDS).map(([k, v]) => {
+  const l = kindEntries(k);
+  const c: Record<Shown, number> = { reviewed: 0, naql: 0, draft: 0 };
+  for (const e of l) c[shownStatus(e)]++;
+  // سبب بقاء المسودة: نقول لم تطابق، أو مدخل بلا نقل
+  const unv = l.filter((e) => shownStatus(e) === 'draft').reduce((n, e) => n + (e.evidence ?? []).filter((x) => !x.verified).length, 0);
+  return { k, v, n: l.length, c, unv };
+}).filter((r) => r.n);
+const tot = rows.reduce((t, r) => ({ n: t.n + r.n, reviewed: t.reviewed + r.c.reviewed, naql: t.naql + r.c.naql, draft: t.draft + r.c.draft }), { n: 0, reviewed: 0, naql: 0, draft: 0 });
+const q = (k: string, s: Shown) => `${url.kind(k)}?حالة=${s}`;
+---
+<Base title="المراجعة" section="sciences">
+  <meta name="robots" content="noindex" slot="head" />
+  <Crumbs items={[['العلوم', url.page('العلوم')], ['المراجعة']]} />
+  <h1>مراجعة المداخل</h1>
+  <p style="max-width:44em">لكل مدخل ثلاث حالات:
+    {(Object.keys(STATUS) as Shown[]).map((s, i) => <span>{i ? '، ' : ' '}<span class={`status ${s}`} style="margin:0">{STATUS[s].name}</span> ({STATUS[s].hint})</span>)}.
+    و«النقل موثّق» محسوب من البيانات، فلا يحتاج إلى إدخال. والرفع إلى «موثّق» بعد قراءة الخلاصة والمواضع.</p>
+  <div class="tbl-wrap"><table class="rev">
+    <thead><tr><th>العلم</th><th>المداخل</th><th>موثّق</th><th>النقل موثّق (جاهز للمراجعة)</th><th>مسودة</th></tr></thead>
+    <tbody>{rows.map((r) => <tr>
+      <th><a href={url.kind(r.k)}>{r.v.name}</a></th><td>{ar(r.n)}</td>
+      <td>{r.c.reviewed ? <a href={q(r.k, 'reviewed')}>{ar(r.c.reviewed)}</a> : '٠'}</td>
+      <td>{r.c.naql ? <a href={q(r.k, 'naql')}>{ar(r.c.naql)}</a> : '٠'}</td>
+      <td>{r.c.draft ? <a href={q(r.k, 'draft')}>{ar(r.c.draft)}</a> : '٠'}{r.unv > 0 && <span class="meta"> · {ar(r.unv)} نقل لم يطابق</span>}</td>
+    </tr>)}</tbody>
+    <tfoot><tr><th>الجملة</th><td>{ar(tot.n)}</td><td>{ar(tot.reviewed)}</td><td>{ar(tot.naql)}</td><td>{ar(tot.draft)}</td></tr></tfoot>
+  </table></div>
+  <h2 style="margin-top:32px">وضع المراجعة</h2>
+  <p style="max-width:44em">إذا فعّلته ظهر في صفحات العلوم مربع «راجعتُه» تحت كل مدخل لم يوثَّق، وشريط ينسخ معرّفات ما حددته. أرسل المعرّفات المنسوخة فتُرفع إلى «موثّق» في البيانات دفعة واحدة. والتحديد محفوظ في هذا المتصفح حتى تنسخه.</p>
+  <p><button type="button" class="btn btn-primary" id="rv-toggle"></button> <span class="meta" id="rv-n"></span></p>
+  <script is:inline>
+    (function () {
+      var b = document.getElementById('rv-toggle'), n = document.getElementById('rv-n');
+      var ar = function (x) { return String(x).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
+      function show() {
+        var on = localStorage.getItem('afnan-review') === '1';
+        b.textContent = on ? 'إيقاف وضع المراجعة' : 'تفعيل وضع المراجعة';
+        var ids = JSON.parse(localStorage.getItem('afnan-review-ids') || '[]');
+        n.textContent = ids.length ? 'محدد الآن: ' + ar(ids.length) + ' مدخل' : '';
+      }
+      b.addEventListener('click', function () { localStorage.setItem('afnan-review', localStorage.getItem('afnan-review') === '1' ? '0' : '1'); show(); });
+      show();
+    })();
+  </script>
+</Base>

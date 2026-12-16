@@ -97,6 +97,30 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
     .map((f) => readJson(`maqati/${f}`) as Entry));
 export const entryById = new Map(entries.map((e) => [e.id, e]));
 
+// حالة المدخل كما تظهر للقارئ: «موثّق» بعد مراجعة المدخل كله (status: reviewed)،
+// و«النقل موثّق» لمسودة كل نقولها روجعت على نص مصدرها (أو مقاطع روجعت عناوينها على الكتاب)،
+// و«مسودة» لما سوى ذلك. الحالة الوسطى محسوبة وقت البناء ولا تُكتب في البيانات.
+export type Shown = 'reviewed' | 'naql' | 'draft';
+export const STATUS: Record<Shown, { name: string; hint: string }> = {
+  reviewed: { name: 'موثّق', hint: 'روجع المدخل كله: خلاصته ونقوله ومواضعه' },
+  naql: { name: 'النقل موثّق', hint: 'نقوله مطابقة لنص مصادرها، والخلاصة والمواضع لم تُراجع بعد' },
+  draft: { name: 'مسودة', hint: 'فيه نقل لم يُطابق على مصدره بعد، أو لا نقل فيه' },
+};
+export function shownStatus(e: Entry): Shown {
+  if (e.status === 'reviewed') return 'reviewed';
+  const ev = e.evidence ?? [];
+  if (ev.length ? ev.every((v) => v.verified) : Array.isArray(e.sections) && !!e.book) return 'naql';
+  return 'draft';
+}
+/** كتب المدخل: كتب نقوله، وكتاب المقاطع. */
+export const entryBooks = (e: Entry) => [...new Set([...(e.evidence ?? []).map((v) => v.book), ...(e.book ? [e.book as string] : [])])];
+/** سورة المدخل في ترتيب صفحات العلم: سورة أول موضع له. */
+export const entrySurah = (e: Entry) => e.anchors[0]?.s ?? 0;
+/** العلم الكثير المداخل يُقسم صفحاتٍ على السور (/علم/<نوع>/<سورة>/)، والقليل في صفحة واحدة. */
+export const SPLIT = 40;
+export const kindEntries = (k: string) => entries.filter((e) => e.kind === k);
+export const isSplit = (k: string) => kindEntries(k).length > SPLIT;
+
 /** كل الآيات التي يغطيها الموضع. موضع بلا آية = السورة كلها. */
 export function anchorAyat(x: Anchor): string[] {
   const s = surahByNum.get(x.s);
@@ -159,6 +183,9 @@ export const url = {
   ayah: (s: number, a: number) => `${BASE}سورة/${s}/#a${a}`,
   mushaf: (p: number) => `${BASE}مصحف/${p}/`,
   kind: (k: string) => `${BASE}علم/${k}/`,
+  kindSurah: (k: string, s: number) => `${BASE}علم/${k}/${s}/`,
+  /** رابط المدخل في صفحة علمه */
+  entry: (e: { id: string; kind: string; anchors: Anchor[] }) => `${BASE}علم/${e.kind}/${isSplit(e.kind) ? `${e.anchors[0]?.s ?? 0}/` : ''}#${e.id}`,
   page: (p: string) => `${BASE}${p}/`,
   asset: (p: string) => `${BASE}${p}`,
 };

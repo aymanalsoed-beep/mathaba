@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
+import EntrySearch from '../components/EntrySearch.astro';
 import { KINDS, entries, url, ar } from '../lib/data';
 const desc: Record<string, string> = {
   sabab: 'الحادثة أو السؤال الذي نزلت الآية بسببه، بروايته ودرجتها، وصيغته صريحة أو محتملة.',
@@ -22,6 +23,7 @@ const desc: Record<string, string> = {
   <Crumbs items={[['الرئيسة', url.home()], ['العلوم']]} />
   <h1>علوم القرآن في أفنان</h1>
   <p class="meta" style="max-width:40em">الإعراب والبلاغة والغريب والتفسير في «فسر»، والقراءات في «مكنز»، والرسم والعد في «مرقوم». وما سوى ذلك من علوم القرآن هنا.</p>
+  <div style="max-width:820px;margin-top:16px"><EntrySearch /></div>
   <div class="grid" style="--min:280px;margin-top:24px">
     {Object.entries(KINDS).map(([k, v]) => { const c = entries.filter((e) => e.kind === k).length; return (
       <a class="tile ilm" href={url.kind(k)} style={`--c:${v.color}`}><span class="dot"></span><div><div class="big">{v.name}</div><p style="margin:2px 0">{desc[k]}</p><div class="meta">{c ? `${ar(c)} مدخل` : 'قريبًا'}</div></div></a>); })}

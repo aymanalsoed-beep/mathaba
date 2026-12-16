@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import EntrySearch from '../components/EntrySearch.astro';
+import LibSearch from '../components/LibSearch.astro';
+import { url } from '../lib/data';
+---
+<Base title="البحث" section="search">
+  <Crumbs items={[['الرئيسة', url.home()], ['البحث']]} />
+  <h1>البحث في أفنان</h1>
+  <p class="meta" style="max-width:40em">يبحث في عناوين المداخل وخلاصاتها وأقوالها ونقولها، ويُصفّى بالعلم والسورة والحالة. وللبحث في نصوص كتب المكتبة كاملةً المربع الثاني.</p>
+  <div style="max-width:820px;margin-top:16px"><EntrySearch big /></div>
+  <h2 style="margin-top:32px">في نصوص المكتبة</h2>
+  <div style="max-width:820px"><LibSearch placeholder="ابحث في نصوص الكتب…" /></div>
+</Base>

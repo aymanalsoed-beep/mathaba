@@ -1,7 +1,7 @@
 ---
 // بطاقة مدخل واحد من مداخل أفنان: العلم، والعنوان، والخلاصة، والأقوال، والنقول بمصادرها، والمواضع الأخرى.
 import MutCompare from './MutCompare.astro';
-import { KINDS, ROLES, books, ar, refName, url, isSurahAnchor, surahByNum, type Entry } from '../lib/data';
+import { KINDS, ROLES, STATUS, books, ar, refName, url, isSurahAnchor, surahByNum, shownStatus, entryBooks, type Entry } from '../lib/data';
 import { locHref } from '../lib/library';
 interface Props { e: Entry; here?: string; showAnchors?: boolean }
 const { e, here, showAnchors = true } = Astro.props;
@@ -12,10 +12,11 @@ const label = (x: any) => isSurahAnchor(x) ? `سورة ${surahByNum.get(x.s)?.na
 const href = (x: any) => isSurahAnchor(x) ? url.surah(x.s) : url.ayah(x.s, x.a);
 const dj = e.daraja as { level: string; label: string } | undefined; // درجة حديث الفضيلة
 const allQuran = e.scope === 'quran'; // مدخل يعم سور القرآن كلها
+const st = shownStatus(e); // موثّق، أو النقل موثّق، أو مسودة (src/lib/data.ts)
 ---
-<article class="card entry" style={`--c:${k.color}`} id={e.id}>
+<article class="card entry" style={`--c:${k.color}`} id={e.id} data-status={st} data-books={entryBooks(e).join(' ')}>
   <h3><span class="dot"></span><a class="kind" href={url.kind(e.kind)}>{k.name}</a>
-    <span class={`status ${e.status}`}>{e.status === 'reviewed' ? 'موثّق' : 'مسودة'}</span>
+    <span class={`status ${st}`} title={STATUS[st].hint}>{STATUS[st].name}</span>
     <span class="ttl">{e.title}</span></h3>
   {dj && <p class={`daraja-badge ${dj.level}`}><b>درجة الحديث:</b> {dj.label}<span class="meta"> (بحسب أحكام المحدثين المنقولة أدناه)</span></p>}
   {dj?.level === 'mawdu' && <div class="warn">تنبيه: هذا حديث موضوع (مكذوب على النبي ﷺ) بحكم أهل الحديث، ويُذكر هنا للتحذير منه لا للعمل به.</div>}

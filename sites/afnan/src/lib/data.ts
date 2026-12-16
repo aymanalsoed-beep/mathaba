@@ -89,6 +89,9 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
   // آيات الأحكام: ملف لكل سورة (content/ahkam/NNN.json) فيه كل آية عدّها ابن العربي في الأحكام، والمسائل المفصلة بأقوال المذاهب ونقولها
   .concat(fs.readdirSync(path.join(CONTENT, 'ahkam')).filter((f) => f.endsWith('.json')).sort()
     .flatMap((f) => readJson(`ahkam/${f}`) as Entry[]))
+  // مناسبة الآية لما قبلها: ملف لكل سورة (content/tanasub/NNN.json) يولّده scripts/tanasub/build.py من «نظم الدرر» للبقاعي
+  .concat(fs.readdirSync(path.join(CONTENT, 'tanasub')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`tanasub/${f}`) as Entry[]))
   // أسماء السور: ملف لكل سورة (content/asma/NNN.json) فيه أسماؤها ومن سمّاها بها، بنقول مصادرها
   .concat(fs.readdirSync(path.join(CONTENT, 'asma')).filter((f) => f.endsWith('.json')).sort()
     .map((f) => readJson(`asma/${f}`) as Entry))

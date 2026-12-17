@@ -1,7 +1,10 @@
 ---
 // البحث الموحّد في مثابة: يبحث في الآيات وفي بيانات الأقسام الأربعة والكتب معًا، كله في المتصفح.
 // الفهارس من src/pages/data/search/[part].json.ts، يُحمَّل كل منها عند أول بحث ثم يبقى في الذاكرة.
-// /بحث/?q=الصراط&in=fasr : الكلمات كلها مطلوبة (بلا تشكيل)، و in لحصر البحث في قسم.
+// /بحث/?q=الصراط&in=fasr : الكلمات كلها مطلوبة (بلا تشكيل)، و in يقدّم نتائج القسم ثم تحتها نتائج الأقسام الأخرى
+// (وهو ما يرسله بحث الشريط العلوي من داخل القسم)، و tab=fasr يحصر النتائج في القسم (تبويبات الصفحة).
+// ترتيب النتائج في كل قسم: التطابق التام للفظ كلمةً كاملة، ثم ما بدأ باللفظ، ثم ما احتواه، ثم ما فيه كلماته متفرقة؛
+// والمطابقة في العنوان تسبق المطابقة في المقتطف بالمنزلة نفسها.
 import Base from '../layouts/Base.astro';
 import { surahs, url } from '../../packages/mushaf/lib/data';
 const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
@@ -36,7 +39,7 @@ const PARTS = [
       .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, ' ').trim();
     const loose = (t: string) => t.replace(/[اء]/g, '');
     type Hit = { t: string; s: string; u: string; g: string };
-    const cache: Record<string, Promise<{ rows: Hit[]; n: string[] }>> = {};
+    const cache: Record<string, Promise<{ rows: Hit[]; n: string[]; nt: string[] }>> = {};
     function load(part: string) {
       return (cache[part] ||= fetch(`${DATA}${part}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((d) => {
         const rows: Hit[] = part === 'ayat'
@@ -44,11 +47,11 @@ const PARTS = [
           : d.r.map(([t, s, u, g]: string[]) => ({ t, s, u, g }));
         // الرسم العثماني: الألف الخنجرية تُحذف مرة وتُقرأ ألفًا مرة، فيُوجد «يخادعون» و«الكتاب» و«ذلك» جميعًا
         const both = (t: string) => (t.includes('\u0670') ? `${norm(t)} ${norm(t.replace(/\u0670/g, 'ا'))}` : norm(t));
-        return { rows, n: rows.map((h: any) => both(`${h.s} ${h.x ?? ''} ${part === 'ayat' ? '' : h.t}`)) };
+        return { rows, n: rows.map((h: any) => both(`${h.s} ${h.x ?? ''} ${part === 'ayat' ? '' : h.t}`)), nt: rows.map((h: any) => (part === 'ayat' ? '' : both(h.t))) };
       }).catch((e) => { delete cache[part]; throw e; }));
     }
     const PER = 20;
-    let cur = '', only = '', shown: Record<string, number> = {}, results: Record<string, Hit[] | null> = {};
+    let cur = '', only = '', pref = '', shown: Record<string, number> = {}, results: Record<string, Hit[] | null> = {};
     const out = document.getElementById('srch-out')!, msg = document.getElementById('srch-msg')!, input = root.querySelector('input')!;
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-in]')];
 
@@ -59,7 +62,15 @@ const PARTS = [
         b.querySelector('span')!.textContent = cur && n != null ? `(${ar(n)})` : '';
       });
       if (!cur) { out.innerHTML = ''; return; }
-      out.innerHTML = ORDER.filter((p) => !only || p === only).map((p) => {
+      // من داخل قسم: نتائجه أولًا، ثم «في الأقسام الأخرى»
+      const order = pref && !only ? [pref, ...ORDER.filter((p) => p !== pref)] : ORDER;
+      out.innerHTML = order.filter((p) => !only || p === only).map((p, i) => {
+        const sep = pref && !only && i === 1 ? `<h2 class="srch-sep">في الأقسام الأخرى</h2>` : '';
+        if (i === 0 && pref && !only && results[p]?.length === 0) return `<section><h2>${LABEL[p]}</h2><p class="meta">لا نتائج في هذا القسم.</p></section>`;
+        return sep + part(p);
+      }).join('') || '<p class="meta">لا نتائج.</p>';
+    }
+    function part(p: string) {
         const r = results[p];
         if (r === undefined) return `<section><h2>${LABEL[p]}</h2><p class="meta">يُحمَّل…</p></section>`;
         if (r === null) return `<section><h2>${LABEL[p]}</h2><p class="meta">تعذّر تحميل فهرس هذا القسم.</p></section>`;
@@ -69,33 +80,41 @@ const PARTS = [
           <li><a href="${esc(h.u)}"${/^https?:/.test(h.u) ? ' target="_blank" rel="noopener"' : ''}><b>${esc(h.t)}</b>${h.g !== LABEL[p] ? `<span class="chip">${esc(h.g)}</span>` : ''}</a>
           ${h.s ? `<p class="${p === 'ayat' ? 'srch-ay' : ''}">${esc(h.s)}</p>` : ''}</li>`).join('')}</ol>
           ${r.length > n ? `<button type="button" class="srch-more" data-more="${p}">المزيد (${ar(r.length - n)})</button>` : ''}</section>`;
-      }).join('') || '<p class="meta">لا نتائج.</p>';
+    }
+    // منزلة النتيجة: ٠ اللفظ كلمةً كاملة، ١ كلمة تبدأ به، ٢ في أثناء كلمة، ٣ كلماته متفرقة؛ والعنوان قبل المقتطف
+    const rx = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    function ranker(q: string) {
+      const whole = new RegExp(`(^| )${rx(q)}( |$)`), start = new RegExp(`(^| )${rx(q)}`);
+      const one = (s: string) => (!s ? 9 : whole.test(s) ? 0 : start.test(s) ? 1 : s.includes(q) ? 2 : 3);
+      return (n: string, nt: string) => { const a = one(nt), b = one(n); return a <= b ? a * 2 : b * 2 + 1; };
     }
     async function run(q: string) {
       cur = norm(q); shown = {}; results = {};
       const terms = cur.split(' ').filter(Boolean);
       const u = new URL(location.href);
       q ? u.searchParams.set('q', q) : u.searchParams.delete('q');
-      only ? u.searchParams.set('in', only) : u.searchParams.delete('in');
+      only ? u.searchParams.set('tab', only) : u.searchParams.delete('tab');
+      pref ? u.searchParams.set('in', pref) : u.searchParams.delete('in');
       history.replaceState(null, '', u);
       document.title = q ? `${q} · البحث · مثابة` : 'البحث · مثابة';
       draw(); if (!terms.length) return;
       const mine = cur;
-      await Promise.all(ORDER.map((p) => load(p).then(({ rows, n }) => {
+      await Promise.all(ORDER.map((p) => load(p).then(async ({ rows, n }) => {
         if (mine !== cur) return;
-        const hits: Hit[] = [];
-        // العبارة بلفظها متصلة أولًا، ثم ما فيه كلماتها متفرقة
-        const near: Hit[] = [];
-        for (let i = 0; i < rows.length; i++) if (terms.every((t) => n[i].includes(t))) (n[i].includes(cur) ? hits : near).push(rows[i]);
+        const { nt } = await load(p);
+        let found: [number, number][] = [];
+        const rank = ranker(cur);
+        for (let i = 0; i < rows.length; i++) if (terms.every((t) => n[i].includes(t))) found.push([rank(n[i], nt[i]), i]);
         // الآيات: إن لم يوجد اللفظ كما كُتب، يُبحث بلا ألفات ولا همزات، فيُوجد ما خالف الرسمَ العثماني أو الإملائي
-        if (p === 'ayat' && !hits.length && !near.length) {
-          const lt = terms.map(loose).filter(Boolean), lc = loose(cur);
-          for (let i = 0; i < rows.length; i++) { const l = loose(n[i]); if (lt.every((t) => l.includes(t))) (l.includes(lc) ? hits : near).push(rows[i]); }
+        if (p === 'ayat' && !found.length) {
+          const lt = terms.map(loose).filter(Boolean), lr = ranker(loose(cur));
+          for (let i = 0; i < rows.length; i++) { const l = loose(n[i]); if (lt.every((t) => l.includes(t))) found.push([lr(l, ''), i]); }
         }
-        hits.push(...near);
-        results[p] = hits; draw();
+        // ترتيب مستقر: المنزلة ثم الترتيب الأصلي (ترتيب المصحف أو الفهرس)
+        found.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        results[p] = found.map(([, i]) => rows[i]); draw();
       }).catch(() => { if (mine === cur) { results[p] = null; draw(); } })));
-      if (mine === cur) msg.textContent = `نتائج «${q}» في مثابة. الكلمات كلها مطلوبة في كل نتيجة.`;
+      if (mine === cur) msg.textContent = `نتائج «${q}» في مثابة${pref ? `، و${LABEL[pref]} أولًا` : ''}. الكلمات كلها مطلوبة في كل نتيجة، والأقرب إلى اللفظ أولًا.`;
     }
     root.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); run(input.value); });
     tabs.forEach((b) => b.addEventListener('click', () => { only = b.dataset.in!; if (input.value) run(input.value); else draw(); }));
@@ -104,7 +123,8 @@ const PARTS = [
       const p = b.dataset.more!; shown[p] = (shown[p] ?? (only ? PER * 3 : PER)) + PER * 5; draw();
     });
     const p0 = new URLSearchParams(location.search);
-    only = ORDER.includes(p0.get('in') ?? '') ? p0.get('in')! : '';
+    only = ORDER.includes(p0.get('tab') ?? '') ? p0.get('tab')! : '';
+    pref = ORDER.includes(p0.get('in') ?? '') ? p0.get('in')! : '';
     if (p0.get('q')) { input.value = p0.get('q')!; run(input.value); } else { draw(); input.focus(); }
   </script>
   <style>
@@ -118,6 +138,7 @@ const PARTS = [
     .srch-tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent, var(--surface)); }
     .srch-tabs span { font-size: 13px; opacity: .8; }
     .srch h2 { font-size: 20px; margin: 18px 0 4px; }
+    .srch h2.srch-sep { font-size: 16px; color: var(--ink-muted); border-top: 2px solid var(--line); padding-top: 14px; margin-top: 28px; }
     .srch-l { list-style: none; padding: 0; margin: 0; }
     .srch-l li { border-bottom: 1px solid var(--line); padding: 6px 0; }
     .srch-l a { color: var(--ink); text-decoration: none; display: inline-flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }

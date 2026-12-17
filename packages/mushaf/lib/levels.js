@@ -8,6 +8,7 @@ const fasrData = (s) => getJSON(`${site.fasr.home}data/s/${s}.json`);
 const gharibOf = (s) => getJSON(`${ROOT}data/gharib/${s}.json`);
 const statsOf = (s) => getJSON(`${ROOT}data/stats/${s}.json`);
 const irabOf = (s) => getJSON(`${ROOT}data/irab/${s}.json`);
+const uslubOf = (s) => getJSON(`${ROOT}data/uslub/${s}.json`);
 const jadwalOf = (s) => getJSON(`${ROOT}data/jadwal/${s}.json`);
 const khilafOf = (s) => getJSON(`${site.maknaz.home}data/khilaf/${s}.json`);
 const waqfIdx = () => getJSON(`${site.marqum.home}data/waqf.json`);
@@ -57,7 +58,7 @@ function jadwalCite(jd, g) {
 }
 
 // ---------- الكلمة ----------
-export const WORD_TABS = [['mana', 'المعنى'], ['qiraat', 'القراءات'], ['sarf', 'التصريف'], ['bayan', 'البيان'], ['irab', 'الإعراب'], ['waqf', 'الوقف والابتداء'], ['rasm', 'الرسم'], ['stats', 'الإحصاءات']];
+export const WORD_TABS = [['mana', 'المعنى'], ['qiraat', 'القراءات'], ['sarf', 'التصريف'], ['bayan', 'البيان'], ['irab', 'الإعراب'], ['uslub', 'الأسلوب'], ['waqf', 'الوقف والابتداء'], ['rasm', 'الرسم'], ['stats', 'الإحصاءات']];
 
 export async function wordLevel(key, p, tab) {
   const [s, a] = key.split(':').map(Number);
@@ -135,6 +136,32 @@ const WORD = {
       return `<li><b>${esc(b.short)}</b>${b.death ? ` <span class="muted">(ت ${ar(b.death)}هـ)</span>` : ''}: <span class="${neg(e.g) ? 'neg' : 'pos'}">${esc(e.g)}</span>` +
         `<details><summary>نصّه</summary><blockquote>${esc(e.q || '')}</blockquote><p class="muted">${esc(b.title || '')}${e.l ? `، ${esc(e.l)}` : ''}${e.source_url ? ` · <a href="${esc(e.source_url)}" target="_blank" rel="noopener">المصدر</a>` : ''}</p></details></li>`;
     }).join('')}</ul><p class="muted">استُخرجت الأحكام آليًّا من الكتب بلفظها ولم تُراجع بعد، وخلوّ كتاب منها لا يعني أنه يوافق أو يخالف.</p>` + more;
+  },
+  // الأسلوب: عضيمة، «دراسات لأسلوب القرآن الكريم» (data/uslub/adhima.json، انظر scripts/uslub/extract.py)
+  // ما رُبط بهذه الكلمة أولًا، ثم سائر ما في الآية مجموعًا على أبواب الكتاب.
+  async uslub(key, s, a, p) {
+    const u = p ? await uslubOf(p) : null;
+    const ref = `${s}:${a}`, all = (u?.e || []).filter((e) => e.r === ref);
+    if (!all.length) return muted(u ? 'لم يذكر عضيمة هذه الآية في «دراسات لأسلوب القرآن الكريم»، أو لم تُطابق إحالته بعد.' : 'تعذّر جلب بيانات الأسلوب لهذه الصفحة.');
+    const pg = (id) => { const x = u.pg[id]; return `<a href="${u.src.link}${id}" target="_blank" rel="noopener">${ar(x[0])}/${ar(x[1])}</a>`; };
+    const one = (e) => {
+      const head = [u.h[e.h], e.l].filter(Boolean).map(esc).join(' › ');
+      return `<div class="us">${head ? `<p><b>${head}</b></p>` : ''}` +
+        (e.q ? `<p class="q">﴿${esc(e.q)}﴾</p>` : '') +
+        (e.n || []).map((t) => `<p>${esc(t)}</p>`).join('') +
+        `<p class="muted">${pg(e.p)}${e.fix ? `، ورقمها في المطبوع ${ar(e.fix.replace(':', ': '))}` : ''}</p></div>`;
+    };
+    const groups = (list, open) => {
+      const by = new Map();
+      for (const e of list) (by.get(e.c) || by.set(e.c, []).get(e.c)).push(e);
+      return [...by].map(([c, es]) => { const ch = u.c[c];
+        return `<details${open ? ' open' : ''}><summary>${esc(ch.title)} <small class="muted">(${esc(ch.sec)}${es.length > 1 ? `، ${ar(es.length)}` : ''})</small></summary>${es.map(one).join('')}</details>`; }).join('');
+    };
+    const mine = all.filter((e) => e.w?.includes(key)), rest = all.filter((e) => !e.w?.includes(key));
+    return (u.src.status === 'draft' ? '<p class="muted">مسودة: مستخرجة آليًّا من الكتاب ومطابقة بالمصحف، ولم تُراجع بعد.</p>' : '') +
+      (mine.length ? `<h4>في هذه الكلمة</h4>${groups(mine, true)}` : '') +
+      (rest.length ? `<h4>في الآية</h4>${groups(rest, !mine.length && rest.length < 3)}` : '') +
+      `<p class="muted">${esc(u.src.author)} (ت ${ar(u.src.death)}هـ)، ${esc(u.src.book)}.</p>`;
   },
   async rasm(key, s, a, p) {
     const mq = p ? await marqumWords(p) : null;

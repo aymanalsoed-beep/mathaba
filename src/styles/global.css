@@ -56,7 +56,8 @@ a { color: inherit; text-underline-offset: 4px; }
   .spread .pg:first-child:not(:last-child) { border-left: none; box-shadow: inset -12px 0 18px -14px rgba(15, 23, 42, .3); }
   .spread .pg:last-child:not(:first-child) { box-shadow: inset 12px 0 18px -14px rgba(15, 23, 42, .3); }
 }
-.pg-h { display: flex; justify-content: space-between; font-size: 15px; color: var(--ink-muted); border-bottom: 1px solid var(--frame); padding-bottom: 2px; margin-bottom: 6px; }
+.pg-h small { font-size: .82em; opacity: .85; }
+.pg-h { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; font-size: 15px; color: var(--ink-muted); border-bottom: 1px solid var(--frame); padding-bottom: 2px; margin-bottom: 6px; }
 .pg-f { text-align: center; font-size: 15px; color: var(--ink-muted); margin-top: 6px; }
 .frame { border: var(--fw, 2px) var(--fs, solid) var(--frame); outline: var(--ow, 1px) solid var(--frame); border-radius: var(--fr, 0); outline-offset: 3px; padding: 6px 8px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
 .ln { position: relative; display: flex; justify-content: space-between; align-items: center; white-space: nowrap; direction: rtl; line-height: 1.85; min-height: 1.85em; }
@@ -292,3 +293,18 @@ kbd { font-family: "IBM Plex Sans Arabic", Zain, sans-serif; font-size: 14px; bo
 .mini.gw td.q { white-space: nowrap; }
 .mini.gw td.q a { color: inherit; text-decoration: none; }
 .mini.gw details summary { cursor: pointer; font-size: 13px; color: var(--ink-muted); }
+
+/* شريط أدوات الآية في اللوحة، وشريط الاستماع في المصحف (components/Listen.astro) */
+.ayah-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.ayah-tools[hidden], .ayah-tools [hidden] { display: none; }
+.ayah-tools .tool { font: inherit; font-size: 14px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; }
+.ayah-tools .tool:hover { border-color: var(--ink-muted); }
+.lsn { position: fixed; inset-inline: 0; bottom: calc(64px + var(--ms-bottom, 0px)); z-index: 21; margin: 0 auto; width: max-content; max-width: calc(100vw - 16px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; padding: 6px 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 30px rgba(15, 23, 42, .18); font-size: 14px; }
+.lsn[hidden] { display: none; }
+.lsn label { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-muted); }
+.lsn select { font: inherit; padding: 2px 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); max-width: 11em; }
+.lsn-t { font-weight: 600; }
+.lsn-msg { color: #b91c1c; flex-basis: 100%; text-align: center; }
+.lsn-msg:empty { display: none; }
+.pg .say { background: color-mix(in srgb, #0F766E 22%, transparent); border-radius: 4px; }
+@media (max-width: 640px) { .lsn label:has(#lsn-spd) { display: none; } }

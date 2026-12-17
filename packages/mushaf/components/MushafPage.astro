@@ -1,7 +1,7 @@
 ---
 // صفحة من مصحف المدينة بخط صفحتها. كل كلمة تحمل آيتها (data-a)، والنقر يفتح لوحة الآية.
 // في الهامش: علامة الربع (۞) عند أول كل ربع حزب، و«سجدة» في سطر آية السجدة.
-import { mushafPages, surahByNum, juzOfPage, hizbOfPage, quarterOfAyah, quarterLabel, sajdas, ar, type MushafLine } from '../lib/data';
+import { mushafPages, surahByNum, juzOfPage, quarterOfAyah, quarterLabel, quarters, pageOfAyah, juzStart, madani, sajdas, ar, type MushafLine } from '../lib/data';
 interface Props { p: number; current?: boolean }
 const { p, current = false } = Astro.props;
 const page = mushafPages[p - 1];
@@ -24,9 +24,17 @@ const lines = page.l.map((L: MushafLine) => {
 });
 const short = (q: number) => (q - 1) % 8 ? quarterLabel(q) : `الجزء ${ar((q - 1) / 8 + 1)}`;
 const sname = surahByNum.get(firstSurah)?.name;
+// رأس الصفحة: رقم السورة ونزولها وعدد آياتها، والربع الذي تبدأ فيه الصفحة، وموضعها من جزئها
+const sObj = surahByNum.get(firstSurah);
+let pq = 1;
+for (let i = 0; i < quarters.length; i++) { const [qs, qa] = quarters[i].split(':').map(Number); if (pageOfAyah(qs, qa) <= p) pq = i + 1; else break; }
+const jz = juzOfPage(p), jFrom = juzStart[jz], jTo = (juzStart[jz + 1] ?? 605) - 1;
 ---
 <article class={`pg${current ? ' cur' : ''}`} data-p={p} data-sn={sname} data-j={juzOfPage(p)}>
-  <div class="pg-h"><span>سورة {sname}</span><span>الحزب {ar(hizbOfPage(p))} · الجزء {ar(juzOfPage(p))}</span></div>
+  <div class="pg-h">
+    <span>سورة {sname} <small>{ar(firstSurah)} · {madani.has(firstSurah) ? 'مدنية' : 'مكية'} · {ar(sObj?.ayat ?? 0)} آية</small></span>
+    <span>الجزء {ar(jz)} · {quarterLabel(pq)} <small>· ص {ar(p - jFrom + 1)} من {ar(jTo - jFrom + 1)}</small></span>
+  </div>
   <div class="frame" style={`font-family:'pg${p}'`}>
     {lines.map((L: any) => {
       if (L.t === 's') return <div class="ln hdr"><span class="fr">header</span><span class="nm">{`surah${pad(L.s)}`}</span></div>;

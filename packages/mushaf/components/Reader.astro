@@ -6,6 +6,7 @@
 import MushafPage from './MushafPage.astro';
 import AyahPanel from './AyahPanel.astro';
 import Views from './Views.astro';
+import Listen from './Listen.astro';
 import { mushafPages, mushafEdition, url } from '../lib/data';
 interface Props { p: number; home?: boolean }
 const { p, home = false } = Astro.props;
@@ -29,5 +30,6 @@ const shell = {
   <p class="meta rmeta">{mushafEdition}، بخطوط صفحاته من مجمع الملك فهد.</p>
 </div>
 <AyahPanel />
+<Listen />
 <script is:inline set:html={`window.MSHELL=${JSON.stringify(shell)}`}></script>
 <script is:inline src={url.asset('mushaf-shell.js')} defer></script>

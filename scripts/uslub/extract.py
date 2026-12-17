@@ -36,7 +36,10 @@ def skel(t):
     t = unicodedata.normalize('NFD', t)
     t = ''.join(c for c in t if not unicodedata.combining(c) and c not in 'ـ۟۠ۢۥۦ۪ۭۧۨ۫۬')
     t = re.sub('[اأإآٱءؤئىوي]', '', t).replace('ة', 'ه')
-    return re.sub('[^ء-ي]', '', t)
+    t = re.sub('[^ء-ي]', '', t)
+    return t.translate(DOTLESS)            # بلا إعجام: تصحيف النص الرقمي («تحزني» و«تخزني») لا يمنع المطابقة
+
+DOTLESS = str.maketrans('بتثنجخذزشضظغق', 'ٮٮٮٮححدرسصطعف')
 
 def plain(t):
     """بلا حركات، مع إبقاء صور الهمزة: «كأن» غير «كان»، و«إن» غير «أن»."""
@@ -62,29 +65,57 @@ def overlap(toks, ref):
     have = {sk for _, sk, _ in AY.get(ref, [])}
     return sum(t in have for t in toks) / len(toks) if toks else 0
 
-def locate(q, ref):
-    """يتحقق أن النص المنقول في الآية؛ يعيد (الرقم الصحيح، رقم المطبوع إن صُحّح) أو None."""
+def nxt(r):
+    s, a = r.split(':')
+    return f'{s}:{int(a) + 1}'
+
+def locate(q, ref, deep=True):
+    """يتحقق أن النص المنقول في الآية. يعيد (آياته، رقم المطبوع إن صُحّح) أو None.
+    قد يمتد النص على آيتين فتُعاد الاثنتان."""
     toks = qtoks(q)
-    if len(toks) < 2:
-        if len(toks) == 1:
-            s, a = ref.split(':')
-            for r in (ref, f'{a}:{s}'):
-                if overlap(toks, r) == 1:
-                    return r, None
-        return None
-    if overlap(toks, ref) >= 0.6:
-        return ref, None
     s, a = ref.split(':')
-    if overlap(toks, f'{a}:{s}') >= 0.6:          # في بعض الأجزاء انقلب ترتيب الرقمين في النص الرقمي
-        return f'{a}:{s}', None
+    own = [r for r in (ref, f'{a}:{s}') if r in AY]       # في بعض الأجزاء انقلب ترتيب الرقمين في النص الرقمي
+    if len(toks) < 2:
+        for r in own:
+            if toks and overlap(toks, r) == 1:
+                return [r], None
+        return None
+    for r in own:
+        if overlap(toks, r) >= 0.6:
+            return [r], None
+    for r in own:                                          # نص يمتد على آيتين أو ثلاث
+        run = [r, nxt(r), nxt(nxt(r))]
+        if overlap(toks, r) >= 0.25:
+            for n in (2, 3):
+                if run[n - 1] in AY and overlap(toks, run[n - 1]) > 0 and qtoks_in(toks, run[:n]) >= 0.85:
+                    return run[:n], None
+    if deep:                                               # كلام المؤلف قبل الآية: «… في قوله تعالى: نص»
+        m = re.search(r'(?:تعالى|قوله|كقوله)\s*:?\s*(.+)$', q)
+        if m:
+            return locate(m.group(1), ref, False)
+    if len(toks) < 3:
+        return None
     cand = defaultdict(int)
     for t in set(toks):
         for r in INV.get(t, ()):
             cand[r] += 1
-    best = sorted(cand.items(), key=lambda x: -x[1])[:2]
-    if best and best[0][1] / len(set(toks)) >= 0.8 and (len(best) < 2 or best[1][1] < best[0][1]) and len(toks) >= 3:
-        return best[0][0], ref
+    full = [r for r, n in cand.items() if n / len(set(toks)) >= 0.8]
+    if len(full) > 1:                                      # عند التعدد: ما في سورة الرقم المذكور
+        full = [r for r in full if r.split(':')[0] in (s, a)]
+    if len(full) == 1:
+        return [full[0]], ref
+    if not full:                                           # الرقم خطأ والنص على آيتين
+        pair = [r for r, n in cand.items() if n / len(set(toks)) >= 0.3 and nxt(r) in AY
+                and qtoks_in(toks, [r, nxt(r)]) >= 0.9 and overlap(toks, nxt(r)) > 0]
+        if len(pair) > 1:
+            pair = [r for r in pair if r.split(':')[0] in (s, a)]
+        if len(pair) == 1 and len(toks) >= 4:
+            return [pair[0], nxt(pair[0])], ref
     return None
+
+def qtoks_in(toks, refs):
+    have = {sk for r in refs for _, sk, _ in AY.get(r, [])}
+    return sum(t in have for t in toks) / len(toks)
 
 def span(text, ref):
     """كلمات الآية التي يقع فيها لفظ (متتابعة)."""
@@ -130,7 +161,7 @@ def refs_in(seq):
     return out
 
 REFSEQ = rf'{N}\s*:\s*{N}(?:\s*[-–]\s*{N})?(?:\s*[،,]\s*(?:{N}\s*:\s*)?{N}(?:\s*[-–]\s*{N})?)*'
-ITEM = re.compile(rf'^\s*(?:[٠-٩]+\s*[-–]|\([أ-ي]\)|[أ-ي]\s*[-–])\s*(.+?)\s*(?:[\[(]\s*({REFSEQ})\s*[\])]|﴾\s*({REFSEQ}))\.?\s*$')
+ITEM = re.compile(rf'^\s*(?:[٠-٩]+\s*[-–]|\([أ-ي]\)|[أ-ي]\s*[-–])\s*(.+?)\s*(?:[\[(]\s*({REFSEQ})\s*[\])]|﴾\s*({REFSEQ}))\.?\s*(.*)$')
 LIST = re.compile(rf'^(.{{2,90}}?)[:،]?\s*(?:في|فى)?\s*:\s*({REFSEQ})\s*\.?\s*$')
 INLINE = re.compile(rf'﴿([^﴾]{{4,300}})﴾\s*(?:\.\.\.\s*)?[\[(]?\s*({REFSEQ})')
 ONLY = re.compile(rf'^\s*({REFSEQ})\s*\.?\s*$')
@@ -176,35 +207,37 @@ def main(pages_dir, book_json):
         if not ch or ch['sec'] not in ('القسم الأول', 'القسم الثاني', 'القسم الثالث'):
             return None
         e = None
-        for ref in refs:
+        for ref0 in refs:
             stat[f'{kind}:all'] += 1
             fix = None
             if kind == 'list':
-                if ref not in AY:
+                if ref0 not in AY:
                     stat['list:noayah'] += 1; continue
-                tk = tool_keys(ch['forms'], ref) if ch['forms'] else []
-                if ch['forms'] and not tk:
+                got = [ref0]
+                if ch['forms'] and not tool_keys(ch['forms'], ref0):
                     stat['list:notool'] += 1; continue
             else:
-                got = locate(quote, ref) if len(refs) == 1 else ((ref, None) if ref in AY else None)
+                got, fix = (locate(quote, ref0) if len(refs) == 1 else ([ref0], None) if ref0 in AY else None) or (None, None)
                 if not got:
-                    stat[f'{kind}:nomatch'] += 1; MISS.append((kind, ref, quote[:80], pid)); continue
-                ref, fix = got
+                    stat[f'{kind}:nomatch'] += 1; MISS.append((kind, ref0, quote[:80], pid)); continue
                 if fix:
                     stat[f'{kind}:fixed'] += 1
+                if len(got) > 1:
+                    stat[f'{kind}:two-ayat'] += 1
+            for ref in got:
                 tk = tool_keys(ch['forms'], ref) if ch['forms'] else []
-            hs = sub()
-            if hs not in HIDX:
-                HIDX[hs] = len(HIDX)
-            e = {'c': len(chapters) - 1, 'h': HIDX[hs], 'r': ref, 'p': pid, 'k': kind, 'w': tk}
-            if label:
-                e['l'] = label
-            if fix:
-                e['fix'] = fix
-            if kind != 'list':
-                e['q'] = quote.strip(' .…')[:300]
-                e['n'] = []
-            entries.append(e)
+                hs = sub()
+                if hs not in HIDX:
+                    HIDX[hs] = len(HIDX)
+                e = {'c': len(chapters) - 1, 'h': HIDX[hs], 'r': ref, 'p': pid, 'k': kind, 'w': tk}
+                if label:
+                    e['l'] = label
+                if fix:
+                    e['fix'] = fix
+                if kind != 'list':
+                    e['q'] = quote.strip(' .…')[:300]
+                    e['n'] = []
+                entries.append(e)
         cur = e if kind == 'item' and e and len(refs) == 1 else None
         return e
 
@@ -235,6 +268,8 @@ def main(pages_dir, book_json):
             if m:
                 q = m.group(1).replace('﴿', '').replace('﴾', '')
                 add('item', refs_in(m.group(2) or m.group(3)), q, pid, label=lab)
+                if cur is not None and m.group(4).strip(' .'):
+                    cur['n'].append(m.group(4).strip())
                 continue
             m = ONLY.match(line)
             if m:                                 # أرقام وحدها: عنوانها السطر السابق («… خبر لإن في:»)
@@ -272,7 +307,7 @@ def main(pages_dir, book_json):
     out = {
         'source': {'book': 'دراسات لأسلوب القرآن الكريم', 'author': 'محمد عبد الخالق عضيمة', 'death': 1404,
                    'turath': 17037, 'link': 'https://app.turath.io/book/17037?page='},
-        'status': 'draft',
+        'status': 'published',
         'chapters': [{'title': c['title'], 'sec': c['sec'], 'pid': c['pid'],
                       **({'tool': plain(re.search(r'[(\[«]+([^)\]»]+)', c['title']).group(1).split()[0].strip('«»'))} if c['forms'] else {})}
                      for c in chapters],

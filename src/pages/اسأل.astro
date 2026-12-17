@@ -1,0 +1,121 @@
+---
+// «اسأل مثابة»: سؤال بلغة عادية، يُجاب عنه بأقرب ما في مثابة نفسها، بلا ذكاء اصطناعي ولا تأليف جواب.
+// يُحذف من السؤال أدوات الاستفهام وما لا يفيد البحث، وتُرتَّب مواضع الفهارس (data/search/*.json) بعدد ما فيها
+// من كلمات السؤال، ويُقدَّم القسم الذي يدل عليه السؤال (القراءات لمكنز، والوقف والعدّ لمرقوم، والمعنى لفسر…).
+// وإن ذكر السائل سورة وآية («البقرة ٢٥٥» أو «2:255») جاءه رابط الآية أولًا.
+import Base from '../layouts/Base.astro';
+import { surahs, url } from '../../packages/mushaf/lib/data';
+const D = { base: url.home(), data: url.asset('data/search/'), names: Object.fromEntries(surahs.map((s) => [s.n, s.name])), ayat: Object.fromEntries(surahs.map((s) => [s.n, s.ayat])) };
+---
+<Base title="اسأل مثابة" description="اسأل عن آية أو كلمة أو قراءة أو وقف أو علم من علوم القرآن، فتأتيك أقرب المواضع في مثابة مع روابطها.">
+  <div class="page-w srch" id="ask">
+    <h1>اسأل مثابة</h1>
+    <form class="srch-f" role="search">
+      <input type="search" name="q" autocomplete="off" placeholder="مثال: ما معنى الصيب؟ كيف قرأ حمزة عليهم؟ أين الوقف في البقرة ٢٦؟" aria-label="سؤالك" />
+      <button type="submit">اسأل</button>
+    </form>
+    <p class="meta" id="ask-msg">الجواب مواضع من مثابة نفسها مع روابطها، لا كلام مؤلَّف آليًّا. ما وُسم مسودة لم يُراجع بعد.</p>
+    <div id="ask-out"></div>
+  </div>
+  <script is:inline type="application/json" id="ask-data" set:html={JSON.stringify(D)}></script>
+  <script>
+    const D = JSON.parse(document.getElementById('ask-data')!.textContent!);
+    const LABEL: Record<string, string> = { ayat: 'الآيات', fasr: 'فسر: اللغة والتفسير', afnan: 'أفنان: علوم القرآن', marqum: 'مرقوم: الرسم والعدّ والوقف', maknaz: 'مكنز: القراءات', kutub: 'الكتب' };
+    const PARTS = Object.keys(LABEL);
+    const AR = '٠١٢٣٤٥٦٧٨٩', ar = (n: any) => String(n).replace(/\d/g, (d) => AR[+d]);
+    const en = (t: string) => t.replace(/[٠-٩]/g, (d) => String(AR.indexOf(d)));
+    const esc = (s: any) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as any)[c]);
+    const norm = (t: string) => String(t).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[؟?!.,،؛:«»"()]/g, ' ').replace(/\s+/g, ' ').trim();
+    // ما لا يفيد البحث في السؤال
+    const STOP = new Set(['ما', 'ماذا', 'من', 'متي', 'اين', 'كيف', 'كم', 'هل', 'لماذا', 'لم', 'اي', 'في', 'عن', 'علي', 'الي', 'الى', 'هو', 'هي', 'هذا', 'هذه', 'ذلك', 'التي', 'الذي', 'و', 'او', 'ثم', 'قوله', 'تعالي', 'قول', 'الله', 'سوره', 'ايه', 'الايه', 'السوره', 'معني', 'المراد', 'ب', 'ل', 'يا', 'مع', 'بين', 'كل', 'اريد', 'اعرف', 'ابحث', 'عند']);
+    // كلمات تدل على نوع السؤال لا على موضوعه
+    const GENERIC = new Set(['سبب', 'نزول', 'وقف', 'الوقف', 'قرا', 'قراه', 'قراءه', 'قراءات', 'اعراب', 'تفسير', 'فضل', 'فضائل', 'اسما', 'مقاصد', 'رسم', 'عد', 'غريب', 'جذر', 'حكم', 'احكام', 'كتاب', 'نزلت', 'قيل']);
+    // القسم الذي يدل عليه السؤال
+    const HINT: [RegExp, string][] = [
+      [/قراء|قرا|روايه|راوي|حمزه|الكسائي|نافع|ورش|قالون|حفص|شعبه|عاصم|ابن كثير|ابو عمرو|ابن عامر|يعقوب|خلف|ابو جعفر|اماله|ادغام|تسهيل/, 'maknaz'],
+      [/وقف|ابتدا|عد |العد|رسم|ضبط|مصحف|فاصله|رووس الاي/, 'marqum'],
+      [/معني|غريب|اعراب|جذر|لغه|تفسير|اشتقاق|صرف/, 'fasr'],
+      [/نزول|مكيه|مدنيه|فضل|فضائل|اسما|اسم السوره|مقاصد|ناسخ|منسوخ|احكام|متشابه|كليات/, 'afnan'],
+      [/كتاب|كتب|مولف|مصدر/, 'kutub'],
+    ];
+    type Row = { t: string; s: string; u: string; g: string; n: string };
+    const cache: Record<string, Promise<Row[]>> = {};
+    const load = (p: string) => (cache[p] ||= fetch(`${D.data}${p}.json`).then((r) => r.json()).then((d) => d.r.map((x: any) => p === 'ayat'
+      ? { t: `${D.names[x[0]]} ${ar(x[1])}`, s: x[3] || x[2], u: `${D.base}${x[0]}/${x[1]}/`, g: '', n: norm(`${x[2]} ${x[3] || ''}`) }
+      : { t: x[0], s: x[1], u: x[2], g: x[3], n: norm(`${x[0]} ${x[1]} ${x[3]}`) })).catch(() => []));
+
+    // سورة وآية في السؤال: «2:255» أو «البقرة ٢٥٥» أو «سورة البقرة آية 255»
+    function ref(q: string) {
+      const e = en(q), m = e.match(/(\d{1,3})\s*[:：]\s*(\d{1,3})/);
+      if (m && D.ayat[+m[1]] >= +m[2]) return [+m[1], +m[2]];
+      const nq = norm(e);
+      for (const [n, name] of Object.entries(D.names) as [string, string][]) {
+        const nn = norm(name), i = nq.indexOf(nn);
+        if (i < 0) continue;
+        const after = nq.slice(i + nn.length).match(/^\s*(?:ايه|الايه|اية)?\s*(\d{1,3})/);
+        if (after && D.ayat[n] >= +after[1]) return [+n, +after[1]];
+      }
+      return null;
+    }
+    const out = document.getElementById('ask-out')!, msg = document.getElementById('ask-msg')!, input = document.querySelector<HTMLInputElement>('#ask input')!;
+    async function ask(q: string) {
+      const u = new URL(location.href); q ? u.searchParams.set('q', q) : u.searchParams.delete('q'); history.replaceState(null, '', u);
+      const nq = norm(en(q));
+      const terms = nq.split(' ').filter((t) => t.length > 1 && !STOP.has(t) && !/^\d+$/.test(t))
+        .map((t) => (t.length > 4 && t.startsWith('ال') ? t.slice(2) : t)); // «الصيب» يوافق «صيب» و«كصيب»
+      const hint = HINT.filter(([re]) => re.test(` ${nq} `)).map(([, p]) => p);
+      // الآيات المقصودة: من رقمها في السؤال، وإلا من آيات توافق كلمات الموضوع كلها (إن كانت قليلة)
+      const r = ref(q);
+      const sname = r ? norm(D.names[r[0]]) : '';
+      const words = terms.filter((t) => !(sname && sname.includes(t)));
+      const content = words.filter((t) => !GENERIC.has(t));
+      let refs: number[][] = r ? [r] : [];
+      if (!r && content.length) {
+        const ay = await load('ayat'), m = ay.filter((x) => content.every((t) => x.n.includes(t)));
+        if (m.length && m.length <= 3) refs = m.map((x) => x.u.split('/').filter(Boolean).slice(-2).map(Number));
+      }
+      const tags = refs.map(([s, a]) => new RegExp(`(^| )${norm(D.names[s])} ${a}( |$)`));
+      let html = refs.length ? `<article class="card"><p>${refs.length > 1 ? 'الآيات' : 'الآية'}: ${refs.map(([s, a]) => `<a href="${D.base}${s}/${a}/"><b>${esc(D.names[s])} ${ar(a)}</b></a>`).join('، ')}، وفي صفحتها ما في الأقسام كلها عنها.</p></article>` : '';
+      if (!words.length && !refs.length) { out.innerHTML = '<p class="meta">اكتب سؤالك بكلمات فيها موضوعه.</p>'; return; }
+      out.innerHTML = html + '<p class="meta">…</p>';
+      const order = [...hint, ...PARTS.filter((p) => !hint.includes(p))];
+      // الكلمة في أول لفظ (مع حروف الجر والعطف وأل) أقوى من وقوعها في وسط لفظ آخر («صيب» لا «نصيب»)
+      const at = (n: string, t: string) => (new RegExp(`(^| )[وفبكل]?(ال)?${t}`).test(n) ? 2 : t.length > 3 && n.includes(t) ? 0.5 : 0);
+      const sections = await Promise.all(order.map(async (p) => {
+        const rows = await load(p), scored: [number, Row][] = [];
+        for (const row of rows) {
+          const about = tags.some((t) => t.test(row.n));
+          let c = 0; for (const t of content) c += at(row.n, t);
+          let g = 0; for (const t of words) if (GENERIC.has(t) && row.n.includes(t)) g++;
+          const ok = about ? (g > 0 || !words.some((t) => GENERIC.has(t)) || p === 'ayat') : !words.length ? false : content.length ? content.every((t) => at(row.n, t)) : g === words.length;
+          if (!ok) continue;
+          scored.push([(about ? 6 : 0) + c + g, row]);
+        }
+        scored.sort((a, b) => b[0] - a[0]);
+        return [p, scored.slice(0, 5).map((x) => x[1]), scored.length] as [string, Row[], number];
+      }));
+      html += sections.filter(([, l]) => l.length).map(([p, l, all]) => `<section><h2>${LABEL[p]}${hint.includes(p) ? ' <span class="chip">أقرب إلى سؤالك</span>' : ''}</h2>
+        <ol class="srch-l">${l.map((h) => `<li><a href="${esc(h.u)}"><b>${esc(h.t)}</b>${h.g ? ` <span class="chip">${esc(h.g)}</span>` : ''}</a>${h.s ? `<p>${esc(h.s)}</p>` : ''}</li>`).join('')}</ol>
+        ${all > l.length ? `<a class="more" href="${D.base}بحث/?q=${encodeURIComponent(words.join(' '))}&in=${p}">مواضع أخرى في البحث ←</a>` : ''}</section>`).join('');
+      out.innerHTML = html || `<p>لم أجد في مثابة ما يوافق سؤالك. جرّب كلمات أخرى، أو <a href="${D.base}بحث/?q=${encodeURIComponent(words.join(' '))}">البحث الموحّد</a>.</p>`;
+      msg.textContent = `بحثتُ عن: ${[...words, ...refs.map(([s2, a2]) => `${D.names[s2]} ${ar(a2)}`)].join('، ')}. الجواب مواضع من مثابة مع روابطها، لا كلام مؤلَّف آليًّا.`;
+    }
+    document.querySelector('#ask form')!.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
+    const q0 = new URLSearchParams(location.search).get('q');
+    if (q0) { input.value = q0; ask(q0); } else input.focus();
+  </script>
+  <style>
+    .srch { max-width: 900px; }
+    .srch-f { display: flex; gap: 8px; margin: 8px 0 12px; }
+    .srch-f input { flex: 1; font: inherit; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); color: var(--ink); }
+    .srch-f button { font: inherit; padding: 6px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--accent); color: var(--on-accent, var(--surface)); cursor: pointer; }
+    #ask :global(h2) { font-size: 20px; margin: 18px 0 4px; }
+    #ask :global(.srch-l) { list-style: none; padding: 0; margin: 0; }
+    #ask :global(.srch-l li) { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    #ask :global(.srch-l a) { color: var(--ink); text-decoration: none; display: inline-flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+    #ask :global(.srch-l a:hover b) { text-decoration: underline; }
+    #ask :global(.srch-l p) { margin: 0; font-size: 16px; color: var(--ink-muted); }
+    #ask :global(.chip) { font-size: 13px; padding: 0 8px; color: var(--ink-muted); font-weight: 400; }
+  </style>
+</Base>

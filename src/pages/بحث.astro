@@ -21,6 +21,7 @@ const PARTS = [
       {PARTS.map(([k, n]) => <button type="button" role="tab" data-in={k} aria-selected="false">{n} <span></span></button>)}
     </div>
     <p class="meta" id="srch-msg">ابحث بكلمة أو أكثر، بلا حاجة إلى التشكيل أو الهمزات. نتائج كل قسم تظهر حين يصل فهرسه.</p>
+    <p class="meta">أو <a href={url.page('اسأل')}>اسأل مثابة</a> سؤالًا بلغتك، فتأتيك أقرب المواضع.</p>
     <div id="srch-out"></div>
   </div>
   <script>

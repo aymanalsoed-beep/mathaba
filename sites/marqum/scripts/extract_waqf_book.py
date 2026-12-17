@@ -14,14 +14,25 @@
 - الحكم المحكي عن غيره (عند أبي حاتم، على قول نافع…) يُنبَّه عليه في الملاحظة.
 النقل بلفظه من الكتاب، وكل سطر draft حتى يُراجع.
 
-الاستعمال: scripts/extract_waqf_book.py <ashmuni|anbari|nahhas> [--report] [--dry]
+الاستعمال: scripts/extract_waqf_book.py <ashmuni|anbari|nahhas|ansari|ikhshid> [--report] [--dry]
 """
 import collections, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from extract_dani import DIAC, skel, squeeze, surah_words, find, TSV  # noqa: E402
-from extract_sajawandi import in_ayah  # noqa: E402
+from extract_sajawandi import in_ayah as _in_ayah  # noqa: E402
+
+
+def in_ayah(words, frag, ayah, nth=None):
+    """كـin_ayah في extract_sajawandi، إلا أن الكلمة التالية للّفظ قد تطابقه أيضًا لأن الهيكل يحذف حروف المد
+    ويدمج المكرر («أضغاث أحلام» و«أحلام وما»)، فإذا طابقت كلمتان متجاورتان أُخذت الأولى."""
+    j = _in_ayah(words, frag, ayah, nth)
+    if j is None or nth:
+        return j
+    while j > 0 and words[j - 1][0] == ayah and _in_ayah(words[:j], frag, ayah) == j - 1:
+        j -= 1
+    return j
 
 DIG = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 ORD = {'الأول': 1, 'الأولى': 1, 'الثاني': 2, 'الثانية': 2, 'الثالث': 3, 'الثالثة': 3, 'الرابع': 4, 'الرابعة': 4}
@@ -49,6 +60,15 @@ BOOKS = {
         'reach': 25,
         # عند النحاس قد يفصل بين اللفظ وحكمه: «فإنه»، «وهو»، «القطع عليه»…
         'gap': r'(?:\s*(?:فإنه|وهو|هو|القطع(?:\s+عليه)?|فالقطع(?:\s+عليه)?|والقطع(?:\s+عليه)?|الوقف|وقف)\s*)?',
+    },
+    # ابن الأخشيذ: «[٧٥]- ﴿يأكلان الطعام﴾ حسن وكافيتان، ﴿أنى يؤفكون﴾ سنة»: رقم الآية أول السطر،
+    # و«سنة» رأس الآية، و«وقف فلان» وقف منسوب إلى إمامه
+    'ikhshid': {
+        'grades': ['تمام', 'حسن كاف', 'حسن وكاف', 'وقف كاف', 'وقف حسن', 'كاف', 'حسن', 'صالح', 'قبيح', 'سنتان', 'سنة', 'كافيتان', 'حسنتان', 'تامتان'],
+        'grade_re': r'وقف\s+(?:أبوي|أبوى|أبوا|أبي|أبو|ابن)\s+[ء-ي]+(?:\s+(?:بن\s+)?[ء-ي]+)?(?=[\s،.؛]|$)|وقف\s+(?:ال[ء-ي]+|نافع|يعقوب|نصير|ورش|أحمد|عيسى)|يجوز الوقف',
+        'mark': r'\[?﴿(?P<f>[^﴾]{1,160})﴾\]?',
+        'line_ayah': r'^\s*\[([٠-٩0-9]{1,3})\]\s*-',
+        'clean': r'\s*\(\^[٠-٩0-9]+\)',
     },
     # الأنصاري: الألفاظ بلا علامة، يتلو كلٌّ حكمَه («نجيا صالح موثقا من الله صالح»)
     'ansari': {
@@ -145,7 +165,9 @@ def main():
     cfg = BOOKS[key]
     book = json.load(open(os.path.join(ROOT, 'data', 'waqf', 'sources', f'{key}.json'), encoding='utf-8'))
     grades = sorted(cfg['grades'], key=len, reverse=True)
-    GRADE = re.compile(NUM + ORD_RE + cfg.get('gap', '') + r'(?P<grade>' + '|'.join(map(re.escape, grades)) + r')(?![ء-ي])')
+    galt = '|'.join(map(re.escape, grades)) + ('|' + cfg['grade_re'] if cfg.get('grade_re') else '')
+    GRADE = re.compile(NUM + ORD_RE + cfg.get('gap', '') + r'(?P<grade>' + galt + r')(?![ء-ي])')
+    LAYAH = re.compile(cfg['line_ayah']) if cfg.get('line_ayah') else None
     MARK = re.compile(cfg.get('mark', '$^'))
     LEAD = re.compile(cfg['lead']) if cfg.get('lead') else None
     heads = surah_pages(book)
@@ -184,6 +206,9 @@ def main():
         base = before[-1] if before else here[0]
         cands = sorted({base, *here, cur}, key=lambda s: (s != cur, s))
         for line in text.split('\n'):
+            if cfg.get('clean'):
+                line = re.sub(cfg['clean'], '', line)
+            la = LAYAH.match(line) if LAYAH else None
             ents = []
             if cfg.get('plain'):
                 ents = plain_marks(line, grades)
@@ -205,7 +230,7 @@ def main():
                 frag = re.sub(r'\([٠-٩0-9]{1,3}\)|[\[\]…]|\.\.\.|\bالآية\b', ' ', frag)
                 frag = ' '.join(frag.split()[-5:])
                 grade = NORMG.get(g.group('grade'), g.group('grade'))
-                ayah = int(g.group('n').translate(DIG)) if g.group('n') else None
+                ayah = int(g.group('n').translate(DIG)) if g.group('n') else (int(la.group(1).translate(DIG)) if la else None)
                 nth = ORD.get(g.group('o'))
                 qe = ents[x + 1][0].start() if x + 1 < len(ents) else len(line)
                 quote = ' '.join(line[m.start():qe].split()).rstrip('،, ')

@@ -109,6 +109,24 @@ const data = {
   @media (max-width: 600px) { .tmm-b { grid-template-columns: 2em 1fr; } .tmm-h:last-child { grid-column: 2; text-align: right; padding-inline-start: 1.5em; } }
   .tm-hid .tmm-h:not(.tm-show) { color: transparent; background: color-mix(in srgb, var(--td) 9%, transparent); border-radius: 6px; cursor: pointer; }
   .tm-hid .tmm-n { cursor: pointer; }
+  .tm-pages .frame .mk.tm-mt { color: #7A5CB0; font-weight: 700; text-shadow: 0 0 6px color-mix(in srgb, #7A5CB0 45%, transparent); cursor: pointer; }
+  .tm-pages .frame .w.tm-mf { box-shadow: inset 0 -2px 0 #7A5CB0; cursor: pointer; }
+  .tm-dlg { width: min(94vw, 680px); max-height: 86vh; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-raised); color: var(--ink); padding: 0 18px 16px; direction: rtl; }
+  .tm-dlg::backdrop { background: rgba(15, 23, 42, .45); }
+  .tm-dlg-h { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 12px 0 8px; background: var(--surface-raised); border-bottom: 1px solid var(--line); font-size: 19px; }
+  .tm-dlg-h button { border: 0; background: none; color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; }
+  .tm-note { margin: 10px 0; padding: 8px 12px; border-inline-start: 4px solid #b45309; background: rgba(245, 158, 11, .1); font-size: 15px; line-height: 1.8; }
+  .tm-rule { border-bottom: 1px dashed var(--line); padding: 8px 0; }
+  .tm-rule h3, .tm-rule h4 { margin: 4px 0; font-size: 17px; color: #7A5CB0; }
+  .tm-rule ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; }
+  .tm-rule li.me { background: color-mix(in srgb, #7A5CB0 10%, transparent); border-radius: 6px; }
+  .tm-rule .q { font-family: 'hafs', "Amiri Quran", serif; font-size: 19px; line-height: 2; }
+  .tm-rule mark { background: none; color: #7A5CB0; font-weight: 700; box-shadow: inset 0 -2px 0 #7A5CB0; }
+  .tm-lab { margin: 6px 0 2px; font-weight: 700; font-size: 14px; color: var(--ink-muted); }
+  .tm-src { font-size: 13px; color: var(--ink-muted); margin: 8px 0; }
+  .tm-tw { margin: 14px 0 0; font-size: 18px; }
+  .tm-rule blockquote { margin: 6px 0; padding: 4px 10px; border-inline-start: 3px solid var(--line); font-size: 16px; line-height: 1.9; }
+  .tm-rule cite { display: block; font-style: normal; font-size: 13px; color: var(--ink-muted); }
   .tmm .tm-e { box-shadow: inset 0 -3px 0 #dc2626; background: rgba(220, 38, 38, .1); }
   .tmm .tm-h { box-shadow: inset 0 -3px 0 #f59e0b; background: rgba(245, 158, 11, .12); }
 </style>

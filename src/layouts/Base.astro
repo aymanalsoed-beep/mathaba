@@ -9,7 +9,8 @@ interface Props { title?: string; description?: string; reader?: boolean }
 const { title, reader = false, description = 'مثابة: مصحف تفاعلي يجمع علوم القرآن في كل آية من مواقع مرقوم وفسر ومكنز وأفنان. من مشاريع مؤسسة يُمن التقنية.' } = Astro.props;
 // القسم الحالي يُميَّز في شريطَي يُمن (تعاهد من صفحات مثابة نفسها)
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const current = decodeURIComponent(Astro.url.pathname).includes('/تعاهد') ? 'تعاهد' : undefined;
+const P = decodeURIComponent(Astro.url.pathname);
+const current = P.includes('/تعاهد') ? 'تعاهد' : P.includes('/أعلام') ? 'أعلام' : undefined;
 const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة علوم القرآن';
 ---
 <!doctype html>

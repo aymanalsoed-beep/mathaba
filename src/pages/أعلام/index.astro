@@ -1,19 +1,40 @@
 ---
-// «أعلام»: تراجم من لهم صلة بالقرآن من القراء والمفسرين وغيرهم، مرتبة على الوفاة.
+// «أعلام»: من لهم صلة بالقرآن من القراء والمفسرين وغيرهم، مرتبين على الوفاة. أصحاب التراجم الموسعة أولًا.
 import Base from '../../layouts/Base.astro';
-import { tarajim } from '../../../packages/mushaf/lib/tarajim';
+import { alam, tabaqaName, roleNames } from '../../../packages/mushaf/lib/alam';
 import { ar } from '../../../packages/mushaf/lib/data';
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const full = alam.filter((p) => p.tarjama), rest = alam.filter((p) => !p.tarjama);
+const line = (p: (typeof alam)[number]) => [p.death ? `ت ${ar(p.death)}هـ` : '', tabaqaName(p.tabaqa), ...roleNames(p)].filter(Boolean).join(' · ');
 ---
-<Base title="أعلام" description="تراجم أعلام القرآن من القراء والمفسرين، مسبوكة من كتب التراجم، وكل جملة معزوة إلى موضعها.">
+<Base title="أعلام" description="أعلام القرآن من القراء والمفسرين، وتراجمهم مسبوكة من كتب التراجم، وكل جملة معزوة إلى موضعها.">
+  <style>
+    .al-q { width: 100%; font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+    .al-l { list-style: none; padding: 0; columns: 2 260px; }
+    .al-l li { break-inside: avoid; padding: 4px 0; }
+  </style>
   <div class="page-w">
     <h1>أعلام</h1>
-    <p class="meta">تراجم من لهم صلة بالقرآن: القراء والمقرئون والمفسرون وغيرهم، من عهد النبي ﷺ إلى عصرنا. كل ترجمة مسبوكة من كتب التراجم، وكل جملة فيها معزوة إلى موضعها، وما بين «» نقل بلفظه.</p>
-    {tarajim.map((t) => (
+    <p class="meta">من لهم صلة بالقرآن: القراء والرواة والمفسرون وأصحاب الكتب، من عهد النبي ﷺ إلى عصرنا. وكل اسم منهم في مثابة وأقسامها يفتح صفحته. والتراجم الموسعة مسبوكة من كتب التراجم، وكل جملة فيها معزوة إلى موضعها.</p>
+    <h2>التراجم الموسعة</h2>
+    {full.map((p) => (
       <article class="card">
-        <header><strong><a href={`${B}أعلام/${t.slug}/`}>{t.name}</a></strong><span class="badge">ت {ar(t.death)}هـ</span></header>
-        <p class="meta">{t.roles.join('، ')}{t.status === 'draft' ? ' · مسودة' : ''}</p>
+        <header><strong><a href={`${B}أعلام/${p.slug}/`}>{p.name}</a></strong><span class="badge">{p.tarjama!.status === 'draft' ? 'مسودة' : 'منشورة'}</span></header>
+        <p class="meta">{line(p)}</p>
       </article>
     ))}
+    <h2>سائر الأعلام ({ar(rest.length)})</h2>
+    <input class="al-q" id="al-q" type="search" placeholder="ابحث عن علم" aria-label="ابحث عن علم" />
+    <ul class="al-l" id="al-l">
+      {rest.map((p) => <li data-n={p.all.join(' ')}><a href={`${B}أعلام/${p.slug}/`}>{p.name}</a> <span class="meta">{line(p)}</span></li>)}
+    </ul>
   </div>
+  <script>
+    const q = document.getElementById('al-q') as HTMLInputElement;
+    const norm = (s: string) => s.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+    q.addEventListener('input', () => {
+      const v = norm(q.value.trim());
+      document.querySelectorAll<HTMLElement>('#al-l li').forEach((li) => { li.hidden = !!v && !norm(li.dataset.n!).includes(v); });
+    });
+  </script>
 </Base>

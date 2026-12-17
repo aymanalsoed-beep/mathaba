@@ -69,11 +69,11 @@ fill.fasr = async function (s, a, p) {
   const rows = (d.ayat[a - 1] || []).map((id) => {
     const w = d.words[id] || {}, g = gh?.w?.[id] || [];
     const gl = g.length ? `${naql(g[0])}${g.length > 1 ? `<details><summary>${plural(g.length - 1, 'نقل آخر', 'نقول أخرى', 'نقلًا آخر', 'نقلان آخران')}</summary>${g.slice(1).map((x) => `<p>${naql(x)}</p>`).join('')}</details>` : ''}` : '';
-    return `<tr><td class="q"><a href="${site.fasr.home}كلمة/${id}/">${esc(w.t)}</a></td><td>${esc(w.root || '')}${w.sarf ? `<br><span class="muted">${esc(w.sarf)}</span>` : ''}</td><td>${gl}</td></tr>`;
+    return `<tr><td class="q"><a href="${site.fasr.home}كلمة/${id}/">${esc(w.t)}</a></td><td>${w.root ? `<b>${esc(w.root)}</b>` : '<span class="muted">بلا جذر</span>'}${w.sarf ? `<br><span class="muted">${esc(w.sarf)}</span>` : ''}</td><td>${gl}</td></tr>`;
   }).join('');
   const n = athar ? athar.sections.reduce((t, x) => t + x.items.length, 0) : 0;
-  return `${tf}<h4>الكلمات والغريب</h4><table class="mini gw"><thead><tr><th>الكلمة</th><th>الجذر</th><th>الغريب</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="muted">نقول الغريب منقولة آليًّا من كتبه ولم تُراجع بعد.</p>` +
+  return `${tf}<h4>معاني الكلمات</h4><table class="mini gw"><thead><tr><th>الكلمة</th><th>الجذر والصرف</th><th>المعنى</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="muted">المعاني منقولة آليًّا من كتب الغريب ولم تُراجع بعد.</p>` +
     (n ? `<p>${plural(n, 'أثر', 'آثار', 'أثرًا', 'أثران')} في تفسيرها، تجدها في فسر.</p>` : '');
 };
 

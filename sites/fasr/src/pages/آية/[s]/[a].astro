@@ -79,12 +79,12 @@ const pg = (p: [number, number]) => p[0] === p[1] ? `ص${ar(p[0])}` : `ص${ar(p[
 
     <aside class="side">
       <div class="card">
-        <h3 style="margin-bottom:var(--space-2)">الغريب في الآية</h3>
+        <h3 style="margin-bottom:var(--space-2)">معاني الكلمات في الآية</h3>
         {gharibHere.length ? (
           <ul style="margin:0;padding-inline-start:1.2em">
             {gharibHere.map(({ id, g }) => <li><a class="ayah" style="font-size:20px;line-height:1.8" href={url.word(id)}>{g.lafz}</a> <span class="meta">({ar(g.degree)} كتب)</span></li>)}
           </ul>
-        ) : <p class="card-empty" style="margin:0">لا غريب مُدخل في هذه الآية بعد.</p>}
+        ) : <p class="card-empty" style="margin:0">لا معاني كلمات مُدخلة في هذه الآية بعد.</p>}
       </div>
       <div class="card">
         <h3 style="margin-bottom:var(--space-2)">التنقل</h3>

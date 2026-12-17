@@ -34,6 +34,9 @@ dialog>form[method=dialog] button{font:inherit;font-weight:700;padding:4px 14px;
 .cf .ch label:has(input:checked){border-color:var(--gold);color:var(--gold)}
 .cf .ch small{color:var(--muted)}
 .cf .rg{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.cf [hidden]{display:none!important}
+.cf #pick{margin-top:8px;gap:8px}
+.cf #pick select{min-width:12em}
 .cf select,.cf input[type=number]{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font:inherit}
 .cf input[type=number]{width:5em}
 .cf .lk{font:inherit;background:none;border:0;color:var(--gold);cursor:pointer;padding:0 4px}
@@ -114,7 +117,8 @@ function main(W, T, M) {
   const books = W.books.filter(b => cnt[b.key]);
   // أحكام الكتب ملف لكل سورة (data/waqf/<السورة>.json)، تُجلب للسور التي يعرضها الجدول
   const got = {};
-  const need = () => st.mode === 'surah' ? [Number(st.v)] : st.mode === 'juz' ? [...new Set(rows.filter(r => juz(r.s, r.a) === Number(st.v)).map(r => r.s))] : W.surahs;
+  const need = () => st.mode === 'surah' ? [Number(st.v)] : st.mode === 'juz' ? [...new Set(rows.filter(r => juz(r.s, r.a) === Number(st.v)).map(r => r.s))]
+    : st.mode === 'page' ? [...new Set(rows.filter(r => r.p === Number(st.v)).map(r => r.s))] : W.surahs;
   const load = list => Promise.all(list.filter(n => W.surahs.includes(n) && !got[n]).map(n => got[n] = J(`data/waqf/${n}.json`).then(x => { rows.forEach(r => { if (r.s === n) r.e = x.w[r.i] || []; }); })));
 
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
@@ -123,19 +127,19 @@ function main(W, T, M) {
   const byDeath = () => { const d = b => b.death || (st.sort === 'new' ? -1 : 1e4); books.sort((x, y) => st.sort === 'new' ? d(y) - d(x) : d(x) - d(y)); };
   byDeath();
 
+  const MODES = [['all', 'القرآن كله'], ['surah', 'سورة'], ['juz', 'جزء'], ['page', 'صفحة']];
   const chip = (name, val, label, on, extra = '') => `<label><input type="checkbox" name="${name}" value="${esc(val)}"${on ? ' checked' : ''}> ${label}${extra}</label>`;
   let h = `<section class="cf" aria-label="تصفية الجدول">
+  <fieldset><legend>النطاق</legend><div class="ch">
+    ${MODES.map(([k, l]) => `<label><input type="radio" name="mode" value="${k}"${st.mode === k ? ' checked' : ''}> ${l}</label>`).join('')}</div>
+    <div class="rg" id="pick"><button type="button" class="lk" id="prev">السابق</button><select id="val" aria-label="اختر من النطاق"></select><button type="button" class="lk" id="next">التالي</button>
+    <span id="ay">من الآية <input type="number" id="a1" min="1" aria-label="من الآية"> إلى <input type="number" id="a2" min="1" aria-label="إلى الآية"></span></div></fieldset>
   <fieldset><legend>كتب الوقف والابتداء <button type="button" class="lk" data-all="books">الكل</button><button type="button" class="lk" data-none="books">لا شيء</button>
     <label class="muted">ترتيبها بالوفاة <select id="bsort"><option value="old">الأقدم أولًا</option><option value="new">الأحدث أولًا</option></select></label></legend><div class="ch" id="bch">
     ${books.map(b => chip('books', b.key, esc(b.short), st.books.includes(b.key), ` <small>${ar(cnt[b.key])}</small>`)).join('')}</div>
     <p class="gl muted">منهج كل كتاب ومعنى رموزه: ${books.map(b => `<button type="button" class="lk" data-guide="${b.key}">${esc(b.short)}</button>`).join('')}، أو اضغط اسم الكتاب أو حكمه في الجدول.</p></fieldset>
   <fieldset><legend>المصاحف <button type="button" class="lk" data-all="rw">الكل</button><button type="button" class="lk" data-none="rw">لا شيء</button></legend><div class="ch">
     ${T.riwayat.map(r => chip('rw', r, 'مصحف ' + RWN[r], st.rw.includes(r))).join('')}</div></fieldset>
-  <fieldset><legend>النطاق</legend><div class="rg">
-    <label>بحسب <select id="mode"><option value="all">القرآن كله</option><option value="surah">السورة</option><option value="juz">الجزء</option></select></label>
-    <select id="val" aria-label="السورة أو الجزء"></select>
-    <span id="ay">من الآية <input type="number" id="a1" min="1" aria-label="من الآية"> إلى <input type="number" id="a2" min="1" aria-label="إلى الآية"></span>
-  </div></fieldset>
   <fieldset><legend>أحكام الكتب</legend><div class="ch">${Object.entries(GRADES).map(([k, v]) => chip('grades', k, esc(v), st.grades.includes(k))).join('')}</div></fieldset>
   <fieldset><legend>علامات المصاحف</legend><div class="ch">${MK.map(k => chip('marks', k, `<b class="wqm">${esc(k)}</b> <small>${esc(MKN[k])}</small>`, st.marks.includes(k))).join('')}</div></fieldset>
   <div class="rg"><label><input type="checkbox" id="diff"${st.diff ? ' checked' : ''}> مواضع الخلاف بين المختار فقط</label> <span id="count" role="status"></span> <span class="muted">· بعد الحكم: مسودة لم تُراجع</span></div>
@@ -155,8 +159,8 @@ function main(W, T, M) {
   document.getElementById('body').innerHTML = h;
 
   const $ = id => document.getElementById(id);
-  const mode = $('mode'), val = $('val'), a1 = $('a1'), a2 = $('a2');
-  mode.value = st.mode;
+  const val = $('val'), a1 = $('a1'), a2 = $('a2');
+  const mode = {get value() { const x = document.querySelector('input[name="mode"]:checked'); return x ? x.value : 'all'; }};
   $('bsort').value = st.sort;
   $('bsort').addEventListener('change', e => {
     e.stopPropagation(); st.sort = e.target.value; byDeath(); read();
@@ -166,8 +170,9 @@ function main(W, T, M) {
   });
   function options() {
     const m = mode.value;
-    val.hidden = m === 'all'; $('ay').hidden = m !== 'surah';
+    $('pick').hidden = m === 'all'; $('ay').hidden = m !== 'surah';
     val.innerHTML = m === 'juz' ? Array.from({length:30}, (_, i) => `<option value="${i + 1}">الجزء ${ar(i + 1)}</option>`).join('')
+      : m === 'page' ? Array.from({length:604}, (_, i) => `<option value="${i + 1}">الصفحة ${ar(i + 1)}</option>`).join('')
       : Array.from({length:114}, (_, i) => `<option value="${i + 1}">${ar(i + 1)}. ${esc(S(i + 1))}</option>`).join('');
     if (st.v && m === st.mode) val.value = st.v;
   }
@@ -185,6 +190,7 @@ function main(W, T, M) {
     return rows.filter(r => {
       if (st.mode === 'surah' && (r.s !== v || r.a < lo || r.a > hi)) return false;
       if (st.mode === 'juz' && juz(r.s, r.a) !== v) return false;
+      if (st.mode === 'page' && r.p !== v) return false;
       const es = r.e.filter(e => B.has(e.b) && G.has(GRADE(e.g)));
       const ms = st.rw.filter(x => (r.m[RI[x]] || []).some(k => K.has(k)));
       if (!es.length && !ms.length) return false;
@@ -230,7 +236,14 @@ function main(W, T, M) {
     }
     sel = filter(); draw();
   }
-  $('body').addEventListener('change', e => { if (e.target === mode) options(); if (e.target.closest('.cf')) update(); });
+  $('body').addEventListener('change', e => {
+    if (e.target.name === 'mode') options();
+    if (e.target === val) a1.value = a2.value = '';   // آيات سورة لا تصلح لغيرها
+    if (e.target.closest('.cf')) update();
+  });
+  // السابق والتالي: السورة أو الجزء أو الصفحة المجاورة
+  const step = d => { const j = val.selectedIndex + d; if (j < 0 || j >= val.options.length) return; val.selectedIndex = j; a1.value = a2.value = ''; update(); };
+  $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
   $('body').addEventListener('click', e => {
     const all = e.target.dataset.all, none = e.target.dataset.none;
     if (all || none) { document.querySelectorAll(`input[name="${all || none}"]`).forEach(x => x.checked = !!all); update(); }

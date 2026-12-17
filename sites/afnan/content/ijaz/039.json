@@ -1,3 +1,4 @@
 [
+{"id": "ijaz-b36-ikhtilaf", "kind": "ijaz", "scope": "ayah", "status": "draft", "title": "تناسب القرآن في الفصاحة على طوله: «لوجدوا فيه اختلافا كثيرا»", "anchors": [{"s": 39, "a": 23, "role": "main"}, {"s": 4, "a": 82, "role": "main"}], "evidence": [{"book": "baqillani", "loc": "ص36", "speaker": "الباقلاني", "text": "فأخبر سبحانه أن كلام الآدمي إن امتد وقع فيه التفاوت، وبان عليه الاختلال", "verified": true}]},
 {"id": "ijaz-r108-hasrata", "kind": "ijaz", "scope": "ayah", "status": "draft", "title": "حسن البيان في التحذير من التفريط", "anchors": [{"s": 39, "a": 56, "role": "main"}], "evidence": [{"book": "rummani", "loc": "ص108", "speaker": "الرماني", "text": "وقال تعالى: ﴿أن تقول نفس ياحسرتا على ما فرطت في جنب الله﴾ فهذا أشد ما يكون من التحذير من التفريط.", "verified": true}]}
 ]

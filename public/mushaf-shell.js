@@ -87,7 +87,12 @@
     <button type="button" class="ms-b" data-t="mark" aria-pressed="false" title="علامة على هذه الصفحة" aria-label="علامة على هذه الصفحة">${svg('M6 3h12v18l-6-4-6 4z')}</button>
     ${swap && C.vertical ? `<button type="button" class="ms-b" data-t="scroll" aria-pressed="false" title="تمرير الصفحات عموديًا" aria-label="تمرير الصفحات عموديًا">${svg('M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5')}</button>` : ''}
     <button type="button" class="ms-b" data-t="focus" aria-pressed="false" title="وضع التركيز" aria-label="وضع التركيز">${svg('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button>
+    <button type="button" class="ms-b" data-t="strip" aria-pressed="true" title="شريط التنقل السريع بين السور والآيات والأجزاء" aria-label="شريط التنقل السريع">${svg('M3 8h18v8H3zM8 8v8M16 8v8')}</button>
   </nav>
+  <div class="ms-strip" aria-label="التنقل السريع">
+    <div class="ms-st-tabs" role="tablist"><button type="button" role="tab" data-st="s" aria-selected="true">السور</button><button type="button" role="tab" data-st="a" aria-selected="false">الآيات</button><button type="button" role="tab" data-st="j" aria-selected="false">الأجزاء</button></div>
+    <div class="ms-st-row" role="list"></div>
+  </div>
   <div class="ms-back" hidden></div>
   <aside class="ms-fx" aria-label="فهرس المصحف" aria-hidden="true">
     <div class="ms-fx-h"><h2>فهرس المصحف</h2>
@@ -511,6 +516,49 @@
   dataP.then(label).catch(() => {});
   label(); remember(); marksAll();
   if (vertical) { sbtn?.setAttribute('aria-pressed', 'true'); enterV(); } else if (!X) prefetch();
+  // ---------- شريط التنقل السريع (فوق الشريط السفلي) ----------
+  // صف أفقي يُسحب يمينًا ويسارًا: السور، أو آيات السورة الحالية، أو الأجزاء؛ والحالي في وسطه مميَّز، والضغط ينقل إليه.
+  // يُخفى ويُظهر بزره في الشريط، ويُحفظ ذلك (mathaba-strip)، وتنسيقه في public/mushaf-strip.css.
+  {
+    const css = D.createElement('link'); css.rel = 'stylesheet'; css.href = `${ROOT}mushaf-strip.css`; D.head.append(css);
+    const st = $('.ms-strip'), row = st.querySelector('.ms-st-row'), btn = bar.querySelector('[data-t="strip"]');
+    let mode = localStorage.getItem('mathaba-strip-m') || 's', drawn = '';
+    const on = () => localStorage.getItem('mathaba-strip') !== '0';
+    const place = () => H.style.setProperty('--ms-barh', `${bar.offsetHeight}px`);
+    new ResizeObserver(place).observe(bar);
+    function view() {
+      H.classList.toggle('ms-strip-on', on()); btn.setAttribute('aria-pressed', String(on())); place();
+    }
+    // السورة والآية في أول الصفحة الحالية
+    // (اسم السورة قد يكون في آخر الصفحة السابقة لأول آياتها، فتُؤخذ السورة من أول آية في الصفحة)
+    const here = () => { let s = surahOfPage(p); while (s > 1 && data.ap[s - 1][0][1] > p) s--; let a = 1; for (const [fa, fp] of data.ap[s - 1]) if (fp <= p) a = fa; return [s, a]; };
+    function fill() {
+      if (!data || !on()) return;
+      const [s, a] = here(), j = juzOfPage(p);
+      st.querySelectorAll('[data-st]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.st === mode)));
+      const key = `${mode}|${mode === 'a' ? s : ''}`;
+      if (key !== drawn) {
+        drawn = key;
+        const chip = (cur, pg, k, txt, title) => `<a role="listitem" class="ms-st-c" href="${pageUrl(pg)}${k ? `#${k}` : ''}" data-p="${pg}"${k ? ` data-k="${k}"` : ''} data-cur="${cur}" title="${title}">${txt}</a>`;
+        row.innerHTML = mode === 's' ? data.s.map(([n, name, , pg]) => chip(n, pg, X ? `${n}:1` : '', `<i>${ar(n)}</i>${name}`, `سورة ${name}`)).join('')
+          : mode === 'j' ? data.j.map(([jj, pg, js, ja]) => chip(jj, pg, `${js}:${ja}`, `الجزء ${ar(jj)}`, `الجزء ${ar(jj)}`)).join('')
+          : Array.from({ length: data.s[s - 1][2] }, (_, i) => chip(i + 1, pageOf(s, i + 1), `${s}:${i + 1}`, ar(i + 1), `${data.s[s - 1][1]} ${ar(i + 1)}`)).join('');
+      }
+      const cur = mode === 's' ? s : mode === 'j' ? j : a;
+      row.querySelectorAll('[aria-current]').forEach((x) => x.removeAttribute('aria-current'));
+      const c = row.querySelector(`[data-cur="${cur}"]`);
+      if (c) { c.setAttribute('aria-current', 'true'); c.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }
+    }
+    st.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.st; localStorage.setItem('mathaba-strip-m', mode); fill(); }));
+    row.addEventListener('click', (e) => {
+      const a = e.target.closest('.ms-st-c'); if (!a) return;
+      e.preventDefault(); goTo(+a.dataset.p, a.dataset.k || null);
+    });
+    btn.addEventListener('click', () => { localStorage.setItem('mathaba-strip', on() ? '0' : '1'); view(); drawn = ''; fill(); });
+    addEventListener('mathaba:spread', fill);
+    const lb = label; label = function () { lb(); fill(); };
+    view(); dataP.then(fill).catch(() => {});
+  }
   // الضغط على المصحف (آية أو كلمة)، وبطاقة الكلمة، وتحديد الآيات: public/mushaf-tap.js
   const tap = D.createElement('script'); tap.type = 'module'; tap.src = `${ROOT}mushaf-tap.js`; D.body.append(tap);
 })();

@@ -74,7 +74,7 @@ BOOKS = {
     'ansari': {
         'grades': ['ليس بتام', 'ليس بكاف', 'ليس بحسن', 'أكفى منه', 'أحسن منه', 'أتم منه', 'أصلح منه', 'أكفى', 'أحسن', 'أتم', 'أصلح',
                    'تام', 'كاف', 'حسن', 'صالح', 'جائز', 'مفهوم', 'وقف بيان'],
-        'plain': True,
+        'plain': True, 'min1': 3,
     },
 }
 NORMG = {'كافٍ': 'كاف', 'ليسا بوقف': 'ليس بوقف', 'التمام': 'تمام', 'والتمام': 'تمام', 'الكافي': 'كاف', 'والكافي': 'كاف',
@@ -246,7 +246,7 @@ def main():
                     ws = frag.split()
                     for n_ in range(len(ws) - 1, 0, -1):
                         f_ = ' '.join(ws[-n_:])
-                        if n_ == 1 and (len(skel(f_)) < 4 or f_ in ORD):
+                        if n_ == 1 and (len(skel(f_)) < cfg.get('min1', 4) or f_ in ORD):
                             continue
                         if len(skel(f_)) >= 3 and (hit := locate(cands, f_, None, None)):
                             break

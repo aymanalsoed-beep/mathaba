@@ -27,7 +27,8 @@ def one(r):
         if len(hits) > 1: raise SystemExit(f'ambiguous {r}: {hits}')
     return hits[n - 1]
 def keys(ref):
-    return [one(x) for x in ref.split('..')]
+    # «a..b» a span (first and last word); «x+y» separate places of one reading
+    return [one(x) for part in ref.split('+') for x in part.split('..')]
 def who(s):
     r = []
     for x in [y.strip() for y in s.split('،') if y.strip()]:

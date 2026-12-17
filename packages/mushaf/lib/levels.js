@@ -9,6 +9,8 @@ const gharibOf = (s) => getJSON(`${ROOT}data/gharib/${s}.json`);
 const statsOf = (s) => getJSON(`${ROOT}data/stats/${s}.json`);
 const irabOf = (s) => getJSON(`${ROOT}data/irab/${s}.json`);
 const khilafOf = (s) => getJSON(`${site.maknaz.home}data/khilaf/${s}.json`);
+const waqfIdx = () => getJSON(`${site.marqum.home}data/waqf.json`);
+const waqfOf = (s) => getJSON(`${site.marqum.home}data/waqf/${s}.json`);
 const afnanOf = (s) => getJSON(`${site.afnan.home}data/a/${s}.json`);
 const muted = (t) => `<p class="muted">${t}</p>`;
 const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
@@ -43,7 +45,7 @@ export const STATS_METHOD = `<details class="method"><summary>منهج الإح�
 </ol><p class="muted">هذه الأرقام تُحسب آليًّا، وقد تختلف عن إحصاءات أخرى بحسب منهج العدّ.</p></details>`;
 
 // ---------- الكلمة ----------
-export const WORD_TABS = [['mana', 'المعنى'], ['qiraat', 'القراءات'], ['sarf', 'التصريف'], ['irab', 'الإعراب'], ['rasm', 'الرسم'], ['stats', 'الإحصاءات']];
+export const WORD_TABS = [['mana', 'المعنى'], ['qiraat', 'القراءات'], ['sarf', 'التصريف'], ['irab', 'الإعراب'], ['waqf', 'الوقف والابتداء'], ['rasm', 'الرسم'], ['stats', 'الإحصاءات']];
 
 export async function wordLevel(key, p, tab) {
   const [s, a] = key.split(':').map(Number);
@@ -88,6 +90,23 @@ const WORD = {
     return `<p class="muted">إعراب الآية كلها، والكتاب محفوظ الحقوق فلا يُنقل منه إلا أوله:</p><blockquote>${esc(x[0])}</blockquote>
       <p class="muted">${esc(ir.book?.title || '')}${ir.book?.author ? `، ${esc(ir.book.author)}` : ''}${x[1] ? `، ${esc(x[1])}` : ''}</p>
       <a class="more" href="${site.fasr.home}آية/${s}/${a}/">الإعراب في فسر ←</a>`;
+  },
+  // اختيارات أصحاب كتب الوقف والابتداء في الكلمة، بلفظهم ومعزوّة، مرتبين بوفاة المؤلف (من مرقوم)
+  async waqf(key, s) {
+    const [W, d] = await Promise.all([waqfIdx(), waqfOf(s)]);
+    if (!W) return muted('تعذّر جلب بيانات الوقف من مرقوم.');
+    const bk = Object.fromEntries(W.books.map((b) => [b.key, b]));
+    const n = W.books.filter((b) => W.counts?.[b.key]).length;
+    const es = (d?.w?.[d?.k?.[key]] || []).slice().sort((x, y) => (bk[x.b]?.death || 1e4) - (bk[y.b]?.death || 1e4));
+    const more = `<a class="more" href="${site.marqum.home}waqf.html">جدول المقارنة في مرقوم ←</a>`;
+    if (!es.length) return muted(`لم يُنقل في هذه الكلمة حكم من كتب الوقف والابتداء المدخلة (${ar(n)} كتب).`) + more;
+    const neg = (g) => /قبيح|لا يوقف|ليس ب|غير جائز/.test(g);
+    const by = new Set(es.map((e) => e.b));
+    return `<p>حكم في الوقف على هذه الكلمة ${plural(by.size, 'كتاب', 'كتب', 'كتابًا', 'كتابان')} من ${ar(n)} كتب مدخلة:</p><ul class="waqf-b">${es.map((e) => {
+      const b = bk[e.b] || { short: e.b };
+      return `<li><b>${esc(b.short)}</b>${b.death ? ` <span class="muted">(ت ${ar(b.death)}هـ)</span>` : ''}: <span class="${neg(e.g) ? 'neg' : 'pos'}">${esc(e.g)}</span>` +
+        `<details><summary>نصّه</summary><blockquote>${esc(e.q || '')}</blockquote><p class="muted">${esc(b.title || '')}${e.l ? `، ${esc(e.l)}` : ''}${e.source_url ? ` · <a href="${esc(e.source_url)}" target="_blank" rel="noopener">المصدر</a>` : ''}</p></details></li>`;
+    }).join('')}</ul><p class="muted">استُخرجت الأحكام آليًّا من الكتب بلفظها ولم تُراجع بعد، وخلوّ كتاب منها لا يعني أنه يوافق أو يخالف.</p>` + more;
   },
   async rasm(key, s, a, p) {
     const mq = p ? await marqumWords(p) : null;

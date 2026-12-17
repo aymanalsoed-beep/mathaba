@@ -30,6 +30,60 @@ export function start(root) {
   return kind === 'm' ? mutun(root, D) : quran(root, D);
 }
 
+// ——— المتشابهات (مطفأة في الأصل): قواعد «الكليات» والتوجيه من كتب أفنان، من /تعاهد/متشابه.json ———
+const MUT_K = 'taahud.mut';
+const MUT_NOTE = 'تنبيه: الأولى للحافظ ألّا يطّلع على المتشابه إلا فيما أشكل عليه، لئلا يُشكل عليه ما لم يكن يُشكل، فيضطرب حفظه.';
+let MUT = null;
+function mutData(base) {
+  MUT ||= fetch(`${base}تعاهد/متشابه.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  return MUT;
+}
+// رقم الآية التي لها متشابه يُلوَّن، وكلمات التشابه فيها يُخطّ تحتها
+function markMut(el, M) {
+  if (!M) return;
+  const focus = new Set();
+  for (const a of new Set([...el.querySelectorAll('[data-a]')].map((x) => x.dataset.a))) {
+    for (const [kind, i] of M.a[a] || []) {
+      if (kind) continue;
+      for (const x of M.k[i].an) if (`${x.s}:${x.a}` === a) for (const w of x.w) focus.add(`${a}:${w}`);
+    }
+  }
+  el.querySelectorAll('.mk[data-a]').forEach((m) => { if (M.a[m.dataset.a]) m.classList.add('tm-mt'); });
+  el.querySelectorAll('.w[data-w]').forEach((w) => { if (focus.has(w.dataset.w)) w.classList.add('tm-mf'); });
+}
+function showMut(M, key) {
+  let dl = document.getElementById('tm-mut');
+  if (!dl) {
+    dl = document.createElement('dialog'); dl.id = 'tm-mut'; dl.className = 'tm-dlg'; document.body.append(dl);
+    dl.addEventListener('click', (e) => { if (e.target === dl || e.target.closest('[data-close]')) dl.close(); });
+  }
+  const [s, a] = key.split(':').map(Number);
+  const place = (s, a) => `${esc(M.names[s])} ${ar(a)}`;
+  const snip = (x) => { const w = x.x.split(' '); return w.map((t, i) => (x.f.includes(i) ? `<mark>${esc(t)}</mark>` : esc(t))).join(' '); };
+  const row = (x) => `<li${x.s === s && x.a === a ? ' class="me"' : ''}><b>${place(x.s, x.a)}</b>${x.s === s && x.a === a ? ' <small>(هذه الآية)</small>' : ''}<br><span class="q">${snip(x)}</span></li>`;
+  const items = M.a[key] || [];
+  const rules = items.filter(([k]) => !k).map(([, i]) => M.k[i]);
+  const tw = items.filter(([k]) => k).map(([, i]) => M.t[i]);
+  dl.innerHTML = `
+    <div class="tm-dlg-h"><b>متشابه ${place(s, a)}</b><button type="button" data-close aria-label="إغلاق">×</button></div>
+    <p class="tm-note">${MUT_NOTE}</p>
+    ${rules.map((r) => `<section class="tm-rule">
+      <h3>قاعدة ${ar(r.n)}</h3><p>${esc(r.t)}</p>
+      <p class="tm-lab">الموضع المخالف</p><ul>${r.an.filter((x) => x.m).map(row).join('')}</ul>
+      ${r.an.some((x) => !x.m) ? `<p class="tm-lab">المواضع الأخرى</p><ul>${r.an.filter((x) => !x.m).map(row).join('')}</ul>` : ''}
+      ${r.many ? '<p class="meta">والمواضع الأخرى كثيرة في القرآن.</p>' : ''}
+      ${(r.notes || []).map((n) => `<p class="meta">${esc(n)}</p>`).join('')}
+    </section>`).join('')}
+    ${rules.length ? `<p class="tm-src">من «${esc(M.src.title)}» لـ${esc(M.src.author)}، ${esc(M.src.publisher)}، ${esc(M.src.edition)}. ${esc(M.src.permission)}</p>` : ''}
+    ${tw.length ? `<h3 class="tm-tw">التوجيه</h3>${tw.map((e) => `<section class="tm-rule">
+      <h4>${esc(e.t)}</h4>
+      <p class="meta">${e.an.map(([x, y]) => place(x, y)).join('، ')}</p>
+      ${e.ev.map((v) => `<blockquote>«${esc(v.x)}»<cite>${esc(M.books[v.b]?.t || v.b)}${M.books[v.b]?.a ? `، ${esc(M.books[v.b].a)}` : ''}، ${esc(v.l)}</cite></blockquote>`).join('')}
+      ${e.s ? `<p class="meta">الخلاصة (مسودة): ${esc(e.s)}</p>` : ''}
+    </section>`).join('')}` : ''}`;
+  dl.showModal();
+}
+
 function quran(root, D) {
   const U = D.U, NAMES = D.names;
   if (!hasQ()) {
@@ -43,7 +97,7 @@ function quran(root, D) {
   // اليوم المعروض: ورد اليوم، أو أقرب ورد بعده
   let ri = rows.findIndex((r) => ymd(r.date) >= today);
   if (ri < 0) ri = rows.length - 1;
-  const V = { part: '', hide: false, mark: false, pages: new Map(), fonts: new Map() };
+  const V = { part: '', hide: false, mark: false, mut: localStorage.getItem(MUT_K) === '1', pages: new Map(), fonts: new Map() };
   // مواضع الخطأ: {سورة:آية:كلمة: {t: 'e' خطأ أو 'h' تردد، p الوجه، at}}، تُعلَّم في كل ورد، ولها تبويب تعود منه
   const ERR_K = 'taahud.err';
   const errs = () => load(ERR_K, {});
@@ -130,6 +184,7 @@ function quran(root, D) {
       el.querySelectorAll('[data-a]').forEach((w) => { const [s, a] = w.dataset.a.split(':').map(Number); const k = key(s, a); w.classList.toggle('tm-out', k < lo || k > hi); });
       const E = errs();
       el.querySelectorAll('.w[data-w]').forEach((w) => { const e = E[w.dataset.w]; if (e) w.classList.add(`tm-${e.t}`); });
+      if (V.mut && !V.hide) markMut(el, await mutData(D.base));
       holder.lastElementChild.replaceWith(el);
       fit(el);
     }
@@ -158,7 +213,8 @@ function quran(root, D) {
         ${V.part === 'err' ? '' : `<label class="tm-ck"><input type="checkbox" data-done ${done[`${k}:${V.part}`] || done[k] ? 'checked' : ''}> أتممتُ ${PARTS.find((x) => x[0] === V.part)?.[1] || ''}</label>`}
         <button type="button" class="tm-hide" aria-pressed="${V.hide}" data-hide>إخفاء للاختبار</button>
         <button type="button" class="tm-hide" aria-pressed="${V.mark}" data-mark>تعليم الأخطاء</button>
-        <span class="meta">${V.mark ? 'اضغط الكلمة: مرة «خطأ» (أحمر)، ومرتين «تردد» (برتقالي)، وثالثة تمحوها.' : V.hide ? 'اضغط الكلمة لتظهر، أو رقم الآية لتظهر الآية كلها.' : ''}</span>
+        <button type="button" class="tm-hide" aria-pressed="${V.mut}" data-mut>المتشابهات</button>
+        <span class="meta">${V.mut && !V.mark && !V.hide ? `${MUT_NOTE} الآيات الملوّنة أرقامُها لها متشابه، فاضغطها.` : V.mark ? 'اضغط الكلمة: مرة «خطأ» (أحمر)، ومرتين «تردد» (برتقالي)، وثالثة تمحوها.' : V.hide ? 'اضغط الكلمة لتظهر، أو رقم الآية لتظهر الآية كلها.' : ''}</span>
       </div>
       <div class="tm-rec"></div>
       <div class="tm-pages${V.hide ? ' tm-hid' : ''}"></div>`;
@@ -179,6 +235,11 @@ function quran(root, D) {
     const pt = t.closest('[data-part]'); if (pt) { V.part = pt.dataset.part; return draw(); }
     if (t.closest('[data-hide]')) { V.hide = !V.hide; if (V.hide) V.mark = false; return draw(); }
     if (t.closest('[data-mark]')) { V.mark = !V.mark; if (V.mark) V.hide = false; return draw(); }
+    if (t.closest('[data-mut]')) { V.mut = !V.mut; localStorage.setItem(MUT_K, V.mut ? '1' : '0'); return draw(); }
+    if (V.mut && !V.hide && !V.mark) {
+      const w = t.closest('.tm-pages [data-a].tm-mt, .tm-pages [data-a].tm-mf');
+      if (w) { mutData(D.base).then((M) => M && showMut(M, w.dataset.a)); return; }
+    }
     if (V.mark) {
       const w = t.closest('.tm-pages .w[data-w]');
       if (w) {

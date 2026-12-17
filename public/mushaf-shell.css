@@ -55,13 +55,13 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 .ms-x { background: none; border: 0; color: inherit; cursor: pointer; font-size: 16px; opacity: .7; }
 
 /* الفهرس: على اليسار، مثبّت بجانب المصحف على الشاشات العريضة، ودرج على غيرها */
-.ms-fx { position: fixed; inset-block: 0 calc(64px + var(--ms-bottom, 0px)); left: 0; width: min(340px, 92vw); z-index: 18; background: var(--ms-bg); color: var(--ms-ink); border-right: 1px solid var(--ms-line); display: flex; flex-direction: column; padding: 14px 14px 0; transform: translateX(-105%); visibility: hidden; transition: transform .2s; box-shadow: 0 0 40px rgba(15, 23, 42, .18); direction: rtl; }
+.ms-fx { position: fixed; inset-block: var(--ms-top, 0px) calc(64px + var(--ms-bottom, 0px)); left: 0; width: min(340px, 92vw); z-index: 18; background: var(--ms-bg); color: var(--ms-ink); border-right: 1px solid var(--ms-line); display: flex; flex-direction: column; padding: 14px 14px 0; transform: translateX(-105%); visibility: hidden; transition: transform .2s; box-shadow: 0 0 40px rgba(15, 23, 42, .18); direction: rtl; }
 .ms-fx.open { transform: none; visibility: visible; }
+.ms-focus .ms-fx { top: 0; }
 .ms-back { position: fixed; inset: 0; z-index: 17; background: rgba(15, 23, 42, .3); }
 .ms-back[hidden] { display: none; }
 @media (min-width: 1400px) {
-  .ms-fx { top: var(--ms-top, 0px); box-shadow: none; z-index: 9; }
-  .ms-focus .ms-fx { top: 0; }
+  .ms-fx { box-shadow: none; z-index: 9; }
   body.ms-docked main, body.ms-docked .ftr-in { padding-left: 360px; max-width: none; }
 }
 .ms-fx-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }

@@ -354,9 +354,10 @@
   // ---------- الفهرس ----------
   const DOCK = matchMedia('(min-width: 1400px)');
   const docked = () => DOCK.matches && localStorage.getItem('mathaba-fihris') !== '0';
-  // الفهرس المثبّت يبدأ تحت رأس الموقع ما دام ظاهرًا (والرأس الملتصق يبقى فوقه)
+  // الفهرس المثبّت يبدأ تحت رأس الموقع ما دام ظاهرًا (والرأس الملتصق يبقى فوقه)،
+  // وتحت شريط القسم الملتصق إن كان للقسم شريط (data-ms-top، كشريط مكنز)
   let raf = 0;
-  const hdrH = () => { raf = 0; const h = D.querySelector('.hdr'); H.style.setProperty('--ms-top', `${h ? Math.max(0, h.getBoundingClientRect().bottom) : 0}px`); };
+  const hdrH = () => { raf = 0; const b = [...D.querySelectorAll('.hdr, [data-ms-top]')].map(h => h.getBoundingClientRect().bottom); H.style.setProperty('--ms-top', `${Math.max(0, ...b)}px`); };
   hdrH(); addEventListener('resize', hdrH); addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(hdrH); }, { passive: true });
   function openFx() {
     fx.classList.add('open'); fx.setAttribute('aria-hidden', 'false'); lbl.setAttribute('aria-expanded', 'true');

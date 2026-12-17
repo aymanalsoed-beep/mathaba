@@ -395,16 +395,19 @@
   // البحث في نص الآيات وحدها (فهرس /data/search/ayat.json من البحث الموحّد): الكلمات كلها، بلا تشكيل ولا همزات
   const norm = (t) => String(t).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
     .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, ' ').trim();
+  const loose = (t) => t.replace(/[اء]/g, '');
   let ayat = null;
   const ayatP = () => (ayat ||= fetch(`${ROOT}data/search/ayat.json`).then((x) => x.json())
-    .then((d) => d.r.map(([s, a, t, im]) => [s, a, im || t, norm(`${t} ${im || ''}`)])).catch((e) => { ayat = null; throw e; }));
+    .then((d) => d.r.map(([s, a, t, im]) => { const n = norm(`${t} ${im || ''}`); return [s, a, im || t, n, loose(n)]; })).catch((e) => { ayat = null; throw e; }));
   function renderAyat(v, row) {
     const terms = norm(v).split(' ').filter(Boolean), nm = (s) => data.s[s - 1][1];
     list.innerHTML = '<p class="ms-muted">يُحمَّل نص الآيات…</p>';
     ayatP().then((rows) => {
       if (strip(q.value) !== v) return;
-      const all = rows.filter((x) => terms.every((t) => x[3].includes(t))), ph = terms.join(' ');
-      const hits = [...all.filter((x) => x[3].includes(ph)), ...all.filter((x) => !x[3].includes(ph))]; // العبارة متصلة أولًا
+      let all = rows.filter((x) => terms.every((t) => x[3].includes(t))), ph = terms.join(' '), at = 3;
+      // إن لم يوجد اللفظ كما كُتب: يُبحث بلا ألفات ولا همزات، فيُوجد ما خالف الرسم العثماني أو الإملائي
+      if (!all.length) { const lt = terms.map(loose).filter(Boolean); ph = loose(ph); at = 4; all = rows.filter((x) => lt.every((t) => x[4].includes(t))); }
+      const hits = [...all.filter((x) => x[at].includes(ph)), ...all.filter((x) => !x[at].includes(ph))]; // العبارة متصلة أولًا
       const sur = data.s.filter((x) => strip(x[1]) === v || strip(x[1]).startsWith(v));
       list.innerHTML = (sur.length ? sur.map(([n, name, , pg]) => row(pg, `سورة ${name}`, 'أول السورة', X ? `${n}:1` : '')).join('') : '') +
         `<h3 class="ms-g">${hits.length ? `${ar(hits.length)} آية` : 'لا آيات بهذا اللفظ'}</h3>` +

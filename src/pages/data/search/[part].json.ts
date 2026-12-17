@@ -76,13 +76,17 @@ const PARTS: Record<string, () => unknown[]> = {
   // مرقوم: أحكام كتب الوقف والابتداء بنصوصها، وأبيات متون الرسم والضبط والعدّ، والدراسات
   marqum: () => {
     const out: Row[] = [];
-    const W = J('sites/marqum/web/data/waqf.json') as { books: { key: string; short: string }[]; w: Record<string, { b: string; g: string; q?: string; l?: string }[]>; ctx: Record<string, [number, number, number, string]> };
+    const W = J('sites/marqum/web/data/waqf.json') as { books: { key: string; short: string }[]; surahs: number[] };
     const short = Object.fromEntries(W.books.map((b) => [b.key, b.short]));
-    for (const [i, rules] of Object.entries(W.w)) {
-      const c = W.ctx[i]; if (!c) continue;
-      const [s, a, , word] = c;
-      for (const r of rules) {
-        out.push([`الوقف على «${word}» (${ref(s, a)}): ${r.g}`, `${short[r.b] ?? r.b}${r.l ? ` ${r.l}` : ''}${r.q ? `: ${cut(r.q)}` : ''}`, `${url.ayah(s, a)}#مرقوم`, 'الوقف والابتداء']);
+    // أحكام كل سورة في ملفها (sites/marqum/web/data/waqf/<السورة>.json)
+    for (const sn of W.surahs) {
+      const P = J(`sites/marqum/web/data/waqf/${sn}.json`) as { w: Record<string, { b: string; g: string; q?: string; l?: string }[]>; ctx: Record<string, [number, number, number, string]> };
+      for (const [i, rules] of Object.entries(P.w)) {
+        const c = P.ctx[i]; if (!c) continue;
+        const [s, a, , word] = c;
+        for (const r of rules) {
+          out.push([`الوقف على «${word}» (${ref(s, a)}): ${r.g}`, `${short[r.b] ?? r.b}${r.l ? ` ${r.l}` : ''}${r.q ? `: ${cut(r.q)}` : ''}`, `${url.ayah(s, a)}#مرقوم`, 'الوقف والابتداء']);
+        }
       }
     }
     for (const f of list('sites/marqum/web/data/mutun').filter((x) => x !== 'index.json')) {

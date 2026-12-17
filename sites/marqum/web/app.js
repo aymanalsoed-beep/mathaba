@@ -291,9 +291,15 @@ const WQ_HAB = {2: 'ۖ', 5: '࣌'};
 const WQ_NAME = {'م': 'وقف لازم', 'لا': 'وقف ممنوع', 'ج': 'وقف جائز مستوي الطرفين', 'صلى': 'جائز والوصل أولى', 'قلى': 'جائز والوقف أولى',
   '∴': 'تعانق الوقف', 'صه': 'وقف الهبطي', '۝': 'رأس آية'};
 const WQ_STOP = new Set(['م', 'ج', 'صلى', 'قلى', '∴', 'صه', '۝']);
-function loadWq() {
-  if (!WQP) WQP = fetch('data/waqf.json').then(r => r.json()).then(d => { WQ = d; WQ.bk = {}; d.books.forEach(b => WQ.bk[b.key] = b); return d; }).catch(() => null);
-  return WQP;
+// waqf.json فهرس الكتب، وأحكامها في data/waqf/<السورة>.json تُجلب عند الحاجة وتُجمع في WQ.w
+function loadWq(s) {
+  if (!WQP) WQP = fetch('data/waqf.json').then(r => r.json()).then(d => { WQ = d; WQ.bk = {}; WQ.w = {}; WQ.got = {}; d.books.forEach(b => WQ.bk[b.key] = b); return d; }).catch(() => null);
+  if (!s) return WQP;
+  return WQP.then(d => {
+    if (!d || WQ.got[s]) return d;
+    if (!d.surahs.includes(s)) { WQ.got[s] = Promise.resolve(d); return d; }
+    return WQ.got[s] = fetch(`data/waqf/${s}.json`).then(r => r.json()).then(x => { Object.assign(WQ.w, x.w); return d; }).catch(() => d);
+  }).then(() => WQ.got[s]);
 }
 // علامات الوقف في الكلمة في مصحف رواية ما، ومعها رأس الآية على عدّ ذلك المصحف
 function wqMarks(w, rw) {
@@ -360,7 +366,7 @@ const rng = r => r ? Array.from({length: r[1] - r[0] + 1}, (_, i) => r[0] + i) :
 function showWord(id) {
   const w = toks.get(id); if (!w) return;
   if (!SHW && (w.d || w.r)) loadShw().then(d => { if (d && S.sel === id) showWord(id); });
-  if (!WQ) loadWq().then(d => { if (d && S.sel === id) showWord(id); });
+  if (!WQ || !WQ.got[w.s]) loadWq(w.s).then(d => { if (d && S.sel === id) showWord(id); });
   S.sel = id;
   document.querySelectorAll('.w.on').forEach(e => e.classList.remove('on'));
   document.querySelectorAll(`.w[data-i="${id}"]`).forEach(e => e.classList.add('on'));

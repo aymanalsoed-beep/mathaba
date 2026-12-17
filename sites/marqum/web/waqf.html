@@ -108,10 +108,14 @@ function main(W, T, M) {
   const bk = {}; W.books.forEach(b => bk[b.key] = b);
   const RI = {}; T.riwayat.forEach((r, j) => RI[r] = j);
   // صفوف الجدول: كل كلمة فيها علامة وقف في مصحف أو نقل من كتاب
-  const rows = T.rows.map(([i, s, a, p, t, m]) => ({i, s, a, p, t, m: m.map(v => v == null ? null : v.split(' ').filter(x => x && x !== '۝')), end: m.map(v => (v || '').includes('۝')), e: W.w[i] || []}));
+  const rows = T.rows.map(([i, s, a, p, t, m]) => ({i, s, a, p, t, m: m.map(v => v == null ? null : v.split(' ').filter(x => x && x !== '۝')), end: m.map(v => (v || '').includes('۝')), e: []}));
   const byId = {}; rows.forEach(r => byId[r.i] = r);
-  const cnt = {}; rows.forEach(r => r.e.forEach(e => cnt[e.b] = (cnt[e.b] || 0) + 1));
+  const cnt = W.counts;
   const books = W.books.filter(b => cnt[b.key]);
+  // أحكام الكتب ملف لكل سورة (data/waqf/<السورة>.json)، تُجلب للسور التي يعرضها الجدول
+  const got = {};
+  const need = () => st.mode === 'surah' ? [Number(st.v)] : st.mode === 'juz' ? [...new Set(rows.filter(r => juz(r.s, r.a) === Number(st.v)).map(r => r.s))] : W.surahs;
+  const load = list => Promise.all(list.filter(n => W.surahs.includes(n) && !got[n]).map(n => got[n] = J(`data/waqf/${n}.json`).then(x => { rows.forEach(r => { if (r.s === n) r.e = x.w[r.i] || []; }); })));
 
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
   const st = Object.assign({books: books.map(b => b.key), rw: [1], grades: Object.keys(GRADES), marks: MK.slice(), mode: 'all', v: '', a1: '', a2: '', diff: false, sort: 'old'}, saved);
@@ -212,7 +216,20 @@ function main(W, T, M) {
     $('more').hidden = sel.length <= shown;
     $('more').textContent = `عرض المزيد (${ar(sel.length - shown)} باقية)`;
   }
-  function update() { read(); shown = LIMIT; sel = filter(); draw(); }
+  let ver = 0;
+  async function update() {
+    read(); shown = LIMIT; const my = ++ver;
+    const list = need(), miss = list.filter(n => W.surahs.includes(n) && !got[n]);
+    if (miss.length) {
+      $('count').textContent = 'جارٍ تحميل أحكام الكتب…';
+      // يُعرض أول ما يُجلب، ثم يكتمل الجدول مع بقية السور
+      await load(miss.slice(0, 4));
+      if (my !== ver) return;
+      sel = filter(); draw();
+      if (miss.length > 4) { await load(miss.slice(4)); if (my !== ver) return; }
+    }
+    sel = filter(); draw();
+  }
   $('body').addEventListener('change', e => { if (e.target === mode) options(); if (e.target.closest('.cf')) update(); });
   $('body').addEventListener('click', e => {
     const all = e.target.dataset.all, none = e.target.dataset.none;

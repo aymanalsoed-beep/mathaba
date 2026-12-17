@@ -30,6 +30,10 @@ const base = url.home();
     <button type="button" class="tool" data-tool="listen" hidden>▶ استمع من هنا</button>
     <button type="button" class="tool" data-tool="repeat" hidden>🔁 كرّر الآية</button>
     <a class="tool" data-tool="taahud" href={`${base}تعاهد/#قرآن`}>احفظ في تعاهد</a>
+    <button type="button" class="tool" data-tool="note">✎ ملاحظة</button>
+    <button type="button" class="tool" data-tool="hl">ظلّل</button>
+    <button type="button" class="tool" data-tool="coll">أضف إلى مجموعة</button>
+    <div class="tool-box" id="tool-box" hidden></div>
   </div>
   <div class="lenses" role="tablist">
     <button type="button" role="tab" class="lens" data-lens="all" style="--c:#0F172A">الكل</button>
@@ -51,7 +55,8 @@ const base = url.home();
   import SURAHS from '../data/surahs.json';
   import * as F from '../lib/fawaid';
   import { ALL } from '../lib/words.js'; // يزيد لوح فسر التفسيرَ والغريب، ويضيف لوح «الكل»
-  import * as LV from '../lib/levels.js'; // مستويات اللوحة: الكلمة والصفحة وعلوم السورة
+  import * as LV from '../lib/levels.js';
+  import * as NT from '../lib/notes.js'; // مستويات اللوحة: الكلمة والصفحة وعلوم السورة
   const LAQT = 'laqt';
   const panel = document.getElementById('panel');
   const base = panel.dataset.base;
@@ -180,6 +185,7 @@ const base = url.home();
     if (want && (site[want] || want === ALL.id)) { lens = want; level = 'ayah'; }
     if (lv && panel.querySelector(`[data-level="${lv}"]`)) level = lv;
     cur = { s, a, p, w: w || `${s}:${a}:1` };
+    { const tb = document.getElementById('tool-box'); if (tb) { tb.hidden = true; boxKind = ''; } }
     document.querySelectorAll('.on').forEach((w) => w.classList.remove('on'));
     document.querySelectorAll(`[data-a="${s}:${a}"]`).forEach((w) => w.classList.add('on'));
     document.getElementById('panel-t').textContent = `${names[s]} · الآية ${ar(a)}`;
@@ -196,6 +202,41 @@ const base = url.home();
       if (w) { const r = w.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight * 0.4) requestAnimationFrame(() => scrollBy(0, r.top - innerHeight * 0.15)); }
     }
   }
+  // أدوات القارئ الخاصة (lib/notes.js): ملاحظة على الآية، وتظليلها، وإضافتها إلى مجموعة
+  let boxKind = '';
+  const keyA = () => `${cur.s}:${cur.a}`;
+  const escH = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function toolBox(kind) {
+    const box = document.getElementById('tool-box');
+    if (boxKind === kind && !box.hidden) { box.hidden = true; boxKind = ''; return; }
+    boxKind = kind; box.hidden = false;
+    const k = keyA();
+    if (kind === 'note') {
+      box.innerHTML = `<textarea id="nt-t" rows="4" placeholder="ملاحظتك على هذه الآية، لا يراها غيرك">${escH(NT.note(k))}</textarea>
+        <div class="tool-row"><button type="button" class="btn" data-act="note-save">احفظ</button>${NT.note(k) ? '<button type="button" class="btn ghost" data-act="note-del">احذف</button>' : ''}<span class="muted" id="nt-m"></span></div>`;
+      document.getElementById('nt-t').focus();
+    } else if (kind === 'hl') {
+      const c = NT.highlights()[k] || 0;
+      box.innerHTML = `<div class="tool-row">${NT.HL.map((h, i) => `<button type="button" class="sw" data-act="hl" data-c="${i + 1}" style="--sw:${h}" aria-pressed="${c === i + 1}" aria-label="لون ${ar(i + 1)}"></button>`).join('')}
+        <button type="button" class="btn ghost" data-act="hl" data-c="0">بلا تظليل</button></div>`;
+    } else {
+      const l = NT.colls();
+      box.innerHTML = `<div class="tool-row">${l.map((c) => `<button type="button" class="chip" style="--c:#0F172A" data-act="coll" data-id="${c.id}" aria-pressed="${c.items.includes(k)}">${escH(c.name)}</button>`).join('')}</div>
+        <div class="tool-row"><input id="nt-c" placeholder="اسم مجموعة جديدة" maxlength="40" /><button type="button" class="btn" data-act="coll-new">أنشئ وأضف</button></div>
+        <p class="meta">تجد مجموعاتك وملاحظاتك في <a href="${base}محفوظاتي/">محفوظاتي</a>، وتشارك المجموعة برابط.</p>`;
+    }
+  }
+  function toolAct(b) {
+    const k = keyA(), act = b.dataset.act;
+    if (act === 'note-save') { NT.setNote(k, document.getElementById('nt-t').value); document.getElementById('nt-m').textContent = 'حُفظت.'; }
+    else if (act === 'note-del') { NT.setNote(k, ''); boxKind = ''; toolBox('note'); }
+    else if (act === 'hl') { NT.setHl(k, +b.dataset.c); boxKind = ''; toolBox('hl'); }
+    else if (act === 'coll') { const c = NT.colls().find((x) => x.id === b.dataset.id); if (c?.items.includes(k)) NT.removeFrom(c.id, k); else NT.addTo(b.dataset.id, k); boxKind = ''; toolBox('coll'); }
+    else if (act === 'coll-new') { const n = document.getElementById('nt-c').value.trim(); if (!n) return; NT.addTo(null, k, n); boxKind = ''; toolBox('coll'); }
+  }
+  const paint = () => NT.paint();
+  addEventListener('mathaba:notes', paint); addEventListener('mathaba:spread', () => setTimeout(paint, 50)); paint();
+
   // نجمة المفضلة للآية المفتوحة (public/fav.js)
   const favStar = window.mathabaFav?.star('ayah', () => cur && { id: `${cur.s}:${cur.a}`, t: `${names[cur.s]} · الآية ${ar(cur.a)}`, u: `${base}${cur.s}/${cur.a}/` }, 'هذه الآية');
   if (favStar) document.getElementById('panel-t').after(favStar);
@@ -206,6 +247,9 @@ const base = url.home();
   // التبويبات والمستويات، والانتقال إلى كلمة من داخل اللوحة
   panel.addEventListener('click', async (e) => {
     const tool = e.target.closest('button[data-tool]');
+    if (tool && cur && ['note', 'hl', 'coll'].includes(tool.dataset.tool)) { toolBox(tool.dataset.tool); return; }
+    const tbtn = e.target.closest('#tool-box button');
+    if (tbtn && cur) { toolAct(tbtn); return; }
     if (tool && cur && window.mathabaListen) {
       const L = window.mathabaListen, rep = L.cfg().rep;
       if (tool.dataset.tool === 'listen') L.start(cur.s, cur.a, { rep: 1, range: L.cfg().range === 'ayah' ? 'surah' : L.cfg().range });

@@ -11,6 +11,8 @@ const irabOf = (s) => getJSON(`${ROOT}data/irab/${s}.json`);
 const uslubOf = (s) => getJSON(`${ROOT}data/uslub/${s}.json`);
 const jadwalOf = (s) => getJSON(`${ROOT}data/jadwal/${s}.json`);
 const khilafOf = (s) => getJSON(`${site.maknaz.home}data/khilaf/${s}.json`);
+// القراءات الشاذة من «معجم القراءات» (مكنز: data/shadh/{s}.json)
+const shadhOf = (s) => getJSON(`${site.maknaz.home}data/shadh/${s}.json`);
 const waqfIdx = () => getJSON(`${site.marqum.home}data/waqf.json`);
 const waqfOf = (s) => getJSON(`${site.marqum.home}data/waqf/${s}.json`);
 const afnanOf = (s) => getJSON(`${site.afnan.home}data/a/${s}.json`);
@@ -87,8 +89,11 @@ const WORD = {
       const r = kh.rules?.[tk];
       return `<h4>${esc(r?.title || 'أصل')}</h4><ul class="wujuh">${texts.map((t, i) => li(t, r?.wujuh?.[i] || {})).join('')}</ul>`;
     });
-    if (!farsh.length && !usul.length) return muted(kh ? 'لم يُدخل في هذه الكلمة خلاف في مكنز، فرشًا ولا أصولًا.' : 'تعذّر جلب بيانات مكنز.') + `<a class="more" href="${site.maknaz.home}#w/${key}">الكلمة في مكنز ←</a>`;
-    return farsh.join('') + usul.join('') + `<a class="more" href="${site.maknaz.home}#w/${key}">الخلاف فيها في مكنز ←</a>`;
+    const sh = ((await shadhOf(s))?.items || []).filter((x) => x.class === 'shadh' && x.keys.includes(key));
+    const shw = (x) => [...x.who.map((w) => w.p + (w.via ? ` (من رواية ${w.via})` : '')), ...(x.anon ? [x.anon] : [])].join('، ');
+    const shadh = sh.length ? `<h4>القراءات الشاذة</h4><ul class="wujuh">${sh.map((x) => `<li><span class="q">${esc(x.text)}</span> <span class="muted">${esc(x.desc || '')}${shw(x) ? ': ' + esc(shw(x)) : ''}</span></li>`).join('')}</ul>` : '';
+    if (!farsh.length && !usul.length) return muted(kh ? 'لا يوجد خلاف بين القراء العشرة في هذه الكلمة.' : 'تعذّر جلب بيانات مكنز.') + shadh + `<a class="more" href="${site.maknaz.home}#w/${key}">الكلمة في مكنز ←</a>`;
+    return farsh.join('') + usul.join('') + shadh + `<a class="more" href="${site.maknaz.home}#w/${key}">الخلاف فيها في مكنز ←</a>`;
   },
   // المعتمد في الصرف والبيان «الجدول» لمحمود صافي؛ وبيانات المدونة القرآنية الآلية بعده
   async sarf(key, s, a, p, w) {

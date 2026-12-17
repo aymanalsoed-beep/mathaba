@@ -393,6 +393,32 @@ function waqfHTML(keys, d) {
   }
   return h + '</div>';
 }
+// القراءات الشاذة وما وافق المتواتر من غير العشرة (من «معجم القراءات» للخطيب): ملف لكل سورة data/shadh/{s}.json
+const shadhOf = s => (META.shadh_surahs || []).includes(s) ? getJSON(`data/shadh/${s}.json`) : Promise.resolve(null);
+const shWho = w => esc(w.qari ? `${w.p} عن ${w.qari}` : w.p) + (w.via ? ` <small class="muted">من رواية ${esc(w.via)}</small>` : '') + (w.khulf ? ' بخلف' : '') + (w.mode ? ` (${esc(w.mode)})` : '') + (w.note ? ` <small class="muted">(${esc(w.note)})</small>` : '');
+function shItem(it, d) {
+  const who = [...it.who.map(shWho), ...(it.anon ? [esc(it.anon)] : [])].join('، ');
+  const multi = it.keys.length > 1 ? it.keys.map(k => words.get(k)?.h).filter(Boolean).join(' ') : '';
+  return `<div class="sh ${it.class}">
+    <div><b class="sht">${esc(it.text)}</b> ${it.desc ? `<span class="muted">${esc(it.desc)}</span>` : ''}${multi ? ` <small class="muted">(في «${esc(multi)}»)</small>` : ''}</div>
+    ${who ? `<div>قرأ بها: ${who}</div>` : ''}
+    ${it.ten?.length ? `<div>ومن العشرة: ${esc(it.ten.join('، '))}</div>` : ''}
+    ${it.shadh_who?.length ? `<div>ونُسبت من غير طرق النشر إلى: ${esc(it.shadh_who.join('، '))}</div>` : ''}
+    ${it.tawjih ? `<div class="shtj"><b>التوجيه:</b> ${esc(it.tawjih)}</div>` : ''}
+    ${it.tawjih_ithaf ? `<div class="shtj"><b>التوجيه في الإتحاف:</b> ${esc(it.tawjih_ithaf)}</div>` : ''}
+    ${it.note ? `<div class="muted">${esc(it.note)}</div>` : ''}
+    <div class="src">«${esc(it.quote)}» — ${esc(d.source?.title || 'معجم القراءات')} ${it.vol ? arS(it.vol) + '/' : ''}${arS(it.page)}</div></div>`;
+}
+async function shadhHTML(k) {
+  const d = await shadhOf(surahOfKey(k));
+  const its = d?.items.filter(it => it.keys.includes(k)) || [];
+  if (!its.length) return '';
+  const sh = its.filter(it => it.class === 'shadh'), mw = its.filter(it => it.class !== 'shadh');
+  let h = `<div class="lay shl"><h3>القراءات الشاذة <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>`;
+  h += sh.length ? sh.map(it => shItem(it, d)).join('') : '<div class="none">لا قراءة شاذة مذكورة في هذه الكلمة.</div>';
+  if (mw.length) h += `<details class="shm"><summary>ما وافق المتواتر من قراءة غير العشرة (${arS(mw.length)})</summary>${mw.map(it => shItem(it, d)).join('')}</details>`;
+  return h + `<div class="src">من «معجم القراءات» لعبد اللطيف الخطيب. الشاذ: ما لم يرد في النشر والطيبة والشاطبية والدرة ولو نُسب إلى أحد العشرة.</div></div>`;
+}
 function citation(k, sp) {
   const [s, a] = k.split(':');
   let t = `«${words.get(k)?.h || k}» (${surahName(+s)} ${ar(a)})`;
@@ -416,6 +442,7 @@ async function openWord(k) {
   if (spans.length) h += wordSummary(spans, d) + spans.map(sp => spanHTML(sp, d)).join('');
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
   if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
+  h += await shadhHTML(k);
   const tjh = await tajweedHTML(k);
   h = S.tajweed && tjh ? h.replace(/<div class="muted">سورة [^<]*<\/div>/, m => m + tjh) : h + tjh;
   h += wordInMushafs(w);

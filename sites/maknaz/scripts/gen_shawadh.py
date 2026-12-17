@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """compact TSV -> data/shawadh JSON.  usage: shadh.py <in.tsv> <surah> <title> <out.json>
 line: ref<TAB>class(s|m)<TAB>text<TAB>desc<TAB>who<TAB>page<TAB>quote[<TAB>extra json]
-ref: a:word[#n] or a:word..a:word ; word matched on normalized Hafs text (substring); #n = nth match in ayah
+ref: a:word[#n] or a:N (word number) or a:word..a:word ; word matched on normalized Hafs text (substring); #n = nth match in ayah
 who: names separated by '، ' ; 'x<y' via ; trailing '*' khulf ; empty -> anon must be in extra"""
 import sys, json, re, pathlib
 W = pathlib.Path(__file__).resolve().parents[3] / 'data' / 'core' / 'words.tsv'
@@ -17,6 +17,7 @@ for l in W.read_text(encoding='utf-8').splitlines()[1:]:
     if s == surah: words.setdefault(a, []).append((k, norm(t)))
 def one(r):
     a, w = r.split(':', 1); n = 1
+    if w.isdigit(): return f'{surah}:{a}:{w}'
     if '#' in w: w, n = w.split('#'); n = int(n)
     hits = [k for k, t in words[int(a)] if norm(w) in t]
     if len(hits) < n: raise SystemExit(f'no match {r}')

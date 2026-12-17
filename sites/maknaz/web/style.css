@@ -467,6 +467,8 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .wau{display:flex;flex-wrap:wrap;gap:6px}
 .wa-b{display:inline-flex;align-items:center;gap:6px;padding:4px 10px}
 .wa-b small{font-size:12px}
+.wa-r{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.wa-s{border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:#fff;font:inherit;font-size:13px;max-width:190px}
 .pl-o{background:none;border:1px solid #4a5188;color:var(--fay-l);border-radius:8px;height:32px;padding:0 10px;cursor:pointer;font-size:14px}
 .pl-o.on{background:var(--nili2);border-color:var(--fay)}
 .pl-opt{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;padding:4px clamp(14px,3vw,32px) 10px;max-width:1280px;margin:0 auto}

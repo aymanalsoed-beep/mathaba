@@ -15,6 +15,8 @@
 //   hide: عناصر تنقل القسم القديمة التي يحلّ الإطار محلها؛ above: شريط ثابت للقسم في الأسفل يعلوه شريط الإطار
 //   marks: علامات الأرباع والسجدة (false إن كان القسم يرسمها)
 // المفاتيح المحفوظة مشتركة بين الأقسام: mathaba-last، mathaba-marks، mathaba-scroll، mathaba-fihris.
+// تزامن المصاحف (mathaba-sync): الافتراضي أن يفتح كل قسم على آخر صفحة قُرئت في أي قسم (mathaba-last)،
+// و'own' أن يبقى كل قسم على آخر صفحة قُرئت فيه هو (mathaba-last-<القسم>).
 (() => {
   const C = Object.assign({
     mode: 'swap', pair: true, extra: [], home: false, max: 604, install: true, vertical: true,
@@ -61,6 +63,7 @@
   const two = () => C.pair && matchMedia(TWO).matches;
   const pairOf = (n) => { if (!C.pair) return [n]; const r = n % 2 ? n : n - 1; return [r, r + 1].filter((x) => x >= 1 && x <= max); };
   const pageUrl = (n) => (C.url ? C.url.replace('{n}', n) : `${base}${n}/`); // url: قالب برابط ذي # في مرقوم ومكنز
+  const SEC = { 'مرقوم': 'marqum', 'فسر': 'fasr', 'مكنز': 'maknaz', 'أفنان': 'afnan' }[decodeURIComponent(location.pathname).slice(ROOT.length).split('/')[0]] || 'hub';
   const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
   const SAJDA = ['7:206', '13:15', '16:50', '17:109', '19:58', '22:18', '22:77', '25:60', '27:26', '32:15', '38:24', '41:38', '53:62', '84:21', '96:19'];
   const urlPage = () => { const m = decodeURIComponent(location.pathname).match(/\/(\d+)\/?$/); return m ? +m[1] : 1; };
@@ -190,7 +193,7 @@
     bar.querySelector('[data-go="next"]').disabled = p >= max;
     bar.querySelector('[data-t="mark"]').setAttribute('aria-pressed', String(marksList().some((m) => m.p === p)));
   }
-  function remember() { if (moved) store.set('mathaba-last', { p, sn: nameOf(p), t: Date.now() }); }
+  function remember() { if (!moved) return; const v = { p, sn: nameOf(p), t: Date.now() }; store.set('mathaba-last', v); store.set(`mathaba-last-${SEC}`, v); }
   function changed() { dispatchEvent(new CustomEvent('mathaba:spread', { detail: { p } })); }
   function prefetch() {
     const ns = vertical ? [p - 1, p + 1, p + 2] : two() ? [pairOf(p)[0] - 1, pairOf(p)[0] + 2] : [p - 1, p + 1];
@@ -323,8 +326,11 @@
     store.set('mathaba-marks', m); label();
     if (tab === 'm') renderFx();
   });
-  const last = store.get('mathaba-last', null);
-  if (C.home && last && last.p > 2 && last.p <= max) {
+  const own = localStorage.getItem('mathaba-sync') === 'own';
+  const last = store.get(own ? `mathaba-last-${SEC}` : 'mathaba-last', null);
+  // فتح المصحف بلا صفحة محددة: ينتقل إلى آخر موضع مباشرة (من أي قسم، أو من هذا القسم إن اختار القارئ ذلك)
+  if (C.home && (!X || X.active()) && last && last.p > 1 && last.p <= max && last.p !== p) setTimeout(() => goTo(last.p), 0);
+  else if (C.home && last && last.p > 2 && last.p <= max) {
     const box = $('.ms-resume');
     box.querySelector('b').textContent = `${last.sn ? `سورة ${last.sn}، ` : ''}الصفحة ${ar(last.p)}`;
     const a = box.querySelector('a'); a.href = pageUrl(last.p);

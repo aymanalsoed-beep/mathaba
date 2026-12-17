@@ -134,7 +134,7 @@ def home_to_mushaf(sec, out, base):
     idx.write_text(
         '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>المصحف</title>'
         f'<meta http-equiv="refresh" content="0;url={mushaf}1/"><link rel="canonical" href="{mushaf}1/">'
-        "<script>try{var l=JSON.parse(localStorage.getItem('mathaba-last'));var n=l&&+l.p;"
+        "<script>try{var l=JSON.parse(localStorage.getItem(localStorage.getItem('mathaba-sync')==='own'?'mathaba-last-%s':'mathaba-last'));var n=l&&+l.p;" % sec['id'] +
         f"location.replace('{mushaf}'+(n>0&&n<605?n:1)+'/'+location.hash)}}catch(e){{location.replace('{mushaf}1/')}}</script>"
         f'</head><body><a href="{mushaf}1/">المصحف</a> · <a href="{base}السور/">السور</a></body></html>', 'utf-8')
 

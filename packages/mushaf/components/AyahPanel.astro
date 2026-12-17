@@ -20,12 +20,25 @@ const base = url.home();
     {!ayah && <a class="panel-link" id="panel-page" href="#">صفحة الآية</a>}
     {!ayah && <button class="icon-btn" id="panel-x" type="button" aria-label="إغلاق">✕</button>}
   </div>
+  <div class="levels" role="tablist" aria-label="مستوى اللوحة">
+    <button type="button" role="tab" class="level" data-level="word">الكلمة</button>
+    <button type="button" role="tab" class="level" data-level="ayah">الآية</button>
+    {!ayah && <button type="button" role="tab" class="level" data-level="page">الصفحة</button>}
+    <button type="button" role="tab" class="level" data-level="surah">علوم السورة</button>
+  </div>
   <div class="lenses" role="tablist">
     <button type="button" role="tab" class="lens" data-lens="all" style="--c:#0F172A">الكل</button>
     {sites.map((x) => <button type="button" role="tab" class="lens" data-lens={x.id} style={`--c:${x.color}`}>{x.name}</button>)}
     {laqtOn && <button type="button" role="tab" class="lens" data-lens="laqt" style="--c:#7c4a03">لقط</button>}
   </div>
+  <div class="subtabs" id="panel-sub" role="tablist" hidden></div>
   <div id="panel-b"></div>
+  <div class="panel-nav">
+    <button type="button" class="icon-btn" id="pn-prev" aria-label="السابق">›</button>
+    <button type="button" class="icon-btn" id="pn-next" aria-label="التالي">‹</button>
+    <button type="button" class="icon-btn" id="pn-share" aria-label="مشاركة">⤴</button>
+    {!ayah && <button type="button" class="icon-btn" id="pn-full" aria-label="تكبير اللوحة وتصغيرها">⤢</button>}
+  </div>
 </aside>
 <script>
   // سكربت واحد مشترك تحزمه Astro مرة واحدة لكل الصفحات.
@@ -33,6 +46,7 @@ const base = url.home();
   import SURAHS from '../data/surahs.json';
   import * as F from '../lib/fawaid';
   import { ALL } from '../lib/words.js'; // يزيد لوح فسر التفسيرَ والغريب، ويضيف لوح «الكل»
+  import * as LV from '../lib/levels.js'; // مستويات اللوحة: الكلمة والصفحة وعلوم السورة
   const LAQT = 'laqt';
   const panel = document.getElementById('panel');
   const base = panel.dataset.base;
@@ -81,8 +95,59 @@ const base = url.home();
     const t = document.querySelector('.compose textarea'); if (t) t.value = '';
   });
 
+  // ---------- المستويات: الكلمة، الآية (ألواح الأقسام)، الصفحة، علوم السورة ----------
+  const LEVELS = { word: LV.WORD_TABS, page: LV.PAGE_TABS, surah: LV.SURAH_TABS };
+  const lsGet = (k, d) => localStorage.getItem(k) || d;
+  let level = lsGet('mathaba-level', 'ayah');
+  if (!panel.querySelector(`[data-level="${level}"]`)) level = 'ayah';
+  const tabOf = (lv) => { const t = lsGet(`mathaba-level-${lv}`, LEVELS[lv][0][0]); return LEVELS[lv].some(([id]) => id === t) ? t : LEVELS[lv][0][0]; };
+  const AYAT = Object.fromEntries(SURAHS.map((x) => [x.n, x.ayat]));
+  let FIRST = null; // أول كلمة في كل صفحة، لمعرفة صفحة كلمة ليست في المعروض
+  async function pageOf(key) {
+    const el = document.querySelector(`[data-w="${key}"][data-p]`);
+    if (el) return +el.dataset.p;
+    FIRST ??= fetch(`${base}data/page-first.json`).then((r) => r.json()).catch(() => []);
+    const f = await FIRST, num = (k) => k.split(':').map(Number), [s, a, w] = num(key);
+    let p = 1;
+    f.forEach((k, i) => { if (!k) return; const [S, A, W] = num(k); if (S < s || (S === s && (A < a || (A === a && W <= w)))) p = i + 1; });
+    return p;
+  }
+  function lit() {
+    document.querySelectorAll('.on-w').forEach((w) => w.classList.remove('on-w'));
+    if (level === 'word' && cur?.w) document.querySelectorAll(`[data-w="${cur.w}"]`).forEach((w) => w.classList.add('on-w'));
+  }
+  function subtabs() {
+    const sub = document.getElementById('panel-sub'), list = LEVELS[level];
+    sub.hidden = !list;
+    if (!list) return;
+    const t = tabOf(level);
+    sub.innerHTML = list.map(([id, n]) => `<button type="button" role="tab" class="lens sub" data-tab="${id}" aria-selected="${id === t}" style="--c:#0F172A">${n}</button>`).join('');
+  }
+  async function renderLevel() {
+    const { s, a, p } = cur, body = document.getElementById('panel-b'), t = tabOf(level), want = `${level}|${t}|${s}:${a}:${cur.w}`;
+    const done = (h) => { if (want === `${level}|${tabOf(level)}|${cur.s}:${cur.a}:${cur.w}`) body.innerHTML = h; };
+    body.innerHTML = '<p class="muted">…</p>';
+    if (level === 'word') {
+      const r = await LV.wordLevel(cur.w, p, t);
+      document.getElementById('panel-t').textContent = `${r.t || cur.w} · ${names[s]} ${ar(a)}`;
+      done(r.html);
+    } else if (level === 'page') {
+      document.getElementById('panel-t').textContent = `الصفحة ${ar(p)}`;
+      const ayat = [...new Set([...document.querySelectorAll(`.frame [data-p="${p}"][data-a]`)].map((e) => e.dataset.a))].map((k) => k.split(':').map(Number));
+      done(await LV.pageLevel(p, ayat, t));
+    } else {
+      document.getElementById('panel-t').textContent = `سورة ${names[s]}`;
+      done(await LV.surahLevel(s, t));
+    }
+  }
+
   function render() {
     if (!cur) return;
+    document.querySelectorAll('.level').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.level === level)));
+    panel.querySelector('.lenses').hidden = level !== 'ayah';
+    subtabs(); lit();
+    if (level !== 'ayah') { renderLevel(); return; }
+    document.getElementById('panel-t').textContent = `${names[cur.s]} · الآية ${ar(cur.a)}`;
     const { s, a, p } = cur, x = lens === ALL.id ? ALL : site[lens];
     document.querySelectorAll('.lens').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lens === lens)));
     const body = document.getElementById('panel-b');
@@ -102,9 +167,10 @@ const base = url.home();
     if (inlineAyah) history.replaceState(null, '', `#${x.name}`);
   }
 
-  function open(s, a, p, want) {
-    if (want && (site[want] || want === ALL.id)) lens = want;
-    cur = { s, a, p };
+  function open(s, a, p, want, w, lv) {
+    if (want && (site[want] || want === ALL.id)) { lens = want; level = 'ayah'; }
+    if (lv && panel.querySelector(`[data-level="${lv}"]`)) level = lv;
+    cur = { s, a, p, w: w || `${s}:${a}:1` };
     document.querySelectorAll('.on').forEach((w) => w.classList.remove('on'));
     document.querySelectorAll(`[data-a="${s}:${a}"]`).forEach((w) => w.classList.add('on'));
     document.getElementById('panel-t').textContent = `${names[s]} · الآية ${ar(a)}`;
@@ -126,7 +192,47 @@ const base = url.home();
   if (favStar) document.getElementById('panel-t').after(favStar);
   const SHEET = matchMedia('(max-width: 640px)');
   // يفتح به إطار الضغط (public/mushaf-tap.js) الآيةَ على قسم بعينه، كالضغط على كلمة ملوّنة
-  window.mathabaPanel = { open: (s, a, p, want) => open(s, a, p, want) };
+  window.mathabaPanel = { open: (s, a, p, want, w, lv) => open(s, a, p, want, w, lv) };
+
+  // التبويبات والمستويات، والانتقال إلى كلمة من داخل اللوحة
+  panel.addEventListener('click', async (e) => {
+    const lv = e.target.closest('.level');
+    if (lv) { level = lv.dataset.level; localStorage.setItem('mathaba-level', level); render(); return; }
+    const tb = e.target.closest('[data-tab]');
+    if (tb) { localStorage.setItem(`mathaba-level-${level}`, tb.dataset.tab); render(); return; }
+    const wd = e.target.closest('[data-word]');
+    if (wd) {
+      const k = wd.dataset.word, [s, a] = k.split(':').map(Number);
+      cur = { s, a, p: await pageOf(k), w: k }; level = 'word'; render();
+    }
+  });
+  // السابق والتالي: الكلمة في مستوى الكلمة، والآية في الآية، والسورة في علوم السورة
+  async function step(d) {
+    if (!cur) return;
+    let { s, a, w } = cur;
+    if (level === 'word') {
+      const sd = await fetch(`${site.fasr.home}data/s/${s}.json`).then((r) => r.json()).catch(() => null);
+      const all = sd?.ayat?.flat() || [], i = all.indexOf(w);
+      if (i < 0 || !all[i + d]) return;
+      w = all[i + d]; a = +w.split(':')[1];
+    } else if (level === 'surah') {
+      s += d; if (s < 1 || s > 114) return; a = 1; w = `${s}:1:1`;
+    } else if (level === 'ayah') {
+      a += d; if (a < 1 || a > AYAT[s]) return; w = `${s}:${a}:1`;
+    } else return;
+    const p = await pageOf(w);
+    if (level === 'ayah' || level === 'surah') { open(s, a, p, null, w, level); return; }
+    cur = { s, a, p, w }; render();
+  }
+  document.getElementById('pn-prev').onclick = () => step(-1);
+  document.getElementById('pn-next').onclick = () => step(1);
+  document.getElementById('pn-full')?.addEventListener('click', () => panel.classList.toggle('full'));
+  document.getElementById('pn-share').onclick = async () => {
+    if (!cur) return;
+    const u = new URL(level === 'word' ? `${site.fasr.home}كلمة/${cur.w}/` : `${base}${cur.s}/${cur.a}/`, location.href).href;
+    const title = document.getElementById('panel-t').textContent;
+    try { if (navigator.share) await navigator.share({ title, url: u }); else { await navigator.clipboard.writeText(u); document.getElementById('pn-share').textContent = '✓'; setTimeout(() => (document.getElementById('pn-share').textContent = '⤴'), 1500); } } catch {}
+  };
   document.getElementById('sheet-h')?.addEventListener('click', () => panel.classList.toggle('full'));
 
   // ترتيب أقسام اللوحة وإخفاء ما لا يريده القارئ (من الإعدادات: mathaba-lens-order و mathaba-lens-hide)
@@ -149,7 +255,7 @@ const base = url.home();
   } else {
     const close = () => {
       panel.classList.remove('open', 'full'); panel.setAttribute('aria-hidden', 'true'); document.body.classList.remove('sheet-open');
-      document.querySelectorAll('.on').forEach((w) => w.classList.remove('on'));
+      document.querySelectorAll('.on, .on-w').forEach((w) => w.classList.remove('on', 'on-w'));
       history.replaceState(null, '', location.pathname); cur = null;
     };
     document.getElementById('panel-x').onclick = close;
@@ -158,7 +264,7 @@ const base = url.home();
       const w = e.target.closest('.frame [data-a], .flow [data-a], .notes [data-a]');
       if (!w) return;
       const [s, a] = w.dataset.a.split(':').map(Number);
-      open(s, a, +w.dataset.p);
+      open(s, a, +w.dataset.p, null, w.dataset.w);
     });
     // فتح آية من الرابط: /صفحة/42/#2:255
     const m = decodeURIComponent(location.hash).match(/^#(\d+):(\d+)$/);

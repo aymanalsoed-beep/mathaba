@@ -32,8 +32,19 @@
 .ymn-src { font-size: 13px; opacity: .75; }
 /* لا يغلب تنسيقُ الأقسام القديم (.yaman و.ftr في global.css) ألوانَ يُمن */
 .ymn-top.ymn-top a, .ymn-foot.ymn-foot a { color: inherit; }
-
+/* بحث الشريط العلوي: في مثابة كلها أو في القسم الحالي (يُخفى في صفحات مثابة لأن في رأسها بحثًا) */
+.ymn-q { display: flex; align-items: center; gap: 2px; border: 1px solid color-mix(in srgb, var(--ymn-t) 35%, transparent); border-radius: 99px; padding: 0 4px; }
+.ymn-q input, .ymn-q select, .ymn-q button { font: inherit; font-size: 13px; color: inherit; background: none; border: 0; outline: none; }
+.ymn-q input { width: 9em; padding: 2px 8px; min-width: 0; }
+.ymn-q input::placeholder { color: inherit; opacity: .7; }
+.ymn-q select { max-width: 8.5em; cursor: pointer; }
+.ymn-q select option { color: #111; }
+.ymn-q button { display: grid; place-items: center; width: 26px; height: 26px; cursor: pointer; }
+.ymn-q svg { width: 15px; height: 15px; }
+body:has(.hsearch) .ymn-q { display: none; }
 @media (max-width: 700px) {
+  .ymn-q { flex-basis: 100%; }
+  .ymn-q input { flex: 1; width: auto; }
   .ymn-top .ymn-s span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .ymn-top .ymn-s { gap: 2px; }
   .ymn-top .ymn-s a { padding: 3px; }

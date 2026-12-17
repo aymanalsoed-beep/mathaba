@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""يبني بيانات قسم «الوقف والابتداء» في الموقع: web/data/waqf.json
+"""يبني بيانات قسم «الوقف والابتداء» في الموقع: web/data/waqf.json (فهرس) وweb/data/waqf/<السورة>.json (الأحكام)
 
 المصادر:
 - وقوف المصاحف السبعة: علامات الوقف في نص كل رواية كما في صفحات الموقع (web/data/v2/*.json)،
@@ -138,6 +138,22 @@ def main():
         for i in sorted(set(ent) | set(allm))]}
     with open(os.path.join(WEB, 'waqf-table.json'), 'w', encoding='utf-8') as fh:
         json.dump(table, fh, ensure_ascii=False, separators=(',', ':'))
+    # الأحكام وسياقها ملف لكل سورة (data/waqf/<السورة>.json: {w, ctx})، وwaqf.json فهرس صغير بلا w وctx
+    sdir = os.path.join(WEB, 'waqf')
+    os.makedirs(sdir, exist_ok=True)
+    for f in os.listdir(sdir):
+        if f.endswith('.json'):
+            os.remove(os.path.join(sdir, f))
+    per = collections.defaultdict(lambda: {'w': {}, 'ctx': {}})
+    for k, v in out.pop('w').items():
+        per[out['ctx'][k][0]]['w'][k] = v
+    for k, v in out.pop('ctx').items():
+        per[v[0]]['ctx'][k] = v
+    for sn, d in per.items():
+        with open(os.path.join(sdir, f'{sn}.json'), 'w', encoding='utf-8') as fh:
+            json.dump(d, fh, ensure_ascii=False, separators=(',', ':'))
+    out['surahs'] = sorted(per)
+    out['counts'] = dict(collections.Counter(e['b'] for d in per.values() for v in d['w'].values() for e in v))
     p = os.path.join(WEB, 'waqf.json')
     with open(p, 'w', encoding='utf-8') as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(',', ':'))

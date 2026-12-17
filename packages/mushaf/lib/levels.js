@@ -8,6 +8,7 @@ const fasrData = (s) => getJSON(`${site.fasr.home}data/s/${s}.json`);
 const gharibOf = (s) => getJSON(`${ROOT}data/gharib/${s}.json`);
 const statsOf = (s) => getJSON(`${ROOT}data/stats/${s}.json`);
 const irabOf = (s) => getJSON(`${ROOT}data/irab/${s}.json`);
+const uslubOf = (s) => getJSON(`${ROOT}data/uslub/${s}.json`);
 const jadwalOf = (s) => getJSON(`${ROOT}data/jadwal/${s}.json`);
 const khilafOf = (s) => getJSON(`${site.maknaz.home}data/khilaf/${s}.json`);
 const afnanOf = (s) => getJSON(`${site.afnan.home}data/a/${s}.json`);
@@ -55,7 +56,7 @@ function jadwalCite(jd, g) {
 }
 
 // ---------- الكلمة ----------
-export const WORD_TABS = [['mana', 'المعنى'], ['qiraat', 'القراءات'], ['sarf', 'التصريف'], ['bayan', 'البيان'], ['irab', 'الإعراب'], ['rasm', 'الرسم'], ['stats', 'الإحصاءات']];
+export const WORD_TABS = [['mana', 'المعنى'], ['qiraat', 'القراءات'], ['sarf', 'التصريف'], ['bayan', 'البيان'], ['irab', 'الإعراب'], ['uslub', 'الأسلوب'], ['rasm', 'الرسم'], ['stats', 'الإحصاءات']];
 
 export async function wordLevel(key, p, tab) {
   const [s, a] = key.split(':').map(Number);
@@ -116,6 +117,23 @@ const WORD = {
     return `<p class="muted">إعراب الآية كلها، والكتاب محفوظ الحقوق فلا يُنقل منه إلا أوله:</p><blockquote>${esc(x[0])}</blockquote>
       <p class="muted">${esc(ir.book?.title || '')}${ir.book?.author ? `، ${esc(ir.book.author)}` : ''}${x[1] ? `، ${esc(x[1])}` : ''}</p>
       <a class="more" href="${site.fasr.home}آية/${s}/${a}/">الإعراب في فسر ←</a>`;
+  },
+  // الأسلوب: عضيمة، «دراسات لأسلوب القرآن الكريم» (data/uslub، انظر scripts/uslub/build.py)
+  async uslub(key, s) {
+    const u = await uslubOf(s);
+    const list = u?.w?.[key];
+    if (!list?.length) return muted('لم يُدخل لهذه الكلمة شيء من «دراسات لأسلوب القرآن الكريم» بعد؛ المدخل الآن بابا «لن» و«كلما».');
+    return list.map(([id, roles, notes, fix]) => {
+      const t = u.t[id];
+      const pg = (n) => `<a href="https://app.turath.io/book/17037?page=${t.page_id + n - t.pages[0]}" target="_blank" rel="noopener">${ar(t.vol)}/${ar(n)}</a>`;
+      return `<h4>«${esc(t.tool)}»${t.status === 'draft' ? ' <small class="muted">(مسودة)</small>' : ''}</h4>` +
+        (roles.length ? `<ul>${roles.map((i) => { const r = t.roles[i];
+          return `<li>${esc(r.name)} <span class="muted">(${plural(r.n, 'موضع', 'مواضع', 'موضعًا', 'موضعان')}، ${pg(r.p)})</span></li>`; }).join('')}</ul>` : '') +
+        notes.map((x) => `<blockquote>${esc(x.t)}</blockquote><p class="muted">${pg(x.p)}</p>`).join('') +
+        fix.map((x) => `<p class="muted">تصحيح: ${esc(x.why)}.</p>`).join('') +
+        `<details><summary>خلاصة الباب</summary><ul>${t.lamahat.map((x) => `<li>${esc(x.t)} <span class="muted">(${pg(x.p)})</span></li>`).join('')}</ul></details>` +
+        `<p class="muted">${esc(t.author)}، ${esc(t.book)}، ${esc(t.chapter)}، ${pg(t.pages[0])}–${ar(t.pages[1])}.</p>`;
+    }).join('');
   },
   async rasm(key, s, a, p) {
     const mq = p ? await marqumWords(p) : null;

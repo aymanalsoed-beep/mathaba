@@ -8,6 +8,7 @@ const fasrData = (s) => getJSON(`${site.fasr.home}data/s/${s}.json`);
 const gharibOf = (s) => getJSON(`${ROOT}data/gharib/${s}.json`);
 const statsOf = (s) => getJSON(`${ROOT}data/stats/${s}.json`);
 const irabOf = (s) => getJSON(`${ROOT}data/irab/${s}.json`);
+const jadwalOf = (s) => getJSON(`${ROOT}data/jadwal/${s}.json`);
 const khilafOf = (s) => getJSON(`${site.maknaz.home}data/khilaf/${s}.json`);
 const afnanOf = (s) => getJSON(`${site.afnan.home}data/a/${s}.json`);
 const muted = (t) => `<p class="muted">${t}</p>`;
@@ -42,8 +43,19 @@ export const STATS_METHOD = `<details class="method"><summary>منهج الإح�
 <li>أعداد الآي ومواضع الخلاف فيها من مرقوم، وهي على الأعداد الستة المشهورة.</li>
 </ol><p class="muted">هذه الأرقام تُحسب آليًّا، وقد تختلف عن إحصاءات أخرى بحسب منهج العدّ.</p></details>`;
 
+// ---------- «الجدول» ----------
+async function jadwalAt(s, a) {
+  const jd = await jadwalOf(s);
+  return { jd, g: jd?.g?.find((x) => x.a[0] <= a && a <= x.a[1]) };
+}
+function jadwalCite(jd, g) {
+  const pg = g.p.length ? `، ج${ar(g.p[0][0])} ص${ar(g.p[0][1])}${g.p.length > 1 ? `–${ar(g.p[g.p.length - 1][1])}` : ''}` : '';
+  const span = g.a[0] === g.a[1] ? '' : ` (الكلام على الآيات ${ar(g.a[0])}–${ar(g.a[1])} معًا)`;
+  return `<p class="muted">${esc(jd.book.title)}، ${esc(jd.book.author)}${pg}${span}. <a href="${jd.book.source}" target="_blank" rel="noopener">المصدر</a>. ربط الأقوال بالكلمات آلي، ولم يراجعه مختص.</p>`;
+}
+
 // ---------- الكلمة ----------
-export const WORD_TABS = [['mana', 'المعنى'], ['qiraat', 'القراءات'], ['sarf', 'التصريف'], ['irab', 'الإعراب'], ['rasm', 'الرسم'], ['stats', 'الإحصاءات']];
+export const WORD_TABS = [['mana', 'المعنى'], ['qiraat', 'القراءات'], ['sarf', 'التصريف'], ['bayan', 'البيان'], ['irab', 'الإعراب'], ['rasm', 'الرسم'], ['stats', 'الإحصاءات']];
 
 export async function wordLevel(key, p, tab) {
   const [s, a] = key.split(':').map(Number);
@@ -75,11 +87,27 @@ const WORD = {
     if (!farsh.length && !usul.length) return muted(kh ? 'لم يُدخل في هذه الكلمة خلاف في مكنز، فرشًا ولا أصولًا.' : 'تعذّر جلب بيانات مكنز.') + `<a class="more" href="${site.maknaz.home}#w/${key}">الكلمة في مكنز ←</a>`;
     return farsh.join('') + usul.join('') + `<a class="more" href="${site.maknaz.home}#w/${key}">الخلاف فيها في مكنز ←</a>`;
   },
+  // المعتمد في الصرف والبيان «الجدول» لمحمود صافي؛ وبيانات المدونة القرآنية الآلية بعده
   async sarf(key, s, a, p, w) {
-    if (!w.t) return '';
-    return table([w.root && row('الجذر', esc(w.root)), w.lemma && row('الأصل', esc(w.lemma)), w.wazn && row('الوزن', esc(w.wazn)),
-      w.prefix && row('السابقة', esc(w.prefix)), w.suffix && row('اللاحقة', esc(w.suffix)), w.sarf && row('الصرف', esc(w.sarf))]) +
+    const { jd, g } = await jadwalAt(s, a);
+    if (!w.t && !g?.sarf) return '';
+    const mine = (g?.sarf || []).filter((x) => x[2].includes(key));
+    const rest = (g?.sarf || []).filter((x) => !x[2].includes(key));
+    const item = (x) => `<p>${x[0] ? `<b>(${esc(x[0])})</b> ` : ''}${esc(x[1]).replace(/\n/g, '<br>')}</p>`;
+    let html = mine.length ? mine.map(item).join('') : muted(g?.sarf ? 'لم يُفرد «الجدول» هذه الكلمة بكلام في الصرف.' : 'لا صرف لهذه الآية في «الجدول».');
+    if (rest.length) html += `<details><summary>صرف ${g.a[0] === g.a[1] ? 'الآية' : 'الآيات'} كله في «الجدول»</summary>${rest.map(item).join('')}</details>`;
+    if (g?.sarf) html += jadwalCite(jd, g);
+    const corpus = table([w.root && row('الجذر', esc(w.root)), w.lemma && row('الأصل', esc(w.lemma)), w.wazn && row('الباب', esc(w.wazn)),
+      w.prefix && row('السابقة', esc(w.prefix)), w.suffix && row('اللاحقة', esc(w.suffix)), w.sarf && row('الصرف', esc(w.sarf))]);
+    return html + (w.t ? `<details><summary>بيانات آلية من المدونة القرآنية</summary>${corpus}</details>` : '') +
       `<a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a>`;
+  },
+  async bayan(key, s, a) {
+    const { jd, g } = await jadwalAt(s, a);
+    if (!g?.bayan && !g?.fawaid) return muted('لا بلاغة لهذه الآية في «الجدول».');
+    const paras = (t) => t.split('\n').map((x) => `<p>${esc(x)}</p>`).join('');
+    return (g.bayan ? paras(g.bayan) : muted('لا بلاغة لهذه الآية في «الجدول».')) +
+      (g.fawaid ? `<details><summary>الفوائد</summary>${paras(g.fawaid)}</details>` : '') + jadwalCite(jd, g);
   },
   async irab(key, s, a) {
     const ir = await irabOf(s);

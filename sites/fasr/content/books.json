@@ -143,5 +143,13 @@
   "kind": "gharib",
   "arrangement": "surah",
   "core": false
+ },
+ "safi_jadwal": {
+  "title": "الجدول في إعراب القرآن وصرفه وبيانه",
+  "author": "محمود بن عبد الرحيم صافي",
+  "death": 1376,
+  "kind": "irab",
+  "arrangement": "surah",
+  "source": "https://app.turath.io/book/22916"
  }
 }

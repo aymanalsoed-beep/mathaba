@@ -16,7 +16,6 @@
 
 - معرّفات الكلمات `سورة:آية:كلمة` (s:a:w)، وقائمتها المرجعية `data/core/words.tsv`.
 - نص المصحف وبيانات صفحاته وخطوطه (`packages/mushaf/data/`، `packages/mushaf/fonts/`).
-- مجلد `sites/`: يُزامَن من مستودعات الأقسام بـ`scripts/sections/sync.sh`، وكل ما يُكتب فيه يُمسح عند المزامنة.
 - `data/core/books.json`: ملف مولَّد بـ`scripts/core/build_books.py`؛ عدّل المصدر لا الناتج.
 - النشر والإعداد: `.github/workflows/`، `wrangler.jsonc`، `firestore.rules`، `scripts/sections/`.
 
@@ -28,6 +27,8 @@
 - فرّق بين كلام المؤلف وحاشية المحقق.
 
 ## قواعد تقنية
+
+- الأقسام الأربعة جزء من مثابة: تُعدَّل مباشرة في `sites/<القسم>` داخل هذا المستودع. مستودعات الأقسام القديمة (marqum وfasr وmaknaz وafnan) ليست مصدرًا بعد الآن، ولا تُستعمل `scripts/sections/sync.sh` إلا بطلب صريح.
 
 - روابط الأقسام في ملف واحد: `packages/mushaf/lib/sites.ts`.
 - لا تولّد ملفًا مستقلًا لكل عنصر صغير: حد Cloudflare 100 ألف ملف للموقع، والموقع قريب من 40 ألفًا. اجمع البيانات في ملفات JSON.

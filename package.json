@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "astro": "^7.4.14",
-    "firebase": "^13.5.0"
+    "firebase": "^13.5.0",
+    "pagefind": "^1.6.0"
   }
 }

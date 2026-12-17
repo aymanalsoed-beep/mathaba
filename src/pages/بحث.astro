@@ -9,11 +9,11 @@ import Base from '../layouts/Base.astro';
 import { surahs, url } from '../../packages/mushaf/lib/data';
 const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
 const PARTS = [
-  ['ayat', 'الآيات'], ['fasr', 'فسر'], ['afnan', 'أفنان'], ['marqum', 'مرقوم'], ['maknaz', 'مكنز'], ['kutub', 'الكتب'],
+  ['ayat', 'الآيات'], ['fasr', 'فسر'], ['afnan', 'أفنان'], ['marqum', 'مرقوم'], ['maknaz', 'مكنز'], ['kutub', 'الكتب'], ['nusus', 'نصوص الكتب'],
 ];
 ---
 <Base title="البحث" description="ابحث في مثابة كلها: الآيات، ومعاني الكلمات والجذور، وعلوم القرآن، والوقف والابتداء والمتون، والقراءات، والكتب.">
-  <div class="page-w srch" id="srch" data-names={JSON.stringify(names)} data-base={url.home()} data-data={url.asset('data/search/')}>
+  <div class="page-w srch" id="srch" data-names={JSON.stringify(names)} data-base={url.home()} data-data={url.asset('data/search/')} data-nusus={url.asset('data/nusus/')}>
     <h1>البحث في مثابة</h1>
     <form class="srch-f" role="search">
       <input type="search" name="q" autocomplete="off" placeholder="كلمة أو عبارة: آية، لفظ غريب، جذر، سبب نزول، وقف، قراءة، كتاب…" aria-label="ابحث في مثابة" />
@@ -30,7 +30,8 @@ const PARTS = [
   <script>
     const root = document.getElementById('srch')!;
     const names: Record<string, string> = JSON.parse(root.dataset.names!), base = root.dataset.base!, DATA = root.dataset.data!;
-    const LABEL: Record<string, string> = { ayat: 'الآيات', fasr: 'فسر', afnan: 'أفنان', marqum: 'مرقوم', maknaz: 'مكنز', kutub: 'الكتب' };
+    const LABEL: Record<string, string> = { ayat: 'الآيات', fasr: 'فسر', afnan: 'أفنان', marqum: 'مرقوم', maknaz: 'مكنز', kutub: 'الكتب', nusus: 'نصوص الكتب' };
+    const SECN: Record<string, string> = { fasr: 'فسر', afnan: 'أفنان', marqum: 'مرقوم', maknaz: 'مكنز' };
     const ORDER = Object.keys(LABEL);
     const AR = '٠١٢٣٤٥٦٧٨٩', ar = (n: number | string) => String(n).replace(/\d/g, (d) => AR[+d]);
     const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -38,7 +39,7 @@ const PARTS = [
     const norm = (t: string) => String(t).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
       .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, ' ').trim();
     const loose = (t: string) => t.replace(/[اء]/g, '');
-    type Hit = { t: string; s: string; u: string; g: string };
+    type Hit = { t: string; s: string; u: string; g: string; html?: boolean };
     const cache: Record<string, Promise<{ rows: Hit[]; n: string[]; nt: string[] }>> = {};
     function load(part: string) {
       return (cache[part] ||= fetch(`${DATA}${part}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((d) => {
@@ -78,7 +79,7 @@ const PARTS = [
         const n = shown[p] ?? (only ? PER * 3 : PER);
         return `<section><h2>${LABEL[p]} <small class="meta">${ar(r.length)} نتيجة</small></h2><ol class="srch-l">${r.slice(0, n).map((h) => `
           <li><a href="${esc(h.u)}"${/^https?:/.test(h.u) ? ' target="_blank" rel="noopener"' : ''}><b>${esc(h.t)}</b>${h.g !== LABEL[p] ? `<span class="chip">${esc(h.g)}</span>` : ''}</a>
-          ${h.s ? `<p class="${p === 'ayat' ? 'srch-ay' : ''}">${esc(h.s)}</p>` : ''}</li>`).join('')}</ol>
+          ${h.s ? `<p class="${p === 'ayat' ? 'srch-ay' : ''}">${h.html ? h.s : esc(h.s)}</p>` : ''}</li>`).join('')}</ol>
           ${r.length > n ? `<button type="button" class="srch-more" data-more="${p}">المزيد (${ar(r.length - n)})</button>` : ''}</section>`;
     }
     // منزلة النتيجة: ٠ اللفظ كلمةً كاملة، ١ كلمة تبدأ به، ٢ في أثناء كلمة، ٣ كلماته متفرقة؛ والعنوان قبل المقتطف
@@ -88,6 +89,31 @@ const PARTS = [
       const one = (s: string) => (!s ? 9 : whole.test(s) ? 0 : start.test(s) ? 1 : s.includes(q) ? 2 : 3);
       return (n: string, nt: string) => { const a = one(nt), b = one(n); return a <= b ? a * 2 : b * 2 + 1; };
     }
+    // ── نصوص الكتب: فهرس pagefind (scripts/search/nusus.mjs) يُحمَّل عند أول بحث ──
+    // السؤال يُطبَّع كما طُبّع النص في الفهرس، ولكل نتيجة أقرب ثلاثة مواضع فيها (الصفحة أو الآية أو المدخل) بمقتطفها
+    const NUSUS = root.dataset.nusus!;
+    let pf: Promise<any> | null = null;
+    const pnorm = (s: string) => s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/(^|\s)([وفبك])(ال)/g, '$1$2 $3');
+    // رابط الموضع: الإعراب إلى صفحة الآية في فسر، وما سواه برابط السجل ومعرّف موضعه
+    const where = (u: string) => { const m = u.match(/#a-(\d+)-(\d+)$/); return m ? `${base}فسر/آية/${m[1]}/${m[2]}/` : u; };
+    async function nusus(q: string): Promise<Hit[]> {
+      pf ||= import(/* @vite-ignore */ `${NUSUS}pagefind.js`).then(async (m) => { await m.options({ excerptLength: 24 }); return m; })
+        .catch((e) => { pf = null; throw e; });
+      const P = await pf, r = await P.search(pnorm(q));
+      const data = await Promise.all(r.results.slice(0, 60).map((x: any) => x.data()));
+      const hits: Hit[] = [];
+      for (const d of data) {
+        const sec = d.filters?.sec?.[0] ?? '', book = d.meta?.title ?? '';
+        const subs = (d.sub_results ?? []).filter((s: any) => s.url !== d.url).slice(0, 3);
+        for (const s of subs.length ? subs : [{ url: d.url, title: book, excerpt: d.excerpt }]) {
+          hits.push({ t: s.title && s.title !== book ? `${book}: ${s.title}` : book, s: s.excerpt, u: where(s.url), g: SECN[sec] ?? sec, html: true, sec } as Hit);
+        }
+      }
+      // من داخل قسم: مواضع كتبه أولًا
+      return pref ? [...hits.filter((h: any) => h.sec === pref), ...hits.filter((h: any) => h.sec !== pref)] : hits;
+    }
+
     async function run(q: string) {
       cur = norm(q); shown = {}; results = {};
       const terms = cur.split(' ').filter(Boolean);
@@ -99,7 +125,8 @@ const PARTS = [
       document.title = q ? `${q} · البحث · مثابة` : 'البحث · مثابة';
       draw(); if (!terms.length) return;
       const mine = cur;
-      await Promise.all(ORDER.map((p) => load(p).then(async ({ rows, n }) => {
+      nusus(q).then((h) => { if (mine === cur) { results.nusus = h; draw(); } }).catch(() => { if (mine === cur) { results.nusus = null; draw(); } });
+      await Promise.all(ORDER.filter((p) => p !== 'nusus').map((p) => load(p).then(async ({ rows, n }) => {
         if (mine !== cur) return;
         const { nt } = await load(p);
         let found: [number, number][] = [];
@@ -145,6 +172,7 @@ const PARTS = [
     .srch-l a:hover b { text-decoration: underline; }
     .srch-l p { margin: 0; font-size: 16px; color: var(--ink-muted); }
     .srch-l .srch-ay { font-family: "Amiri Quran", serif; font-size: 20px; color: var(--ink); line-height: 2; }
+    .srch-l mark { background: var(--mark, #fde68a); color: inherit; border-radius: 3px; padding: 0 2px; }
     .srch-l .chip { font-size: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; color: var(--ink-muted); }
   </style>
 </Base>

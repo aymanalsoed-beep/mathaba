@@ -4,7 +4,7 @@
 // سواها:  { r: [[العنوان، المقتطف، الرابط، الصنف]] }، والتطبيع (حذف التشكيل وتوحيد الألفات) في المتصفح.
 import fs from 'node:fs';
 import path from 'node:path';
-import { surahByNum, url } from '../../../../packages/mushaf/lib/data';
+import { surahByNum, url, ayahText } from '../../../../packages/mushaf/lib/data';
 import { SITES } from '../../../../packages/mushaf/lib/sites';
 
 const ROOT = process.cwd();
@@ -114,6 +114,9 @@ const PARTS: Record<string, () => unknown[]> = {
     }
     return out;
   },
+
+  // نص الآيات بالرسم العثماني مضبوطًا، لعرض نتائج البحث في المصحف (public/mushaf-shell.js) لا للبحث نفسه: { r: {"2:255": "…"} }
+  uthmani: () => Object.fromEntries(ayahText) as unknown as unknown[],
 
   // الكتب: جدول الكتب الموحّد، ورابط كل كتاب في قسمه
   kutub: () => {

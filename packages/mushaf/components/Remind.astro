@@ -3,12 +3,79 @@
 // ولم يُتمّ وِرده في تعاهد، ظهر شريط صغير يذكّره، ويُخفى إلى الغد إن أغلقه.
 // وإن أذن بالإشعارات وكانت مثابة مفتوحة عند الوقت، جاءه إشعار. والتذكير خارج الموقع بملف تقويم من الإعدادات.
 import { url } from '../lib/data';
+// وخطط الختمة والورد («خططي»، lib/plans.js): لكل خطة وقت تذكير، فإن مضى ولم يُتمّ وردها اليوم ظهر شريط يفتح الورد،
+// وإذا بلغ القارئ في المصحف آخر صفحة من ورده سُئل: «أتممت وردك؟» فيُعلَّم بضغطة.
 ---
 <div class="remind" id="remind" hidden data-href={url.page('تعاهد') + 'مصحف/'} data-scope={url.page('تعاهد')}>
   <span>لم تُتمّ وِرد تعاهد اليوم.</span>
   <a id="remind-go">افتح وردك</a>
   <button type="button" id="remind-x" aria-label="إخفاء إلى الغد">✕</button>
 </div>
+<div class="remind" id="remind-pl" hidden data-base={url.home()}>
+  <span id="remind-pl-t"></span>
+  <a id="remind-pl-go"></a>
+  <button type="button" id="remind-pl-ok" hidden>أتممته ✓</button>
+  <button type="button" id="remind-pl-x" aria-label="إخفاء">✕</button>
+</div>
+<script>
+  import * as P from '../lib/plans.js';
+  {
+    const box = document.getElementById('remind-pl')!, t = document.getElementById('remind-pl-t')!;
+    const go = document.getElementById('remind-pl-go') as HTMLAnchorElement, ok = document.getElementById('remind-pl-ok')!;
+    const base = box.dataset.base!, OFF = 'mathaba-plans-off';
+    let shown: { id: string; k: number } | null = null, asked = '';
+    const off = () => { try { return JSON.parse(localStorage.getItem(OFF) || '{}'); } catch { return {}; } };
+    const mins = (s: string) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+    function show(text: string, href: string | null, ask: { id: string; k: number } | null) {
+      t.textContent = text; go.hidden = !href; if (href) { go.href = href; go.textContent = 'افتح الورد'; }
+      ok.hidden = !ask; shown = ask; box.hidden = false;
+    }
+    // التذكير: أول خطة مضى وقتها اليوم ولم يُتمّ وردها
+    function tick() {
+      if (shown) return;
+      const now = new Date(), today = P.ymd(), o = off();
+      for (const p of P.all()) {
+        if (!p.time || o[p.id] === today) continue;
+        const st = P.status(p, today);
+        if (!st.started || st.finished || st.doneToday || now.getHours() * 60 + now.getMinutes() < mins(p.time)) continue;
+        const [a] = st.list[st.cur];
+        show(`لم تُتمّ ورد «${p.name}» اليوم.`, `${base}صفحة/${a}/`, null);
+        box.dataset.id = p.id;
+        if (asked !== p.id + today && 'Notification' in window && Notification.permission === 'granted') {
+          asked = p.id + today;
+          navigator.serviceWorker?.ready.then((r) => r.showNotification('مثابة | خططي', { body: `حان وقت ورد «${p.name}».`, icon: '/icons/icon-192.png', tag: 'plan-' + p.id + today })).catch(() => {});
+        }
+        return;
+      }
+      box.hidden = true;
+    }
+    // في المصحف: بلغ آخر صفحة من الورد الحالي؟
+    function reached() {
+      // الصفحات الظاهرة فعلًا (في التمرير العمودي تكون في الصفحة صفحات كثيرة محمّلة)
+      const here = [...document.querySelectorAll('.spread .pg')].filter((x) => {
+        const r = x.getBoundingClientRect(); return (x as HTMLElement).offsetParent && r.bottom > 0 && r.top < innerHeight;
+      }).map((x) => +(x as HTMLElement).dataset.p!);
+      for (const p of P.all()) {
+        const st = P.status(p);
+        if (!st.started || st.finished) continue;
+        const [, b] = st.list[st.cur];
+        if (here.includes(b)) { show(`بلغت آخر ورد «${p.name}». أتممته؟`, null, { id: p.id, k: st.cur }); box.dataset.id = p.id; return; }
+      }
+      if (shown) { shown = null; box.hidden = true; tick(); }
+    }
+    addEventListener('mathaba:spread', reached);
+    if (document.querySelector('.spread .pg')) setTimeout(reached, 800);
+    ok.onclick = () => {
+      if (shown) P.update(shown.id, (p: any) => { p.done = { ...p.done, [shown!.k]: P.ymd() }; });
+      shown = null; box.hidden = true; tick();
+    };
+    document.getElementById('remind-pl-x')!.onclick = () => {
+      const o = off(); if (!shown && box.dataset.id) { o[box.dataset.id] = P.ymd(); localStorage.setItem(OFF, JSON.stringify(o)); }
+      shown = null; box.hidden = true;
+    };
+    tick(); setInterval(tick, 60000);
+  }
+</script>
 <script>
   const box = document.getElementById('remind')!;
   const ymd = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
@@ -43,5 +110,7 @@ import { url } from '../lib/data';
   .remind[hidden] { display: none; }
   .remind span { flex: 1; }
   .remind a { color: #fff; text-decoration: underline; }
+  .remind button#remind-pl-ok { font-size: 14px; font-weight: 700; opacity: 1; border: 1px solid #fff; border-radius: 8px; padding: 2px 8px; }
+  #remind:not([hidden]) ~ #remind-pl:not([hidden]) { bottom: calc(130px + env(safe-area-inset-bottom)); }
   .remind button { background: none; border: 0; color: #fff; cursor: pointer; font-size: 16px; opacity: .8; }
 </style>

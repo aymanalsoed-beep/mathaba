@@ -72,7 +72,7 @@ const WORD = {
     // «أضف إلى مفرداتي» (lib/vocab.js): يحفظ الكلمة مع أول معنى، ويراجعها القارئ في /مفرداتي/
     const vb = `<button type="button" class="btn ghost vocab-add" data-vocab="${key}" data-m="${esc(g[0][3])}" data-src="${esc(g[0][0])}">＋ أضف إلى مفرداتي</button>`;
     return vb + srcs(g.map((x) => ({ name: x[0], html: `<p>${esc(x[3])}</p><p class="muted">${esc(x[0])}${x[1] ? `، ${esc(x[1])}` : ''}${x[2] ? `، ${esc(x[2])}` : ''}</p>` }))) +
-      `<p class="muted">نقول الغريب منقولة آليًّا من كتبه ولم تُراجع بعد.</p><a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a>`;
+      `<p class="muted">المعاني منقولة آليًّا من كتب الغريب ولم تُراجع بعد.</p><a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a>`;
   },
   async qiraat(key, s) {
     const kh = await khilafOf(s);
@@ -139,7 +139,7 @@ const WORD = {
 };
 
 // ---------- الصفحة: ما في آياتها من الأقسام ----------
-export const PAGE_TABS = [['gharib', 'الغريب'], ['qiraat', 'القراءات'], ['rasm', 'الرسم'], ['afnan', 'علوم القرآن']];
+export const PAGE_TABS = [['gharib', 'معاني الكلمات'], ['qiraat', 'القراءات'], ['rasm', 'الرسم'], ['afnan', 'علوم القرآن']];
 export async function pageLevel(p, ayat, tab) {
   if (!ayat.length) return muted('لا أعرف آيات هذه الصفحة هنا. افتح الصفحة في المصحف.');
   const html = await PAGE[tab]?.(p, ayat).catch(() => '');

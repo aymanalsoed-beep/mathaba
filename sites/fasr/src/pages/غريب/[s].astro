@@ -12,9 +12,9 @@ const list = gharib.filter((g) => Number(g.locations[0].split(':')[0]) === s);
 const key = (id: string) => id.split(':').map(Number);
 list.sort((x, y) => { const a = key(x.locations[0]), b = key(y.locations[0]); return a[1] - b[1] || a[2] - b[2]; });
 ---
-<Base title={`غريب سورة ${surah.name}`} section="gharib">
-  <Crumbs items={[['الغريب', url.page('غريب')], [`سورة ${surah.name}`]]} />
-  <h1>غريب سورة {surah.name}</h1>
+<Base title={`معاني كلمات سورة ${surah.name}`} section="gharib">
+  <Crumbs items={[['معاني الكلمات', url.page('غريب')], [`سورة ${surah.name}`]]} />
+  <h1>معاني كلمات سورة {surah.name}</h1>
   <p class="meta">{ar(list.length)} لفظًا، مرتبة بمواضعها في السورة. <a href={url.surah(s)}>صفحة السورة</a></p>
   <div class="grid" style="--min:170px">
     {list.map((g) => (

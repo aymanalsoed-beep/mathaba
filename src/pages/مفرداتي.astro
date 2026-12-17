@@ -10,11 +10,11 @@ const D = { base: url.home(), names: Object.fromEntries(surahs.map((s) => [s.n, 
   <style is:inline set:html={`@font-face{font-family:'hafs';src:url('${hafsFont}');font-display:swap}`}></style>
   <div class="page-w" id="vc">
     <h1>مفرداتي</h1>
-    <p class="meta">كلمات الغريب التي أضفتها من تبويب «المعنى» في لوحة الكلمة، تُعرض عليك حين يحل موعد مراجعتها. وفي «اختبار اليوم» خمسة أسئلة في معاني الغريب.</p>
+    <p class="meta">الكلمات التي أضفتها من تبويب «المعنى» في لوحة الكلمة، تُعرض عليك حين يحل موعد مراجعتها. وفي «اختبار اليوم» خمسة أسئلة في معاني الكلمات.</p>
     <div class="lenses" role="tablist">
       <button type="button" class="lens" data-v="rev" style="--c:#0F172A">المراجعة</button>
       <button type="button" class="lens" data-v="quiz" style="--c:#0F172A">اختبار اليوم</button>
-      <button type="button" class="lens" data-v="path" style="--c:#0F172A">مسار الغريب</button>
+      <button type="button" class="lens" data-v="path" style="--c:#0F172A">مسار الجزء</button>
       <button type="button" class="lens" data-v="list" style="--c:#0F172A">كل كلماتي</button>
     </div>
     <div id="vc-b"></div>
@@ -54,11 +54,11 @@ const D = { base: url.home(), names: Object.fromEntries(surahs.map((s) => [s.n, 
       const pool: { k: string; t: string; m: string }[] = Object.entries(V.all()).map(([k, c]: any) => ({ k, t: c.t, m: c.m }));
       for (const [k, g] of Object.entries(gh?.w || {}) as any) { const w = fs?.words?.[k]?.t; if (w && g[0]?.[3] && g[0][3].length < 140) pool.push({ k, t: w, m: g[0][3] }); }
       const uniq = [...new Map(pool.map((x) => [x.m, x])).values()];
-      if (uniq.length < 4) { body.innerHTML = '<p class="muted">لا يكفي الغريب المتاح لاختبار اليوم. أضف كلمات إلى مفرداتك.</p>'; return; }
+      if (uniq.length < 4) { body.innerHTML = '<p class="muted">لا تكفي المعاني المتاحة لاختبار اليوم. أضف كلمات إلى مفرداتك.</p>'; return; }
       const pick = <T,>(a: T[]) => a.splice(Math.floor(rnd() * a.length), 1)[0];
       const left = [...uniq], qs = Array.from({ length: Math.min(5, Math.floor(uniq.length / 2)) }, () => pick(left));
       const done = JSON.parse(localStorage.getItem('mathaba-quiz') || '{}');
-      body.innerHTML = `<p class="meta">من غريب سورة ${D.names[s]}${Object.keys(V.all()).length ? ' ومن مفرداتك' : ''}. اختر المعنى الصحيح.</p>` + qs.map((q, i) => {
+      body.innerHTML = `<p class="meta">من معاني كلمات سورة ${D.names[s]}${Object.keys(V.all()).length ? ' ومن مفرداتك' : ''}. اختر المعنى الصحيح.</p>` + qs.map((q, i) => {
         const others = uniq.filter((x) => x.m !== q.m), opts = [q.m]; while (opts.length < 4 && others.length) opts.push(pick(others).m);
         opts.sort(() => rnd() - 0.5);
         return `<article class="card vc-q" data-i="${i}"><p><span class="vc-w sm">${esc(q.t)}</span> <span class="meta">${place(q.k)}</span></p>
@@ -107,10 +107,10 @@ const D = { base: url.home(), names: Object.fromEntries(surahs.map((s) => [s.n, 
     function path() {
       const p = pathOf();
       const opts = Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${i === 29 ? 'selected' : ''}>${ar(i + 1)}</option>`).join('');
-      body.innerHTML = (p ? `<article class="card"><header><strong>غريب الجزء ${ar(p.j)}</strong><span class="badge">${ar(p.per)} كل يوم</span></header>
-        <p>${p.done ? 'أُضيف غريب الجزء كله إلى مراجعتك.' : `أُضيف ${ar(p.added || 0)}${p.total ? ` من ${ar(p.total)}` : ''} كلمة، وتُضاف حصة كل يوم حين تفتح هذه الصفحة.`}</p>
+      body.innerHTML = (p ? `<article class="card"><header><strong>معاني كلمات الجزء ${ar(p.j)}</strong><span class="badge">${ar(p.per)} كل يوم</span></header>
+        <p>${p.done ? 'أُضيفت معاني كلمات الجزء كلها إلى مراجعتك.' : `أُضيف ${ar(p.added || 0)}${p.total ? ` من ${ar(p.total)}` : ''} كلمة، وتُضاف حصة كل يوم حين تفتح هذه الصفحة.`}</p>
         <p><button type="button" class="save" data-pstop>أوقف المسار</button></p></article>` : '') +
-        `<article class="card"><p>اختر جزءًا، فيُضاف غريبه إلى مراجعتك كل يوم بالعدد الذي تختاره، بترتيب المصحف.</p>
+        `<article class="card"><p>اختر جزءًا، فتُضاف معاني كلماته إلى مراجعتك كل يوم بالعدد الذي تختاره، بترتيب المصحف.</p>
         <p class="vc-g"><label>الجزء <select id="vc-pj">${opts}</select></label> <label>كل يوم <select id="vc-pn">${[3, 5, 10, 15, 20].map((n) => `<option value="${n}" ${n === 5 ? 'selected' : ''}>${ar(n)}</option>`).join('')}</select></label>
         <button type="button" class="btn" data-pgo>${p ? 'ابدأ مسارًا جديدًا' : 'ابدأ'}</button></p>
         <p class="muted">المعاني من كتب الغريب في فسر، منقولة آليًّا ولم تُراجع بعد.</p></article>`;

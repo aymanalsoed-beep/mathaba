@@ -15,7 +15,7 @@ const prev = surahByNum.get(n - 1), next = surahByNum.get(n + 1);
   <Crumbs items={[['السور', url.home()], [`سورة ${s.name}`]]} />
   <header style="margin-bottom:var(--space-6)">
     <h1>سورة {s.name}</h1>
-    <p class="meta">رقمها {ar(n)} · {s.type} · {ar(s.ayat)} آية · الكلمات المسطّرة بنقاط من الغريب · <a href={url.mushaf(surahStart[n])}>اقرأها في المصحف (ص{ar(surahStart[n])})</a></p>
+    <p class="meta">رقمها {ar(n)} · {s.type} · {ar(s.ayat)} آية · الكلمات المسطّرة بنقاط لها معانٍ في «معاني الكلمات» · <a href={url.mushaf(surahStart[n])}>اقرأها في المصحف (ص{ar(surahStart[n])})</a></p>
   </header>
   <div class="card">
     {s.bismillah && <p class="ayah" style="text-align:center;margin:0">{s.bismillah}</p>}

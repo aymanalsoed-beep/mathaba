@@ -35,7 +35,7 @@ const PARTS: Record<string, () => unknown[]> = {
         const loc = g.locations[0]; if (!loc) continue;
         const [s, a] = loc.split(':').map(Number);
         const n = g.nuqul[0];
-        out.push([`${g.lafz} (${ref(s, a)})`, n ? `${cut(n.text)}${books[n.book]?.title ? ` (${books[n.book].title})` : ''}` : '', `${home.fasr}كلمة/${loc}/`, 'الغريب']);
+        out.push([`${g.lafz} (${ref(s, a)})`, n ? `${cut(n.text)}${books[n.book]?.title ? ` (${books[n.book].title})` : ''}` : '', `${home.fasr}كلمة/${loc}/`, 'معاني الكلمات']);
       }
     }
     for (const f of list('sites/fasr/content/mawad')) {

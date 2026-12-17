@@ -112,11 +112,15 @@ function main(W, T, M) {
   const books = W.books.filter(b => cnt[b.key]);
 
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
-  const st = Object.assign({books: books.map(b => b.key), rw: [1], grades: Object.keys(GRADES), marks: MK.slice(), mode: 'all', v: '', a1: '', a2: '', diff: false}, saved);
+  const st = Object.assign({books: books.map(b => b.key), rw: [1], grades: Object.keys(GRADES), marks: MK.slice(), mode: 'all', v: '', a1: '', a2: '', diff: false, sort: 'old'}, saved);
+  // ترتيب الكتب في الاختيار وأعمدة الجدول: بوفاة المؤلف، الأقدم أولًا أو الأحدث أولًا (وما لا وفاة له آخرًا)
+  const byDeath = () => { const d = b => b.death || (st.sort === 'new' ? -1 : 1e4); books.sort((x, y) => st.sort === 'new' ? d(y) - d(x) : d(x) - d(y)); };
+  byDeath();
 
   const chip = (name, val, label, on, extra = '') => `<label><input type="checkbox" name="${name}" value="${esc(val)}"${on ? ' checked' : ''}> ${label}${extra}</label>`;
   let h = `<section class="cf" aria-label="تصفية الجدول">
-  <fieldset><legend>كتب الوقف والابتداء <button type="button" class="lk" data-all="books">الكل</button><button type="button" class="lk" data-none="books">لا شيء</button></legend><div class="ch">
+  <fieldset><legend>كتب الوقف والابتداء <button type="button" class="lk" data-all="books">الكل</button><button type="button" class="lk" data-none="books">لا شيء</button>
+    <label class="muted">ترتيبها بالوفاة <select id="bsort"><option value="old">الأقدم أولًا</option><option value="new">الأحدث أولًا</option></select></label></legend><div class="ch" id="bch">
     ${books.map(b => chip('books', b.key, esc(b.short), st.books.includes(b.key), ` <small>${ar(cnt[b.key])}</small>`)).join('')}</div>
     <p class="gl muted">منهج كل كتاب ومعنى رموزه: ${books.map(b => `<button type="button" class="lk" data-guide="${b.key}">${esc(b.short)}</button>`).join('')}، أو اضغط اسم الكتاب أو حكمه في الجدول.</p></fieldset>
   <fieldset><legend>المصاحف <button type="button" class="lk" data-all="rw">الكل</button><button type="button" class="lk" data-none="rw">لا شيء</button></legend><div class="ch">
@@ -133,7 +137,7 @@ function main(W, T, M) {
   <div class="tw"><table class="wqt" id="cmp"><thead></thead><tbody></tbody></table></div><button type="button" id="more" hidden>عرض المزيد</button>`;
 
   h += `<h2>الكتب ومنهجها</h2><div class="tw"><table class="wqt"><thead><tr><th>الكتاب</th><th>المؤلف</th><th>ما أُدخل منه</th></tr></thead><tbody>
-  ${W.books.map(b => `<tr><td><b>${b.guide ? `<button type="button" class="bk-btn" data-guide="${b.key}">${esc(b.title)}</button>` : esc(b.title)}</b>${b.method ? `<br><span class="muted">${esc(b.method)}</span>` : ''}</td><td>${esc(b.author)}${b.death ? ` (ت ${ar(b.death)}هـ)` : ''}</td><td>${b.status === 'partial' ? esc(b.scope) : b.status === 'done' ? 'كاملًا' + (b.scope ? `<br><span class="muted">${esc(b.scope)}</span>` : '') : '<span class="muted">لم يُدخل بعد</span>'}</td></tr>`).join('')}
+  ${[...W.books].sort((x, y) => (x.death || 1e4) - (y.death || 1e4)).map(b => `<tr><td><b>${b.guide ? `<button type="button" class="bk-btn" data-guide="${b.key}">${esc(b.title)}</button>` : esc(b.title)}</b>${b.method ? `<br><span class="muted">${esc(b.method)}</span>` : ''}</td><td>${esc(b.author)}${b.death ? ` (ت ${ar(b.death)}هـ)` : ''}</td><td>${b.status === 'partial' ? esc(b.scope) : b.status === 'done' ? 'كاملًا' + (b.scope ? `<br><span class="muted">${esc(b.scope)}</span>` : '') : '<span class="muted">لم يُدخل بعد</span>'}</td></tr>`).join('')}
   </tbody></table></div>
   <h2>المصاحف</h2><p>علامات الوقف مأخوذة من نص مصاحف مجمع الملك فهد الرقمية نفسها. وفيها نظامان:</p>
   <ul>${W.mushafs.map(m => `<li><b>${esc(m.name)}</b> (${m.riwayat.map(r => RWN[r]).join('، ')}): ${esc(m.desc)}</li>`).join('')}</ul>
@@ -147,6 +151,13 @@ function main(W, T, M) {
   const $ = id => document.getElementById(id);
   const mode = $('mode'), val = $('val'), a1 = $('a1'), a2 = $('a2');
   mode.value = st.mode;
+  $('bsort').value = st.sort;
+  $('bsort').addEventListener('change', e => {
+    e.stopPropagation(); st.sort = e.target.value; byDeath(); read();
+    // يُعاد ترتيب أزرار الكتب، والأعمدة تتبع ترتيب books عند الرسم
+    const ch = $('bch'); books.forEach(b => ch.append(ch.querySelector(`input[value="${b.key}"]`).closest('label')));
+    update();
+  });
   function options() {
     const m = mode.value;
     val.hidden = m === 'all'; $('ay').hidden = m !== 'surah';
@@ -159,7 +170,7 @@ function main(W, T, M) {
   const LIMIT = 300; let shown = LIMIT, sel = [];
   function read() {
     const all = n => [...document.querySelectorAll(`input[name="${n}"]:checked`)].map(x => x.value);
-    Object.assign(st, {books: all('books'), rw: all('rw').map(Number), grades: all('grades'), marks: all('marks'), mode: mode.value, v: val.value, a1: a1.value, a2: a2.value, diff: $('diff').checked});
+    Object.assign(st, {sort: $('bsort').value, books: all('books'), rw: all('rw').map(Number), grades: all('grades'), marks: all('marks'), mode: mode.value, v: val.value, a1: a1.value, a2: a2.value, diff: $('diff').checked});
     try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
   }
   function filter() {

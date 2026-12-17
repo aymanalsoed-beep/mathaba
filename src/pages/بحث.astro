@@ -33,12 +33,13 @@ const PARTS = [
     // التطبيع: بلا تشكيل ولا علامات المصحف ولا تطويل، وتوحيد الألفات والياء والتاء المربوطة والهمزات
     const norm = (t: string) => String(t).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
       .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, ' ').trim();
+    const loose = (t: string) => t.replace(/[اء]/g, '');
     type Hit = { t: string; s: string; u: string; g: string };
     const cache: Record<string, Promise<{ rows: Hit[]; n: string[] }>> = {};
     function load(part: string) {
       return (cache[part] ||= fetch(`${DATA}${part}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((d) => {
         const rows: Hit[] = part === 'ayat'
-          ? d.r.map(([s, a, t, im]: [number, number, string, string | 0]) => ({ t: `${names[s]} ${ar(a)}`, s: im || t, u: `${base}${s}/${a}/`, g: 'الآيات', x: im || '' }))
+          ? d.r.map(([s, a, t, im]: [number, number, string, string | 0]) => ({ t: `${names[s]} ${ar(a)}`, s: im || t, u: `${base}${s}/${a}/`, g: 'الآيات', x: im ? t : '' })) // x: الرسم العثماني يُفهرس مع الإملائي
           : d.r.map(([t, s, u, g]: string[]) => ({ t, s, u, g }));
         // الرسم العثماني: الألف الخنجرية تُحذف مرة وتُقرأ ألفًا مرة، فيُوجد «يخادعون» و«الكتاب» و«ذلك» جميعًا
         const both = (t: string) => (t.includes('\u0670') ? `${norm(t)} ${norm(t.replace(/\u0670/g, 'ا'))}` : norm(t));
@@ -85,6 +86,11 @@ const PARTS = [
         // العبارة بلفظها متصلة أولًا، ثم ما فيه كلماتها متفرقة
         const near: Hit[] = [];
         for (let i = 0; i < rows.length; i++) if (terms.every((t) => n[i].includes(t))) (n[i].includes(cur) ? hits : near).push(rows[i]);
+        // الآيات: إن لم يوجد اللفظ كما كُتب، يُبحث بلا ألفات ولا همزات، فيُوجد ما خالف الرسمَ العثماني أو الإملائي
+        if (p === 'ayat' && !hits.length && !near.length) {
+          const lt = terms.map(loose).filter(Boolean), lc = loose(cur);
+          for (let i = 0; i < rows.length; i++) { const l = loose(n[i]); if (lt.every((t) => l.includes(t))) (l.includes(lc) ? hits : near).push(rows[i]); }
+        }
         hits.push(...near);
         results[p] = hits; draw();
       }).catch(() => { if (mine === cur) { results[p] = null; draw(); } })));

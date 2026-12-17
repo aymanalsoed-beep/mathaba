@@ -581,7 +581,7 @@ function tResultHTML(c, res) {
       <div><button class="btn" id="tCopy">انسخ رابط الدرس</button></div></div>`;
   if (!res.mawadi.length) {
     const any = (META.farsh_surahs || META.khilaf_surahs).some(s => s >= res.R.from[0] && s <= (res.R.to ? res.R.to[0] : 114));
-    h += `<div class="none">${any ? 'لا مواضع في هذا المقطع بحسب اختيارك.' : 'لم يُدخل فرش هذا المقطع بعد. المدخل حتى الآن: ' + (META.farsh_surahs || META.khilaf_surahs).map(x => 'سورة ' + surahName(x)).join('، ') + '.'}</div>`;
+    h += `<div class="none">${any ? 'لا مواضع في هذا المقطع بحسب اختيارك.' : 'لا فرش في هذا المقطع.'}</div>`;
   } else if (c.v === 'mushaf') {
     h += `<p class="note noprint">لا يُلوَّن في المصحف إلا ما خالف فيه المختارون حفصًا${c.r.length > 1 ? ' أو اختلفوا فيه' : ''}؛ اضغط الكلمة لترى من يقرأ بماذا.</p>
       <div class="tmushaf" id="tMushaf"><div class="loading">جارٍ تحميل المصحف…</div></div><div id="tPop" class="tpop" hidden></div>`;

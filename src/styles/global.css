@@ -70,7 +70,10 @@ a { color: inherit; text-underline-offset: 4px; }
 .ln { position: relative; display: flex; justify-content: space-between; align-items: center; white-space: nowrap; direction: rtl; line-height: 1.85; min-height: 1.85em; }
 .ln.c { justify-content: center; gap: .28em; }
 .ln.hdr, .ln.bsm { justify-content: center; }
-.hdr .fr { font-family: "quran-common"; color: var(--frame); font-size: 1.32em; line-height: 1; }
+/* إطار اسم السورة: لا يتجاوز عرض الصفحة (في الصفحتين الأوليين يكبر خط السطر فيخرج الإطار عن الشاشة في الجوال) */
+.frame { container-type: inline-size; }
+.hdr .fr { font-family: "quran-common"; color: var(--frame); font-size: min(1.32em, 12cqi); line-height: 1; }
+.ln.hdr .nm { font-size: min(1.05em, 9cqi) !important; }
 .ln.hdr .nm { color: var(--sn, inherit); background: var(--snbg, transparent); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: "surah-name-v2"; font-size: 1.05em; }
 .bsm { font-family: "quran-common"; font-size: 1.05em; }
 .frame .w, .frame .mk { cursor: pointer; border-radius: 4px; }
@@ -82,7 +85,8 @@ a { color: inherit; text-underline-offset: 4px; }
 /* لوحة الآية: تجمع ما في المواقع الأربعة عن الآية */
 .panel { position: fixed; inset-block: 0; inset-inline-start: 0; width: min(440px, 100vw); background: var(--surface-raised); border-inline-end: 1px solid var(--line); box-shadow: 0 0 40px rgba(15, 23, 42, .18); z-index: 20; overflow-y: auto; padding: 16px 20px 32px; transform: translateX(100%); visibility: hidden; transition: transform .2s; }
 .panel.open { transform: none; visibility: visible; }
-.panel-h { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.panel-h { display: flex; align-items: center; gap: 12px; margin: -16px -20px 12px; padding: 12px 20px 8px; position: sticky; top: -16px; z-index: 3; background: var(--surface-raised); border-bottom: 1px solid var(--line); }
+.panel.inline .panel-h { position: static; margin: 0 0 12px; padding: 0; background: none; border: 0; }
 .panel-h h2 { font-size: 22px; }
 .panel-h button { margin-inline-start: auto; }
 .site { border: 1px solid var(--line); border-inline-start: 4px solid var(--c); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 12px; }
@@ -263,6 +267,7 @@ button.link { background: none; border: 0; padding: 0; font: inherit; color: var
   .panel:not(.inline) { inset-block: auto 0; inset-inline: 0; width: 100%; height: 52vh; border-inline-end: 0; border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; transform: translateY(100%); padding-top: 4px; transition: transform .22s, height .22s; }
   .panel:not(.inline).open { transform: none; }
   .panel:not(.inline).full { height: 92vh; }
+  .panel:not(.inline) .panel-h { top: -4px; margin-top: 0; padding-top: 6px; }
   .sheet-h { display: block; width: 100%; height: 22px; border: 0; background: none; cursor: pointer; padding: 0; }
   .sheet-h span { display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 6px auto; }
   body.sheet-open { padding-bottom: 54vh; }

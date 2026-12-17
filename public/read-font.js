@@ -7,6 +7,9 @@
  * يُحمَّل في <head> (مثابة: Base.astro، والأقسام: scripts/sections/build.py)، ويبني زر «الخطوط والألوان»
  * في الشريط العلوي (لوحة الخط هنا، ولوحة الألوان من theme.js)، ولوحتاه تظهران أيضًا في صفحة /إعدادات/. */
 (function () {
+  // شريطا يُمن بلون طراز القارئ في صفحات الأقسام (theme.js يحفظه في mathaba-bar)
+  try { var yb = (localStorage.getItem('mathaba-bar') || '').split('|'), rs = document.documentElement.style;
+    if (yb[1] && !rs.getPropertyValue('--ymn-bg')) { rs.setProperty('--ymn-bg', yb[0]); rs.setProperty('--ymn-ink', yb[1]); } } catch (e) {}
   var KEY = 'mathaba-read-font';
   // [اسم الخط في Google Fonts، الاسم العربي، العائلة، أوزان متاحة]
   var FONTS = [

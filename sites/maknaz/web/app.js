@@ -739,7 +739,6 @@ async function init() {
   $('#prev').onclick = () => go(S.page - (innerWidth >= 1150 ? 2 : 1));
   $('#next').onclick = () => go(S.page + (innerWidth >= 1150 ? 2 : 1));
   $('#closeP').onclick = closePanel;
-  $('#aboutB').onclick = () => $('#about').showModal();
   S.tajweed = !!localStorage.getItem('maknaz.tajweed');
   const fs = META.farsh_surahs || META.khilaf_surahs || [];
   const where = fs.length >= 114 ? 'القرآن كله' : fs.length > 3 ? `${ar(fs.length)} سورة` : fs.map(x => 'سورة ' + surahName(x)).join('، ');

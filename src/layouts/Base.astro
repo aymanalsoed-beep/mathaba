@@ -47,6 +47,11 @@ const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة �
     <div class="hdr-in">
       <a class="brand" href={url.home()}>مثابة</a>
       <span class="tag-line">انقر أي آية لترى ما قيل فيها في علوم القرآن</span>
+      <!-- البحث الموحّد في مثابة كلها (src/pages/بحث.astro) -->
+      <form class="hsearch" role="search" action={url.page('بحث')}>
+        <input type="search" name="q" autocomplete="off" placeholder="ابحث في مثابة" aria-label="ابحث في مثابة كلها: الآيات والأقسام والكتب" />
+        <button type="submit" aria-label="ابحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+      </form>
       <!-- زر الحساب الموحّد (packages/mushaf/components/Account.astro) -->
       <div class="account" id="account"><Account /></div>
       <Install />

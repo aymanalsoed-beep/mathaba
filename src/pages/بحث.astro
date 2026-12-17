@@ -1,0 +1,122 @@
+---
+// البحث الموحّد في مثابة: يبحث في الآيات وفي بيانات الأقسام الأربعة والكتب معًا، كله في المتصفح.
+// الفهارس من src/pages/data/search/[part].json.ts، يُحمَّل كل منها عند أول بحث ثم يبقى في الذاكرة.
+// /بحث/?q=الصراط&in=fasr : الكلمات كلها مطلوبة (بلا تشكيل)، و in لحصر البحث في قسم.
+import Base from '../layouts/Base.astro';
+import { surahs, url } from '../../packages/mushaf/lib/data';
+const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
+const PARTS = [
+  ['ayat', 'الآيات'], ['fasr', 'فسر'], ['afnan', 'أفنان'], ['marqum', 'مرقوم'], ['maknaz', 'مكنز'], ['kutub', 'الكتب'],
+];
+---
+<Base title="البحث" description="ابحث في مثابة كلها: الآيات، والغريب والجذور، وعلوم القرآن، والوقف والابتداء والمتون، والقراءات، والكتب.">
+  <div class="page-w srch" id="srch" data-names={JSON.stringify(names)} data-base={url.home()} data-data={url.asset('data/search/')}>
+    <h1>البحث في مثابة</h1>
+    <form class="srch-f" role="search">
+      <input type="search" name="q" autocomplete="off" placeholder="كلمة أو عبارة: آية، لفظ غريب، جذر، سبب نزول، وقف، قراءة، كتاب…" aria-label="ابحث في مثابة" />
+      <button type="submit">ابحث</button>
+    </form>
+    <div class="srch-tabs" role="tablist">
+      <button type="button" role="tab" data-in="" aria-selected="true">الكل <span></span></button>
+      {PARTS.map(([k, n]) => <button type="button" role="tab" data-in={k} aria-selected="false">{n} <span></span></button>)}
+    </div>
+    <p class="meta" id="srch-msg">ابحث بكلمة أو أكثر، بلا حاجة إلى التشكيل أو الهمزات. نتائج كل قسم تظهر حين يصل فهرسه.</p>
+    <div id="srch-out"></div>
+  </div>
+  <script>
+    const root = document.getElementById('srch')!;
+    const names: Record<string, string> = JSON.parse(root.dataset.names!), base = root.dataset.base!, DATA = root.dataset.data!;
+    const LABEL: Record<string, string> = { ayat: 'الآيات', fasr: 'فسر', afnan: 'أفنان', marqum: 'مرقوم', maknaz: 'مكنز', kutub: 'الكتب' };
+    const ORDER = Object.keys(LABEL);
+    const AR = '٠١٢٣٤٥٦٧٨٩', ar = (n: number | string) => String(n).replace(/\d/g, (d) => AR[+d]);
+    const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    // التطبيع: بلا تشكيل ولا علامات المصحف ولا تطويل، وتوحيد الألفات والياء والتاء المربوطة والهمزات
+    const norm = (t: string) => String(t).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, ' ').trim();
+    type Hit = { t: string; s: string; u: string; g: string };
+    const cache: Record<string, Promise<{ rows: Hit[]; n: string[] }>> = {};
+    function load(part: string) {
+      return (cache[part] ||= fetch(`${DATA}${part}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((d) => {
+        const rows: Hit[] = part === 'ayat'
+          ? d.r.map(([s, a, t, im]: [number, number, string, string | 0]) => ({ t: `${names[s]} ${ar(a)}`, s: im || t, u: `${base}${s}/${a}/`, g: 'الآيات', x: im || '' }))
+          : d.r.map(([t, s, u, g]: string[]) => ({ t, s, u, g }));
+        // الرسم العثماني: الألف الخنجرية تُحذف مرة وتُقرأ ألفًا مرة، فيُوجد «يخادعون» و«الكتاب» و«ذلك» جميعًا
+        const both = (t: string) => (t.includes('\u0670') ? `${norm(t)} ${norm(t.replace(/\u0670/g, 'ا'))}` : norm(t));
+        return { rows, n: rows.map((h: any) => both(`${h.s} ${h.x ?? ''} ${part === 'ayat' ? '' : h.t}`)) };
+      }).catch((e) => { delete cache[part]; throw e; }));
+    }
+    const PER = 20;
+    let cur = '', only = '', shown: Record<string, number> = {}, results: Record<string, Hit[] | null> = {};
+    const out = document.getElementById('srch-out')!, msg = document.getElementById('srch-msg')!, input = root.querySelector('input')!;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-in]')];
+
+    function draw() {
+      tabs.forEach((b) => {
+        b.setAttribute('aria-selected', String(b.dataset.in === only));
+        const k = b.dataset.in!, n = k ? results[k]?.length : ORDER.reduce((s, p) => s + (results[p]?.length ?? 0), 0);
+        b.querySelector('span')!.textContent = cur && n != null ? `(${ar(n)})` : '';
+      });
+      if (!cur) { out.innerHTML = ''; return; }
+      out.innerHTML = ORDER.filter((p) => !only || p === only).map((p) => {
+        const r = results[p];
+        if (r === undefined) return `<section><h2>${LABEL[p]}</h2><p class="meta">يُحمَّل…</p></section>`;
+        if (r === null) return `<section><h2>${LABEL[p]}</h2><p class="meta">تعذّر تحميل فهرس هذا القسم.</p></section>`;
+        if (!r.length) return only ? `<section><h2>${LABEL[p]}</h2><p class="meta">لا نتائج.</p></section>` : '';
+        const n = shown[p] ?? (only ? PER * 3 : PER);
+        return `<section><h2>${LABEL[p]} <small class="meta">${ar(r.length)} نتيجة</small></h2><ol class="srch-l">${r.slice(0, n).map((h) => `
+          <li><a href="${esc(h.u)}"${/^https?:/.test(h.u) ? ' target="_blank" rel="noopener"' : ''}><b>${esc(h.t)}</b>${h.g !== LABEL[p] ? `<span class="chip">${esc(h.g)}</span>` : ''}</a>
+          ${h.s ? `<p class="${p === 'ayat' ? 'srch-ay' : ''}">${esc(h.s)}</p>` : ''}</li>`).join('')}</ol>
+          ${r.length > n ? `<button type="button" class="srch-more" data-more="${p}">المزيد (${ar(r.length - n)})</button>` : ''}</section>`;
+      }).join('') || '<p class="meta">لا نتائج.</p>';
+    }
+    async function run(q: string) {
+      cur = norm(q); shown = {}; results = {};
+      const terms = cur.split(' ').filter(Boolean);
+      const u = new URL(location.href);
+      q ? u.searchParams.set('q', q) : u.searchParams.delete('q');
+      only ? u.searchParams.set('in', only) : u.searchParams.delete('in');
+      history.replaceState(null, '', u);
+      document.title = q ? `${q} · البحث · مثابة` : 'البحث · مثابة';
+      draw(); if (!terms.length) return;
+      const mine = cur;
+      await Promise.all(ORDER.map((p) => load(p).then(({ rows, n }) => {
+        if (mine !== cur) return;
+        const hits: Hit[] = [];
+        // العبارة بلفظها متصلة أولًا، ثم ما فيه كلماتها متفرقة
+        const near: Hit[] = [];
+        for (let i = 0; i < rows.length; i++) if (terms.every((t) => n[i].includes(t))) (n[i].includes(cur) ? hits : near).push(rows[i]);
+        hits.push(...near);
+        results[p] = hits; draw();
+      }).catch(() => { if (mine === cur) { results[p] = null; draw(); } })));
+      if (mine === cur) msg.textContent = `نتائج «${q}» في مثابة. الكلمات كلها مطلوبة في كل نتيجة.`;
+    }
+    root.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); run(input.value); });
+    tabs.forEach((b) => b.addEventListener('click', () => { only = b.dataset.in!; if (input.value) run(input.value); else draw(); }));
+    out.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-more]'); if (!b) return;
+      const p = b.dataset.more!; shown[p] = (shown[p] ?? (only ? PER * 3 : PER)) + PER * 5; draw();
+    });
+    const p0 = new URLSearchParams(location.search);
+    only = ORDER.includes(p0.get('in') ?? '') ? p0.get('in')! : '';
+    if (p0.get('q')) { input.value = p0.get('q')!; run(input.value); } else { draw(); input.focus(); }
+  </script>
+  <style>
+    .srch { max-width: 900px; }
+    .srch-f { display: flex; gap: 8px; margin: 8px 0 12px; }
+    .srch-f input { flex: 1; font: inherit; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); color: var(--ink); }
+    .srch-f button, .srch-more { font: inherit; padding: 6px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--accent); color: var(--on-accent, var(--surface)); cursor: pointer; }
+    .srch-more { background: var(--surface-raised); color: var(--ink); margin-top: 6px; }
+    .srch-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .srch-tabs button { font: inherit; font-size: 15px; padding: 2px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-raised); color: var(--ink); cursor: pointer; }
+    .srch-tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent, var(--surface)); }
+    .srch-tabs span { font-size: 13px; opacity: .8; }
+    .srch h2 { font-size: 20px; margin: 18px 0 4px; }
+    .srch-l { list-style: none; padding: 0; margin: 0; }
+    .srch-l li { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    .srch-l a { color: var(--ink); text-decoration: none; display: inline-flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+    .srch-l a:hover b { text-decoration: underline; }
+    .srch-l p { margin: 0; font-size: 16px; color: var(--ink-muted); }
+    .srch-l .srch-ay { font-family: "Amiri Quran", serif; font-size: 20px; color: var(--ink); line-height: 2; }
+    .srch-l .chip { font-size: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; color: var(--ink-muted); }
+  </style>
+</Base>

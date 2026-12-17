@@ -34,6 +34,13 @@ a { color: inherit; text-underline-offset: 4px; }
 .hdr-in { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: 8px clamp(12px, 3vw, 32px); }
 .brand { font-family: "Noto Nastaliq Urdu", serif; font-weight: 700; font-size: 30px; line-height: 1.6; padding-bottom: 12px; margin-top: -4px; color: var(--brand, var(--ink)); text-decoration: none; }
 .tag-line { color: var(--ink-muted); font-size: 16px; }
+.hsearch { display: flex; align-items: center; margin-inline-start: auto; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-raised); padding: 0 4px 0 0; min-width: 0; }
+.hsearch input { font: inherit; font-size: 15px; border: 0; background: none; color: var(--ink); padding: 4px 10px; width: 14em; min-width: 0; outline: none; }
+.hsearch button { border: 0; background: none; color: var(--ink-muted); cursor: pointer; width: 34px; height: 34px; display: grid; place-items: center; }
+.hsearch button svg { width: 18px; height: 18px; }
+.hsearch + .account { margin-inline-start: 0; }
+@media (max-width: 900px) { .tag-line { display: none; } .hsearch input { width: 8em; } }
+@media (max-width: 480px) { .hsearch input { width: 4.5em; padding: 4px 6px; } }
 .icon-btn { margin-inline-start: auto; width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-raised); cursor: pointer; display: grid; place-items: center; color: var(--ink); }
 .icon-btn svg { width: 20px; height: 20px; }
 .icon-btn + .icon-btn { margin-inline-start: 8px; }

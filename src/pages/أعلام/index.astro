@@ -1,0 +1,19 @@
+---
+// «أعلام»: تراجم من لهم صلة بالقرآن من القراء والمفسرين وغيرهم، مرتبة على الوفاة.
+import Base from '../../layouts/Base.astro';
+import { tarajim } from '../../../packages/mushaf/lib/tarajim';
+import { ar } from '../../../packages/mushaf/lib/data';
+const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base title="أعلام" description="تراجم أعلام القرآن من القراء والمفسرين، مسبوكة من كتب التراجم، وكل جملة معزوة إلى موضعها.">
+  <div class="page-w">
+    <h1>أعلام</h1>
+    <p class="meta">تراجم من لهم صلة بالقرآن: القراء والمقرئون والمفسرون وغيرهم، من عهد النبي ﷺ إلى عصرنا. كل ترجمة مسبوكة من كتب التراجم، وكل جملة فيها معزوة إلى موضعها، وما بين «» نقل بلفظه.</p>
+    {tarajim.map((t) => (
+      <article class="card">
+        <header><strong><a href={`${B}أعلام/${t.slug}/`}>{t.name}</a></strong><span class="badge">ت {ar(t.death)}هـ</span></header>
+        <p class="meta">{t.roles.join('، ')}{t.status === 'draft' ? ' · مسودة' : ''}</p>
+      </article>
+    ))}
+  </div>
+</Base>

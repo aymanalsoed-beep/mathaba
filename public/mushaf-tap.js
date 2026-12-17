@@ -276,7 +276,7 @@ D.addEventListener('mouseover', (e) => {
   hvT = setTimeout(async () => {
     const h = A.info(el); if (!h) return; h.el = el;
     const key = await wordOf(h); if (!key || hvEl !== el) return;
-    const html = await (await lenses()).wordBrief(key);
+    const html = await (await lenses()).wordBrief(key, SEC, h.p); // في مثابة الأقسام كلها، وفي القسم ما يخصه
     if (!html || hvEl !== el) return;
     tip.innerHTML = html; tip.hidden = false;
     const r = el.getBoundingClientRect(), w = Math.min(320, innerWidth - 16);

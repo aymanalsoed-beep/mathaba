@@ -118,22 +118,31 @@ const WORD = {
       <p class="muted">${esc(ir.book?.title || '')}${ir.book?.author ? `، ${esc(ir.book.author)}` : ''}${x[1] ? `، ${esc(x[1])}` : ''}</p>
       <a class="more" href="${site.fasr.home}آية/${s}/${a}/">الإعراب في فسر ←</a>`;
   },
-  // الأسلوب: عضيمة، «دراسات لأسلوب القرآن الكريم» (data/uslub، انظر scripts/uslub/build.py)
-  async uslub(key, s) {
-    const u = await uslubOf(s);
-    const list = u?.w?.[key];
-    if (!list?.length) return muted('لم يُدخل لهذه الكلمة شيء من «دراسات لأسلوب القرآن الكريم» بعد؛ المدخل الآن بابا «لن» و«كلما».');
-    return list.map(([id, roles, notes, fix]) => {
-      const t = u.t[id];
-      const pg = (n) => `<a href="https://app.turath.io/book/17037?page=${t.page_id + n - t.pages[0]}" target="_blank" rel="noopener">${ar(t.vol)}/${ar(n)}</a>`;
-      return `<h4>«${esc(t.tool)}»${t.status === 'draft' ? ' <small class="muted">(مسودة)</small>' : ''}</h4>` +
-        (roles.length ? `<ul>${roles.map((i) => { const r = t.roles[i];
-          return `<li>${esc(r.name)} <span class="muted">(${plural(r.n, 'موضع', 'مواضع', 'موضعًا', 'موضعان')}، ${pg(r.p)})</span></li>`; }).join('')}</ul>` : '') +
-        notes.map((x) => `<blockquote>${esc(x.t)}</blockquote><p class="muted">${pg(x.p)}</p>`).join('') +
-        fix.map((x) => `<p class="muted">تصحيح: ${esc(x.why)}.</p>`).join('') +
-        `<details><summary>خلاصة الباب</summary><ul>${t.lamahat.map((x) => `<li>${esc(x.t)} <span class="muted">(${pg(x.p)})</span></li>`).join('')}</ul></details>` +
-        `<p class="muted">${esc(t.author)}، ${esc(t.book)}، ${esc(t.chapter)}، ${pg(t.pages[0])}–${ar(t.pages[1])}.</p>`;
-    }).join('');
+  // الأسلوب: عضيمة، «دراسات لأسلوب القرآن الكريم» (data/uslub/adhima.json، انظر scripts/uslub/extract.py)
+  // ما رُبط بهذه الكلمة أولًا، ثم سائر ما في الآية مجموعًا على أبواب الكتاب.
+  async uslub(key, s, a, p) {
+    const u = p ? await uslubOf(p) : null;
+    const ref = `${s}:${a}`, all = (u?.e || []).filter((e) => e.r === ref);
+    if (!all.length) return muted(u ? 'لم يذكر عضيمة هذه الآية في «دراسات لأسلوب القرآن الكريم»، أو لم تُطابق إحالته بعد.' : 'تعذّر جلب بيانات الأسلوب لهذه الصفحة.');
+    const pg = (id) => { const x = u.pg[id]; return `<a href="${u.src.link}${id}" target="_blank" rel="noopener">${ar(x[0])}/${ar(x[1])}</a>`; };
+    const one = (e) => {
+      const head = [u.h[e.h], e.l].filter(Boolean).map(esc).join(' › ');
+      return `<div class="us">${head ? `<p><b>${head}</b></p>` : ''}` +
+        (e.q ? `<p class="q">﴿${esc(e.q)}﴾</p>` : '') +
+        (e.n || []).map((t) => `<p>${esc(t)}</p>`).join('') +
+        `<p class="muted">${pg(e.p)}${e.fix ? `، ورقمها في المطبوع ${ar(e.fix.replace(':', ': '))}` : ''}</p></div>`;
+    };
+    const groups = (list, open) => {
+      const by = new Map();
+      for (const e of list) (by.get(e.c) || by.set(e.c, []).get(e.c)).push(e);
+      return [...by].map(([c, es]) => { const ch = u.c[c];
+        return `<details${open ? ' open' : ''}><summary>${esc(ch.title)} <small class="muted">(${esc(ch.sec)}${es.length > 1 ? `، ${ar(es.length)}` : ''})</small></summary>${es.map(one).join('')}</details>`; }).join('');
+    };
+    const mine = all.filter((e) => e.w?.includes(key)), rest = all.filter((e) => !e.w?.includes(key));
+    return (u.src.status === 'draft' ? '<p class="muted">مسودة: مستخرجة آليًّا من الكتاب ومطابقة بالمصحف، ولم تُراجع بعد.</p>' : '') +
+      (mine.length ? `<h4>في هذه الكلمة</h4>${groups(mine, true)}` : '') +
+      (rest.length ? `<h4>في الآية</h4>${groups(rest, !mine.length && rest.length < 3)}` : '') +
+      `<p class="muted">${esc(u.src.author)} (ت ${ar(u.src.death)}هـ)، ${esc(u.src.book)}.</p>`;
   },
   async rasm(key, s, a, p) {
     const mq = p ? await marqumWords(p) : null;

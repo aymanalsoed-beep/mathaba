@@ -1,0 +1,31 @@
+---
+// قسم «الأسلوب» في صفحتي الآية والكلمة: أبواب عضيمة التي ذكرت الآية، وكلامه فيها.
+import { uslubGroups, uslubHead, uslubPage, uslubSource, type UslubEntry } from '../lib/uslub';
+import { ar } from '../lib/data';
+interface Props { entries: UslubEntry[]; open?: boolean; empty?: string }
+const { entries, open = false, empty = 'لم يذكر عضيمة هذه الآية في «دراسات لأسلوب القرآن الكريم».' } = Astro.props;
+const groups = uslubGroups(entries);
+---
+<details class="card" id="uslub" open={open && entries.length > 0}>
+  <summary><h3>الأسلوب</h3><span class="meta">{entries.length ? `${ar(groups.length)} ${groups.length > 2 && groups.length < 11 ? 'أبواب' : 'بابًا'} من دراسات لأسلوب القرآن الكريم` : 'لا ذكر لها'}</span></summary>
+  {entries.length ? groups.map(({ chapter, entries: es }) => (
+    <details class="us-ch">
+      <summary><b>{chapter.title}</b> <span class="meta">({chapter.sec}{es.length > 1 ? `، ${ar(es.length)}` : ''})</span></summary>
+      {es.map((e) => { const pg = uslubPage(e); const head = uslubHead(e); return (
+        <div class="us">
+          {head && <p><b>{head}</b></p>}
+          {e.q && <p class="ayah" style="font-size:20px;line-height:1.8">﴿{e.q}﴾</p>}
+          {(e.n ?? []).map((t) => <p>{t}</p>)}
+          <p class="meta"><a href={pg.href} target="_blank" rel="noopener">{ar(pg.vol ?? '')}/{ar(pg.page ?? '')}</a>{e.fix && `، ورقمها في المطبوع ${ar(e.fix.replace(':', ': '))}`}</p>
+        </div>
+      ); })}
+    </details>
+  )) : <p class="card-empty">{empty}</p>}
+  {uslubSource && <p class="meta">{uslubSource.author} (ت {ar(uslubSource.death)}هـ)، {uslubSource.book}.</p>}
+</details>
+<style>
+  .us-ch { border-top: 1px solid var(--line, #e5e7eb); padding: var(--space-2, .5rem) 0; }
+  .us { padding-inline-start: var(--space-3, .75rem); margin: var(--space-2, .5rem) 0; }
+  .us p { margin: .25em 0; }
+</style>
+<script is:inline>if (location.hash === '#uslub') document.getElementById('uslub')?.setAttribute('open', '');</script>

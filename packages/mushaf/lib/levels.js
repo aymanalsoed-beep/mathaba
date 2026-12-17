@@ -161,7 +161,8 @@ const WORD = {
     return (u.src.status === 'draft' ? '<p class="muted">مسودة: مستخرجة آليًّا من الكتاب ومطابقة بالمصحف، ولم تُراجع بعد.</p>' : '') +
       (mine.length ? `<h4>في هذه الكلمة</h4>${groups(mine, true)}` : '') +
       (rest.length ? `<h4>في الآية</h4>${groups(rest, !mine.length && rest.length < 3)}` : '') +
-      `<p class="muted">${esc(u.src.author)} (ت ${ar(u.src.death)}هـ)، ${esc(u.src.book)}.</p>`;
+      `<p class="muted">${esc(u.src.author)} (ت ${ar(u.src.death)}هـ)، ${esc(u.src.book)}.</p>` +
+      `<a class="more" href="${site.fasr.home}آية/${s}/${a}/#uslub">الأسلوب في فسر ←</a>`;
   },
   async rasm(key, s, a, p) {
     const mq = p ? await marqumWords(p) : null;

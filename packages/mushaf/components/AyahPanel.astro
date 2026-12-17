@@ -26,6 +26,11 @@ const base = url.home();
     {!ayah && <button type="button" role="tab" class="level" data-level="page">الصفحة</button>}
     <button type="button" role="tab" class="level" data-level="surah">علوم السورة</button>
   </div>
+  <div class="ayah-tools" id="ayah-tools" hidden>
+    <button type="button" class="tool" data-tool="listen" hidden>▶ استمع من هنا</button>
+    <button type="button" class="tool" data-tool="repeat" hidden>🔁 كرّر الآية</button>
+    <a class="tool" data-tool="taahud" href={`${base}تعاهد/#قرآن`}>احفظ في تعاهد</a>
+  </div>
   <div class="lenses" role="tablist">
     <button type="button" role="tab" class="lens" data-lens="all" style="--c:#0F172A">الكل</button>
     {sites.map((x) => <button type="button" role="tab" class="lens" data-lens={x.id} style={`--c:${x.color}`}>{x.name}</button>)}
@@ -145,6 +150,10 @@ const base = url.home();
     if (!cur) return;
     document.querySelectorAll('.level').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.level === level)));
     panel.querySelector('.lenses').hidden = level !== 'ayah';
+    // شريط أدوات الآية: الاستماع منها وتكرارها (components/Listen.astro)، وتعاهد
+    const tools = document.getElementById('ayah-tools'), L = window.mathabaListen;
+    tools.hidden = level !== 'ayah';
+    tools.querySelectorAll('[data-tool="listen"], [data-tool="repeat"]').forEach((b) => { b.hidden = !L; });
     subtabs(); lit();
     if (level !== 'ayah') { renderLevel(); return; }
     document.getElementById('panel-t').textContent = `${names[cur.s]} · الآية ${ar(cur.a)}`;
@@ -196,6 +205,14 @@ const base = url.home();
 
   // التبويبات والمستويات، والانتقال إلى كلمة من داخل اللوحة
   panel.addEventListener('click', async (e) => {
+    const tool = e.target.closest('button[data-tool]');
+    if (tool && cur && window.mathabaListen) {
+      const L = window.mathabaListen, rep = L.cfg().rep;
+      if (tool.dataset.tool === 'listen') L.start(cur.s, cur.a, { rep: 1, range: L.cfg().range === 'ayah' ? 'surah' : L.cfg().range });
+      else L.start(cur.s, cur.a, { rep: rep > 1 || rep === 0 ? rep : 5, range: 'ayah' });
+      if (SHEET.matches) document.getElementById('panel-x')?.click();
+      return;
+    }
     const lv = e.target.closest('.level');
     if (lv) { level = lv.dataset.level; localStorage.setItem('mathaba-level', level); render(); return; }
     const tb = e.target.closest('[data-tab]');

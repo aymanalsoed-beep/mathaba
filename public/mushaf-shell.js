@@ -236,6 +236,8 @@
     show(p + dir);
   }
   function goTo(n, ayah) { q.value = ''; renderFx(); closeFx(); if (vertical) return goV(n, ayah); show(n, { ayah }); }
+  // الانتقال إلى صفحة أو آية من خارج الإطار (الاستماع في المصحف: components/Listen.astro)
+  if (!X) window.mathabaGo = (n, k) => (pagesHere().includes(n) ? (k && focusAyah(k)) : goTo(n, k));
   function focusAyah(k) {
     const ws = spread.querySelectorAll(`:is(.frame, .pf) .w[data-a="${k}"]`);
     ws.forEach((w) => { w.classList.remove('ms-flash'); void w.offsetWidth; w.classList.add('ms-flash'); });

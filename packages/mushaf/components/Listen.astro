@@ -1,0 +1,104 @@
+---
+// الاستماع في مصحف مثابة: يقرأ القارئ من آية يختارها القارئ ويمضي، مع تكرار الآية ونطاق التشغيل
+// (الآية وحدها، أو إلى آخر الصفحة، أو إلى آخر السورة) والسرعة. تُميَّز الآية المقروءة في المصحف،
+// وتُقلَّب الصفحة إذا خرجت الآية منها (window.mathabaGo من public/mushaf-shell.js).
+// الصوت ومحرّكه من تعاهد (packages/taahud/player.js): تلاوات حفص بتوقيت الآيات من mp3quran.
+// يفتحه شريط أدوات الآية في اللوحة: window.mathabaListen.start(s، a، {rep، range}).
+import { surahs, url } from '../lib/data';
+const D = { base: url.home(), names: Object.fromEntries(surahs.map((s) => [s.n, s.name])), ayat: Object.fromEntries(surahs.map((s) => [s.n, s.ayat])) };
+---
+<div class="lsn" id="lsn" hidden dir="rtl">
+  <button type="button" class="icon-btn" id="lsn-pp" aria-label="إيقاف مؤقت">⏸</button>
+  <button type="button" class="icon-btn" id="lsn-stop" aria-label="إيقاف">⏹</button>
+  <span class="lsn-t" id="lsn-t"></span>
+  <label>القارئ <select id="lsn-rec"></select></label>
+  <label>تكرار الآية <select id="lsn-rep">{[1, 2, 3, 5, 7, 10, 20, 0].map((n) => <option value={n}>{n ? n.toLocaleString('ar-EG') : 'بلا حد'}</option>)}</select></label>
+  <label>إلى <select id="lsn-rng"><option value="ayah">آخر الآية</option><option value="page">آخر الصفحة</option><option value="surah">آخر السورة</option><option value="end">آخر المصحف</option></select></label>
+  <label>السرعة <select id="lsn-spd">{[0.75, 1, 1.25, 1.5].map((n) => <option value={n}>{n.toLocaleString('ar-EG')}×</option>)}</select></label>
+  <span class="lsn-msg" id="lsn-msg" role="status"></span>
+</div>
+<script is:inline type="application/json" id="lsn-data" set:html={JSON.stringify(D)}></script>
+<script>
+  import { audioEngine } from '../../taahud/player.js';
+  const D = JSON.parse(document.getElementById('lsn-data')!.textContent!);
+  const $ = (id: string) => document.getElementById(id) as any;
+  const bar = $('lsn'), pp = $('lsn-pp'), title = $('lsn-t'), msg = $('lsn-msg');
+  const rec = $('lsn-rec'), rep = $('lsn-rep'), rng = $('lsn-rng'), spd = $('lsn-spd');
+  const AR = '٠١٢٣٤٥٦٧٨٩', ar = (n: any) => String(n).replace(/\d/g, (d) => AR[+d]);
+  const KEY = 'mathaba-listen';
+  const cfg = { rec: 0, rep: 1, range: 'surah', speed: 1, ...(JSON.parse(localStorage.getItem(KEY) || 'null') || {}) };
+  const keep = () => localStorage.setItem(KEY, JSON.stringify(cfg));
+  const E = audioEngine(D.base, D.names);
+  let cur: [number, number] | null = null, end: [number, number] | null = null, playing = false, n = 0, pageEnd: string | null = null;
+
+  async function fillRecs() {
+    if (rec.options.length) return;
+    const list = await E.recs();
+    rec.innerHTML = list.map((x: any) => `<option value="${x.id}">${x.reciter}${x.style ? ` (${x.style})` : ''}</option>`).join('');
+    const it = E.pick(cfg.rec); if (it) rec.value = String(it.id);
+  }
+  const mark = (k: string | null) => {
+    document.querySelectorAll('.w.say, .mk.say').forEach((x) => x.classList.remove('say'));
+    if (k) document.querySelectorAll(`.pg :is(.w, .mk)[data-a="${k}"]`).forEach((x) => x.classList.add('say'));
+  };
+  // الآية في الصفحة المعروضة؟ وإلا قلّب إليها
+  function follow(s: number, a: number) {
+    const k = `${s}:${a}`, w = document.querySelector(`.pg .w[data-a="${k}"]`) as HTMLElement | null;
+    if (w) { const r = w.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 90) w.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    const go = (window as any).mathabaGo;
+    if (go) pageOf(k).then((p) => p && go(p, k));
+  }
+  let FIRST: Promise<string[]> | null = null;
+  async function pageOf(k: string) {
+    FIRST ??= fetch(`${D.base}data/page-first.json`).then((r) => r.json()).catch(() => []);
+    const f = await FIRST, [s, a] = k.split(':').map(Number);
+    let p = 0; f.forEach((x: string, i: number) => { const [fs, fa] = x.split(':').map(Number); if (fs < s || (fs === s && fa <= a)) p = i + 1; });
+    return p;
+  }
+  // آخر آية في الصفحة التي فيها الآية (من كلمات الصفحة المعروضة)
+  function lastOnPage(k: string) {
+    const w = document.querySelector(`.pg .w[data-a="${k}"]`); const pg = w?.closest('.pg');
+    const ws = pg ? [...pg.querySelectorAll('.w[data-a]')] : [];
+    return ws.length ? (ws[ws.length - 1] as HTMLElement).dataset.a! : k;
+  }
+  const next = ([s, a]: [number, number]): [number, number] | null => (a < D.ayat[s] ? [s, a + 1] : s < 114 ? [s + 1, 1] : null);
+  const after = (x: [number, number], y: [number, number]) => x[0] > y[0] || (x[0] === y[0] && x[1] > y[1]);
+  function draw() {
+    bar.hidden = !cur;
+    pp.textContent = playing ? '⏸' : '▶'; pp.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
+    title.textContent = cur ? `${D.names[cur[0]]} ${ar(cur[1])}${cfg.rep !== 1 ? ` · ${ar(n + 1)}${cfg.rep ? `/${ar(cfg.rep)}` : ''}` : ''}` : '';
+    document.body.classList.toggle('lsn-on', !!cur);
+  }
+  async function run() {
+    while (playing && cur) {
+      mark(`${cur[0]}:${cur[1]}`); follow(...cur); draw();
+      const r: any = await E.play(cfg.rec, cur[0], cur[1], { rate: cfg.speed });
+      if (r.stopped) return;
+      if (r.err) { msg.textContent = r.err; playing = false; return draw(); }
+      n++;
+      if (cfg.rep === 0 || n < cfg.rep) { if (!(await E.sleep(400))) return; continue; }
+      n = 0;
+      if (cfg.range === 'page' && !pageEnd) pageEnd = lastOnPage(`${cur[0]}:${cur[1]}`);
+      const nx = next(cur);
+      if (cfg.range === 'ayah' || !nx || (end && after(nx, end))
+        || (cfg.range === 'page' && pageEnd && `${cur[0]}:${cur[1]}` === pageEnd)) { stop(); return; }
+      if (cfg.range === 'surah' && nx[0] !== cur[0]) { stop(); return; }
+      cur = nx;
+    }
+  }
+  function stop() { playing = false; E.stop(); mark(null); cur = null; end = null; pageEnd = null; n = 0; msg.textContent = ''; draw(); }
+  async function start(s: number, a: number, o: any = {}) {
+    E.stop(); n = 0; pageEnd = null; msg.textContent = '';
+    if (o.rep != null) cfg.rep = o.rep; if (o.range) cfg.range = o.range;
+    rep.value = String(cfg.rep); rng.value = cfg.range; spd.value = String(cfg.speed);
+    cur = [s, a]; end = o.end || null; playing = true; draw();
+    await fillRecs(); run();
+  }
+  pp.addEventListener('click', () => { if (!cur) return; playing = !playing; if (playing) run(); else { E.stop(); } draw(); });
+  $('lsn-stop').addEventListener('click', stop);
+  rec.addEventListener('change', () => { cfg.rec = +rec.value; keep(); if (playing) { E.stop(); n = 0; run(); } });
+  rep.addEventListener('change', () => { cfg.rep = +rep.value; n = 0; keep(); draw(); });
+  rng.addEventListener('change', () => { cfg.range = rng.value; pageEnd = null; keep(); });
+  spd.addEventListener('change', () => { cfg.speed = +spd.value; keep(); });
+  (window as any).mathabaListen = { start, stop, cfg: () => ({ ...cfg }) };
+</script>

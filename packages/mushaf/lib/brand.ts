@@ -11,4 +11,10 @@ const fill = (t: string, base: string, current?: string) => {
 
 export const yumnTop = (base: string, current?: string) =>
   fill(top, base, current);
+// في مثابة يحلّ زرُّ الحساب الكامل (الجرس والدخول، Account.astro) محلَّ رابط «حسابي» البسيط الذي في الأقسام،
+// فيُقسم الشريط عنده نصفين يوضع الزر بينهما، ويبقى ترتيب الأدوات واحدًا: البحث، الجرس والحساب، الإعدادات، الليلي.
+export const yumnTopParts = (base: string, current?: string) => {
+  const [a, rest] = yumnTop(base, current).split('<!--acct-->');
+  return [a, rest.split('<!--/acct-->')[1]];
+};
 export const yumnFoot = (base: string, current?: string) => fill(foot, base, current);

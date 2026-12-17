@@ -5,6 +5,8 @@ import Crumbs from '../../../components/Crumbs.astro';
 import Naql from '../../../components/Naql.astro';
 import Tafseel from '../../../components/Tafseel.astro';
 import Balagha from '../../../components/Balagha.astro';
+import Uslub from '../../../components/Uslub.astro';
+import { uslubByAyah } from '../../../lib/uslub';
 import Athar from '../../../components/Athar.astro';
 import TafsirSection from '../../../components/TafsirSection.astro';
 import { ayat, ayahById, surahByNum, wordById, irabByAyah, irabByWord, irabFunctions, workVisible, bookLabel, gharibByWord, url, ar, rootDisplay, ayahPage } from '../../../lib/data';
@@ -15,6 +17,7 @@ const s = Number(Astro.params.s), n = Number(Astro.params.a);
 const ayah = ayahById.get(`${s}:${n}`)!;
 const surah = surahByNum.get(s)!;
 const irab = irabByAyah.get(ayah.id);
+const uslub = uslubByAyah.get(ayah.id) ?? [];
 const prev = ayahById.get(`${s}:${n - 1}`) ?? null;
 const next = ayahById.get(`${s}:${n + 1}`) ?? null;
 const gharibHere = ayah.words.flatMap((id) => (gharibByWord.get(id) ?? []).map((g) => ({ id, g })));
@@ -59,6 +62,8 @@ const pg = (p: [number, number]) => p[0] === p[1] ? `ص${ar(p[0])}` : `ص${ar(p[
           <Tafseel id={ayah.id} text={tafseel.text} footnotes={tafseel.footnotes} />
         ) : <p class="card-empty">لم يُدخل إعراب هذه الآية بعد.</p>}
       </details>
+
+      <Uslub entries={uslub} />
 
       <details class="card" open={!!irab?.balagha?.length}>
         <summary><h3>البلاغة</h3><span class="meta">{irab?.balagha?.length ? `${ar(irab.balagha.length)} نكات` : 'لم تُدخل لهذه الآية بعد'}</span></summary>

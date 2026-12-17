@@ -38,6 +38,10 @@ import { url } from '../lib/data';
           <summary><h3>الإعراب</h3><span class="meta">في صفحة الآية</span></summary>
           <p><a id="w-irab">إعراب الآية ونص التفصيل</a></p>
         </details>
+        <details class="card">
+          <summary><h3>الأسلوب</h3><span class="meta">في صفحة الآية</span></summary>
+          <p><a id="w-uslub">ما ذكره عضيمة في الآية من «دراسات لأسلوب القرآن الكريم»</a></p>
+        </details>
         <details class="card" id="w-sh-card">
           <summary><h3>شواهد الغريب</h3><span class="meta" id="w-sh-meta">لا شاهد في كتب الغريب المُدخلة</span></summary>
           <div id="w-sh"><p class="card-empty">الشعر وكلام العرب الذي استشهدت به كتب الغريب على هذه الكلمة، يُجمع آليًا من نقولها.</p></div>
@@ -83,6 +87,7 @@ import { url } from '../lib/data';
       const kv = [['النوع', w.sarf], ['الباب', w.wazn], ['اللفظ المجرد', w.lemma, 1], ['السابقة', w.prefix, 1], ['اللاحقة', w.suffix, 1]];
       document.getElementById('w-sarf').innerHTML = kv.filter((x) => x[1]).map((x) => `<dt>${x[0]}</dt><dd${x[2] ? ' class="alt-q" style="font-size:20px;line-height:1.7"' : ''}>${esc(x[1])}</dd>`).join('');
       document.getElementById('w-irab').href = `${ayahBase}${s}/${a}/`;
+      document.getElementById('w-uslub').href = `${ayahBase}${s}/${a}/#uslub`;
       document.getElementById('w-gharib').href = `${base}غريب/${s}/`;
       if (w.gharib?.length) {
         document.getElementById('w-gh-card').open = true;

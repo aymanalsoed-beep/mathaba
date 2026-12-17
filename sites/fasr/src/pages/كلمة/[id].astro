@@ -5,6 +5,8 @@ import Crumbs from '../../components/Crumbs.astro';
 import Naql from '../../components/Naql.astro';
 import Tafseel from '../../components/Tafseel.astro';
 import Balagha from '../../components/Balagha.astro';
+import Uslub from '../../components/Uslub.astro';
+import { uslubByAyah } from '../../lib/uslub';
 import {
   words, wordById, ayahById, surahByNum, wordsByRoot, gharibByWord, lexiconByRoot, irabByAyah, workVisible,
   deathOf, balaghaForWord, shawahidFor, bookLabel, books, hasStaticPage, url, ar, rootDisplay, counted, TIMES,
@@ -29,6 +31,8 @@ const rootWords = w.root ? wordsByRoot.get(w.root) ?? [] : [];
 const lex = w.root ? lexiconByRoot.get(w.root) : undefined;
 const tafseel = workVisible('tafseel') ? irabByAyah.get(`${s}:${a}`)?.tafseel ?? null : null;
 const balagha = balaghaForWord(id);
+// الأسلوب: ما رُبط بهذه الكلمة من أبواب عضيمة، وسائر الآية في صفحتها
+const uslub = (uslubByAyah.get(`${s}:${a}`) ?? []).filter((e) => e.w?.includes(id));
 const idx = ayah.words.indexOf(id);
 const prevId = ayah.words[idx - 1], nextId = ayah.words[idx + 1];
 const permalink = decodeURI(new URL(url.word(id), Astro.site).href);
@@ -106,6 +110,8 @@ const POS: Record<string, string> = { N: 'اسم', V: 'فعل', P: 'حرف' };
         {tafseel ? <Tafseel id={`${s}:${a}`} text={tafseel.text} footnotes={tafseel.footnotes} /> : <p class="card-empty">لم يُدخل إعراب هذه الآية بعد.</p>}
         <p><a href={url.ayah(s, a)}>صفحة الآية</a></p>
       </details>
+
+      <Uslub entries={uslub} open empty="لم يُربط بهذه الكلمة بعينها شيء من «دراسات لأسلوب القرآن الكريم»؛ وما ذكره في الآية في صفحتها." />
 
       <details class="card" open={shawahid.length > 0}>
         <summary><h3>شواهد الغريب</h3><span class="meta">{shawahid.length ? `${ar(shawahid.length)} من كتب الغريب` : 'لا شاهد في كتب الغريب المُدخلة'}</span></summary>

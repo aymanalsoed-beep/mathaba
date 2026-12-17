@@ -18,5 +18,19 @@
 .ms-st-c:hover { background: var(--ms-mark); }
 .ms-st-c[aria-current] { background: var(--ms-ink); color: var(--ms-surface); border-color: var(--ms-ink); font-weight: 700; }
 .ms-st-c[aria-current] i { color: inherit; opacity: .8; }
-@media (max-width: 480px) { .ms-st-tabs button { padding: 4px 6px; font-size: 12px; } .ms-st-c { padding: 3px 10px; } }
+/* مزلاج الصفحات: الأول على اليمين كاتجاه المصحف، ورقم الصفحة وسورتها بجانبه، ويكبر وقت السحب */
+.ms-st-sl { display: none; flex: 1; min-width: 0; align-items: center; gap: 10px; }
+.ms-strip[data-mode="p"] .ms-st-row { display: none; }
+.ms-strip[data-mode="p"] .ms-st-sl { display: flex; }
+.ms-st-sl input { flex: 1; min-width: 0; direction: rtl; accent-color: var(--ms-ink); height: 28px; cursor: pointer; }
+.ms-st-sl output { flex: none; font-size: 13px; color: var(--ms-muted); white-space: nowrap; min-width: 9em; text-align: center; }
+.ms-sliding .ms-st-sl output { color: var(--ms-ink); font-weight: 700; }
+@media (max-width: 480px) { .ms-st-tabs button { padding: 4px 5px; font-size: 12px; } .ms-st-c { padding: 3px 10px; } .ms-st-sl output { min-width: 0; font-size: 12px; } }
+/* نتائج البحث في الآيات (فهرس المصحف): بطاقة لكل آية، رأسها السورة والآية ورقم الصفحة، ونصها كاملًا بخط المصحف واللفظ مبرز */
+.ms-r.ms-ay { display: block; padding: 10px 12px; border: 1px solid var(--ms-line); border-radius: 12px; margin: 0 0 8px; background: var(--ms-bg); }
+.ms-ay-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.ms-ay-h b { font-weight: 700; }
+.ms-ay-t { display: block; font-family: "Amiri Quran", "quran-common", serif; font-size: 19px; line-height: 2.1; color: var(--ms-ink); }
+.ms-ay-t mark { background: color-mix(in srgb, #E9B44C 45%, transparent); color: inherit; border-radius: 4px; padding: 0 2px; }
+.ms-all { display: block; text-align: center; padding: 10px; margin: 6px 0 12px; border-radius: 10px; color: var(--ms-ink); text-decoration: none; background: var(--ms-mark); font-weight: 700; }
 @media print { .ms-strip { display: none !important; } }

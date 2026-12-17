@@ -80,6 +80,7 @@
   ui.innerHTML = `
   <div class="ms-resume" hidden><span>أكمل من حيث توقفت: <b></b></span><a class="ms-btn" href="#">انتقل</a><button type="button" class="ms-x" aria-label="إخفاء">✕</button></div>
   <nav class="ms-bar" aria-label="التنقل في المصحف">
+    <button type="button" class="ms-b" data-t="find" title="البحث في الآيات (/)" aria-label="البحث في الآيات">${svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4')}</button>
     <button type="button" class="ms-b" data-go="prev" aria-label="الصفحة السابقة">${svg('M9 5l7 7-7 7')}</button>
     <button type="button" class="ms-label" aria-expanded="false" title="فهرس المصحف">${svg('M4 6h16M4 12h16M4 18h10')}<span></span></button>
     <button type="button" class="ms-b" data-go="next" aria-label="الصفحة التالية">${svg('M15 5l-7 7 7 7')}</button>
@@ -90,8 +91,9 @@
     <button type="button" class="ms-b" data-t="strip" aria-pressed="true" title="شريط التنقل السريع بين السور والآيات والأجزاء" aria-label="شريط التنقل السريع">${svg('M3 8h18v8H3zM8 8v8M16 8v8')}</button>
   </nav>
   <div class="ms-strip" aria-label="التنقل السريع">
-    <div class="ms-st-tabs" role="tablist"><button type="button" role="tab" data-st="s" aria-selected="true">السور</button><button type="button" role="tab" data-st="a" aria-selected="false">الآيات</button><button type="button" role="tab" data-st="j" aria-selected="false">الأجزاء</button></div>
+    <div class="ms-st-tabs" role="tablist"><button type="button" role="tab" data-st="p" aria-selected="true">الصفحات</button><button type="button" role="tab" data-st="s" aria-selected="false">السور</button><button type="button" role="tab" data-st="a" aria-selected="false">الآيات</button><button type="button" role="tab" data-st="j" aria-selected="false">الأجزاء</button></div>
     <div class="ms-st-row" role="list"></div>
+    <div class="ms-st-sl"><input type="range" min="1" max="${C.max}" step="1" aria-label="اسحب للانتقال بين الصفحات"><output></output></div>
   </div>
   <div class="ms-back" hidden></div>
   <aside class="ms-fx" aria-label="فهرس المصحف" aria-hidden="true">
@@ -411,20 +413,35 @@
   let ayat = null;
   const ayatP = () => (ayat ||= fetch(`${ROOT}data/search/ayat.json`).then((x) => x.json())
     .then((d) => d.r.map(([s, a, t, im]) => { const n = norm(`${t} ${im || ''}`); return [s, a, im || t, n, loose(n)]; })).catch((e) => { ayat = null; throw e; }));
+  let uthm = null;
+  const uthP = () => (uthm ||= fetch(`${ROOT}data/search/uthmani.json`).then((x) => x.json()).then((d) => d.r).catch((e) => { uthm = null; throw e; }));
   function renderAyat(v, row) {
     const terms = norm(v).split(' ').filter(Boolean), nm = (s) => data.s[s - 1][1];
     list.innerHTML = '<p class="ms-muted">يُحمَّل نص الآيات…</p>';
-    ayatP().then((rows) => {
+    Promise.all([ayatP(), uthP().catch(() => null)]).then(([rows, uth]) => {
       if (strip(q.value) !== v) return;
       let all = rows.filter((x) => terms.every((t) => x[3].includes(t))), ph = terms.join(' '), at = 3;
       // إن لم يوجد اللفظ كما كُتب: يُبحث بلا ألفات ولا همزات، فيُوجد ما خالف الرسم العثماني أو الإملائي
       if (!all.length) { const lt = terms.map(loose).filter(Boolean); ph = loose(ph); at = 4; all = rows.filter((x) => lt.every((t) => x[4].includes(t))); }
-      const hits = [...all.filter((x) => x[at].includes(ph)), ...all.filter((x) => !x[at].includes(ph))]; // العبارة متصلة أولًا
-      const sur = data.s.filter((x) => strip(x[1]) === v || strip(x[1]).startsWith(v));
-      list.innerHTML = (sur.length ? sur.map(([n, name, , pg]) => row(pg, `سورة ${name}`, 'أول السورة', X ? `${n}:1` : '')).join('') : '') +
-        `<h3 class="ms-g">${hits.length ? `${ar(hits.length)} آية` : 'لا آيات بهذا اللفظ'}</h3>` +
-        hits.slice(0, 150).map(([s, a, t]) => row(pageOf(s, a), `${nm(s)} ${ar(a)}`, `<q>${t.length > 90 ? t.slice(0, 90) + '…' : t}</q>`, `${s}:${a}`)).join('') +
-        (hits.length > 150 ? `<p class="ms-muted">أول ١٥٠ آية. زد كلمة لتضييق البحث.</p>` : '');
+      // الترتيب كما في البحث الموحّد: اللفظ كلمةً كاملة، ثم كلمة تبدأ به، ثم في أثناء كلمة، ثم كلماته متفرقة؛ وفي كل منزلة ترتيب المصحف
+      const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const whole = new RegExp(`(^| )${esc(ph)}( |$)`), start = new RegExp(`(^| )${esc(ph)}`);
+      const rank = (x) => (whole.test(x[at]) ? 0 : start.test(x[at]) ? 1 : x[at].includes(ph) ? 2 : 3);
+      const hits = all.map((x, i) => [rank(x), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((r) => r[2]);
+      const sur = data.s.filter((x) => strip(x[1]) === v || strip(x[1]).startsWith(v) || strip(x[1]).includes(v));
+      // إبراز اللفظ في نص الآية: كل كلمة فيها أحد ألفاظ البحث (بعد التطبيع نفسه)
+      const tl = terms.map(at === 4 ? loose : (z) => z);
+      const lit = (t) => t.split(' ').map((w) => { const n = at === 4 ? loose(norm(w)) : norm(w); return n && tl.some((z) => n.includes(z)) ? `<mark>${w}</mark>` : w; }).join(' ');
+      // النص المعروض بالرسم العثماني مضبوطًا (data/search/uthmani.json) إن وصل، وإلا النص المبسط
+      const U = uth || {}, both = (w) => [norm(w), norm(w.replace(/\u0670/g, 'ا'))];
+      const lit2 = (t) => t.split(' ').map((w) => { const ns = both(w).map((n) => (at === 4 ? loose(n) : n)); return ns.some((n) => n && tl.some((z) => n.includes(z))) ? `<mark>${w}</mark>` : w; }).join(' ');
+      const card = (s, a, t0) => { const u = U[`${s}:${a}`], t = u || t0; return cardH(s, a, u ? lit2(t) : lit(t)); };
+      const cardH = (s, a, html) => `<a class="ms-r ms-ay" href="${pageUrl(pageOf(s, a))}#${s}:${a}" data-p="${pageOf(s, a)}" data-k="${s}:${a}"><span class="ms-ay-h"><b>${nm(s)}: ${ar(a)}</b><span class="ms-p">${ar(pageOf(s, a))}</span></span><span class="ms-ay-t">${html}</span></a>`;
+      list.innerHTML = (sur.length ? `<h3 class="ms-g">${sur.length > 1 ? `${ar(sur.length)} سور` : 'سورة'}</h3>` + sur.map(([n, name, ayat, pg, m]) => row(pg, `<i class="ms-n">${ar(n)}</i> ${name}`, `${m ? 'مدنية' : 'مكية'} · ${ar(ayat)} آية`, X ? `${n}:1` : '')).join('') : '') +
+        `<h3 class="ms-g">${hits.length ? (hits.length === 1 ? 'آية واحدة' : hits.length === 2 ? 'آيتان' : `${ar(hits.length)} آية`) : 'لا آيات بهذا اللفظ'}</h3>` +
+        hits.slice(0, 150).map(([s, a, t]) => card(s, a, t)).join('') +
+        (hits.length > 150 ? `<p class="ms-muted">أول ١٥٠ آية. زد كلمة لتضييق البحث.</p>` : '') +
+        `<a class="ms-all" href="${ROOT}بحث/?q=${encodeURIComponent(q.value)}">ابحث عن «${q.value.replace(/[<>&"]/g, '')}» في مثابة كلها ←</a>`;
     }).catch(() => { list.innerHTML = '<p class="ms-muted">تعذّر تحميل نص الآيات.</p>'; });
   }
   fx.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; renderFx(); }));
@@ -516,13 +533,20 @@
   dataP.then(label).catch(() => {});
   label(); remember(); marksAll();
   if (vertical) { sbtn?.setAttribute('aria-pressed', 'true'); enterV(); } else if (!X) prefetch();
+  // زر البحث في الشريط السفلي: يفتح الفهرس ومؤشر الكتابة في مربع البحث
+  bar.querySelector('[data-t="find"]').addEventListener('click', () => { openFx(); setTimeout(() => q.focus(), 80); });
   // ---------- شريط التنقل السريع (فوق الشريط السفلي) ----------
-  // صف أفقي يُسحب يمينًا ويسارًا: السور، أو آيات السورة الحالية، أو الأجزاء؛ والحالي في وسطه مميَّز، والضغط ينقل إليه.
+  // «الصفحات»: مزلاج يُسحب بين صفحات المصحف، وفوقه رقم الصفحة واسم سورتها وجزؤها، وعند الإفلات ينتقل إليها.
+  // وصف أفقي يُسحب يمينًا ويسارًا: السور، أو آيات السورة الحالية، أو الأجزاء؛ والحالي في وسطه مميَّز، والضغط ينقل إليه.
   // يُخفى ويُظهر بزره في الشريط، ويُحفظ ذلك (mathaba-strip)، وتنسيقه في public/mushaf-strip.css.
   {
     const css = D.createElement('link'); css.rel = 'stylesheet'; css.href = `${ROOT}mushaf-strip.css`; D.head.append(css);
     const st = $('.ms-strip'), row = st.querySelector('.ms-st-row'), btn = bar.querySelector('[data-t="strip"]');
-    let mode = localStorage.getItem('mathaba-strip-m') || 's', drawn = '';
+    let mode = localStorage.getItem('mathaba-strip-m') || 'p', drawn = '', sliding = false;
+    const sl = st.querySelector('.ms-st-sl input'), out = st.querySelector('.ms-st-sl output');
+    const tell = (n) => { out.textContent = data ? `ص${ar(n)} · ${data.s[surahOfPage(n) - 1][1]} · ج${ar(juzOfPage(n))}` : `ص${ar(n)}`; };
+    sl.addEventListener('input', () => { sliding = true; tell(+sl.value); st.classList.add('ms-sliding'); });
+    sl.addEventListener('change', () => { sliding = false; st.classList.remove('ms-sliding'); if (+sl.value !== p) goTo(+sl.value); });
     const on = () => localStorage.getItem('mathaba-strip') !== '0';
     const place = () => H.style.setProperty('--ms-barh', `${bar.offsetHeight}px`);
     new ResizeObserver(place).observe(bar);
@@ -536,6 +560,8 @@
       if (!data || !on()) return;
       const [s, a] = here(), j = juzOfPage(p);
       st.querySelectorAll('[data-st]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.st === mode)));
+      st.dataset.mode = mode;
+      if (mode === 'p') { if (!sliding) { sl.value = String(p); tell(p); } return; }
       const key = `${mode}|${mode === 'a' ? s : ''}`;
       if (key !== drawn) {
         drawn = key;

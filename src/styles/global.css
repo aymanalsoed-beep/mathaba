@@ -93,6 +93,28 @@ a { color: inherit; text-underline-offset: 4px; }
 .lens[aria-selected="true"] { background: var(--c); color: #fff; border-color: var(--c); }
 :root[data-theme="dark"] .lens { --c: var(--ink) !important; }
 :root[data-theme="dark"] .lens[aria-selected="true"] { color: var(--surface); }
+/* مستويات لوحة المصحف: الكلمة، الآية، الصفحة، علوم السورة (packages/mushaf/lib/levels.js) */
+.levels { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; background: var(--line); border-radius: 12px; padding: 3px; margin-bottom: 10px; }
+.level { border: 0; border-radius: 9px; background: none; font: inherit; font-weight: 700; padding: 6px 4px; cursor: pointer; color: var(--muted); }
+.level[aria-selected="true"] { background: var(--surface-raised); color: var(--ink); box-shadow: 0 1px 3px rgba(15, 23, 42, .15); }
+.subtabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; scrollbar-width: none; }
+.subtabs .lens { white-space: nowrap; flex: none; }
+.panel-nav { position: sticky; bottom: -32px; display: flex; gap: 8px; justify-content: center; padding: 10px 0; margin-top: 12px; background: var(--surface-raised); border-top: 1px solid var(--line); }
+.panel.inline .panel-nav { position: static; background: none; }
+.panel-nav .icon-btn { font-size: 20px; min-width: 44px; }
+.panel .q { font-family: 'hafs', "Amiri Quran", serif; font-size: 1.15em; }
+.kv { width: 100%; border-collapse: collapse; margin-block: 6px 12px; }
+.kv th, .kv td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+.kv th { font-weight: 600; width: 55%; }
+.lenses[hidden], .subtabs[hidden] { display: none; }
+.src-chips { --c: #0F172A; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.method { margin-top: 12px; font-size: .92em; }
+.method summary { cursor: pointer; font-weight: 700; }
+.pg-list dt { margin-top: 8px; }
+.pg-list dd { margin: 2px 0 0; }
+button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent, #0F766E); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.on-w { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
+@media (min-width: 641px) { .panel:not(.inline).full { width: min(860px, 100vw); } }
 .site ul { margin: 6px 0; padding-inline-start: 20px; }
 .mini { width: 100%; border-collapse: collapse; font-size: 15px; }
 .mini td { padding: 2px 6px; border-bottom: 1px solid var(--line); }

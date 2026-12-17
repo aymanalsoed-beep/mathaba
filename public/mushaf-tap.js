@@ -95,7 +95,7 @@ ui.innerHTML = `
   <button type="button" class="mt-x" data-do="end" aria-label="إنهاء التحديد">✕</button>
 </div>
 <div class="mt-card" hidden role="dialog" aria-label="الكلمة">
-  <div class="mt-ch"><b class="mt-ct"></b><button type="button" class="ms-btn" data-ayah>الآية كاملة</button><button type="button" class="mt-x" aria-label="إغلاق">✕</button></div>
+  <div class="mt-ch"><b class="mt-ct"></b>${SEC === 'hub' ? '<button type="button" class="ms-btn" data-more>المزيد</button>' : ''}<button type="button" class="ms-btn" data-ayah>الآية كاملة</button><button type="button" class="mt-x" aria-label="إغلاق">✕</button></div>
   <div class="mt-cb"></div>
 </div>
 <div class="mt-tip" hidden></div>
@@ -143,7 +143,7 @@ const unlit = (cls) => D.querySelectorAll(`.${cls}`).forEach((e) => e.classList.
 // ---------- لوحة الآية في الأقسام ----------
 let shown = null;
 async function openAyah(h, lens) {
-  if (SEC === 'hub') return window.mathabaPanel?.open(h.s, h.a, h.p, lens);
+  if (SEC === 'hub') return window.mathabaPanel?.open(h.s, h.a, h.p, lens, h.w);
   const fx = await fihris();
   const sn = fx?.s?.[h.s - 1]?.[1] || '';
   unlit('mt-on'); lit('mt-on', h.s, h.a); shown = h;
@@ -186,6 +186,8 @@ async function openCard(h, key) {
 function closeCard() { if (card.hidden) return; card.hidden = true; cardFor = null; unlit('mt-w'); }
 card.querySelector('.mt-x').addEventListener('click', closeCard);
 card.querySelector('[data-ayah]').addEventListener('click', () => { const h = cardFor; closeCard(); if (h) openAyah(h); });
+// في مثابة: «المزيد» يفتح لوحة المصحف على مستوى الكلمة بتبويباتها كلها
+card.querySelector('[data-more]')?.addEventListener('click', () => { const h = cardFor; closeCard(); if (h) window.mathabaPanel?.open(h.s, h.a, h.p, null, h.key, 'word'); });
 
 // ---------- تحديد الآيات ----------
 let sel = null; // {from, to}: [s, a]

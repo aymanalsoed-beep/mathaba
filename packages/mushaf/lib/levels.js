@@ -1,0 +1,189 @@
+// مستويات لوحة المصحف: الكلمة، والصفحة، وعلوم السورة (ومستوى الآية هو ألواح الأقسام في lenses.js).
+// لكل مستوى تبويبات ثابتة، وكل تبويب يقرأ ما ينشره قسمه من بيانات، وما لم يُدخل بعد يقال إنه لم يُدخل،
+// لا إنه غير موجود. حيث يكون للعلم أكثر من مصدر تظهر أزرار المصادر فيختار القارئ (srcs أدناه).
+import { site, getJSON, esc, ar, plural, marqumWords } from './lenses.js';
+import { ROOT } from './words.js';
+
+const fasrData = (s) => getJSON(`${site.fasr.home}data/s/${s}.json`);
+const gharibOf = (s) => getJSON(`${ROOT}data/gharib/${s}.json`);
+const statsOf = (s) => getJSON(`${ROOT}data/stats/${s}.json`);
+const irabOf = (s) => getJSON(`${ROOT}data/irab/${s}.json`);
+const khilafOf = (s) => getJSON(`${site.maknaz.home}data/khilaf/${s}.json`);
+const afnanOf = (s) => getJSON(`${site.afnan.home}data/a/${s}.json`);
+const muted = (t) => `<p class="muted">${t}</p>`;
+const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+const table = (rows) => `<table class="kv"><tbody>${rows.filter(Boolean).join('')}</tbody></table>`;
+const afnanTag = (e) => { const st = e.shown || (e.status === 'draft' ? 'draft' : 'reviewed'); return st === 'reviewed' ? '' : ` <small class="muted">(${st === 'naql' ? 'النقل موثّق' : 'مسودة'})</small>`; };
+
+// أزرار المصادر: لكل مصدر زر، ويظهر نصّ المختار وحده
+export function srcs(list) {
+  if (list.length < 2) return list[0]?.html ?? '';
+  return `<div class="srcs"><div class="src-chips" role="tablist">${list.map((x, i) =>
+    `<button type="button" class="chip" role="tab" data-src="${i}" aria-pressed="${i === 0}">${esc(x.name)}</button>`).join('')}</div>` +
+    list.map((x, i) => `<div class="src-pane"${i ? ' hidden' : ''}>${x.html}</div>`).join('') + '</div>';
+}
+if (typeof document !== 'undefined') document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('.src-chips [data-src]');
+  if (!b) return;
+  const box = b.closest('.srcs');
+  box.querySelectorAll('[data-src]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  box.querySelectorAll(':scope > .src-pane').forEach((p, i) => (p.hidden = i !== +b.dataset.src));
+});
+
+// ---------- منهج الإحصاء ----------
+export const STATS_METHOD = `<details class="method"><summary>منهج الإحصاء</summary><ol>
+<li>تُعدّ الكلمة بصيغتها كما رُسمت في مصحف المدينة بحروفها وحركاتها، فـ«الرَّحِيمُ» غير «الرَّحِيمِ»، و«وَٱللَّهُ» غير «ٱللَّهُ»؛ لأن السوابق واللواحق جزء من الكلمة.</li>
+<li>لا تدخل في العدّ علامات الوقف والرموز المضافة إلى الرسم.</li>
+<li>الكلمة ما بين فراغين في المصحف، على تقسيم الكلمات المعتمد في مثابة (سورة:آية:كلمة).</li>
+<li>ترتيب الموضع: رقم هذا الموضع بين مواضع الصيغة نفسها على ترتيب المصحف.</li>
+<li>الجذر من بيانات الصرف في فسر، ولا جذر للحروف المقطعة وكثير من الحروف والأسماء المبنية. وترتيب الجذر: مكانه بين الجذور مرتبة من الأكثر ورودًا.</li>
+<li>تُعدّ الحروف من الرسم الإملائي للكلمة، وتُردّ صور الهمزة والألف إلى حروفها (أ إ آ ٱ ألفًا، ؤ واوًا، ئ ى ياءً، ة هاءً)، ولا تُعدّ الهمزة المفردة حرفًا.</li>
+<li>الحركات من رسم المصحف: الفتحة والضمة والكسرة والسكون والشدة والتنوين بأنواعه.</li>
+<li>أعداد الآي ومواضع الخلاف فيها من مرقوم، وهي على الأعداد الستة المشهورة.</li>
+</ol><p class="muted">هذه الأرقام تُحسب آليًّا، وقد تختلف عن إحصاءات أخرى بحسب منهج العدّ.</p></details>`;
+
+// ---------- الكلمة ----------
+export const WORD_TABS = [['mana', 'المعنى'], ['qiraat', 'القراءات'], ['sarf', 'التصريف'], ['irab', 'الإعراب'], ['rasm', 'الرسم'], ['stats', 'الإحصاءات']];
+
+export async function wordLevel(key, p, tab) {
+  const [s, a] = key.split(':').map(Number);
+  const d = await fasrData(s);
+  const w = d?.words?.[key] || {};
+  const html = await WORD[tab]?.(key, s, a, p, w).catch(() => '') ;
+  return { t: w.t || '', html: html || muted('لا بيانات في هذا التبويب لهذه الكلمة بعد.') };
+}
+const WORD = {
+  async mana(key, s) {
+    const gh = await gharibOf(s);
+    const g = gh?.w?.[key] || [];
+    if (!g.length) return muted('لم يُدخل لهذه الكلمة غريب في فسر.') + `<a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a>`;
+    return srcs(g.map((x) => ({ name: x[0], html: `<p>${esc(x[3])}</p><p class="muted">${esc(x[0])}${x[1] ? `، ${esc(x[1])}` : ''}${x[2] ? `، ${esc(x[2])}` : ''}</p>` }))) +
+      `<p class="muted">نقول الغريب منقولة آليًّا من كتبه ولم تُراجع بعد.</p><a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a>`;
+  },
+  async qiraat(key, s) {
+    const kh = await khilafOf(s);
+    // الفرش في spans، ومواضع الأصول المطّردة مضغوطة في occ وقوالبها في rules (انظر build_site.py في مكنز)
+    const who = (v) => [...new Set((v.attrs || []).map((x) => x.who))].join('، ');
+    const li = (text, v) => `<li><span class="q">${esc(text)}</span>${who(v) ? ` <span class="muted">${esc(who(v))}</span>` : ''}</li>`;
+    const farsh = (kh?.spans || []).filter((x) => x.keys.includes(key)).map((x) => `<ul class="wujuh">${x.wujuh.map((v) => li(v.text, v)).join('')}</ul>`);
+    const usul = (kh?.occ || []).filter((o) => o[2].includes(key)).map(([, tk, , , texts]) => {
+      const r = kh.rules?.[tk];
+      return `<h4>${esc(r?.title || 'أصل')}</h4><ul class="wujuh">${texts.map((t, i) => li(t, r?.wujuh?.[i] || {})).join('')}</ul>`;
+    });
+    if (!farsh.length && !usul.length) return muted(kh ? 'لم يُدخل في هذه الكلمة خلاف في مكنز، فرشًا ولا أصولًا.' : 'تعذّر جلب بيانات مكنز.') + `<a class="more" href="${site.maknaz.home}#w/${key}">الكلمة في مكنز ←</a>`;
+    return farsh.join('') + usul.join('') + `<a class="more" href="${site.maknaz.home}#w/${key}">الخلاف فيها في مكنز ←</a>`;
+  },
+  async sarf(key, s, a, p, w) {
+    if (!w.t) return '';
+    return table([w.root && row('الجذر', esc(w.root)), w.lemma && row('الأصل', esc(w.lemma)), w.wazn && row('الوزن', esc(w.wazn)),
+      w.prefix && row('السابقة', esc(w.prefix)), w.suffix && row('اللاحقة', esc(w.suffix)), w.sarf && row('الصرف', esc(w.sarf))]) +
+      `<a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a>`;
+  },
+  async irab(key, s, a) {
+    const ir = await irabOf(s);
+    const x = ir?.a?.[a];
+    if (!x) return muted('لم يُدخل إعراب هذه الآية في فسر.');
+    return `<p class="muted">إعراب الآية كلها، والكتاب محفوظ الحقوق فلا يُنقل منه إلا أوله:</p><blockquote>${esc(x[0])}</blockquote>
+      <p class="muted">${esc(ir.book?.title || '')}${ir.book?.author ? `، ${esc(ir.book.author)}` : ''}${x[1] ? `، ${esc(x[1])}` : ''}</p>
+      <a class="more" href="${site.fasr.home}آية/${s}/${a}/">الإعراب في فسر ←</a>`;
+  },
+  async rasm(key, s, a, p) {
+    const mq = p ? await marqumWords(p) : null;
+    const mw = mq?.find((x) => x.key === key);
+    if (!mq) return muted('تعذّر جلب بيانات مرقوم لهذه الصفحة.');
+    if (!mw) return muted('لم تُطابق الكلمة في بيانات مرقوم.');
+    const body = mw.diff.length
+      ? `<p>يختلف رسمها في مصاحف الروايات:</p><ul>${mw.diff.map(([r, t]) => `<li>${esc(r)}: <span class="q">${esc(t)}</span></li>`).join('')}</ul>`
+      : '<p>لا يختلف رسم حروفها في مصاحف الروايات السبع في مرقوم.</p>';
+    return body + `<a class="more" href="${site.marqum.home}">مرقوم ←</a>`;
+  },
+  async stats(key, s, a, p, w) {
+    const st = await statsOf(s);
+    const x = st?.w?.[key];
+    if (!x) return '';
+    return table([row('الكلمة', `<span class="q">${esc(w.t)}</span>`), row('تكرارها في المصحف', ar(x[0])), row('عدد السور التي وردت فيها', ar(x[1])),
+      row('عدد الآيات التي وردت فيها', ar(x[2])), row('ترتيب هذا الموضع بين مواضعها', `${ar(x[3])} من ${ar(x[0])}`),
+      ...(x.length > 4 ? [row('جذرها', esc(w.root)), row('تكرار الجذر في المصحف', ar(x[4])), row('عدد السور التي ورد فيها الجذر', ar(x[5])),
+        row('عدد الآيات التي ورد فيها الجذر', ar(x[6])), row('ترتيب الجذر بين الجذور كثرةً', ar(x[7]))] : [row('جذرها', 'لا جذر لها في بيانات الصرف')])]) + STATS_METHOD;
+  },
+};
+
+// ---------- الصفحة: ما في آياتها من الأقسام ----------
+export const PAGE_TABS = [['gharib', 'الغريب'], ['qiraat', 'القراءات'], ['rasm', 'الرسم'], ['afnan', 'علوم القرآن']];
+export async function pageLevel(p, ayat, tab) {
+  if (!ayat.length) return muted('لا أعرف آيات هذه الصفحة هنا. افتح الصفحة في المصحف.');
+  const html = await PAGE[tab]?.(p, ayat).catch(() => '');
+  return html || muted('لا بيانات في هذا التبويب لهذه الصفحة بعد.');
+}
+const surahsOf = (ayat) => [...new Set(ayat.map(([s]) => s))];
+const inPage = (ayat) => { const set = new Set(ayat.map(([s, a]) => `${s}:${a}`)); return (k) => set.has(k.split(':').slice(0, 2).join(':')); };
+const PAGE = {
+  async gharib(p, ayat) {
+    const ok = inPage(ayat), out = [];
+    for (const s of surahsOf(ayat)) {
+      const [gh, d] = await Promise.all([gharibOf(s), fasrData(s)]);
+      for (const [k, g] of Object.entries(gh?.w || {})) if (ok(k) && g[0]) out.push([k, d?.words?.[k]?.t || k, g[0]]);
+    }
+    out.sort((x, y) => x[0].localeCompare(y[0], 'en', { numeric: true }));
+    return out.length ? `<dl class="pg-list">${out.map(([k, t, g]) => `<dt><button type="button" class="link" data-word="${k}">${esc(t)}</button></dt><dd>${esc(String(g[3]).slice(0, 160))}${String(g[3]).length > 160 ? '…' : ''} <span class="muted">(${esc(g[0])})</span></dd>`).join('')}</dl>` : '';
+  },
+  async qiraat(p, ayat) {
+    const ok = inPage(ayat), out = [];
+    for (const s of surahsOf(ayat)) for (const sp of (await khilafOf(s))?.spans || []) if (sp.keys.some(ok)) out.push(sp);
+    return out.length ? `<p>${plural(out.length, 'موضع خلاف', 'مواضع خلاف', 'موضع خلاف', 'موضعا خلاف')} في فرش الصفحة (والأصول في تبويب الكلمة):</p><ul>${out.map((sp) =>
+      `<li><button type="button" class="link" data-word="${sp.keys[0]}">${sp.wujuh.map((v) => `<span class="q">${esc(v.text)}</span>`).join(' / ')}</button></li>`).join('')}</ul>` : '';
+  },
+  async rasm(p) {
+    const mq = await marqumWords(p);
+    const d = (mq || []).filter((w) => w.diff.length);
+    return d.length ? `<p>${plural(d.length, 'كلمة', 'كلمات', 'كلمة', 'كلمتان')} يختلف رسمها في مصاحف الروايات:</p><ul>${d.map((w) =>
+      `<li><button type="button" class="link" data-word="${w.key}">${esc(w.h)}</button>: ${w.diff.map(([r, t]) => `${esc(r)} <span class="q">${esc(t)}</span>`).join('، ')}</li>`).join('')}</ul>` : (mq ? '<p>لا تختلف حروف كلماتها في مصاحف الروايات السبع.</p>' : '');
+  },
+  async afnan(p, ayat) {
+    const out = [];
+    for (const [s, a] of ayat) for (const e of (await afnanOf(s))?.ayat?.[a] || []) out.push([s, a, e]);
+    return out.length ? `<ul>${out.map(([s, a, e]) => `<li><b>${esc(e.k)}</b> (${ar(a)}): <a href="${esc(e.url || site.afnan.home)}">${esc(e.title)}</a>${afnanTag(e)}</li>`).join('')}</ul>` : '';
+  },
+};
+
+// ---------- علوم السورة ----------
+export const SURAH_TABS = [['asma', 'أسماء السورة'], ['makan', 'نزولها'], ['maqsad', 'مقاصدها'], ['fadl', 'فضائلها'], ['count', 'عدد آياتها'], ['stats', 'الإحصاءات']];
+export async function surahLevel(s, tab) {
+  const html = await SURAH[tab]?.(s).catch(() => '');
+  return html || muted('لم يُدخل في هذا لهذه السورة شيء بعد.');
+}
+async function afnanKind(s, kind) {
+  const list = ((await afnanOf(s))?.surah || []).filter((e) => e.kind === kind);
+  return list.map((e) => `<section class="ent"><h4><a href="${esc(e.url || site.afnan.home)}">${esc(e.title)}</a>${afnanTag(e)}</h4>${e.summary ? `<p>${esc(e.summary)}</p>` : ''}</section>`).join('') +
+    (list.length ? `<a class="more" href="${site.afnan.home}سورة/${s}/">السورة في أفنان ←</a>` : '');
+}
+const SURAH = {
+  asma: (s) => afnanKind(s, 'asma'),
+  makan: (s) => afnanKind(s, 'makan'),
+  maqsad: (s) => afnanKind(s, 'maqsad'),
+  fadl: (s) => afnanKind(s, 'fadl'),
+  async count(s) {
+    const st = await statsOf(s);
+    const c = st?.count;
+    if (!c) return '';
+    const g = new Map(); for (const [n, v] of c.systems) g.set(v, [...(g.get(v) || []), n]);
+    let h = `<p>${[...g].sort((x, y) => x[0] - y[0]).map(([v, ns]) => `${ar(v)} في ${ns.join(' و')}`).join('، و')}.</p>`;
+    if (c.diffs.length) h += `<p>${plural(c.diffs.length, 'موضع', 'مواضع', 'موضعًا', 'موضعان')} مختلف في عدّه رأسَ آية:</p><ol>${c.diffs.map((x) =>
+      `<li><button type="button" class="link q" data-word="${x.k}">${esc(x.t)}</button> (${ar(x.k.split(':')[1])}): عدّه ${x.yes.join(' و')}، ولم يعدّه ${x.no.join(' و')}.</li>`).join('')}</ol>`;
+    else h += '<p>لا خلاف في عدّ آيها.</p>';
+    return h + `<a class="more" href="${site.marqum.home}">العدّ في مرقوم ←</a>`;
+  },
+  async stats(s) {
+    const st = await statsOf(s);
+    const x = st?.sum;
+    if (!x) return '';
+    const list = (l) => (l.length ? l.join('، ') : 'لا يوجد');
+    return table([row('اسم السورة', esc(x.name)), row('رقمها في المصحف', ar(s)), x.type && row('مكية أو مدنية', `${esc(x.type)} <span class="muted">(كما في رأس السورة في مصحف المدينة)</span>`),
+      row('افتتاحها', x.muqattaat ? 'حروف مقطعة' : '—'), row('عدد آياتها في العدّ الكوفي', ar(x.ayat)),
+      row('الآيات المكررة فيها بلفظها', x.repeated ? ar(x.repeated) : 'لا يوجد')]) +
+      `<h4>الكلمات</h4>` + table([row('عدد الكلمات', ar(x.words)), row('أطول كلمة', `<span class="q">${esc(x.longest)}</span>`), row('أكثر كلمة تكررت', `<span class="q">${esc(x.top[0])}</span> (${ar(x.top[1])})`)]) +
+      `<h4>الحروف</h4>` + table([row('عدد الحروف', ar(x.letters)), row('الحروف التي لم ترد فيها', list(x.missing)), row('الحروف التي وردت في كل آياتها', list(x.everyAyah)), row('أكثر حرف تكرر', `${esc(x.topLetter[0])} (${ar(x.topLetter[1])})`)]) +
+      `<h4>الحركات</h4>` + table([row('عدد الحركات', ar(x.harakat)), row('الحركات التي لم ترد فيها', list(x.harakaMissing)), row('الحركات التي وردت في كل آياتها', list(x.harakaEvery)),
+        ...Object.entries(x.harakaN).sort((p, q) => q[1] - p[1]).map(([k, v]) => row(k, ar(v)))]) + STATS_METHOD;
+  },
+};

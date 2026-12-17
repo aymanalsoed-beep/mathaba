@@ -478,7 +478,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('27:36:5') AND text = hafs_
          (person('خلف'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
 SELECT 1 FROM w;
-WITH f AS (SELECT id FROM wujuh WHERE span_id = span('27:36:5') AND text = 'أَتُمِدُّونَنِي' AND is_hafs = false ORDER BY id LIMIT 1),
+WITH f AS (SELECT id FROM wujuh WHERE span_id = span('27:36:5') AND text = 'أَتُمِدُّونَنِي' AND is_hafs = false AND description = 'بإثبات الياء وصلًا لا وقفًا' ORDER BY id LIMIT 1),
      i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('27:36:5'), 'أَتُمِدُّونَنِي', 'usul', (SELECT id FROM abwab WHERE name = 'ياءات الزوائد'), false, 'بإثبات الياء وصلًا لا وقفًا' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
      w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -489,7 +489,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('27:36:5') AND text = 'أَ
          (person('أبو عمرو'), NULL::int, NULL::int, false, 'وصلًا لا وقفًا'::text)
        ) v(p, r, t, k, n))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 426) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 56);
-WITH f AS (SELECT id FROM wujuh WHERE span_id = span('27:36:5') AND text = 'أَتُمِدُّونَنِي' AND is_hafs = false ORDER BY id LIMIT 1),
+WITH f AS (SELECT id FROM wujuh WHERE span_id = span('27:36:5') AND text = 'أَتُمِدُّونَنِي' AND is_hafs = false AND description = 'بإثبات الياء في الحالين' ORDER BY id LIMIT 1),
      i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('27:36:5'), 'أَتُمِدُّونَنِي', 'usul', (SELECT id FROM abwab WHERE name = 'ياءات الزوائد'), false, 'بإثبات الياء في الحالين' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
      w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -524,7 +524,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('27:36:8') AND text = hafs_
          (person('رويس'), riwaya('يعقوب', 'رويس'), NULL::int, false, 'ووقفًا بالإثبات'::text)
        ) v(p, r, t, k, n))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 429) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 56);
-WITH f AS (SELECT id FROM wujuh WHERE span_id = span('27:36:8') AND text = 'ءَاتَىٰنِ' AND is_hafs = false ORDER BY id LIMIT 1),
+WITH f AS (SELECT id FROM wujuh WHERE span_id = span('27:36:8') AND text = 'ءَاتَىٰنِ' AND is_hafs = false AND description = 'بحذف الياء وصلًا وإثباتها وقفًا' ORDER BY id LIMIT 1),
      i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('27:36:8'), 'ءَاتَىٰنِ', 'usul', (SELECT id FROM abwab WHERE name = 'ياءات الزوائد'), false, 'بحذف الياء وصلًا وإثباتها وقفًا' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
      w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -533,7 +533,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('27:36:8') AND text = 'ءَ
          (person('روح'), riwaya('يعقوب', 'روح'), NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 56);
-WITH f AS (SELECT id FROM wujuh WHERE span_id = span('27:36:8') AND text = 'ءَاتَىٰنِ' AND is_hafs = false ORDER BY id LIMIT 1),
+WITH f AS (SELECT id FROM wujuh WHERE span_id = span('27:36:8') AND text = 'ءَاتَىٰنِ' AND is_hafs = false AND description = 'بحذف الياء في الحالين' ORDER BY id LIMIT 1),
      i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('27:36:8'), 'ءَاتَىٰنِ', 'usul', (SELECT id FROM abwab WHERE name = 'ياءات الزوائد'), false, 'بحذف الياء في الحالين' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
      w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)

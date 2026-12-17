@@ -414,7 +414,7 @@ async function openWord(k) {
     <div class="muted">سورة ${esc(surahName(s))}، الآية ${ar(a)}</div>`;
   if (spans.length) h += wordSummary(spans, d) + spans.map(sp => spanHTML(sp, d)).join('');
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
-  if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا خلاف مسجّلًا في هذه الكلمة بعد. المدخل حتى الآن: ${(META.farsh_surahs || META.khilaf_surahs).map(x => 'سورة ' + surahName(x)).join('، ')}.</div></div>`;
+  if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
   const tjh = await tajweedHTML(k);
   h = S.tajweed && tjh ? h.replace(/<div class="muted">سورة [^<]*<\/div>/, m => m + tjh) : h + tjh;
   h += wordInMushafs(w);
@@ -463,7 +463,7 @@ async function renderAyah(s, a) {
   } else h += `<div class="none">لا خلاف مسجّلًا في هذه الآية بعد.</div>`;
   h += `</section>
     <section><h2>الآية في مصاحف الروايات</h2>${ayahInMushafs(x)}</section>
-    <section><h2>أثر القراءات في الوقف والابتداء</h2>${waqfHTML(keys, d) || `<div class="none">لا موضع وقف يتغير بالقراءة مسجّلًا في هذه الآية بعد.${META.waqf_surahs?.length ? ' المدخل حتى الآن: ' + META.waqf_surahs.map(x => 'سورة ' + surahName(x)).join('، ') + '.' : ''}</div>`}</section>
+    <section><h2>أثر القراءات في الوقف والابتداء</h2>${waqfHTML(keys, d) || `<div class="none">لا موضع وقف يتغير بالقراءة مسجّلًا في هذه الآية.</div>`}</section>
     <section><h2>الآية بالروايات مسموعة</h2><div id="cmpBox"><div class="none">جارٍ التحميل…</div></div></section>
     <section><h2>قريبًا في صفحة الآية</h2><div class="none">مواضعها في المتون وشروحها، والمظانّ.</div></section>
     <div class="anav">${prev ? `<a class="btn o" href="${prev}">› الآية السابقة</a>` : '<span></span>'}${next ? `<a class="btn o" href="${next}">الآية التالية ‹</a>` : ''}</div>`;

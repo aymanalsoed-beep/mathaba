@@ -51,6 +51,10 @@
     if (fr[2]) for (k in fr[2]) v[k] = fr[2][k];
     for (k in VARS) { if (v[k] != null) root.style.setProperty('--' + VARS[k], v[k]); else root.style.removeProperty('--' + VARS[k]); }
     root.dataset.theme = t[3] ? 'dark' : 'light';
+    // شريطا يُمن بلون شريط الطراز، ويُحفظ لونه لصفحات الأقسام التي لا تحمّل هذا الملف (read-font.js يطبّقه)
+    var yb = v.b || (t[3] ? '#0a1020' : '#0F172A'), yi = v.bi || '#f8f7f4';
+    root.style.setProperty('--ymn-bg', yb); root.style.setProperty('--ymn-ink', yi);
+    put('mathaba-bar', yb + '|' + yi);
     root.dataset.skin = t[0];
     var m = document.querySelector('meta[name=theme-color]');
     if (m) m.content = /^#/.test(v.b || '') ? v.b : (t[3] ? '#0a1020' : '#0F172A');

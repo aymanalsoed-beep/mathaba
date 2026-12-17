@@ -323,12 +323,33 @@ const Player = (() => {
     const rows = d ? Object.entries(d).filter(([, x]) => x.words[k]) : [];
     if (!rows.length || !el.isConnected) return;
     const rid = x => META.riwayat.find(r => r.qari === x.qari && r.rawi === x.rawi)?.id;
-    rows.sort((a, b) => (rid(a[1]) || 99) - (rid(b[1]) || 99));
-    el.innerHTML = `<div class="lay"><h3>الصوت</h3><div class="wau">${rows.map(([id, x]) =>
-      `<button type="button" class="btn o wa-b" data-wa="${id}"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M12 8 4 3v10z" fill="currentColor" transform="matrix(-1 0 0 1 16 0)"/></svg> ${esc(x.rawi)} <small class="muted">${esc(x.reciter)}</small></button>`).join('')}</div>
-      <div class="src">مقطع الكلمة من مصاحف mp3quran المرتلة، وحدوده بالمحاذاة الآلية، فقد يزيد أو ينقص قليلًا. تجربة على سورة الفاتحة.</div></div>`;
-    el.querySelectorAll('[data-wa]').forEach(b => b.onclick = () => {
-      const x = d[b.dataset.wa], [t0, t1] = x.words[k];
+    // رواية واحدة في كل سطر، ومعها كل الشيوخ الذين وُقّتت تلاوتهم لها؛ والمختار: ما اختاره القارئ لهذه الرواية،
+    // ثم شيخ المصحف المختار في المشغّل، ثم الحصري، ثم الأول
+    const groups = new Map();
+    for (const [id, x] of rows) { const g = `${x.qari}|${x.rawi}`; if (!groups.has(g)) groups.set(g, []); groups.get(g).push([id, x]); }
+    const list = [...groups.values()].sort((a, b) => (rid(a[0][1]) || 99) - (rid(b[0][1]) || 99));
+    const curRec = item(P.cur)?.reciter;
+    const pick = g => {
+      const x0 = g[0][1], saved = localStorage.getItem(`maknaz.wa.${x0.qari}|${x0.rawi}`);
+      return (g.find(([id]) => id === saved) || g.find(([, x]) => curRec && x.reciter === curRec)
+        || g.find(([, x]) => x.reciter.includes('الحصري')) || g[0])[0];
+    };
+    const play = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M12 8 4 3v10z" fill="currentColor" transform="matrix(-1 0 0 1 16 0)"/></svg>';
+    el.innerHTML = `<div class="lay"><h3>الصوت</h3><div class="wau">${list.map(g => {
+      const x0 = g[0][1], sel = pick(g), key = `${x0.qari}|${x0.rawi}`;
+      const opts = g.slice().sort((a, b) => a[1].reciter.localeCompare(b[1].reciter, 'ar'))
+        .map(([id, x]) => `<option value="${id}"${id === sel ? ' selected' : ''}>${esc(x.reciter)}</option>`).join('');
+      return `<div class="wa-r"><button type="button" class="btn o wa-b" data-wg="${esc(key)}">${play} ${esc(x0.rawi)}</button>${g.length > 1
+        ? `<select class="wa-s" data-ws="${esc(key)}" aria-label="الشيخ في رواية ${esc(x0.rawi)}">${opts}</select>` : `<small class="muted">${esc(x0.reciter)}</small>`}</div>`;
+    }).join('')}</div>
+      <div class="src">مقطع الكلمة من مصاحف mp3quran المرتلة، وحدوده بالمحاذاة الآلية، فقد يزيد أو ينقص قليلًا. اختر الشيخ لكل رواية، ويُحفظ اختيارك. تجربة على سورة الفاتحة.</div></div>`;
+    const idOf = key => { const s2 = el.querySelector(`[data-ws="${CSS.escape(key)}"]`); return s2 ? s2.value : groups.get(key)[0][0]; };
+    el.querySelectorAll('[data-ws]').forEach(s2 => s2.onchange = () => {
+      localStorage.setItem(`maknaz.wa.${s2.dataset.ws}`, s2.value);
+      el.querySelector(`[data-wg="${CSS.escape(s2.dataset.ws)}"]`)?.click();
+    });
+    el.querySelectorAll('[data-wg]').forEach(b => b.onclick = () => {
+      const x = d[idOf(b.dataset.wg)], [t0, t1] = x.words[k];
       clip(`${x.server}${sss(s)}.mp3`, t0 - 40, t1 + 60);
     });
   }

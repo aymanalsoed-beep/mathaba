@@ -15,6 +15,8 @@
 //   hide: عناصر تنقل القسم القديمة التي يحلّ الإطار محلها؛ above: شريط ثابت للقسم في الأسفل يعلوه شريط الإطار
 //   marks: علامات الأرباع والسجدة (false إن كان القسم يرسمها)
 // المفاتيح المحفوظة مشتركة بين الأقسام: mathaba-last، mathaba-marks، mathaba-scroll، mathaba-fihris.
+// تزامن المصاحف (mathaba-sync): الافتراضي أن يفتح كل قسم على آخر صفحة قُرئت في أي قسم (mathaba-last)،
+// و'own' أن يبقى كل قسم على آخر صفحة قُرئت فيه هو (mathaba-last-<القسم>).
 (() => {
   const C = Object.assign({
     mode: 'swap', pair: true, extra: [], home: false, max: 604, install: true, vertical: true,
@@ -61,6 +63,7 @@
   const two = () => C.pair && matchMedia(TWO).matches;
   const pairOf = (n) => { if (!C.pair) return [n]; const r = n % 2 ? n : n - 1; return [r, r + 1].filter((x) => x >= 1 && x <= max); };
   const pageUrl = (n) => (C.url ? C.url.replace('{n}', n) : `${base}${n}/`); // url: قالب برابط ذي # في مرقوم ومكنز
+  const SEC = { 'مرقوم': 'marqum', 'فسر': 'fasr', 'مكنز': 'maknaz', 'أفنان': 'afnan' }[decodeURIComponent(location.pathname).slice(ROOT.length).split('/')[0]] || 'hub';
   const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
   const SAJDA = ['7:206', '13:15', '16:50', '17:109', '19:58', '22:18', '22:77', '25:60', '27:26', '32:15', '38:24', '41:38', '53:62', '84:21', '96:19'];
   const urlPage = () => { const m = decodeURIComponent(location.pathname).match(/\/(\d+)\/?$/); return m ? +m[1] : 1; };
@@ -190,7 +193,7 @@
     bar.querySelector('[data-go="next"]').disabled = p >= max;
     bar.querySelector('[data-t="mark"]').setAttribute('aria-pressed', String(marksList().some((m) => m.p === p)));
   }
-  function remember() { if (moved) store.set('mathaba-last', { p, sn: nameOf(p), t: Date.now() }); }
+  function remember() { if (!moved) return; const v = { p, sn: nameOf(p), t: Date.now() }; store.set('mathaba-last', v); store.set(`mathaba-last-${SEC}`, v); }
   function changed() { dispatchEvent(new CustomEvent('mathaba:spread', { detail: { p } })); }
   function prefetch() {
     const ns = vertical ? [p - 1, p + 1, p + 2] : two() ? [pairOf(p)[0] - 1, pairOf(p)[0] + 2] : [p - 1, p + 1];
@@ -323,8 +326,11 @@
     store.set('mathaba-marks', m); label();
     if (tab === 'm') renderFx();
   });
-  const last = store.get('mathaba-last', null);
-  if (C.home && last && last.p > 2 && last.p <= max) {
+  const own = localStorage.getItem('mathaba-sync') === 'own';
+  const last = store.get(own ? `mathaba-last-${SEC}` : 'mathaba-last', null);
+  // فتح المصحف بلا صفحة محددة: ينتقل إلى آخر موضع مباشرة (من أي قسم، أو من هذا القسم إن اختار القارئ ذلك)
+  if (C.home && (!X || X.active()) && last && last.p > 1 && last.p <= max && last.p !== p) setTimeout(() => goTo(last.p), 0);
+  else if (C.home && last && last.p > 2 && last.p <= max) {
     const box = $('.ms-resume');
     box.querySelector('b').textContent = `${last.sn ? `سورة ${last.sn}، ` : ''}الصفحة ${ar(last.p)}`;
     const a = box.querySelector('a'); a.href = pageUrl(last.p);
@@ -395,16 +401,19 @@
   // البحث في نص الآيات وحدها (فهرس /data/search/ayat.json من البحث الموحّد): الكلمات كلها، بلا تشكيل ولا همزات
   const norm = (t) => String(t).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
     .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, ' ').trim();
+  const loose = (t) => t.replace(/[اء]/g, '');
   let ayat = null;
   const ayatP = () => (ayat ||= fetch(`${ROOT}data/search/ayat.json`).then((x) => x.json())
-    .then((d) => d.r.map(([s, a, t, im]) => [s, a, im || t, norm(`${t} ${im || ''}`)])).catch((e) => { ayat = null; throw e; }));
+    .then((d) => d.r.map(([s, a, t, im]) => { const n = norm(`${t} ${im || ''}`); return [s, a, im || t, n, loose(n)]; })).catch((e) => { ayat = null; throw e; }));
   function renderAyat(v, row) {
     const terms = norm(v).split(' ').filter(Boolean), nm = (s) => data.s[s - 1][1];
     list.innerHTML = '<p class="ms-muted">يُحمَّل نص الآيات…</p>';
     ayatP().then((rows) => {
       if (strip(q.value) !== v) return;
-      const all = rows.filter((x) => terms.every((t) => x[3].includes(t))), ph = terms.join(' ');
-      const hits = [...all.filter((x) => x[3].includes(ph)), ...all.filter((x) => !x[3].includes(ph))]; // العبارة متصلة أولًا
+      let all = rows.filter((x) => terms.every((t) => x[3].includes(t))), ph = terms.join(' '), at = 3;
+      // إن لم يوجد اللفظ كما كُتب: يُبحث بلا ألفات ولا همزات، فيُوجد ما خالف الرسم العثماني أو الإملائي
+      if (!all.length) { const lt = terms.map(loose).filter(Boolean); ph = loose(ph); at = 4; all = rows.filter((x) => lt.every((t) => x[4].includes(t))); }
+      const hits = [...all.filter((x) => x[at].includes(ph)), ...all.filter((x) => !x[at].includes(ph))]; // العبارة متصلة أولًا
       const sur = data.s.filter((x) => strip(x[1]) === v || strip(x[1]).startsWith(v));
       list.innerHTML = (sur.length ? sur.map(([n, name, , pg]) => row(pg, `سورة ${name}`, 'أول السورة', X ? `${n}:1` : '')).join('') : '') +
         `<h3 class="ms-g">${hits.length ? `${ar(hits.length)} آية` : 'لا آيات بهذا اللفظ'}</h3>` +

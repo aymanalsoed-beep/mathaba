@@ -1,0 +1,145 @@
+---
+// «خططي»: خطط الختمة والورد اليومي، والختمة الجماعية برابط. المنطق في packages/mushaf/lib/plans.js،
+// والتذكير اليومي وسؤال «أتممت وردك؟» عند بلوغ آخر الورد في المصحف في components/Remind.astro.
+import Base from '../layouts/Base.astro';
+import { surahs, surahStart, juzStart, url } from '../../packages/mushaf/lib/data';
+const D = {
+  base: url.home(),
+  s: surahs.map((s) => [s.n, s.name, surahStart[s.n]]),
+  j: Array.from({ length: 30 }, (_, i) => juzStart[i + 1]),
+};
+const AR = (n: number) => n.toLocaleString('ar-EG', { useGrouping: false });
+---
+<Base title="خططي">
+  <div class="page-w" id="pl">
+    <h1>خططي</h1>
+    <p class="meta">خطط الختمة والورد اليومي في المصحف، تُحفظ في متصفحك وتُزامن مع حسابك إن دخلت. أما خطط الحفظ والمراجعة ففي <a href={url.page('تعاهد')}>تعاهد</a>.</p>
+    <div id="pl-join"></div>
+    <div id="pl-list"></div>
+    <details class="card" id="pl-new-d">
+      <summary><strong>خطة جديدة</strong></summary>
+      <form id="pl-new" class="pl-form">
+        <label>اسمها <input name="name" value="ختمتي" maxlength="40" /></label>
+        <label>نوعها <select name="kind"><option value="tilawa">ختمة تلاوة</option><option value="tadabbur">ختمة تدبر</option></select></label>
+        <label>من الجزء <select name="jf">{D.j.map((_, i) => <option value={i + 1}>{AR(i + 1)}</option>)}</select></label>
+        <label>إلى الجزء <select name="jt">{D.j.map((_, i) => <option value={i + 1} selected={i === 29}>{AR(i + 1)}</option>)}</select></label>
+        <label>التقسيم <select name="mode"><option value="days">بعدد الأيام</option><option value="ppd">بعدد الصفحات كل يوم</option></select></label>
+        <label><span id="pl-n-l">عدد الأيام</span> <input name="n" type="number" min="1" max="604" value="30" /></label>
+        <label>تبدأ يوم <input name="start" type="date" /></label>
+        <label>وقت التذكير <input name="time" type="time" /></label>
+        <label>ختمة جماعية؟ عدد المشاركين <input name="group" type="number" min="1" max="60" value="1" /></label>
+        <p class="meta" id="pl-preview"></p>
+        <button class="btn" type="submit">أنشئ الخطة</button>
+      </form>
+    </details>
+  </div>
+  <script is:inline type="application/json" id="pl-data" set:html={JSON.stringify(D)}></script>
+  <script>
+    import * as P from '../../packages/mushaf/lib/plans.js';
+    const D = JSON.parse(document.getElementById('pl-data')!.textContent!);
+    const $ = (id: string) => document.getElementById(id) as any;
+    const esc = (s: any) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as any)[c]);
+    const ar = P.ar, base = D.base;
+    const surahAt = (p: number) => { let x = D.s[0]; for (const s of D.s) if (s[2] <= p) x = s; return x[1]; };
+    const juzAt = (p: number) => { let j = 1; D.j.forEach((v: number, i: number) => { if (v <= p) j = i + 1; }); return j; };
+    const range = ([a, b]: number[]) => a === b ? `ص ${ar(a)} (${surahAt(a)})` : `ص ${ar(a)}–${ar(b)} (${surahAt(a)}${surahAt(a) !== surahAt(b) ? ` إلى ${surahAt(b)}` : ''})`;
+    const pageUrl = (p: number) => `${base}صفحة/${p}/`;
+    const jRange = (jf: number, jt: number) => [D.j[jf - 1], jt < 30 ? D.j[jt] - 1 : 604];
+
+    function card(p: any) {
+      const st = P.status(p), cur = st.list[st.cur];
+      const head = `<header><strong>${esc(p.name)}</strong><span class="badge">${P.KINDS[p.kind as 'tilawa'] || ''}${p.group ? ` · جماعية (نصيبك ${ar(p.group.i + 1)} من ${ar(p.group.n)})` : ''}</span></header>`;
+      const bar = `<div class="pl-bar" role="progressbar" aria-valuenow="${st.pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${st.pct}%"></span></div>
+        <p class="meta">${ar(st.pct)}٪ · أتممت ${ar(st.count)} من ${ar(st.total)}${p.khatmat ? ` · ختمات تامة: ${ar(p.khatmat)}` : ''}${st.streak ? ` · متتابعة منذ ${P.cnt(st.streak, ['يوم', 'يومان', 'أيام', 'يومًا'])}` : ''}</p>`;
+      let today = '';
+      if (st.finished) today = `<p><strong>تمّت الخطة، الحمد لله.</strong> <button class="btn" data-again="${p.id}">ابدأ ختمة جديدة</button></p>`;
+      else if (!st.started) today = `<p>تبدأ يوم ${esc(p.start)}. أول ورد: ${range(cur)}</p>`;
+      else today = `<p><strong>وردك${st.doneToday ? ' التالي' : ' اليوم'}:</strong> ${range(cur)}</p>
+        <p class="pl-act"><a class="btn" href="${pageUrl(cur[0])}">افتح الورد</a> <button class="btn ghost" data-done="${p.id}" data-k="${st.cur}">أتممته ✓</button></p>
+        <p class="meta">${st.late ? `فاتك ${P.cnt(st.late, ['ورد', 'وردان', 'أوراد', 'وردًا'])}. ` : 'على الموعد. '}بقي في الخطة ${P.cnt(st.left, ['يوم', 'يومان', 'أيام', 'يومًا'])}.${p.time ? ` التذكير ${ar(p.time)}.` : ''}</p>`;
+      const rows = st.list.map((r: number[], k: number) => `<li><label><input type="checkbox" data-tick="${p.id}" data-k="${k}" ${p.done?.[k] ? 'checked' : ''}/> ${ar(k + 1)}. ${range(r)}</label>${p.done?.[k] ? ` <small class="muted">${esc(p.done[k])}</small>` : ''}</li>`).join('');
+      return `<article class="card pl">${head}${bar}${today}
+        <details><summary>الأوراد كلها</summary><ol class="pl-rows">${rows}</ol></details>
+        <p class="pl-act"><button class="btn ghost" data-invite="${p.id}">${p.group ? 'انسخ رابط الختمة الجماعية' : 'شارك الخطة'}</button>
+          <label class="meta">وقت التذكير <input type="time" data-time="${p.id}" value="${esc(p.time)}" /></label>
+          <button class="btn ghost" data-del="${p.id}">احذف</button></p>
+      </article>`;
+    }
+    function draw() {
+      const list = P.all();
+      $('pl-list').innerHTML = list.length ? list.map(card).join('') : '<p class="muted">لا خطط بعد. أنشئ خطتك الأولى من «خطة جديدة».</p>';
+      $('pl-new-d').open = !list.length;
+    }
+    // معاينة النموذج
+    const form = $('pl-new');
+    form.start.value = P.ymd();
+    function preview() {
+      const f = form, [from, to] = jRange(+f.jf.value, +f.jt.value), g = Math.max(1, +f.group.value || 1);
+      $('pl-n-l').textContent = f.mode.value === 'ppd' ? 'الصفحات كل يوم' : 'عدد الأيام';
+      if (to < from) { $('pl-preview').textContent = 'نهاية النطاق قبل بدايته.'; return; }
+      const [a, b] = g > 1 ? P.share(from, to, g, 0) : [from, to];
+      const n = +f.n.value || 1, pages = b - a + 1;
+      const t = f.mode.value === 'ppd' ? `${ar(Math.ceil(pages / n))} يومًا` : `نحو ${ar(Math.round((pages / n) * 10) / 10)} صفحة كل يوم`;
+      $('pl-preview').textContent = `${ar(to - from + 1)} صفحة${g > 1 ? `، يقرأ كل مشارك نحو ${ar(pages)} صفحة` : ''}: ${t}.`;
+    }
+    form.addEventListener('input', preview); preview();
+    form.addEventListener('submit', (e: Event) => {
+      e.preventDefault();
+      const f = form, [from, to] = jRange(+f.jf.value, +f.jt.value), g = Math.max(1, +f.group.value || 1);
+      if (to < from) return;
+      const [a, b] = g > 1 ? P.share(from, to, g, 0) : [from, to];
+      const p = P.make({ name: f.name.value.trim(), kind: f.kind.value, from: a, to: b, mode: f.mode.value, n: +f.n.value, start: f.start.value, time: f.time.value,
+        group: g > 1 ? { n: g, i: 0, from, to } : null });
+      P.saveAll([...P.all(), p]); draw();
+      if (p.time && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    });
+    // الانضمام برابط: #انضم=…
+    function join() {
+      const m = decodeURIComponent(location.hash).match(/^#انضم=(.+)$/);
+      if (!m) return;
+      let o: any; try { o = JSON.parse(m[1]); } catch { return; }
+      const g = o.g;
+      $('pl-join').innerHTML = `<article class="card"><header><strong>دعوة إلى ${g ? 'ختمة جماعية' : 'خطة'}: ${esc(o.name)}</strong></header>
+        <p>${range([o.from, o.to])}${g ? `، مقسومة على ${ar(g.n)} مشاركين` : ''}، تبدأ يوم ${esc(o.start)}.</p>
+        ${g ? `<label>نصيبك <select id="pl-j-i">${Array.from({ length: g.n }, (_, i) => `<option value="${i}">${ar(i + 1)}: ${range(P.share(g.from, g.to, g.n, i))}</option>`).join('')}</select></label>` : ''}
+        <p class="pl-act"><button class="btn" id="pl-j-ok">انضم</button> <button class="btn ghost" id="pl-j-no">لا</button></p></article>`;
+      const clear = () => { history.replaceState(null, '', location.pathname); $('pl-join').innerHTML = ''; };
+      $('pl-j-no').onclick = clear;
+      $('pl-j-ok').onclick = () => {
+        const i = g ? +$('pl-j-i').value : 0, [a, b] = g ? P.share(g.from, g.to, g.n, i) : [o.from, o.to];
+        P.saveAll([...P.all(), P.make({ ...o, from: a, to: b, group: g ? { n: g.n, i, from: g.from, to: g.to } : null })]);
+        clear(); draw();
+      };
+    }
+    $('pl').addEventListener('click', async (e: any) => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.done) { P.update(t.dataset.done, (p: any) => { p.done = { ...p.done, [t.dataset.k]: P.ymd() }; }); draw(); }
+      else if (t.dataset.again) { P.update(t.dataset.again, (p: any) => { p.khatmat = (p.khatmat || 0) + 1; p.done = {}; p.start = P.ymd(); }); draw(); }
+      else if (t.dataset.del) { if (confirm('تحذف هذه الخطة وتقدّمها؟')) { P.saveAll(P.all().filter((p: any) => p.id !== t.dataset.del)); draw(); } }
+      else if (t.dataset.invite) {
+        const p = P.all().find((x: any) => x.id === t.dataset.invite), link = P.invite(p, base);
+        if (navigator.share) navigator.share({ title: p.name, url: link }).catch(() => {});
+        else { await navigator.clipboard?.writeText(link); t.textContent = 'نُسخ الرابط'; }
+      }
+    });
+    $('pl').addEventListener('change', (e: any) => {
+      const t = e.target;
+      if (t.dataset.tick) { P.update(t.dataset.tick, (p: any) => { const d = { ...p.done }; if (t.checked) d[t.dataset.k] = P.ymd(); else delete d[t.dataset.k]; p.done = d; }); draw(); }
+      if (t.dataset.time) { P.update(t.dataset.time, (p: any) => { p.time = t.value; }); if (t.value && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); }
+    });
+    addEventListener('storage', (e) => { if (e.key === P.KEY) draw(); });
+    addEventListener('hashchange', join);
+    join(); draw();
+  </script>
+  <style>
+    .pl-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 16px; margin-top: 10px; }
+    .pl-form label { display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--ink-muted); }
+    .pl-form input, .pl-form select, .pl input[type="time"] { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+    .pl-form .meta, .pl-form .btn { grid-column: 1 / -1; }
+    .pl-bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 8px; }
+    .pl-bar span { display: block; height: 100%; background: #0F766E; }
+    .pl-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pl-rows { max-height: 320px; overflow: auto; padding-inline-start: 0; list-style: none; font-size: 15px; }
+    .pl-rows li { padding: 2px 0; }
+  </style>
+</Base>

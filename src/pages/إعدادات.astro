@@ -66,6 +66,11 @@ const parts = [
             <button type="button" data-v="h">بالصفحات</button><button type="button" data-v="v">بالتمرير</button>
           </div>
         </div>
+        <div class="st-row"><span>فتح المصحف في الأقسام</span>
+          <div class="seg" data-key="mathaba-sync" data-def="all">
+            <button type="button" data-v="all">على آخر موضع قرأته في أي قسم</button><button type="button" data-v="own">كل قسم على آخر موضع فيه</button>
+          </div>
+        </div>
         <div class="st-row"><span>الفهرس بجانب المصحف</span>
           <div class="seg" data-key="mathaba-fihris" data-def="1">
             <button type="button" data-v="1">ظاهر</button><button type="button" data-v="0">مخفي</button>
@@ -110,7 +115,7 @@ const parts = [
       <section id="المفضلة" class="card">
         <h2>المفضلة</h2>
         <p class="meta">ضع نجمة ☆ على آية (في لوحة الآية)، أو مصحف مرتل (في مشغّل التلاوة في مكنز)، أو كتاب (في مكتبة أفنان)، أو احفظ فائدة من لقط، فتجدها كلها في «محفوظاتي» مع علامات المصحف وآخر قراءة.</p>
-        <div class="st-btns"><a class="btn" href={url.page('محفوظاتي')}>افتح محفوظاتي</a></div>
+        <div class="st-btns"><a class="btn" href={url.page('محفوظاتي')}>افتح محفوظاتي</a> <a class="btn ghost" href={url.page('خططي')}>خطط الختمة والورد</a></div>
       </section>
 
       <section id="لقط" class="card">

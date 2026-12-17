@@ -74,5 +74,9 @@
 <script src="tahdir.js"></script>
 <script src="mutun.js"></script>
 <script src="hifz.js"></script>
+<script>
+// القائمة العلوية: تعليم المختار (طريقة القوائم الموحدة في مثابة، public/brand/yumn.css)
+(function(){function mark(){var h=(location.hash.match(/^#([a-z]+)/)||[])[1]||'';document.querySelectorAll('.tops .tah-b').forEach(function(a){var on=a.getAttribute('href')==='#'+h;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}addEventListener('hashchange',mark);mark();})();
+</script>
 </body>
 </html>

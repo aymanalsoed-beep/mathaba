@@ -1,16 +1,20 @@
 ---
-// ترجمة علم واحد: /أعلام/الطبري/. الأقسام والفقرات من data/tarajim، وتحت كل فقرة مواضعها في كتب التراجم.
+// صفحة العلم: /أعلام/الطبري/. لكل علم في سجل الأعلام صفحة؛ فإن كتبت ترجمته الموسعة (data/tarajim) عُرضت أقسامها،
+// وتحت كل فقرة مواضعها في كتب التراجم. وإلا فبطاقته من السجل، وترجمته قيد الإعداد.
 import Base from '../../layouts/Base.astro';
-import { tarajim, shamela, loc, type Tarjama } from '../../../packages/mushaf/lib/tarajim';
+import { shamela, loc } from '../../../packages/mushaf/lib/tarajim';
+import { alam, tabaqaName, roleNames, type Alam } from '../../../packages/mushaf/lib/alam';
 import { ar } from '../../../packages/mushaf/lib/data';
 export function getStaticPaths() {
-  return tarajim.map((t) => ({ params: { slug: t.slug }, props: { t } }));
+  return alam.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 }
-const { t } = Astro.props as { t: Tarjama };
+const { p } = Astro.props as { p: Alam };
+const t = p.tarjama;
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const used = Object.entries(t.sources);
+const roles = t ? t.roles : roleNames(p);
+const others = p.all.filter((n) => n !== p.name && n !== (t?.full_name ?? p.full_name));
 ---
-<Base title={t.name} description={`ترجمة ${t.full_name}، مسبوكة من كتب التراجم ومعزوة.`}>
+<Base title={p.name} description={t ? `ترجمة ${t.full_name}، مسبوكة من كتب التراجم ومعزوة.` : `${p.full_name ?? p.name} في أعلام مثابة.`}>
   <style>
     .tr-card { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
     .tr-card dt { color: var(--ink-muted); }
@@ -21,34 +25,41 @@ const used = Object.entries(t.sources);
   </style>
   <div class="page-w tr">
     <p class="meta"><a href={`${B}أعلام/`}>أعلام</a></p>
-    <h1>{t.name}</h1>
-    {t.status === 'draft' && <p class="meta">مسودة تحت المراجعة.</p>}
+    <h1>{p.name}</h1>
+    {t?.status === 'draft' && <p class="meta">مسودة تحت المراجعة.</p>}
     <dl class="card tr-card">
-      <dt>الاسم</dt><dd>{t.full_name}</dd>
-      <dt>المولد</dt><dd>{t.born}</dd>
-      <dt>الوفاة</dt><dd>{t.died}</dd>
-      <dt>الصفة</dt><dd>{t.roles.join('، ')}</dd>
+      <dt>الاسم</dt><dd>{t?.full_name ?? p.full_name ?? p.name}</dd>
+      {others.length > 0 && <><dt>ويُعرف بـ</dt><dd>{others.join('، ')}</dd></>}
+      {t ? <><dt>المولد</dt><dd>{t.born}</dd><dt>الوفاة</dt><dd>{t.died}</dd></>
+         : p.death ? <><dt>الوفاة</dt><dd>{ar(p.death)}هـ</dd></> : null}
+      {tabaqaName(p.tabaqa) && <><dt>الطبقة</dt><dd>{tabaqaName(p.tabaqa)}</dd></>}
+      {roles.length > 0 && <><dt>الصفة</dt><dd>{roles.join('، ')}</dd></>}
+      {p.bookTitles.length > 0 && <><dt>من كتبه في مثابة</dt><dd>{p.bookTitles.join('، ')}</dd></>}
+      {p.sites?.fasr?.athar ? <><dt>آثاره في فسر</dt><dd>{ar(p.sites.fasr.athar)} أثرًا</dd></> : null}
     </dl>
-    {t.sections.map((s, i) => (
+    {!t && <p class="meta">ترجمته الموسعة قيد الإعداد: تُسبك من كتب التراجم، وكل جملة فيها معزوة إلى موضعها.</p>}
+    {t && t.sections.map((s, i) => (
       <section>
         <h2>{ar(i + 1)}. {s.h}</h2>
-        {s.p.map((p) => (
+        {s.p.map((x) => (
           <>
-            <p>{p.t}</p>
-            <p class="cites">{p.c.map(([k, l, pg], j) => (
+            <p>{x.t}</p>
+            <p class="cites">{x.c.map(([k, l, pg], j) => (
               <>{j ? '؛ ' : ''}<a href={shamela(t.sources[k], pg)} target="_blank" rel="noopener">{t.sources[k].title} {loc(l)}</a></>
             ))}</p>
           </>
         ))}
       </section>
     ))}
-    <section>
-      <h2>{ar(t.sections.length + 1)}. مصادر الترجمة</h2>
-      <ul>
-        {used.map(([k, s]) => (
-          <li><a href={shamela(s, 0).replace(/\/0$/, '')} target="_blank" rel="noopener">{s.title}</a>{s.edition ? ` (${s.edition})` : ''}، {s.author} (ت {ar(s.death)}هـ)، {loc(s.where)}</li>
-        ))}
-      </ul>
-    </section>
+    {t && (
+      <section>
+        <h2>{ar(t.sections.length + 1)}. مصادر الترجمة</h2>
+        <ul>
+          {Object.values(t.sources).map((s) => (
+            <li><a href={`https://shamela.ws/book/${s.shamela}`} target="_blank" rel="noopener">{s.title}</a>{s.edition ? ` (${s.edition})` : ''}، {s.author} (ت {ar(s.death)}هـ)، {loc(s.where)}</li>
+          ))}
+        </ul>
+      </section>
+    )}
   </div>
 </Base>

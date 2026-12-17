@@ -284,13 +284,14 @@ function markRumuz(text, rumuz, state) {
   state.j = state.i < rumuz.length ? 0 : state.j;
   return esc(toks.join('')).replace(/\u0001/g, '<b>').replace(/\u0002/g, '</b>');
 }
-function baytHTML(b) {
-  const src = META.sources[b.src];
-  const s1 = {i: 0, j: 0}, sadr = markRumuz(b.sadr, b.rumuz, s1);
-  const s2 = {i: s1.i, j: 0}, ajuz = markRumuz(b.ajuz, b.rumuz, s2);
+// coll: بيت ياءات الإضافة في آخر السورة، يذكرها جملةً، ورموزه لكلمات أخرى من الفرش فلا تُعرض
+function baytHTML(b, coll) {
+  const src = META.sources[b.src], rumuz = coll ? [] : b.rumuz;
+  const s1 = {i: 0, j: 0}, sadr = markRumuz(b.sadr, rumuz, s1);
+  const s2 = {i: s1.i, j: 0}, ajuz = markRumuz(b.ajuz, rumuz, s2);
   return `<div class="bayt"><span class="sh">${sadr}</span><span class="sh">${ajuz}</span></div>
-    <div class="rumuz">${b.rumuz.map(r => `<span><b>${esc(r.ramz)}</b> ← ${esc(r.persons.join(' و'))}${r.khulf ? ' (بخلف)' : ''}</span>`).join('')}</div>
-    <div class="src">${esc(src ? src.title : '')}، البيت ${ar(b.no)}</div>`;
+    ${rumuz.length ? `<div class="rumuz">${rumuz.map(r => `<span><b>${esc(r.ramz)}</b> ← ${esc(r.persons.join(' و'))}${r.khulf ? ' (بخلف)' : ''}</span>`).join('')}</div>` : ''}
+    <div class="src">${esc(src ? src.title : '')}، البيت ${ar(b.no)}${coll ? ' (ياءات الإضافة في آخر السورة مجملةً، وحكمها في بابها)' : ''}</div>`;
 }
 // خلاصة الكلمة: ما فيها من فرش وأصول، كل باب في سطر بمن يقرأ بغير وجه حفص على المرجع المختار
 // (مع المختارين: هم وحدهم؛ وبلا اختيار: كل من نُسب إليه من مصدر المرجع)
@@ -321,13 +322,13 @@ function spanHTML(sp0, d) {
   if (lacking.length) h += `<p class="note">لم يُدخل هذا الموضع من «${[...new Set(lacking.map(m => MATN_SRC[m][0]))].join('» ولا «')}» بعد، والمعروض لمختاري ${lacking.map(m => MATN[m]).join(' و')} من مصدر آخر.</p>`;
   if (!shown.length && sel.length) h += `<p class="note">لم يُدخل بعد وجه ${sel.map(r => esc(r.rawi)).join(' ولا ')} في هذا الموضع.</p>`;
   else if (sel.length && !S.all && !spanDiffers(sp0)) h += `<p class="note">لا يخالف المختارون حفصًا هنا.</p>`;
-  const verses = new Set(), texts = new Set();
+  const verses = new Set(), texts = new Set(), coll = new Set();
   for (const w of shown) {
     const who = [...new Set(sel.filter(r => wajhOf(sp0, r).some(x => x.id === w.id)).map(r => r.rawi + (multi ? ` (${MATN[r.m]})` : '')))];
     const [kn, kc] = KIND[w.kind] || [w.kind, ''];
     const wsrc = new Set();
     for (const a of w.attrs) { wsrc.add(srcLabel(a.src, a.vol, a.page)); if (a.text) texts.add(a.text); }
-    w.shawahid.forEach(v => verses.add(v));
+    w.shawahid.forEach(v => { verses.add(v); if (w.bab === 'ياءات الإضافة' && d.verses[v] && META.sources[d.verses[v].src]?.short === 'الشاطبية' && d.verses[v].no >= 445) coll.add(v); });
     const notes = w.attrs.filter(a => a.notes).map(a => `<p class="note"><b>${esc(a.who)}:</b> ${esc(a.notes)}</p>`).join('');
     h += `<div class="wajh${w.hafs ? ' hafs' : ''}${who.length ? ' mine' : ''}">
       <div class="wt"><span class="qt">${esc(w.text)}</span><span class="ds">${esc(w.desc || '')}</span></div>
@@ -339,12 +340,12 @@ function spanHTML(sp0, d) {
   h += '</div>';
   // الشاهد من متون المختارين، وما في غيرها مطويًّا
   const ms = sel.length ? [...new Set(sel.map(r => r.m))] : [S.matn], msrc = ms.map(m => META.matn[m]);
-  const vs = [...verses].map(v => d.verses[v]);
+  const vs = [...verses].sort((x, y) => coll.has(x) - coll.has(y)).map(v => ({...d.verses[v], coll: coll.has(v)}));
   const here = vs.filter(b => msrc.includes(b.src)), other = vs.filter(b => !msrc.includes(b.src));
   h += `<div class="lay"><h3>الشاهد من ${ms.map(m => MATN[m]).join(' و')}</h3>`;
   if (!here.length) h += `<p class="note">لم يُدخل بعد شاهد هذا الموضع من ${ms.map(m => MATN[m]).join(' ولا ')}.</p>`;
-  h += here.map(baytHTML).join('');
-  if (other.length) h += `<details class="ibara"><summary>من متون أخرى (${ar(other.length)})</summary>${other.map(baytHTML).join('')}</details>`;
+  h += here.map(b => baytHTML(b, b.coll)).join('');
+  if (other.length) h += `<details class="ibara"><summary>من متون أخرى (${ar(other.length)})</summary>${other.map(b => baytHTML(b, b.coll)).join('')}</details>`;
   h += '</div>';
   if (texts.size) {
     h += '<div class="lay"><h3>عبارة المصدر</h3>';

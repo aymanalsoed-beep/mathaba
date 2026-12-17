@@ -48,6 +48,9 @@ INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT
 INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الدرة'), 185, 'كَذَا إِنْ تَوَلَّيْتُمْ وَفُقْ مَسْكَنِ اكْسِرَنْ', 'نُجَازِي اكْسِرَنْ بِالنُّوْنِ بَعْدُ انْصِبَنْ حَلَا', '[{"ramz": "ف", "persons": ["خلف"]}, {"ramz": "ح", "persons": ["يعقوب"]}]') ON CONFLICT (source_id, verse_no) DO NOTHING;
 INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الدرة'), 186, 'كَذَلِكَ نَجْزِيْ كُلَّ بَاعَدَ رَبُّنَا افْـ', '-تَحِ ارْفَعْ أُذِنْ فُزِّعْ يُسَمِّي حِمًى كِلَا', '[{"ramz": "ح", "persons": ["يعقوب"]}]') ON CONFLICT (source_id, verse_no) DO NOTHING;
 INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الدرة'), 187, 'وَفِي الْغُرْفَةِ اجْمَعْ فُزْ تَنَاؤُشُ وَاوُ حُمْ', 'وَغَيْرُ اخْفِضَنْ تَذْهَبْ فَضُمَّ اكْسِرَنْ أَلَا', '[{"ramz": "ف", "persons": ["خلف"]}, {"ramz": "ح", "persons": ["يعقوب"]}, {"ramz": "ا", "persons": ["أبو جعفر"]}]') ON CONFLICT (source_id, verse_no) DO NOTHING;
+INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الشاطبية'), 400, 'وثِنْتَانِ مَعْ خَمْسِينَ مَعْ كَسْرِ هَمْزَةٍ', 'بِفتْحٍ أُولِي حُكْمٍ سِوَى مَا تَعَزَّلَا', '[]') ON CONFLICT (source_id, verse_no) DO NOTHING;
+INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الشاطبية'), 407, 'وَفِي اللاَّمِ لِلتَّعْرِيفِ أَرْبَعُ عَشْرَةٍ', 'فَإِسْكَانُهَا فَاشٍ وَعَهْدِيَ فِي عُلَا', '[]') ON CONFLICT (source_id, verse_no) DO NOTHING;
+INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الشاطبية'), 409, 'فَخَمْسَ عِبَادِي اعْدُدْ وَعَهْدِيْ أَرَادَنِيْ', 'وَرَبِّي الَّذِي آتَانِ آيَاتِيَ الْحُلَا', '[]') ON CONFLICT (source_id, verse_no) DO NOTHING;
 
 -- 34:3:11
 WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:3:11') AND text = hafs_text('34:3:11') AND is_hafs = true ORDER BY id LIMIT 1),
@@ -367,7 +370,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:13:18') AND text = hafs
          (person('يعقوب'), NULL::int, NULL::int, false, NULL::text),
          (person('خلف'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
-SELECT 1 FROM w;
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 409) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 407);
 WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:13:18') AND text = 'عِبَادِيۡ' AND is_hafs = false ORDER BY id LIMIT 1),
      i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('34:13:18'), 'عِبَادِيۡ', 'usul', (SELECT id FROM abwab WHERE name = 'ياءات الإضافة'), false, 'بإسكان الياء' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
      w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
@@ -376,7 +379,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:13:18') AND text = 'ع�
        FROM w CROSS JOIN (VALUES
          (person('حمزة'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
-INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 983);
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 409) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 407) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 983);
 
 -- 34:14:13
 WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:14:13') AND text = hafs_text('34:14:13') AND is_hafs = true ORDER BY id LIMIT 1),
@@ -1078,7 +1081,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:47:9') AND text = hafs_
          (person('حفص'), riwaya('عاصم', 'حفص'), NULL::int, false, NULL::text),
          (person('أبو جعفر'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
-INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 983);
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 400) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 983);
 WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:47:9') AND text = 'أَجۡرِيۡ' AND is_hafs = false ORDER BY id LIMIT 1),
      i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('34:47:9'), 'أَجۡرِيۡ', 'usul', (SELECT id FROM abwab WHERE name = 'ياءات الإضافة'), false, 'بإسكان الياء' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
      w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
@@ -1092,7 +1095,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:47:9') AND text = 'أَ
          (person('خلف'), NULL::int, NULL::int, false, NULL::text),
          (person('يعقوب'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
-SELECT 1 FROM w;
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 400);
 
 -- 34:48:7
 WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:48:7') AND text = hafs_text('34:48:7') AND is_hafs = true ORDER BY id LIMIT 1),
@@ -1138,7 +1141,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:50:13') AND text = hafs
          (person('يعقوب'), NULL::int, NULL::int, false, NULL::text),
          (person('خلف'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
-SELECT 1 FROM w;
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 400);
 WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:50:13') AND text = 'رَبِّيَ' AND is_hafs = false ORDER BY id LIMIT 1),
      i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('34:50:13'), 'رَبِّيَ', 'usul', (SELECT id FROM abwab WHERE name = 'ياءات الإضافة'), false, 'بفتح الياء' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
      w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
@@ -1149,7 +1152,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:50:13') AND text = 'ر�
          (person('أبو جعفر'), NULL::int, NULL::int, false, NULL::text),
          (person('أبو عمرو'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
-INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 983);
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 400) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 983);
 
 -- 34:52:6
 WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:52:6') AND text = hafs_text('34:52:6') AND is_hafs = true ORDER BY id LIMIT 1),

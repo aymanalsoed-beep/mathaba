@@ -1,0 +1,22 @@
+/* شريط التنقل السريع فوق شريط المصحف السفلي (public/mushaf-shell.js): صف يُسحب بين السور أو الآيات أو الأجزاء.
+   ارتفاع الشريط السفلي --ms-barh يضعه الإطار، وما تحته من شريط القسم --ms-bottom (مشغّل مكنز). */
+.ms-strip { display: none; }
+.ms-strip-on .ms-strip { position: fixed; inset-inline: 0; bottom: calc(var(--ms-bottom, 0px) + var(--ms-barh, 57px)); z-index: 15;
+  display: flex; align-items: center; gap: 8px; padding: 6px max(10px, env(safe-area-inset-left)); direction: rtl;
+  background: color-mix(in srgb, var(--ms-bg) 94%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--ms-line); }
+.ms-strip-on body.ms-has-bar { padding-bottom: calc(64px + 46px + var(--ms-bottom, 0px)); }
+.ms-off .ms-strip, .ms-focus .ms-strip { display: none !important; }
+.ms-st-tabs { display: flex; flex: none; gap: 2px; }
+.ms-st-tabs button { font: inherit; font-size: 13px; border: 0; background: none; color: var(--ms-muted); padding: 4px 8px; border-radius: 8px; cursor: pointer; }
+.ms-st-tabs button[aria-selected="true"] { color: var(--ms-ink); font-weight: 700; background: var(--ms-mark); }
+.ms-st-row { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+  overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; padding: 2px 0; }
+.ms-st-row::-webkit-scrollbar { display: none; }
+.ms-st-c { flex: none; scroll-snap-align: center; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  padding: 3px 12px; border: 1px solid var(--ms-line); border-radius: 99px; color: var(--ms-ink); text-decoration: none; font-size: 14px; background: var(--ms-bg); }
+.ms-st-c i { font-style: normal; font-size: 12px; color: var(--ms-muted); }
+.ms-st-c:hover { background: var(--ms-mark); }
+.ms-st-c[aria-current] { background: var(--ms-ink); color: var(--ms-surface); border-color: var(--ms-ink); font-weight: 700; }
+.ms-st-c[aria-current] i { color: inherit; opacity: .8; }
+@media (max-width: 480px) { .ms-st-tabs button { padding: 4px 6px; font-size: 12px; } .ms-st-c { padding: 3px 10px; } }
+@media print { .ms-strip { display: none !important; } }

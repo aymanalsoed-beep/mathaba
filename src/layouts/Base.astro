@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { url } from '../../packages/mushaf/lib/data';
-import { yumnTop, yumnFoot } from '../../packages/mushaf/lib/brand';
+import { yumnTopParts, yumnFoot } from '../../packages/mushaf/lib/brand';
 import Account from '../../packages/mushaf/components/Account.astro';
 import Install from '../../packages/mushaf/components/Install.astro';
 import Remind from '../../packages/mushaf/components/Remind.astro';
@@ -11,6 +11,7 @@ const { title, reader = false, description = 'مثابة: مصحف تفاعلي 
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const P = decodeURIComponent(Astro.url.pathname);
 const current = P.includes('/تعاهد') ? 'تعاهد' : P.includes('/أعلام') ? 'أعلام' : undefined;
+const [topA, topB] = yumnTopParts(B, current);
 const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة علوم القرآن';
 ---
 <!doctype html>
@@ -44,33 +45,19 @@ const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة �
   <script is:inline src={url.asset('voice.js')} defer></script>
 </head>
 <body class={reader ? 'has-rbar' : undefined}>
-  <!-- شريط يُمن: شعار المؤسسة والأقسام الخمسة (packages/mushaf/brand/، وتنسيقه public/brand/yumn.css) -->
-  <Fragment set:html={yumnTop(B, current)} />
+  <!-- الشريط العلوي الموحّد في مثابة وأقسامها (packages/mushaf/brand/top.html، وتنسيقه public/brand/yumn.css):
+       الشعاران، والأقسام، ثم الأدوات بترتيب ثابت: البحث، الجرس والحساب، التثبيت، الإعدادات، الوضع الليلي -->
+  <Fragment set:html={topA} /><div class="account" id="account"><Account /></div><Install /><Fragment set:html={topB} />
   <header class="hdr">
     <div class="hdr-in">
       <a class="brand" href={url.home()}>مثابة</a>
       <span class="tag-line">انقر أي آية لترى ما قيل فيها في علوم القرآن</span>
-      <!-- البحث الموحّد في مثابة كلها (src/pages/بحث.astro) -->
-      <form class="hsearch" role="search" action={url.page('بحث')}>
-        <input type="search" name="q" autocomplete="off" placeholder="ابحث في مثابة" aria-label="ابحث في مثابة كلها: الآيات والأقسام والكتب" />
-        <button type="submit" aria-label="ابحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
-      </form>
-      <!-- زر الحساب الموحّد (packages/mushaf/components/Account.astro) -->
-      <div class="account" id="account"><Account /></div>
-      <Install />
-      <a class="icon-btn" href={url.page('إعدادات')} aria-label="الإعدادات" title="الإعدادات: الحساب، والخطوط والألوان، والمصحف، وما لقطتُه، وتعاهد، والملفات">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-      </a>
-      <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الليلي" title="بين آخر طراز نهاري وآخر طراز ليلي">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      </button>
     </div>
   </header>
   <main><slot /></main>
   <Remind />
   <Fragment set:html={yumnFoot(B, current)} />
   <script is:inline define:vars={{ sw: url.asset('sw.js') }}>
-    document.getElementById('theme').addEventListener('click', function () { window.mathabaToggleNight && window.mathabaToggleNight(); });
     if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register(sw).catch(function () {}); });
   </script>
 </body>

@@ -32,7 +32,28 @@
 .ymn-src { font-size: 13px; opacity: .75; }
 /* لا يغلب تنسيقُ الأقسام القديم (.yaman و.ftr في global.css) ألوانَ يُمن */
 .ymn-top.ymn-top a, .ymn-foot.ymn-foot a { color: inherit; }
-/* بحث الشريط العلوي: في مثابة كلها أو في القسم الحالي (يُخفى في صفحات مثابة لأن في رأسها بحثًا) */
+/* أدوات الشريط العلوي، بترتيب واحد في مثابة وكل الأقسام: البحث، الجرس والحساب، التثبيت، الإعدادات، الوضع الليلي.
+   تلتصق بطرف الشريط الأيسر، فلا يتغيّر مكانها من صفحة إلى صفحة. */
+.ymn-tools { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; flex-wrap: nowrap; }
+.ymn-s + .ymn-tools { margin-inline-start: 12px; }
+.ymn-ic, .ymn-tools .icon-btn, .ymn-tools .acct-btn, .ymn-tools .bell-btn {
+  display: grid; place-items: center; width: 32px; height: 32px; margin: 0 !important; padding: 0; flex: none;
+  border: 1px solid color-mix(in srgb, var(--ymn-t) 30%, transparent) !important; border-radius: 99px;
+  background: none !important; color: inherit !important; cursor: pointer; font: inherit; }
+.ymn-ic:hover, .ymn-ic:focus-visible, .ymn-tools .icon-btn:hover, .ymn-tools .acct-btn:hover { background: var(--ymn-hi) !important; outline: none; }
+.ymn-ic[hidden], .ymn-tools .icon-btn[hidden] { display: none; }
+.ymn-ic svg, .ymn-tools .icon-btn svg { width: 17px; height: 17px; }
+.ymn-tools .account { margin: 0; display: flex; align-items: center; gap: 6px; }
+.ymn-tools .acct-btn { width: auto; padding: 0 12px; font-size: 13px; font-weight: 700; }
+.ymn-tools .icon-btn.inst { width: auto; padding: 0 10px; display: inline-flex; gap: 6px; font-size: 13px; }
+/* تبقى الأدوات في سطر الأقسام نفسه على الحاسوب: زر التثبيت بلا نص إلا في الشاشات العريضة */
+@media (max-width: 1440px) { .ymn-tools .icon-btn.inst span { display: none; } .ymn-tools .icon-btn.inst { width: 32px; padding: 0; justify-content: center; } }
+.ymn-tools .icon-btn.inst[hidden] { display: none; }
+/* قائمة الحساب ونوافذه داخل الشريط: بألوان الصفحة لا ألوان الشريط */
+.ymn-top .acct-menu { top: 40px; }
+.ymn-top :is(.acct-menu, dialog) { font-size: 16px; line-height: 1.6; }
+.ymn-top.ymn-top .acct-menu :is(a, button) { color: var(--ink) !important; }
+/* بحث الشريط العلوي: في مثابة كلها أو في القسم الحالي */
 .ymn-q { display: flex; align-items: center; gap: 2px; border: 1px solid color-mix(in srgb, var(--ymn-t) 35%, transparent); border-radius: 99px; padding: 0 4px; }
 .ymn-q input, .ymn-q select, .ymn-q button { font: inherit; font-size: 13px; color: inherit; background: none; border: 0; outline: none; }
 .ymn-q input { width: 9em; padding: 2px 8px; min-width: 0; }
@@ -41,10 +62,13 @@
 .ymn-q select option { color: #111; }
 .ymn-q button { display: grid; place-items: center; width: 26px; height: 26px; cursor: pointer; }
 .ymn-q svg { width: 15px; height: 15px; }
-body:has(.hsearch) .ymn-q { display: none; }
 @media (max-width: 700px) {
-  .ymn-q { flex-basis: 100%; }
-  .ymn-q input { flex: 1; width: auto; }
+  .ymn-tools { flex-basis: 100%; margin-inline-start: 0; }
+  .ymn-q { flex: 1 1 0; min-width: 0; }
+  .ymn-q input { flex: 1 1 0; width: 0; }
+  .ymn-q select { width: 5.5em; }
+  .ymn-tools .icon-btn.inst span { display: none; }
+  .ymn-tools .icon-btn.inst { width: 32px; padding: 0; }
   .ymn-top .ymn-s span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .ymn-top .ymn-s { gap: 2px; }
   .ymn-top .ymn-s a { padding: 3px; }

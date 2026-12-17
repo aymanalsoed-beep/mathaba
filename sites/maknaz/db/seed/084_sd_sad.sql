@@ -702,7 +702,18 @@ INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN mat
 
 -- 38:84:2
 WITH f AS (SELECT id FROM wujuh WHERE span_id = span('38:84:2') AND text = hafs_text('38:84:2') AND is_hafs = true ORDER BY id LIMIT 1),
-     i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('38:84:2'), hafs_text('38:84:2'), 'farsh', NULL, true, 'بالنصب' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
+     i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('38:84:2'), hafs_text('38:84:2'), 'farsh', NULL, true, 'بالرفع' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
+     w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
+     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
+       SELECT w.id, v.p, v.r, v.t, 'mutawatir', v.k, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '084_sd_sad:haqq'), '1', '274', v.n
+       FROM w CROSS JOIN (VALUES
+         (person('عاصم'), NULL::int, NULL::int, false, NULL::text),
+         (person('حمزة'), NULL::int, NULL::int, false, NULL::text),
+         (person('خلف'), NULL::int, NULL::int, false, NULL::text)
+       ) v(p, r, t, k, n))
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 1004);
+WITH f AS (SELECT id FROM wujuh WHERE span_id = span('38:84:2') AND text = 'فَٱلۡحَقَّ' AND is_hafs = false ORDER BY id LIMIT 1),
+     i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('38:84:2'), 'فَٱلۡحَقَّ', 'farsh', NULL, false, 'بالنصب' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
      w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
        SELECT w.id, v.p, v.r, v.t, 'mutawatir', v.k, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '084_sd_sad:haqq'), '1', '274', v.n
@@ -716,16 +727,5 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('38:84:2') AND text = hafs_
          (person('يعقوب'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
 SELECT 1 FROM w;
-WITH f AS (SELECT id FROM wujuh WHERE span_id = span('38:84:2') AND text = 'فَٱلۡحَقُّ' AND is_hafs = false ORDER BY id LIMIT 1),
-     i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('38:84:2'), 'فَٱلۡحَقُّ', 'farsh', NULL, false, 'بالرفع' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
-     w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
-     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
-       SELECT w.id, v.p, v.r, v.t, 'mutawatir', v.k, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '084_sd_sad:haqq'), '1', '274', v.n
-       FROM w CROSS JOIN (VALUES
-         (person('عاصم'), NULL::int, NULL::int, false, NULL::text),
-         (person('حمزة'), NULL::int, NULL::int, false, NULL::text),
-         (person('خلف'), NULL::int, NULL::int, false, NULL::text)
-       ) v(p, r, t, k, n))
-INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 1004);
 
 UPDATE source_texts SET notes = NULL WHERE notes LIKE '084_sd_sad:%';

@@ -700,7 +700,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('36:49:8') AND text = hafs_
          (person('خلف'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 988) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 190) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 191);
-WITH f AS (SELECT id FROM wujuh WHERE span_id = span('36:49:8') AND text = 'يَخَصِّمُونَ' AND is_hafs = false ORDER BY id LIMIT 1),
+WITH f AS (SELECT id FROM wujuh WHERE span_id = span('36:49:8') AND text = 'يَخَصِّمُونَ' AND is_hafs = false AND description = 'بفتح الخاء وتشديد الصاد' ORDER BY id LIMIT 1),
      i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('36:49:8'), 'يَخَصِّمُونَ', 'farsh', NULL, false, 'بفتح الخاء وتشديد الصاد' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
      w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -711,7 +711,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('36:49:8') AND text = 'يَ
          (person('هشام'), riwaya('ابن عامر', 'هشام'), NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 988);
-WITH f AS (SELECT id FROM wujuh WHERE span_id = span('36:49:8') AND text = 'يَخَصِّمُونَ' AND is_hafs = false ORDER BY id LIMIT 1),
+WITH f AS (SELECT id FROM wujuh WHERE span_id = span('36:49:8') AND text = 'يَخَصِّمُونَ' AND is_hafs = false AND description = 'باختلاس فتحة الخاء وتشديد الصاد' ORDER BY id LIMIT 1),
      i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('36:49:8'), 'يَخَصِّمُونَ', 'farsh', NULL, false, 'باختلاس فتحة الخاء وتشديد الصاد' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
      w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)

@@ -130,8 +130,10 @@ const parts = [
 
       <section id="الملفات" class="card">
         <h2>الملفات والكتب المحمّلة</h2>
-        <p class="meta">يحفظ مثابة على جهازك ما قرأته من صفحات المصحف (آخر ٤٠٠ صفحة) وخطوطها، لتفتحها بلا إنترنت. تحميل الكتب والسور كاملة للقراءة بلا إنترنت يأتي في المرحلة القادمة.</p>
+        <p class="meta">يحفظ مثابة على جهازك ما قرأته من صفحات المصحف (آخر ٤٠٠ صفحة) وخطوطها، لتفتحها بلا إنترنت. ولك أن تنزّل المصحف كاملًا أو كتابًا من المكتبة فيبقى كله على جهازك حتى تحذفه.</p>
         <div id="st-files"><p class="meta">…</p></div>
+        <h3>نزّل للقراءة بلا إنترنت</h3>
+        <div id="st-dl" data-src={url.asset('data/offline.json')} data-root={url.home()}><p class="meta">…</p></div>
       </section>
 
       <section id="بياناتي" class="card">
@@ -465,9 +467,9 @@ const parts = [
       if (!('caches' in window)) { el.innerHTML = '<p class="meta">متصفحك لا يدعم الحفظ بلا إنترنت.</p>'; return; }
       const names = (await caches.keys()).filter((k) => k.startsWith('mathaba-'));
       let pages = 0, other = 0;
-      for (const n of names) { const c = await caches.open(n); const k = (await c.keys()).length; if (n.endsWith('-pages')) pages += k; else other += k; }
+      for (const n of names) { const c = await caches.open(n); const k = (await c.keys()).length; if (n.endsWith('-pages')) pages += k; else if (!n.endsWith('-books')) other += k; }
       const est = navigator.storage?.estimate ? await navigator.storage.estimate() : null;
-      el.innerHTML = `<ul class="st-list"><li>صفحات محفوظة: ${ar(pages)}</li><li>خطوط وملفات ثابتة: ${ar(other)}</li>${est?.usage != null ? `<li>المساحة المستعملة: ${mb(est.usage)}</li>` : ''}</ul>
+      el.innerHTML = `<ul class="st-list"><li>صفحات محفوظة: ${ar(pages)}</li><li>خطوط وملفات ثابتة: ${ar(other)}</li>${Object.keys(dlDone()).length ? `<li>منزَّل للقراءة بلا إنترنت: ${ar(Object.keys(dlDone()).length)}</li>` : ''}${est?.usage != null ? `<li>المساحة المستعملة: ${mb(est.usage)}</li>` : ''}</ul>
         ${names.length ? '<button type="button" class="btn ghost danger" id="st-files-x">امسح الملفات المحفوظة</button>' : ''}`;
       if (names.length) $('st-files-x').onclick = async () => {
         if (!confirm('مسح ما حُفظ للقراءة بلا إنترنت؟ يُحمَّل من جديد حين تقرؤه.')) return;
@@ -475,6 +477,70 @@ const parts = [
       };
     }
     files().catch(() => ($('st-files').innerHTML = '<p class="meta">تعذّر قراءة الملفات المحفوظة.</p>'));
+
+    // ---------- التنزيل بلا إنترنت ----------
+    // كل ما يُنزَّل في مخزن «mathaba-v1-books» (لا يُقلَّم كمخزن الصفحات)، ويقرؤه public/sw.js إذا انقطع الاتصال.
+    // وما نُزِّل يُحفظ في mathaba-dl: { <المعرف>: { t: وقت التنزيل، n: عدد الملفات } }
+    const DLC = 'mathaba-v1-books', dlEl = $('st-dl');
+    const dlDone = () => { try { return JSON.parse(localStorage.getItem('mathaba-dl') || '{}'); } catch { return {}; } };
+    const dlSet = (id: string, v: any) => { const d = dlDone(); v ? (d[id] = v) : delete d[id]; localStorage.setItem('mathaba-dl', JSON.stringify(d)); };
+    let dlBusy = '';
+    async function dlFiles(id: string, M: any): Promise<string[]> {
+      const root = dlEl.dataset.root!;
+      if (id === 'mushaf') {
+        const out = [`${root}fihris.json`, `${root}data/search/ayat.json`];
+        for (let n = 1; n <= M.mushaf.pages; n++) out.push(`${root}صفحة/${n}/`, `${root}fonts/pages/p${n}.ttf`);
+        return out;
+      }
+      const b = M.books.find((x: any) => x.key === id);
+      const ix = await fetch(`${b.data}index.json`).then((r) => r.json());
+      const out = [b.page, `${b.data}index.json`];
+      for (const [v, ps] of Object.entries(ix.vols) as [string, string[]][]) for (let i = 0; i * ix.CHUNK < ps.length; i++) out.push(`${b.data}${v}-${i}.json`);
+      // سكربتات القارئ وتنسيقه من صفحة الكتاب نفسها
+      const html = await fetch(b.page).then((r) => r.text());
+      for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) if (m[1].startsWith('/')) out.push(m[1]);
+      return [...new Set(out)];
+    }
+    async function dlRun(id: string, M: any, btn: HTMLButtonElement) {
+      if (dlBusy) return; dlBusy = id;
+      const c = await caches.open(DLC);
+      try {
+        const list = await dlFiles(id, M);
+        let done = 0, fail = 0;
+        const step = async (u: string) => {
+          try { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw 0; await c.put(u, r); } catch { fail++; }
+          done++; btn.textContent = `يُنزَّل… ${ar(Math.round(done * 100 / list.length))}٪`;
+        };
+        for (let i = 0; i < list.length; i += 6) await Promise.all(list.slice(i, i + 6).map(step));
+        if (fail) alert(`لم يُنزَّل ${ar(fail)} ملفًّا من ${ar(list.length)}. أعد المحاولة حين يستقر الاتصال.`);
+        if (fail < list.length) dlSet(id, { t: Date.now(), n: list.length - fail });
+      } catch { alert('تعذّر التنزيل الآن. تأكد من الاتصال وأعد المحاولة.'); } finally { dlBusy = ''; dlDraw(); files(); }
+    }
+    async function dlRemove(id: string, M: any) {
+      const c = await caches.open(DLC);
+      const list = await dlFiles(id, M).catch(() => [] as string[]);
+      await Promise.all(list.map((u) => c.delete(u)));
+      dlSet(id, null); dlDraw(); files();
+    }
+    let DLM: any = null;
+    function dlDraw() {
+      if (!DLM) return;
+      const d = dlDone();
+      const row = (id: string, title: string, sub: string) => `<li class="st-dl"><span><b>${title}</b><br><small class="meta">${sub}${d[id] ? ` · نُزِّل ${new Date(d[id].t).toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long' })}` : ''}</small></span>
+        <span>${d[id] ? `<button type="button" class="btn ghost" data-dl="${id}">حدّث</button> <button type="button" class="btn ghost danger" data-dlx="${id}">احذف</button>`
+          : `<button type="button" class="btn" data-dl="${id}">نزّل</button>`}</span></li>`;
+      dlEl.innerHTML = `<ul class="st-list st-dls">${row('mushaf', 'المصحف كاملًا', `${ar(DLM.mushaf.pages)} صفحة بخطوطها، نحو ٤٠ ميغابايت`)}${DLM.books.map((b: any) =>
+        row(b.key, b.title, `${b.author}${b.death ? ` (ت ${ar(b.death)}هـ)` : ''} · ${ar(b.pages)} صفحة في ${b.vols === 1 ? 'جزء واحد' : b.vols === 2 ? 'جزأين' : b.vols <= 10 ? `${ar(b.vols)} أجزاء` : `${ar(b.vols)} جزءًا`}، نحو ${ar(Math.max(1, Math.round(b.mb)))} ميغابايت`)).join('')}</ul>
+        <p class="meta">التنزيل يكون على هذا الجهاز وهذا المتصفح، ويُفتح المنزَّل من رابطه المعتاد ولو انقطع الاتصال.</p>`;
+    }
+    if ('caches' in window) {
+      fetch(dlEl.dataset.src!).then((r) => r.json()).then((m) => { DLM = m; dlDraw(); }).catch(() => (dlEl.innerHTML = '<p class="meta">تعذّر تحميل قائمة الكتب.</p>'));
+      dlEl.addEventListener('click', (e) => {
+        const t = e.target as HTMLElement, b = t.closest<HTMLButtonElement>('[data-dl]'), x = t.closest<HTMLElement>('[data-dlx]');
+        if (b && DLM) { b.disabled = true; dlRun(b.dataset.dl!, DLM, b); }
+        if (x && DLM && confirm('حذف هذا من جهازك؟ يبقى متاحًا على الإنترنت.')) dlRemove(x.dataset.dlx!, DLM);
+      });
+    } else dlEl.innerHTML = '<p class="meta">متصفحك لا يدعم الحفظ بلا إنترنت.</p>';
 
     // ---------- بياناتي ----------
     const msg = $('st-data-msg');
@@ -508,6 +574,7 @@ const parts = [
 </Base>
 
 <style is:global>
+  .st-dls li.st-dl { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding: 6px 0; list-style: none; }
   .st { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; max-width: 1100px; margin: 0 auto; align-items: start; }
   .st-nav { position: sticky; top: 16px; display: grid; gap: 2px; }
   .st-nav h1 { font-size: 28px; margin-bottom: 8px; }

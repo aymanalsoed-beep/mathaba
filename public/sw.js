@@ -1,6 +1,7 @@
 // عامل مثابة: يجعلها تطبيقًا قابلًا للتثبيت، ويُبقي ما قرأه القارئ متاحًا بلا إنترنت.
 // - الصفحات (HTML) وفهرس المصحف: من الشبكة أولًا، وتُحفظ نسخة للرجوع إليها بلا اتصال (آخر 400 صفحة).
 // - الملفات الثابتة ذات البصمة (/_astro/) وخطوط صفحات المصحف وخطوط Google: من النسخة المحفوظة أولًا.
+// - ما نزّله القارئ من «الإعدادات ← الملفات» (المصحف كاملًا، وكتب المكتبة): في مخزن -books لا يُقلَّم، ويُقرأ إذا انقطع الاتصال.
 // ما سوى ذلك (بيانات الأقسام وغيرها) يمرّ إلى الشبكة كما هو.
 const V = 'mathaba-v1';
 const PAGES = `${V}-pages`, STATIC = `${V}-static`;
@@ -36,7 +37,11 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   const page = r.mode === 'navigate' || path === '/fihris.json' || /^\/صفحة\/\d+\/$/.test(path);
-  if (!page) return;
+  // ما نزّله القارئ من الإعدادات (مخزن ${V}-books): الكتب وفهارسها وفهرس الآيات، من الشبكة أولًا ثم من المحفوظ
+  if (!page) {
+    if (/^\/(?:[^/]+\/)?(?:data\/(?:lib|search)\/|_astro\/)/.test(path)) e.respondWith(fetch(r).catch(() => caches.match(r, { ignoreSearch: true }).then((m) => m || Response.error())));
+    return;
+  }
   e.respondWith(fetch(r).then((res) => {
     if (res.ok && res.type === 'basic') { const cp = res.clone(); caches.open(PAGES).then((c) => c.put(r, cp)).then(trim); }
     return res;

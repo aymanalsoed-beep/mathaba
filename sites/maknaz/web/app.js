@@ -414,7 +414,7 @@ async function openWord(k) {
     <div class="muted">سورة ${esc(surahName(s))}، الآية ${ar(a)}</div>`;
   if (spans.length) h += wordSummary(spans, d) + spans.map(sp => spanHTML(sp, d)).join('');
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
-  if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا خلاف في هذه الكلمة.</div></div>`;
+  if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
   const tjh = await tajweedHTML(k);
   h = S.tajweed && tjh ? h.replace(/<div class="muted">سورة [^<]*<\/div>/, m => m + tjh) : h + tjh;
   h += wordInMushafs(w);

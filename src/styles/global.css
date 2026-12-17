@@ -333,3 +333,14 @@ kbd { font-family: "IBM Plex Sans Arabic", Zain, sans-serif; font-size: 14px; bo
 .tool-row input { flex: 1; min-width: 10em; }
 .sw { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); background: var(--sw); cursor: pointer; }
 .sw[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.card-c { width: 100%; height: auto; border-radius: 10px; }
+/* البحث بالصوت (public/voice.js) */
+.mic { border: 0; background: none; color: var(--ink-muted); cursor: pointer; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; flex: none; }
+.mic svg { width: 18px; height: 18px; }
+.mic.on { color: #fff; background: #B91C1C; animation: mic-p 1.2s infinite; }
+@keyframes mic-p { 50% { box-shadow: 0 0 0 6px rgba(185, 28, 28, .25); } }
+/* الآية ملوّنة بالتجويد في لوحة الآية */
+.tj-ayah { font-family: 'hafs', "Amiri Quran", serif; font-size: 30px; line-height: 2.2; text-align: center; margin: 4px 0; }
+.tj-ayah b { font-weight: inherit; }
+.tj-leg { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+.tj-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; }

@@ -90,7 +90,7 @@
     <div class="ms-fx-h"><h2>فهرس المصحف</h2>
       ${C.install ? `<button type="button" class="ms-inst" hidden>${svg('M12 3v12M7 10l5 5 5-5M5 21h14')}ثبّت التطبيق</button>` : ''}
       <button type="button" class="ms-close" aria-label="إغلاق الفهرس">✕</button></div>
-    <form class="ms-go"><input type="search" autocomplete="off" placeholder="سورة، أو صفحة (٤٢)، أو آية (٢:٢٥٥)" aria-label="ابحث في الفهرس أو اذهب إلى صفحة أو آية"><button class="ms-btn" type="submit">اذهب</button></form>
+    <form class="ms-go"><input type="search" autocomplete="off" placeholder="ابحث في الآيات، أو صفحة (٤٢)، أو آية (٢:٢٥٥)" aria-label="ابحث في نص الآيات أو اذهب إلى صفحة أو آية"><button class="ms-btn" type="submit">اذهب</button></form>
     <div class="ms-tabs" role="tablist">
       <button type="button" role="tab" data-tab="s" aria-selected="true">السور</button><button type="button" role="tab" data-tab="j">الأجزاء</button><button type="button" role="tab" data-tab="q">الأحزاب</button><button type="button" role="tab" data-tab="m">العلامات</button>
     </div>
@@ -376,6 +376,7 @@
     const v = strip(q.value), nm = (s) => data.s[s - 1][1];
     const row = (pg, main, sub, k) => `<a class="ms-r" href="${pageUrl(pg)}${k ? `#${k}` : ''}" data-p="${pg}"${k ? ` data-k="${k}"` : ''}><span class="ms-m">${main}</span><span class="ms-s">${sub}</span><span class="ms-p">${ar(pg)}</span></a>`;
     let h = '';
+    if (v.length > 1 && !/^\d/.test(v)) return renderAyat(v, row);
     if (tab === 's') h = data.s.filter((x) => !v || strip(x[1]).includes(v) || String(x[0]) === v)
       .map(([n, name, ayat, pg, m]) => row(pg, `<i class="ms-n">${ar(n)}</i> ${name}`, `${m ? 'مدنية' : 'مكية'} · ${ar(ayat)} آية`, X ? `${n}:1` : '')).join('');
     else if (tab === 'j') h = data.j.map(([j, pg, s, a, t]) => row(pg, `الجزء ${ar(j)}`, `${nm(s)} ${ar(a)}: <q>${t}</q>`, `${s}:${a}`)).join('');
@@ -389,6 +390,26 @@
     }
     list.innerHTML = h || '<p class="ms-muted">لا نتائج.</p>';
   }
+  // البحث في نص الآيات وحدها (فهرس /data/search/ayat.json من البحث الموحّد): الكلمات كلها، بلا تشكيل ولا همزات
+  const norm = (t) => String(t).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, ' ').trim();
+  let ayat = null;
+  const ayatP = () => (ayat ||= fetch(`${ROOT}data/search/ayat.json`).then((x) => x.json())
+    .then((d) => d.r.map(([s, a, t, im]) => [s, a, im || t, norm(`${t} ${im || ''}`)])).catch((e) => { ayat = null; throw e; }));
+  function renderAyat(v, row) {
+    const terms = norm(v).split(' ').filter(Boolean), nm = (s) => data.s[s - 1][1];
+    list.innerHTML = '<p class="ms-muted">يُحمَّل نص الآيات…</p>';
+    ayatP().then((rows) => {
+      if (strip(q.value) !== v) return;
+      const all = rows.filter((x) => terms.every((t) => x[3].includes(t))), ph = terms.join(' ');
+      const hits = [...all.filter((x) => x[3].includes(ph)), ...all.filter((x) => !x[3].includes(ph))]; // العبارة متصلة أولًا
+      const sur = data.s.filter((x) => strip(x[1]) === v || strip(x[1]).startsWith(v));
+      list.innerHTML = (sur.length ? sur.map(([n, name, , pg]) => row(pg, `سورة ${name}`, 'أول السورة', X ? `${n}:1` : '')).join('') : '') +
+        `<h3 class="ms-g">${hits.length ? `${ar(hits.length)} آية` : 'لا آيات بهذا اللفظ'}</h3>` +
+        hits.slice(0, 150).map(([s, a, t]) => row(pageOf(s, a), `${nm(s)} ${ar(a)}`, `<q>${t.length > 90 ? t.slice(0, 90) + '…' : t}</q>`, `${s}:${a}`)).join('') +
+        (hits.length > 150 ? `<p class="ms-muted">أول ١٥٠ آية. زد كلمة لتضييق البحث.</p>` : '');
+    }).catch(() => { list.innerHTML = '<p class="ms-muted">تعذّر تحميل نص الآيات.</p>'; });
+  }
   fx.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; renderFx(); }));
   q.addEventListener('input', () => { if (tab !== 's' && q.value) tab = 's'; renderFx(); });
   list.addEventListener('click', (e) => { const r = e.target.closest('.ms-r'); if (!r) return; e.preventDefault(); goTo(+r.dataset.p, r.dataset.k); });
@@ -397,7 +418,8 @@
     const v = strip(q.value); let m;
     if ((m = v.match(/^(\d+)\s*[:：/،,.\s]\s*(\d+)$/))) { const s = +m[1], a = +m[2]; if (s >= 1 && s <= 114 && a >= 1 && a <= data.s[s - 1][2]) return goTo(pageOf(s, a), `${s}:${a}`); }
     else if ((m = v.match(/^(\d+)$/))) return goTo(+m[1]);
-    const s = data.s.find((x) => strip(x[1]).includes(v)); if (s) goTo(s[3]);
+    const s = data.s.find((x) => strip(x[1]) === v); if (s) return goTo(s[3]);
+    renderFx(); // نص: تبقى نتائج الآيات في الفهرس ليختار منها
   });
 
   // ---------- التثبيت ----------
@@ -424,7 +446,7 @@
   bar.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => step(b.dataset.go === 'next' ? 1 : -1)));
   // اختصارات لوحة المفاتيح (تُوقف من الإعدادات: mathaba-keys = 0). تُقرأ بموضع المفتاح (e.code)
   // فتعمل باللوحة العربية والإنجليزية: / البحث، M (ة) علامة، F (ب) التركيز، ؟ قائمة الاختصارات، Esc إغلاق.
-  const KEYS = [['← →', 'تقليب الصفحة'], ['/', 'البحث في الفهرس والانتقال إلى صفحة أو آية'], ['M أو ة', 'علامة على الصفحة الحالية'],
+  const KEYS = [['← →', 'تقليب الصفحة'], ['/', 'البحث في الآيات والانتقال إلى صفحة أو آية'], ['M أو ة', 'علامة على الصفحة الحالية'],
     ['F أو ب', 'وضع التركيز'], ['Esc', 'إغلاق الفهرس أو التركيز'], ['؟', 'هذه القائمة']];
   function keysHelp() {
     let d = D.getElementById('ms-keys');

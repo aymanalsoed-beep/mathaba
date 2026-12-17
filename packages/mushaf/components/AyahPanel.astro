@@ -69,9 +69,13 @@ const base = url.home();
   const inlineAyah = panel.dataset.ayah ? (([s, a]) => ({ s: +s, a: +a }))(panel.dataset.ayah.split(':')) : null;
   const names = Object.fromEntries(SURAHS.map((s) => [s.n, s.name]));
   let cur = null;
+  // صفحة الآية داخل مصحف قسم (?embed=fasr): تُفتح على لوح ذلك القسم وحده، لا على ما في الأقسام كلها كما في مثابة
+  const EMB = inlineAyah && new URLSearchParams(location.search).get('embed');
+  const own = EMB && site[EMB] ? EMB : null;
   const hashLens = inlineAyah && decodeURIComponent(location.hash.slice(1));
   let lens = (hashLens === 'لقط' ? LAQT : hashLens === ALL.name ? ALL.id : hashLens && byName[hashLens]) || localStorage.getItem('mathaba-lens') || ALL.id;
   if (!site[lens] && lens !== ALL.id && !(lens === LAQT && F.enabled)) lens = ALL.id;
+  if (own) lens = own;
 
   // «لقط»: خانة لذكر فائدة أو اقتباس أو تدبّر، وتحتها ما نُشر على الآية من أصحاب الحسابات
   function renderLaqt(body, s, a) {
@@ -115,7 +119,7 @@ const base = url.home();
   const LEVELS = { word: LV.WORD_TABS, page: LV.PAGE_TABS, surah: LV.SURAH_TABS };
   const lsGet = (k, d) => localStorage.getItem(k) || d;
   let level = lsGet('mathaba-level', 'ayah');
-  if (!panel.querySelector(`[data-level="${level}"]`)) level = 'ayah';
+  if (!panel.querySelector(`[data-level="${level}"]`) || own) level = 'ayah';
   const tabOf = (lv) => { const t = lsGet(`mathaba-level-${lv}`, LEVELS[lv][0][0]); return LEVELS[lv].some(([id]) => id === t) ? t : LEVELS[lv][0][0]; };
   const AYAT = Object.fromEntries(SURAHS.map((x) => [x.n, x.ayat]));
   let FIRST = null; // أول كلمة في كل صفحة، لمعرفة صفحة كلمة ليست في المعروض
@@ -160,7 +164,7 @@ const base = url.home();
   function render() {
     if (!cur) return;
     document.querySelectorAll('.level').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.level === level)));
-    panel.querySelector('.lenses').hidden = level !== 'ayah';
+    panel.querySelector('.lenses').hidden = level !== 'ayah' || !!own;
     // شريط أدوات الآية: الاستماع منها وتكرارها (components/Listen.astro)، وتعاهد
     const tools = document.getElementById('ayah-tools'), L = window.mathabaListen;
     tools.hidden = level !== 'ayah';
@@ -172,7 +176,8 @@ const base = url.home();
     document.querySelectorAll('.lens').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lens === lens)));
     const body = document.getElementById('panel-b');
     if (lens === LAQT) { renderLaqt(body, s, a); if (inlineAyah) history.replaceState(null, '', '#لقط'); return; }
-    const more = x.link ? `<a class="more" href="${x.link.replace('{s}', s).replace('{a}', a).replace('{p}', p)}">المزيد في ${x.name} ←</a>` : '';
+    const more = (x.link ? `<a class="more" href="${x.link.replace('{s}', s).replace('{a}', a).replace('{p}', p)}">المزيد في ${x.name} ←</a>` : '')
+      + (own ? `<a class="more others" href="${base}${s}/${a}/">ما في الأقسام الأخرى عن الآية ←</a>` : '');
     body.innerHTML = `<section class="site${lens === ALL.id ? ' all' : ''}" style="--c:${x.color}"><h3>${x.name} <small>${x.about}</small></h3>
       <div class="body">${fill[lens] ? '…' : ''}</div>${more}</section>`;
     if (fill[lens]) {
@@ -297,6 +302,43 @@ const base = url.home();
   if (favStar) document.getElementById('panel-t').after(favStar);
   const SHEET = matchMedia('(max-width: 640px)');
   // يفتح به إطار الضغط (public/mushaf-tap.js) الآيةَ على قسم بعينه، كالضغط على كلمة ملوّنة
+  // النص الطويل في اللوحة: خمسة أسطر وتحته زر «المزيد» يكمله (data-cl: short أو clamp أو open)
+  const LINES = 5;
+  function clampOne(el, on) {
+    const st = getComputedStyle(el), lh = parseFloat(st.lineHeight) || parseFloat(st.fontSize) * 1.7;
+    el.classList.toggle('clamp', on); el.style.maxHeight = on ? `${Math.round(lh * LINES)}px` : '';
+    el.dataset.cl = on ? 'clamp' : 'open';
+    const b = el.nextElementSibling?.classList.contains('cl-more') ? el.nextElementSibling : null;
+    if (b) b.textContent = on ? 'المزيد' : 'أقل';
+  }
+  function clampAll() {
+    const root = document.getElementById('panel-b');
+    root.querySelectorAll('.tf-t, p, li, blockquote').forEach((el) => {
+      if (el.dataset.cl === 'clamp' || el.dataset.cl === 'open' || !el.offsetHeight) return;
+      if (el.closest('.compose') || el.parentElement.closest('[data-cl="clamp"], [data-cl="open"], .tf-t')) return;
+      const st = getComputedStyle(el), lh = parseFloat(st.lineHeight) || parseFloat(st.fontSize) * 1.7;
+      el.dataset.cl = 'short';
+      if (el.scrollHeight <= lh * (LINES + 0.5)) return;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'cl-more';
+      el.after(b); clampOne(el, true);
+    });
+  }
+  let clT = 0;
+  const clampSoon = () => { clearTimeout(clT); clT = setTimeout(clampAll, 40); };
+  // نص تغيّر داخل عنصر سبق فحصه (كتاب تفسير آخر مثلًا) يُفحص من جديد
+  new MutationObserver((ms) => {
+    ms.forEach((m) => { const el = m.target.closest?.('[data-cl]'); if (el && !m.target.closest?.('.cl-more')) { el.nextElementSibling?.classList.contains('cl-more') && el.nextElementSibling.remove(); el.classList.remove('clamp'); el.style.maxHeight = ''; delete el.dataset.cl; } });
+    clampSoon();
+  }).observe(document.getElementById('panel-b'), { childList: true, subtree: true });
+  panel.addEventListener('toggle', clampSoon, true); // تفاصيل فُتحت
+  panel.addEventListener('click', (e) => {
+    const b = e.target.closest('.cl-more');
+    if (!b) return;
+    const el = b.previousElementSibling;
+    if (el) clampOne(el, el.dataset.cl !== 'clamp');
+  });
+
   window.mathabaPanel = { open: (s, a, p, want, w, lv) => open(s, a, p, want, w, lv) };
 
   // التبويبات والمستويات، والانتقال إلى كلمة من داخل اللوحة
@@ -366,7 +408,7 @@ const base = url.home();
     const rank = (id) => { const i = order.indexOf(id); return i < 0 ? 99 + btns.findIndex((b) => b.dataset.lens === id) : i; };
     btns.sort((x, y) => rank(x.dataset.lens) - rank(y.dataset.lens)).forEach((b) => { b.hidden = hide.includes(b.dataset.lens); bar.appendChild(b); });
     const vis = btns.filter((b) => !b.hidden);
-    if (vis.length && !vis.some((b) => b.dataset.lens === lens)) lens = vis[0].dataset.lens;
+    if (!own && vis.length && !vis.some((b) => b.dataset.lens === lens)) lens = vis[0].dataset.lens;
   }
   document.querySelectorAll('.lens').forEach((b) => b.addEventListener('click', () => {
     lens = b.dataset.lens; localStorage.setItem('mathaba-lens', lens); render();

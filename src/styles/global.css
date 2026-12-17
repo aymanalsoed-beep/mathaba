@@ -350,3 +350,7 @@ kbd { font-family: "IBM Plex Sans Arabic", Zain, sans-serif; font-size: 14px; bo
 .tj-ayah b { font-weight: inherit; }
 .tj-leg { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
 .tj-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; }
+/* النص الطويل في لوحة الآية: خمسة أسطر وزر «المزيد» (AyahPanel.astro) */
+.clamp { overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent); mask-image: linear-gradient(to bottom, #000 65%, transparent); }
+.cl-more { display: block; margin: 0 0 8px; padding: 0; border: 0; background: none; color: var(--c, var(--ink)); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.site .more.others { display: block; margin-top: 6px; color: var(--ink-muted); }

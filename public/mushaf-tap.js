@@ -1,8 +1,8 @@
 // الضغط على المصحف في مثابة وأقسامها: يحمّله الإطار المشترك (mushaf-shell.js) على كل مصحف.
 // - إعداد «الضغطة» لكل قسم: على الآية كاملة أو على الكلمة (mathaba-tap-<القسم>: a أو w).
 //   الأصل: الكلمة في مرقوم ومكنز، والآية في مثابة وفسر وأفنان.
-// - الضغط على الآية: في مثابة لوح الآية (AyahPanel)، وفي الأقسام لوحة فيها صفحة الآية من مثابة (/2/255/?embed)
-//   بما في الأقسام كلها عنها.
+// - الضغط على الآية: في مثابة لوح الآية (AyahPanel) بما في الأقسام كلها عنها، وفي الأقسام لوحة فيها
+//   صفحة الآية من مثابة على لوح القسم نفسه وحده (/2/255/?embed=fasr)، ومنها رابط إلى ما في الأقسام كلها.
 // - الضغط على الكلمة: في مرقوم ومكنز وفسر ما يعرضه القسم نفسه، وفي مثابة وأفنان بطاقة الكلمة من الأقسام كلها.
 // - تحديد عدة آيات (تضغط الأولى ثم الأخيرة) لنسخها أو مشاركتها.
 // - معلومة مختصرة عن الكلمة عند المرور بالمؤشر (mathaba-hover، تعمل ما لم تكن 0).
@@ -100,8 +100,8 @@ ui.innerHTML = `
 </div>
 <div class="mt-tip" hidden></div>
 ${SEC === 'hub' ? '' : `<aside class="mt-sheet" aria-hidden="true" aria-label="لوحة الآية">
-  <div class="mt-sh"><b></b><a target="_top">صفحة الآية</a><button type="button" class="mt-x" aria-label="إغلاق">✕</button></div>
-  <iframe title="ما في الأقسام عن الآية" loading="lazy"></iframe>
+  <div class="mt-sh"><b></b><a target="_top">الآية في كل الأقسام</a><button type="button" class="mt-x" aria-label="إغلاق">✕</button></div>
+  <iframe title="ما في ${NAME} عن الآية" loading="lazy"></iframe>
 </aside>`}
 <div class="mt-toast" hidden></div>`;
 D.body.append(...ui.children);
@@ -149,7 +149,7 @@ async function openAyah(h, lens) {
   unlit('mt-on'); lit('mt-on', h.s, h.a); shown = h;
   sheet.querySelector('b').textContent = `${sn ? `${sn} · ` : ''}الآية ${AR(h.a)}`;
   sheet.querySelector('a').href = `${ROOT}${h.s}/${h.a}/`;
-  const f = sheet.querySelector('iframe'), src = `${ROOT}${h.s}/${h.a}/?embed${lens ? `#${lens}` : ''}`;
+  const f = sheet.querySelector('iframe'), src = `${ROOT}${h.s}/${h.a}/?embed=${lens || SEC}`;
   if (f.dataset.src !== src) { f.dataset.src = src; f.src = src; }
   sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false'); D.body.classList.add('mt-sheet-open');
 }

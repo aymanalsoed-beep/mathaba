@@ -92,6 +92,9 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
   // مناسبة الآية لما قبلها: ملف لكل سورة (content/tanasub/NNN.json) يولّده scripts/tanasub/build.py من «نظم الدرر» للبقاعي
   .concat(fs.readdirSync(path.join(CONTENT, 'tanasub')).filter((f) => f.endsWith('.json')).sort()
     .flatMap((f) => readJson(`tanasub/${f}`) as Entry[]))
+  // وجوه الإعجاز: ملف لكل سورة (content/ijaz/NNN.json) يولّده scripts/ijaz/build.py من نقول كتب الإعجاز (الرماني، الخطابي، الجرجاني)
+  .concat(fs.readdirSync(path.join(CONTENT, 'ijaz')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`ijaz/${f}`) as Entry[]))
   // أسماء السور: ملف لكل سورة (content/asma/NNN.json) فيه أسماؤها ومن سمّاها بها، بنقول مصادرها
   .concat(fs.readdirSync(path.join(CONTENT, 'asma')).filter((f) => f.endsWith('.json')).sort()
     .map((f) => readJson(`asma/${f}`) as Entry))

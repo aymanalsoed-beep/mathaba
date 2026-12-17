@@ -1,0 +1,5 @@
+[
+{"id": "ijaz-b195-shuara", "kind": "ijaz", "scope": "ayah", "status": "draft", "title": "قصة موسى في الشعراء وحدها بينة", "anchors": [{"s": 26, "a": 52, "role": "main", "to": 63}], "evidence": [{"book": "baqillani", "loc": "ص195", "speaker": "الباقلاني", "text": "ولو عرفت قدر قصة موسى وحدها من سورة الشعراء، لما طلبت بينة سواها", "verified": true}]},
+{"id": "ijaz-r92-yahimun", "kind": "ijaz", "scope": "ayah", "status": "draft", "title": "استعارة «في كل واد يهيمون»", "anchors": [{"s": 26, "a": 225, "role": "main"}], "evidence": [{"book": "rummani", "loc": "ص92", "speaker": "الرماني", "text": "وقال ﷿: ﴿ألم تر أنهم في كل واد يهيمون﴾ واد هنا مستعار , وكذلك الهيمان , وهو من أحسن البيان , وحقيقته يخلطون فيما يقولون", "verified": true}]},
+{"id": "ijaz-b196-shuara227", "kind": "ijaz", "scope": "ayah", "status": "draft", "title": "المقطع العجيب: «وسيعلم الذين ظلموا أي منقلب ينقلبون»", "anchors": [{"s": 26, "a": 227, "role": "main"}], "evidence": [{"book": "baqillani", "loc": "ص196", "speaker": "الباقلاني", "text": "ثم راع المقطع العجيب، وهو قوله", "verified": true}]}
+]

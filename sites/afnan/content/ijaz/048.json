@@ -1,0 +1,5 @@
+[
+{"id": "ijaz-b48-mukhallafin", "kind": "ijaz", "scope": "ayah", "status": "draft", "title": "«ستدعون إلى قوم أولي بأس شديد»", "anchors": [{"s": 48, "a": 16, "role": "main"}], "evidence": [{"book": "baqillani", "loc": "ص48", "speaker": "الباقلاني", "text": "فأغزاهم أبو بكر، وعمر، ﵄، إلى قتال العرب والفرس والروم", "verified": true}]},
+{"id": "ijaz-r111-maghanim", "kind": "ijaz", "scope": "ayah", "status": "draft", "title": "الإخبار بالمغانم", "anchors": [{"s": 48, "a": 20, "role": "main", "to": 21}], "evidence": [{"book": "rummani", "loc": "ص111", "speaker": "الرماني", "text": "ومنه: ﴿وعدكم الله مغانم كثيرة تأخذونها فعجل لكم هذه وكف أيدي الناس عنكم﴾ ثم قال: ﴿وأخرى لم تقدروا عليها قد أحاط الله بها﴾.", "verified": true}]},
+{"id": "ijaz-b48-istikhlaf", "kind": "ijaz", "scope": "ayah", "status": "draft", "title": "وعد دخول المسجد الحرام ووعد الاستخلاف", "anchors": [{"s": 48, "a": 27, "role": "main"}, {"s": 24, "a": 55, "role": "main"}], "evidence": [{"book": "baqillani", "loc": "ص48", "speaker": "الباقلاني", "text": "وصدق الله تعالى وعده في ذلك كله", "verified": true, "note": "في حاشية الطبعة عزو آية الفتح إلى «الفتح: ٤٥»، وهي ٢٧."}]}
+]

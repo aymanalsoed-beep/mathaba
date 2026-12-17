@@ -1,0 +1,5 @@
+[
+{"id": "ijaz-b201-mawarith", "kind": "ijaz", "scope": "ayah", "status": "draft", "title": "آيات المواريث الثلاث", "anchors": [{"s": 4, "a": 11, "role": "main", "to": 12}, {"s": 4, "a": 176, "role": "main"}], "evidence": [{"book": "baqillani", "loc": "ص201", "speaker": "الباقلاني", "text": "أي بارع يقدر على جمع أحكام الفرائض في قدرها من الكلام؟", "verified": true}]},
+{"id": "ijaz-r99-khadi", "kind": "ijaz", "scope": "ayah", "status": "draft", "title": "المزاوجة في «وهو خادعهم»", "anchors": [{"s": 4, "a": 142, "role": "main"}], "evidence": [{"book": "rummani", "loc": "ص99", "speaker": "الرماني", "text": "ومنه ﴿يخادعون الله وهو خادعهم﴾ أي مجازيهم على خديعتهم , ووبال الخديعة راجع عليهم.", "verified": true}]},
+{"id": "ijaz-d379-thalatha", "kind": "ijaz", "scope": "ayah", "status": "draft", "title": "تقدير المحذوف في «ولا تقولوا ثلاثة»", "anchors": [{"s": 4, "a": 171, "role": "main"}], "evidence": [{"book": "jurjani-dalail", "loc": "ج1/ص379", "speaker": "عبد القاهر الجرجاني", "text": "والوجهُ، واللهُ أعلمُ، أن تكونَ \"ثلاثة\" صفةَ مبتدأ لا خبرَ مبتدإٍ، ويكونَ التقديرُ: \"ولا تقولوا لنا آلهةٌ ثلاثة أو: في الوجود آلهة ثلاثة\"", "verified": true}]}
+]

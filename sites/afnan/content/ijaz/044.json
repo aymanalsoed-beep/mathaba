@@ -1,0 +1,4 @@
+[
+{"id": "ijaz-r107-jannat", "kind": "ijaz", "scope": "ayah", "status": "draft", "title": "حسن البيان في «كم تركوا من جنات وعيون»", "anchors": [{"s": 44, "a": 25, "role": "main", "to": 26}], "evidence": [{"book": "rummani", "loc": "ص107", "speaker": "الرماني", "text": "فمن ذلك قوله تعالى: ﴿كم تركوا من جنات وعيون وزروع ومقام كريم﴾ , فهذا بيان عجيب يوجب التحذير من الاغترار بالإمهال.", "verified": true}]},
+{"id": "ijaz-r107-wad", "kind": "ijaz", "scope": "ayah", "status": "draft", "title": "حسن البيان في الوعد والوعيد", "anchors": [{"s": 44, "a": 40, "role": "main"}, {"s": 44, "a": 51, "role": "main"}], "evidence": [{"book": "rummani", "loc": "ص107", "speaker": "الرماني", "text": "وقال سبحانه: ﴿إن يوم الفصل ميقاتهم أجمعين﴾ , وقال: ﴿إن المتقين في مقام أمين﴾ فهذا من أحسن الوعد والوعيد.", "verified": true}]}
+]

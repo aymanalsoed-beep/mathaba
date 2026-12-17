@@ -47,8 +47,11 @@ for item in spec['items']:
                 tariq = (f"(SELECT id FROM turuq WHERE riwaya_id = {riwaya} AND parent_id IS NULL AND name = {q(a['tariq'])})"
                          if a.get('tariq') else 'NULL::int')
                 rows.append(f"(person({q(a['p'])}), {riwaya}, {tariq}, {'true' if a.get('khulf') else 'false'}, {q(a.get('note') or w.get('note'))}::text)")
+            # نصّان متطابقان لوجهين في البند نفسه (كالإتمام والاختلاس): يُميَّزان بالوصف
+            same = sum(1 for x in item['wujuh'] if not x.get('hafs') and x.get('text') == w.get('text')) > 1
+            by_desc = f" AND description = {q(w['desc'])}" if same and not w.get('hafs') else ''
             out.append(
-                f"WITH f AS (SELECT id FROM wujuh WHERE span_id = {sp} AND text = {text} AND is_hafs = {hafs} ORDER BY id LIMIT 1),\n"
+                f"WITH f AS (SELECT id FROM wujuh WHERE span_id = {sp} AND text = {text} AND is_hafs = {hafs}{by_desc} ORDER BY id LIMIT 1),\n"
                 f"     i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT "
                 f"{sp}, {text}, {q(item['kind'])}, {bab}, {hafs}, {q(w['desc'])} WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),\n"
                 f"     w AS (SELECT id FROM f UNION ALL SELECT id FROM i),\n"

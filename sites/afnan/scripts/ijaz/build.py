@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = Path(__file__).with_name('quotes.json')
 OUT = ROOT / 'content' / 'ijaz'
 QURAN = json.loads((ROOT / 'src' / 'data' / 'quran.json').read_text())['ayat']
-SPEAKER = {'rummani': 'الرماني', 'khattabi': 'الخطابي', 'jurjani-dalail': 'عبد القاهر الجرجاني'}
+SPEAKER = {'rummani': 'الرماني', 'khattabi': 'الخطابي', 'jurjani-dalail': 'عبد القاهر الجرجاني', 'jurjani-shafiya': 'عبد القاهر الجرجاني'}
 
 
 def skel(t):

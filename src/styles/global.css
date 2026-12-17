@@ -320,3 +320,16 @@ kbd { font-family: "IBM Plex Sans Arabic", Zain, sans-serif; font-size: 14px; bo
 .lsn-msg:empty { display: none; }
 .pg .say { background: color-mix(in srgb, #0F766E 22%, transparent); border-radius: 4px; }
 @media (max-width: 640px) { .lsn label:has(#lsn-spd) { display: none; } }
+
+/* ملاحظات القارئ وتظليله ومجموعاته (lib/notes.js) */
+.pg .w.hl { background: color-mix(in srgb, var(--hl) 70%, transparent); }
+:root[data-theme="dark"] .pg .w.hl { background: color-mix(in srgb, var(--hl) 35%, transparent); }
+.pg .mk.noted { position: relative; }
+.pg .mk.noted::after { content: ''; position: absolute; top: 0; inset-inline-end: 0; width: 7px; height: 7px; border-radius: 50%; background: #B45309; }
+.tool-box { flex-basis: 100%; display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.tool-box[hidden] { display: none; }
+.tool-box textarea, .tool-box input { font: inherit; font-size: 15px; width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-raised); color: var(--ink); }
+.tool-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tool-row input { flex: 1; min-width: 10em; }
+.sw { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); background: var(--sw); cursor: pointer; }
+.sw[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }

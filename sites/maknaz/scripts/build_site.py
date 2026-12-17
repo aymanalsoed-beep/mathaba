@@ -294,6 +294,19 @@ def mutun(db, out):
     return len(idx)
 
 
+def shawadh(out):
+    """القراءات الشاذة وما وافق المتواتر من غير العشرة (data/shawadh/*.json، من «معجم القراءات»):
+    تُنسخ كما هي ملفًّا لكل سورة data/shadh/{s}.json، ولا تدخل الخلاف المتواتر ولا ألوان المصحف."""
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'shawadh')
+    done = []
+    for f in sorted(os.listdir(src)) if os.path.isdir(src) else []:
+        if not f.endswith('.json'): continue
+        d = json.load(open(os.path.join(src, f), encoding='utf-8'))
+        dump(os.path.join(out, 'data', 'shadh', f"{d['surah']}.json"), d)
+        done.append(d['surah'])
+    return sorted(done)
+
+
 def main(db, marqum, out):
     web = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web')
     brand = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'brand')
@@ -392,6 +405,7 @@ def main(db, marqum, out):
                    'wujuh': sum(len(sp['wujuh']) for d in by_surah.values() for sp in d['spans'])},
     }
     meta['mutun'] = mutun(db, out)
+    meta['shadh_surahs'] = shawadh(out)
     dump(os.path.join(out, 'data', 'meta.json'), meta)
 
     # الخطوط: خط كل صفحة (QCF v2) بصيغة woff2، وترويسة السورة والبسملة واسمها.

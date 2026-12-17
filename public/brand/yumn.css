@@ -40,3 +40,32 @@
   .ymn-top .ymn-lg span { font-size: 13px; }
 }
 @media print { .ymn-top, .ymn-foot { display: none !important; } }
+
+/* ===== طريقة القوائم والتبويبات في مثابة وأقسامها كلها (أصلها قائمة مرقوم «المصحف · المتون · الوقف والابتداء · الأبحاث»):
+   نص بلا إطار ولا خلفية، وغير المختار باهت قليلًا، والمختار عريض تحته خط ذهبي مستدير الطرفين.
+   تُطبَّق هنا لأن هذا الملف يُحمَّل في مثابة وكل الأقسام. اللون الذهبي --tab-line. */
+:root { --tab-line: #E9B44C; }
+:is(.vbar .seg, .lenses, .levels, .subtabs, .srch-tabs, .ms-tabs, .mp-tabs, .ts-tabs) {
+  background: none !important; border-color: transparent !important; box-shadow: none !important; border-radius: 0 !important;
+  display: flex; flex-wrap: wrap; gap: 2px 6px; padding: 0 !important; overflow: visible !important; }
+.ts-tabs { border-bottom: 0 !important; }
+:is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .ms-tabs button, .mp-tabs button:not(.mp-x),
+    .ts-tabs .ts-tab, .hdr .nav a, .sn a, .ymn-top .ymn-s a, .tops .tah-b) {
+  position: relative; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  padding: 6px 12px 10px !important; opacity: .78; font-weight: 500; cursor: pointer; text-decoration: none; flex: none; }
+:is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .ms-tabs button, .mp-tabs button:not(.mp-x),
+    .ts-tabs .ts-tab, .hdr .nav a, .sn a, .ymn-top .ymn-s a, .tops .tah-b):hover { opacity: 1; }
+:is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .ms-tabs button, .mp-tabs button,
+    .ts-tabs .ts-tab):is([aria-selected="true"], [aria-pressed="true"]),
+:is(.hdr .nav a, .sn a, .ymn-top .ymn-s a, .tops .tah-b)[aria-current] {
+  opacity: 1; font-weight: 700; color: inherit !important; }
+:is(.vbar .seg button, .levels .level, .srch-tabs button, .ms-tabs button, .mp-tabs button, .ts-tabs .ts-tab):is([aria-selected="true"], [aria-pressed="true"]) { color: var(--ink, inherit) !important; }
+.lenses .lens[aria-selected="true"], .subtabs .lens[aria-selected="true"] { color: var(--c, inherit) !important; }
+/* الخط الذهبي تحت المختار: مستدير الطرفين كالقوس */
+:is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .ms-tabs button, .mp-tabs button,
+    .ts-tabs .ts-tab):is([aria-selected="true"], [aria-pressed="true"])::after,
+:is(.hdr .nav a, .sn a, .ymn-top .ymn-s a, .tops .tah-b)[aria-current]::after {
+  content: ""; position: absolute; inset-inline: 4px; bottom: 0; height: 10px; pointer-events: none;
+  border: 2.5px solid var(--tab-line); border-top: 0; border-radius: 0 0 14px 14px; }
+.ymn-top .ymn-s a { padding: 3px 8px 9px !important; }
+.ymn-top .ymn-s a[aria-current] { background: none !important; }

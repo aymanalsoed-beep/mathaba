@@ -40,6 +40,8 @@ const fullTitle = title ? `${title} · مثابة` : 'مثابة · بوابة �
   <script is:inline src={url.asset('theme.js')}></script>
   <!-- المفضلة (public/fav.js): آيات ومصاحف مرتلة وكتب، تظهر في «محفوظاتي» -->
   <script is:inline src={url.asset('fav.js')}></script>
+  <!-- البحث بالصوت بجانب مربعات البحث (public/voice.js) -->
+  <script is:inline src={url.asset('voice.js')} defer></script>
 </head>
 <body class={reader ? 'has-rbar' : undefined}>
   <!-- شريط يُمن: شعار المؤسسة والأقسام الخمسة (packages/mushaf/brand/، وتنسيقه public/brand/yumn.css) -->

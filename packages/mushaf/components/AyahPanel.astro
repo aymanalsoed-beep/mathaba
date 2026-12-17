@@ -4,6 +4,7 @@
 // - في صفحة الآية (ayah={{s, a}}): مفتوحة في الصفحة نفسها، واللوح المختار في الرابط /2/255/#فسر.
 // كل لوح يقرأ ملفات البيانات التي ينشرها قسمه، وما لم يتوفر يبقى رابط «المزيد» إلى الآية في القسم.
 import { url } from '../lib/data';
+import hafsFont from '../fonts/kfgqpc-hafs-v30.ttf?url';
 import { SITES } from '../lib/sites';
 import { firebaseConfig } from '../lib/firebase-config';
 const laqtOn = !!firebaseConfig; // تبويب «لقط»: ما يلقطه أصحاب الحسابات على الآية
@@ -12,8 +13,9 @@ const { ayah } = Astro.props;
 const sites = SITES;
 const base = url.home();
 ---
+<style is:inline set:html={`@font-face{font-family:'hafs';src:url('${hafsFont}');font-display:swap}`}></style>
 <aside class={`panel${ayah ? ' inline open' : ''}`} id="panel" aria-label="لوحة الآية" aria-hidden={ayah ? 'false' : 'true'}
-  data-base={base} data-ayah={ayah ? `${ayah.s}:${ayah.a}` : undefined}>
+  data-base={base} data-font={hafsFont} data-ayah={ayah ? `${ayah.s}:${ayah.a}` : undefined}>
   {!ayah && <button type="button" class="sheet-h" id="sheet-h" aria-label="تكبير اللوح وتصغيره"><span></span></button>}
   <div class="panel-h">
     <h2 id="panel-t"></h2>
@@ -33,6 +35,8 @@ const base = url.home();
     <button type="button" class="tool" data-tool="note">✎ ملاحظة</button>
     <button type="button" class="tool" data-tool="hl">ظلّل</button>
     <button type="button" class="tool" data-tool="coll">أضف إلى مجموعة</button>
+    <button type="button" class="tool" data-tool="card">بطاقة الآية</button>
+    <button type="button" class="tool" data-tool="tajwid">الآية ملوّنة بالتجويد</button>
     <div class="tool-box" id="tool-box" hidden></div>
   </div>
   <div class="lenses" role="tablist">
@@ -56,7 +60,9 @@ const base = url.home();
   import * as F from '../lib/fawaid';
   import { ALL } from '../lib/words.js'; // يزيد لوح فسر التفسيرَ والغريب، ويضيف لوح «الكل»
   import * as LV from '../lib/levels.js';
-  import * as NT from '../lib/notes.js'; // مستويات اللوحة: الكلمة والصفحة وعلوم السورة
+  import * as NT from '../lib/notes.js';
+  import * as CARD from '../lib/card.js';
+  import * as VOC from '../lib/vocab.js'; // مستويات اللوحة: الكلمة والصفحة وعلوم السورة
   const LAQT = 'laqt';
   const panel = document.getElementById('panel');
   const base = panel.dataset.base;
@@ -219,6 +225,14 @@ const base = url.home();
       const c = NT.highlights()[k] || 0;
       box.innerHTML = `<div class="tool-row">${NT.HL.map((h, i) => `<button type="button" class="sw" data-act="hl" data-c="${i + 1}" style="--sw:${h}" aria-pressed="${c === i + 1}" aria-label="لون ${ar(i + 1)}"></button>`).join('')}
         <button type="button" class="btn ghost" data-act="hl" data-c="0">بلا تظليل</button></div>`;
+    } else if (kind === 'tajwid') {
+      box.innerHTML = '<p class="muted">…</p>';
+      tajwidView().then((h) => { if (boxKind === 'tajwid' && k === keyA()) box.innerHTML = h; });
+    } else if (kind === 'card') {
+      box.innerHTML = `<canvas id="card-c" class="card-c" aria-label="بطاقة الآية"></canvas>
+        <div class="tool-row">${CARD.THEMES.map((t, i) => `<button type="button" class="sw" data-act="card-t" data-t="${i}" style="--sw:${t.bg[0]}" aria-label="لون ${ar(i + 1)}" aria-pressed="${i === cardTheme}"></button>`).join('')}
+        <button type="button" class="btn" data-act="card-dl">نزّل الصورة</button>${navigator.share ? '<button type="button" class="btn ghost" data-act="card-share">شارك</button>' : ''}</div>`;
+      drawCard();
     } else {
       const l = NT.colls();
       box.innerHTML = `<div class="tool-row">${l.map((c) => `<button type="button" class="chip" style="--c:#0F172A" data-act="coll" data-id="${c.id}" aria-pressed="${c.items.includes(k)}">${escH(c.name)}</button>`).join('')}</div>
@@ -226,8 +240,40 @@ const base = url.home();
         <p class="meta">تجد مجموعاتك وملاحظاتك في <a href="${base}محفوظاتي/">محفوظاتي</a>، وتشارك المجموعة برابط.</p>`;
     }
   }
+  // الآية موسّعة ملوّنة بأحكام التجويد لحفص، كلمة كلمة (من مكنز: data/tajweed/{s}.json وأحكامها في data/meta.json)
+  async function tajwidView() {
+    const { s, a } = cur, mk = site.maknaz.home;
+    const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const [tj, meta, fd] = await Promise.all([get(`${mk}data/tajweed/${s}.json`), get(`${mk}data/meta.json`), get(`${site.fasr.home}data/s/${s}.json`)]);
+    const keys = fd?.ayat?.[a - 1];
+    if (!tj || !meta?.tajweed || !keys) return '<p class="muted">تعذّر جلب بيانات التجويد من مكنز.</p>';
+    const R = new Map(meta.tajweed.map((r) => [r.id, r])), used = new Set();
+    const words = keys.map((k) => {
+      const segs = tj[k];
+      if (!segs) return `<span>${escH(fd.words?.[k]?.t || '')}</span>`;
+      return `<span>${segs.map(([t, id]) => { if (!id || !R.get(id)) return escH(t); used.add(id); return `<b style="color:${R.get(id).color}" title="${escH(R.get(id).title)}">${escH(t)}</b>`; }).join('')}</span>`;
+    }).join(' ');
+    const legend = [...used].map((id) => R.get(id)).map((r) => `<li><i class="tj-sw" style="background:${r.color}"></i> <a href="${mk}#j/${r.id}">${escH(r.title)}</a></li>`).join('');
+    return `<p class="tj-ayah">${words} <span>﴿${ar(a)}﴾</span></p>${legend ? `<ul class="tj-leg">${legend}</ul>` : '<p class="muted">لا أحكام مسجلة في هذه الآية.</p>'}
+      <p class="muted">رواية حفص. مواضع الأحكام من نص حفص الموسوم بالتجويد (QUL) في مكنز، مسودة لم يراجعها مختص.</p>`;
+  }
+  let cardTheme = +(localStorage.getItem('mathaba-card') || 0), cardText = { k: '', t: '' };
+  async function drawCard() {
+    const c = document.getElementById('card-c'); if (!c) return;
+    const { s, a, p } = cur, k = keyA();
+    if (cardText.k !== k) cardText = { k, t: await CARD.ayahText(base, s, a, p) };
+    if (!cardText.t) { c.replaceWith(Object.assign(document.createElement('p'), { className: 'muted', textContent: 'تعذّر جلب نص الآية.' })); return; }
+    await CARD.draw(c, { text: cardText.t, s, a, surah: names[s], theme: cardTheme, fontUrl: panel.dataset.font });
+  }
+  async function cardFile() {
+    const blob = await CARD.toBlob(document.getElementById('card-c'));
+    return new File([blob], `${names[cur.s]}-${cur.a}.png`, { type: 'image/png' });
+  }
   function toolAct(b) {
     const k = keyA(), act = b.dataset.act;
+    if (act === 'card-t') { cardTheme = +b.dataset.t; localStorage.setItem('mathaba-card', String(cardTheme)); boxKind = ''; toolBox('card'); return; }
+    if (act === 'card-dl') { cardFile().then((f) => { const u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = f.name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }); return; }
+    if (act === 'card-share') { cardFile().then((f) => navigator.share(navigator.canShare?.({ files: [f] }) ? { files: [f], title: f.name } : { url: `${location.origin}${base}${cur.s}/${cur.a}/` })).catch(() => {}); return; }
     if (act === 'note-save') { NT.setNote(k, document.getElementById('nt-t').value); document.getElementById('nt-m').textContent = 'حُفظت.'; }
     else if (act === 'note-del') { NT.setNote(k, ''); boxKind = ''; toolBox('note'); }
     else if (act === 'hl') { NT.setHl(k, +b.dataset.c); boxKind = ''; toolBox('hl'); }
@@ -236,6 +282,15 @@ const base = url.home();
   }
   const paint = () => NT.paint();
   addEventListener('mathaba:notes', paint); addEventListener('mathaba:spread', () => setTimeout(paint, 50)); paint();
+
+  // زر «أضف إلى مفرداتي» يعكس حاله
+  function vocabBtn() {
+    document.querySelectorAll('[data-vocab]').forEach((b) => {
+      const on = VOC.has(b.dataset.vocab); b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? '✓ في مفرداتي (انقر للإزالة)' : '＋ أضف إلى مفرداتي';
+    });
+  }
+  new MutationObserver(() => { if (document.querySelector('#panel-b [data-vocab]:not([aria-pressed])')) vocabBtn(); }).observe(document.getElementById('panel-b'), { childList: true, subtree: true });
 
   // نجمة المفضلة للآية المفتوحة (public/fav.js)
   const favStar = window.mathabaFav?.star('ayah', () => cur && { id: `${cur.s}:${cur.a}`, t: `${names[cur.s]} · الآية ${ar(cur.a)}`, u: `${base}${cur.s}/${cur.a}/` }, 'هذه الآية');
@@ -246,8 +301,14 @@ const base = url.home();
 
   // التبويبات والمستويات، والانتقال إلى كلمة من داخل اللوحة
   panel.addEventListener('click', async (e) => {
+    const vb = e.target.closest('[data-vocab]');
+    if (vb) {
+      const k = vb.dataset.vocab, t = (document.getElementById('panel-t').textContent || '').split(' · ')[0];
+      if (VOC.has(k)) VOC.remove(k); else VOC.add(k, t, vb.dataset.m, vb.dataset.src);
+      vocabBtn(); return;
+    }
     const tool = e.target.closest('button[data-tool]');
-    if (tool && cur && ['note', 'hl', 'coll'].includes(tool.dataset.tool)) { toolBox(tool.dataset.tool); return; }
+    if (tool && cur && ['note', 'hl', 'coll', 'card', 'tajwid'].includes(tool.dataset.tool)) { toolBox(tool.dataset.tool); return; }
     const tbtn = e.target.closest('#tool-box button');
     if (tbtn && cur) { toolAct(tbtn); return; }
     if (tool && cur && window.mathabaListen) {

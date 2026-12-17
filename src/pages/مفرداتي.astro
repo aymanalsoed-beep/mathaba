@@ -1,0 +1,150 @@
+---
+// «مفرداتي»: مراجعة كلمات الغريب التي أضافها القارئ بالتكرار المتباعد (lib/vocab.js)، و«اختبار اليوم»:
+// خمسة أسئلة اختيار من متعدد في معاني الغريب، من كلمات القارئ ومن غريب سورة اليوم (data/gharib/{s}.json).
+import Base from '../layouts/Base.astro';
+import { surahs, url } from '../../packages/mushaf/lib/data';
+import hafsFont from '../../packages/mushaf/fonts/kfgqpc-hafs-v30.ttf?url';
+const D = { base: url.home(), names: Object.fromEntries(surahs.map((s) => [s.n, s.name])) };
+---
+<Base title="مفرداتي">
+  <style is:inline set:html={`@font-face{font-family:'hafs';src:url('${hafsFont}');font-display:swap}`}></style>
+  <div class="page-w" id="vc">
+    <h1>مفرداتي</h1>
+    <p class="meta">كلمات الغريب التي أضفتها من تبويب «المعنى» في لوحة الكلمة، تُعرض عليك حين يحل موعد مراجعتها. وفي «اختبار اليوم» خمسة أسئلة في معاني الغريب.</p>
+    <div class="lenses" role="tablist">
+      <button type="button" class="lens" data-v="rev" style="--c:#0F172A">المراجعة</button>
+      <button type="button" class="lens" data-v="quiz" style="--c:#0F172A">اختبار اليوم</button>
+      <button type="button" class="lens" data-v="path" style="--c:#0F172A">مسار الغريب</button>
+      <button type="button" class="lens" data-v="list" style="--c:#0F172A">كل كلماتي</button>
+    </div>
+    <div id="vc-b"></div>
+  </div>
+  <script is:inline type="application/json" id="vc-data" set:html={JSON.stringify(D)}></script>
+  <script>
+    import * as V from '../../packages/mushaf/lib/vocab.js';
+    const D = JSON.parse(document.getElementById('vc-data')!.textContent!);
+    const body = document.getElementById('vc-b')!;
+    const AR = '٠١٢٣٤٥٦٧٨٩', ar = (n: any) => String(n).replace(/\d/g, (d) => AR[+d]);
+    const esc = (s: any) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as any)[c]);
+    const place = (k: string) => { const [s, a] = k.split(':'); return `<a href="${D.base}${s}/${a}/">${D.names[s]} ${ar(a)}</a>`; };
+    const days = (n: number) => (n <= 0 ? 'اليوم' : n === 1 ? 'غدًا' : n === 2 ? 'يومان' : `${ar(n)} ${n <= 10 ? 'أيام' : 'يومًا'}`);
+    let view = localStorage.getItem('mathaba-vocab-v') || 'rev', shown = false;
+
+    function rev() {
+      const list = V.due();
+      if (!Object.keys(V.all()).length) { body.innerHTML = '<p class="muted">لم تضف كلمات بعد. انقر كلمة في المصحف، ثم «الكلمة» › «المعنى» › «أضف إلى مفرداتي».</p>'; return; }
+      if (!list.length) { body.innerHTML = '<p>لا مراجعة اليوم، أحسن الله إليك. ارجع غدًا، أو جرّب «اختبار اليوم».</p>'; return; }
+      const c = list[0], pv = V.preview(c);
+      body.innerHTML = `<article class="card vc-card"><p class="meta">بقي اليوم ${ar(list.length)}</p>
+        <p class="vc-w">${esc(c.t)}</p><p class="meta">${place(c.k)}</p>
+        ${shown ? `<p class="vc-m">${esc(c.m)}</p><p class="muted">${esc(c.src)}</p>
+          <p class="vc-g">${['أعِدها', 'صعبة', 'حسنة', 'سهلة'].map((n, g) => `<button type="button" class="btn${g === 2 ? '' : ' ghost'}" data-g="${g}" data-k="${c.k}">${n}<small>${g ? days(pv[g]) : 'الآن'}</small></button>`).join('')}</p>`
+        : '<p><button type="button" class="btn" data-show>أظهر المعنى</button></p>'}</article>`;
+    }
+    // اختبار اليوم: أسئلة ثابتة في اليوم الواحد (البذرة من التاريخ)
+    async function quiz() {
+      body.innerHTML = '<p class="muted">…</p>';
+      const t = new Date(), seed0 = t.getFullYear() * 1000 + Math.floor((+t - +new Date(t.getFullYear(), 0, 0)) / 864e5);
+      let seed = seed0; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      const s = (seed0 % 114) + 1;
+      const [gh, fs] = await Promise.all([
+        fetch(`${D.base}data/gharib/${s}.json`).then((r) => r.json()).catch(() => null),
+        fetch(`${D.base}فسر/data/s/${s}.json`).then((r) => r.json()).catch(() => null),
+      ]);
+      const pool: { k: string; t: string; m: string }[] = Object.entries(V.all()).map(([k, c]: any) => ({ k, t: c.t, m: c.m }));
+      for (const [k, g] of Object.entries(gh?.w || {}) as any) { const w = fs?.words?.[k]?.t; if (w && g[0]?.[3] && g[0][3].length < 140) pool.push({ k, t: w, m: g[0][3] }); }
+      const uniq = [...new Map(pool.map((x) => [x.m, x])).values()];
+      if (uniq.length < 4) { body.innerHTML = '<p class="muted">لا يكفي الغريب المتاح لاختبار اليوم. أضف كلمات إلى مفرداتك.</p>'; return; }
+      const pick = <T,>(a: T[]) => a.splice(Math.floor(rnd() * a.length), 1)[0];
+      const left = [...uniq], qs = Array.from({ length: Math.min(5, Math.floor(uniq.length / 2)) }, () => pick(left));
+      const done = JSON.parse(localStorage.getItem('mathaba-quiz') || '{}');
+      body.innerHTML = `<p class="meta">من غريب سورة ${D.names[s]}${Object.keys(V.all()).length ? ' ومن مفرداتك' : ''}. اختر المعنى الصحيح.</p>` + qs.map((q, i) => {
+        const others = uniq.filter((x) => x.m !== q.m), opts = [q.m]; while (opts.length < 4 && others.length) opts.push(pick(others).m);
+        opts.sort(() => rnd() - 0.5);
+        return `<article class="card vc-q" data-i="${i}"><p><span class="vc-w sm">${esc(q.t)}</span> <span class="meta">${place(q.k)}</span></p>
+          <ol class="vc-opts">${opts.map((o) => `<li><button type="button" class="vc-o" data-ok="${o === q.m}">${esc(o)}</button></li>`).join('')}</ol></article>`;
+      }).join('') + `<p class="meta" id="vc-score">${done.d === seed0 ? `نتيجتك اليوم: ${ar(done.n)} من ${ar(qs.length)}` : ''}</p>`;
+      let n = 0, answered = 0;
+      body.querySelectorAll('.vc-q').forEach((q) => q.addEventListener('click', (e: any) => {
+        const b = e.target.closest('.vc-o'); if (!b || q.classList.contains('ans')) return;
+        q.classList.add('ans'); answered++; if (b.dataset.ok === 'true') n++;
+        b.classList.add(b.dataset.ok === 'true' ? 'ok' : 'no'); q.querySelector('[data-ok="true"]')!.classList.add('ok');
+        if (answered === qs.length) { localStorage.setItem('mathaba-quiz', JSON.stringify({ d: seed0, n })); document.getElementById('vc-score')!.textContent = `نتيجتك اليوم: ${ar(n)} من ${ar(qs.length)}`; }
+      }));
+    }
+    function list() {
+      const v = Object.entries(V.all()).sort((a: any, b: any) => b[1].at - a[1].at);
+      body.innerHTML = v.length ? `<ul class="fav-l">${v.map(([k, c]: any) => `<li><span><span class="vc-w sm">${esc(c.t)}</span> ${place(k)}: ${esc(c.m)} <small class="muted">· المراجعة ${c.due <= new Date().toISOString().slice(0, 10) ? 'اليوم' : esc(c.due)}</small></span>
+        <button type="button" class="save" data-del="${k}">إزالة</button></li>`).join('')}</ul>` : '<p class="muted">لا كلمات بعد.</p>';
+    }
+    // مسار الغريب: غريب جزء يختاره القارئ، تُضاف منه كل يوم كلمات بعدد يختاره إلى مراجعته
+    const PK = 'mathaba-vocab-path';
+    const pathOf = () => { try { return JSON.parse(localStorage.getItem(PK) || 'null'); } catch { return null; } };
+    const today = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+    async function juzWords(j: number) {
+      const jd = await fetch(`${D.base}تعاهد/ج/${j}.json`).then((r) => r.json()).catch(() => null);
+      if (!jd) return [];
+      const ayat = new Set<string>(), ss = new Set<number>();
+      for (const rows of Object.values(jd) as any) for (const r of rows) { ayat.add(`${r[0]}:${r[1]}`); ss.add(r[0]); }
+      const out: { k: string; t: string; m: string; src: string }[] = [];
+      for (const s of ss) {
+        const [gh, fd] = await Promise.all([fetch(`${D.base}data/gharib/${s}.json`).then((r) => r.json()).catch(() => null), fetch(`${D.base}فسر/data/s/${s}.json`).then((r) => r.json()).catch(() => null)]);
+        const keys = Object.keys(gh?.w || {}).filter((k) => ayat.has(k.split(':').slice(0, 2).join(':')))
+          .sort((x, y) => { const a = x.split(':').map(Number), b = y.split(':').map(Number); return a[1] - b[1] || a[2] - b[2]; });
+        for (const k of keys) { const g = gh.w[k][0], t = fd?.words?.[k]?.t; if (t && g?.[3]) out.push({ k, t, m: g[3], src: g[0] }); }
+      }
+      return out;
+    }
+    // كل يوم: يضيف حصة اليوم إن لم تُضف
+    async function pathTick() {
+      const p = pathOf(); if (!p || p.day === today() || p.done) return;
+      const ws = await juzWords(p.j), have = V.all();
+      const next = ws.filter((w) => !have[w.k]).slice(0, p.per);
+      next.forEach((w) => V.add(w.k, w.t, w.m, w.src));
+      p.day = today(); p.added = (p.added || 0) + next.length; p.total = ws.length; if (!next.length) p.done = true;
+      localStorage.setItem(PK, JSON.stringify(p));
+    }
+    function path() {
+      const p = pathOf();
+      const opts = Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${i === 29 ? 'selected' : ''}>${ar(i + 1)}</option>`).join('');
+      body.innerHTML = (p ? `<article class="card"><header><strong>غريب الجزء ${ar(p.j)}</strong><span class="badge">${ar(p.per)} كل يوم</span></header>
+        <p>${p.done ? 'أُضيف غريب الجزء كله إلى مراجعتك.' : `أُضيف ${ar(p.added || 0)}${p.total ? ` من ${ar(p.total)}` : ''} كلمة، وتُضاف حصة كل يوم حين تفتح هذه الصفحة.`}</p>
+        <p><button type="button" class="save" data-pstop>أوقف المسار</button></p></article>` : '') +
+        `<article class="card"><p>اختر جزءًا، فيُضاف غريبه إلى مراجعتك كل يوم بالعدد الذي تختاره، بترتيب المصحف.</p>
+        <p class="vc-g"><label>الجزء <select id="vc-pj">${opts}</select></label> <label>كل يوم <select id="vc-pn">${[3, 5, 10, 15, 20].map((n) => `<option value="${n}" ${n === 5 ? 'selected' : ''}>${ar(n)}</option>`).join('')}</select></label>
+        <button type="button" class="btn" data-pgo>${p ? 'ابدأ مسارًا جديدًا' : 'ابدأ'}</button></p>
+        <p class="muted">المعاني من كتب الغريب في فسر، منقولة آليًّا ولم تُراجع بعد.</p></article>`;
+    }
+    function draw() {
+      document.querySelectorAll('#vc .lens').forEach((b: any) => b.setAttribute('aria-selected', String(b.dataset.v === view)));
+      (({ rev, quiz, list, path } as any)[view] || rev)();
+    }
+    document.getElementById('vc')!.addEventListener('click', (e: any) => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.v) { view = t.dataset.v; localStorage.setItem('mathaba-vocab-v', view); shown = false; draw(); }
+      else if (t.hasAttribute('data-show')) { shown = true; rev(); }
+      else if (t.dataset.g) { V.grade(t.dataset.k, +t.dataset.g); shown = false; rev(); }
+      else if (t.dataset.del) { V.remove(t.dataset.del); list(); }
+      else if (t.hasAttribute('data-pgo')) {
+        localStorage.setItem(PK, JSON.stringify({ j: +(document.getElementById('vc-pj') as any).value, per: +(document.getElementById('vc-pn') as any).value, start: today() }));
+        t.textContent = '…'; pathTick().then(() => { view = 'rev'; draw(); });
+      } else if (t.hasAttribute('data-pstop')) { localStorage.removeItem(PK); path(); }
+    });
+    pathTick().then(draw);
+    draw();
+  </script>
+  <style>
+    .vc-card { text-align: center; }
+    .vc-w { font-family: 'hafs', "Amiri Quran", serif; font-size: 44px; line-height: 1.8; margin: 8px 0; }
+    .vc-w.sm { font-size: 26px; }
+    .vc-m { font-size: 20px; }
+    .vc-g { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+    .vc-g .btn { display: grid; min-width: 84px; }
+    .vc-g small { font-size: 12px; opacity: .8; font-weight: 400; }
+    .vc-opts { list-style: none; padding: 0; display: grid; gap: 6px; }
+    .vc-o { width: 100%; text-align: start; font: inherit; font-size: 16px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer; }
+    .vc-o.ok { background: #DCFCE7; border-color: #16A34A; color: #14532D; }
+    .vc-o.no { background: #FEE2E2; border-color: #DC2626; color: #7F1D1D; }
+    .fav-l { list-style: none; padding: 0; } .fav-l li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding: 6px 0; }
+  </style>
+</Base>

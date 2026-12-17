@@ -1,0 +1,5 @@
+# ملفات بيانات مثابة المفتوحة (انظر /واجهة/): يجوز جلبها من مواقع أخرى
+/data/*
+  Access-Control-Allow-Origin: *
+/fihris.json
+  Access-Control-Allow-Origin: *

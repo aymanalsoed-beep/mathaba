@@ -57,7 +57,9 @@ const WORD = {
     const gh = await gharibOf(s);
     const g = gh?.w?.[key] || [];
     if (!g.length) return muted('لم يُدخل لهذه الكلمة غريب في فسر.') + `<a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a>`;
-    return srcs(g.map((x) => ({ name: x[0], html: `<p>${esc(x[3])}</p><p class="muted">${esc(x[0])}${x[1] ? `، ${esc(x[1])}` : ''}${x[2] ? `، ${esc(x[2])}` : ''}</p>` }))) +
+    // «أضف إلى مفرداتي» (lib/vocab.js): يحفظ الكلمة مع أول معنى، ويراجعها القارئ في /مفرداتي/
+    const vb = `<button type="button" class="btn ghost vocab-add" data-vocab="${key}" data-m="${esc(g[0][3])}" data-src="${esc(g[0][0])}">＋ أضف إلى مفرداتي</button>`;
+    return vb + srcs(g.map((x) => ({ name: x[0], html: `<p>${esc(x[3])}</p><p class="muted">${esc(x[0])}${x[1] ? `، ${esc(x[1])}` : ''}${x[2] ? `، ${esc(x[2])}` : ''}</p>` }))) +
       `<p class="muted">نقول الغريب منقولة آليًّا من كتبه ولم تُراجع بعد.</p><a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a>`;
   },
   async qiraat(key, s) {

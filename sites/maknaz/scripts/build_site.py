@@ -321,6 +321,18 @@ def nusus(out):
     sk = {w[0]: skel(w[3]) for w in words}
     per = defaultdict(lambda: {'items': [], 'keys': defaultdict(list)})
     sources = {}
+    # مواضع الفرش بترتيب المصحف: (سورة، [(الكلمات، قيود الأوجه)])
+    farsh = []
+    for s in range(1, 115):
+        f = os.path.join(out, 'data', 'khilaf', f'{s}.json')
+        if not os.path.exists(f):
+            continue
+        sps = []
+        for sp in json.load(open(f, encoding='utf-8'))['spans']:
+            if sp.get('rule') is None and sp['wujuh'] and all(w['kind'] == 'farsh' for w in sp['wujuh']):
+                sps.append((sp['keys'], tuple(sorted(w['desc'] or '' for w in sp['wujuh']))))
+        sps.sort(key=lambda x: tuple(int(n) for n in x[0][0].split(':')))
+        farsh.append((s, sps))
     for key in ('taysir', 'tahbir'):
         f = os.path.join(src, f'{key}.json')
         if not os.path.exists(f):
@@ -343,6 +355,24 @@ def nusus(out):
             for it in general.get(s_, []):
                 targets[(int(k.split(':')[0]), id(it))].add(k)
         byid = {id(it): it for it in d['items']}
+        # الكلمة المحال عليها: ذكر المؤلف الحرف مرة واحدة ثم أحال («وكذلك ما بعده»)، فلا بند لها.
+        # تأخذ نص أقرب موضع قبلها له بند وأوجهه بالقيود نفسها: في السورة نفسها بأول الرسم نفسه (وأنه، وأنا)، أو بالرسم نفسه كله في سورة قبلها
+        linked = defaultdict(set)
+        for (s, i), ks in targets.items():
+            for k in ks:
+                linked[k].add(i)
+        prev_s, prev_sk = {}, {}
+        for s, sps in farsh:
+            for keys, sig in sps:
+                have = set().union(*(linked.get(k, set()) for k in keys))
+                w0 = sk.get(keys[0], '')
+                if not have:
+                    have = prev_s.get((s, w0[:2], sig)) or (len(w0) > 2 and prev_sk.get((w0, sig))) or set()
+                    for i in have:
+                        targets[(s, i)].update(keys)
+                if have:
+                    prev_s[(s, w0[:2], sig)] = have
+                    prev_sk[(w0, sig)] = have
         for (s, i), ks in targets.items():
             it = byid[i]
             S = per[s]

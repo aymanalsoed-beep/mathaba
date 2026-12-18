@@ -131,9 +131,7 @@ dialog.choose::backdrop{background:rgba(35,40,79,.55)}
 .tag.u{background:var(--usul-bg);color:#8A5F12}
 .who{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .who .p{background:var(--card,#fff);border:1px solid var(--line);border-radius:8px;padding:1px 9px;font-size:15px}
-.who .p.q{background:var(--nili);border-color:var(--nili);color:var(--on-nili,#fff)}
 .who .p small{color:var(--muted);font-size:12.5px}
-.who .p.q small{color:var(--fay-l)}
 .note{font-size:14px;color:var(--muted);margin:6px 0 0}
 .bayt{font-family:var(--quran);font-size:21px;line-height:2;text-align:center;background:var(--paper);border-radius:12px;padding:8px 10px}
 .bayt .sh{display:block}

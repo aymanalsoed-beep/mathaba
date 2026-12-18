@@ -372,15 +372,13 @@ function spanHTML(sp0, d, o = {}) {
   else if (sel.length && !S.all && !spanDiffers(sp0)) h += `<p class="note">لا يخالف المختارون حفصًا هنا.</p>`;
   const verses = new Set(), texts = new Set(), coll = new Set();
   for (const w of shown) {
-    const who = [...new Set(sel.filter(r => wajhOf(sp0, r).some(x => x.id === w.id)).map(r => r.rawi + (multi ? ` (${MATN[r.m]})` : '')))];
-    const [kn, kc] = KIND[w.kind] || [w.kind, ''];
     const wsrc = new Set();
     for (const a of w.attrs) { wsrc.add(srcLabel(a.src, a.vol, a.page)); if (a.text) texts.add(a.text); }
     w.shawahid.forEach(v => { verses.add(v); if (w.bab === 'ياءات الإضافة' && d.verses[v] && META.sources[d.verses[v].src]?.short === 'الشاطبية' && d.verses[v].no >= 445) coll.add(v); });
     const notes = w.attrs.filter(a => a.notes).map(a => `<p class="note"><b>${esc(a.who)}:</b> ${esc(a.notes)}</p>`).join('');
-    h += `<div class="wajh${w.hafs ? ' hafs' : ''}${who.length ? ' mine' : ''}">
+    // مربع القراءة: لفظها وقيدها، ثم قراؤها ومصدرها، بلا وسوم (فرش، رواية حفص، مسودة) ولا تلوين لحفص أو للمختار
+    h += `<div class="wajh">
       <div class="wt"><span class="qt">${esc(w.text)}</span><span class="ds">${esc(w.desc || '')}</span></div>
-      <div>${who.length ? `<span class="tag me">قراءة ${esc(who.join('، '))}</span> ` : ''}<span class="tag ${kc}">${esc(kn)}${w.bab ? ': ' + esc(w.bab) : ''}</span> ${w.hafs ? '<span class="tag">رواية حفص</span>' : ''} ${w.status === 'draft' ? '<span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span>' : ''}</div>
       <div class="who">${[...new Set(w.attrs.map(attrChip))].join('')}</div>${notes}
       <div class="src">المصدر: ${[...wsrc].filter(Boolean).map(esc).join('، ')}</div>${o.usul ? usulPtr(w, o.usul, d) : ''}
     </div>`;

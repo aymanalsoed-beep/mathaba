@@ -3,7 +3,7 @@
   "id": "mut-1",
   "kind": "mutashabih",
   "title": "تكرار «الرحمن الرحيم» في الفاتحة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "كُرّر لأن الرحمة إنعام على محتاج: ذُكر في الأولى المنعِم وحده، ثم أعيدت مع ذكر المنعَم عليهم.",
   "anchors": [
@@ -40,7 +40,7 @@
   "id": "mut-2",
   "kind": "mutashabih",
   "title": "تكرار «إياك» في ﴿إياك نعبد وإياك نستعين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "كُرّر الضمير وقُدّم لأن في تقديمه قطع الاشتراك، ولو حُذف الثاني لم يُعلم أهو مقدّم مع الفعل الثاني أيضًا.",
   "anchors": [
@@ -65,7 +65,7 @@
   "id": "mut-3",
   "kind": "mutashabih",
   "title": "تكرار «الصراط» في الفاتحة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "الصراط مكان مهيأ للسلوك، فذُكر أولًا المكان ثم أعيد مع ذكر السالكين، ومثله في الشورى أعيد مع ذكر من هيّأه.",
   "anchors": [
@@ -108,7 +108,7 @@
   "id": "mut-4",
   "kind": "mutashabih",
   "title": "﴿أنعمت عليهم﴾ و﴿المغضوب عليهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس تكرارًا، لأن كل واحد منهما متعلق بفعل غير الآخر: الإنعام والغضب.",
   "anchors": [
@@ -133,7 +133,7 @@
   "id": "mut-5",
   "kind": "mutashabih",
   "title": "﴿الم﴾ في أوائل ست سور، و﴿المص﴾ و﴿المر﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -208,7 +208,7 @@
   "id": "mut-6",
   "kind": "mutashabih",
   "title": "﴿سواء عليهم﴾ و﴿وسواء عليهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -241,7 +241,7 @@
   "id": "mut-7",
   "kind": "mutashabih",
   "title": "﴿آمنا بالله وباليوم الآخر﴾ بتكرار الباء",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],

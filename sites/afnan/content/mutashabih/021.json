@@ -3,7 +3,7 @@
   "id": "mut-305",
   "kind": "mutashabih",
   "title": "﴿من ربهم﴾ و﴿من الرحمن﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -49,7 +49,7 @@
   "id": "mut-306",
   "kind": "mutashabih",
   "title": "﴿وما أرسلنا قبلك﴾ و﴿وما أرسلنا من قبلك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -82,7 +82,7 @@
   "id": "mut-307",
   "kind": "mutashabih",
   "title": "﴿وإلينا ترجعون﴾ و﴿ثم إلينا ترجعون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -115,7 +115,7 @@
   "id": "mut-308",
   "kind": "mutashabih",
   "title": "﴿وإذا رآك الذين كفروا﴾ و﴿وإذا رأوك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -160,7 +160,7 @@
   "id": "mut-309",
   "kind": "mutashabih",
   "title": "﴿وجدنا آباءنا﴾ و﴿بل وجدنا آباءنا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -205,7 +205,7 @@
   "id": "mut-310",
   "kind": "mutashabih",
   "title": "﴿الأخسرين﴾ و﴿الأسفلين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -247,10 +247,53 @@
   "source_no": 310
  },
  {
+  "id": "mut-311",
+  "kind": "mutashabih",
+  "title": "﴿ونجيناه﴾ و﴿فنجيناه وأهله أجمعين﴾",
+  "status": "reviewed",
+  "diff_kind": [],
+  "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
+  "anchors": [
+   {
+    "s": 21,
+    "a": 71,
+    "role": "member",
+    "note": "ونجيناه"
+   },
+   {
+    "s": 21,
+    "a": 74,
+    "role": "member",
+    "note": "ونجيناه"
+   },
+   {
+    "s": 21,
+    "a": 88,
+    "role": "member",
+    "note": "ونجيناه"
+   },
+   {
+    "s": 26,
+    "a": 170,
+    "role": "member",
+    "note": "فنجيناه وأهله أجمعين"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "karmani",
+    "loc": "ص179",
+    "text": "قوله ﴿ونجيناه﴾ بالفاء سبق في يونس ومثله في الشعراء ﴿فنجيناه وأهله أجمعين﴾ ﴿إلا عجوزا في الغابرين﴾",
+    "verified": true
+   }
+  ],
+  "source_no": 311
+ },
+ {
   "id": "mut-312",
   "kind": "mutashabih",
   "title": "﴿رحمة من عندنا﴾ و﴿رحمة منا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -295,7 +338,7 @@
   "id": "mut-313",
   "kind": "mutashabih",
   "title": "﴿فاعبدون وتقطعوا﴾ و﴿فاتقون فتقطعوا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],

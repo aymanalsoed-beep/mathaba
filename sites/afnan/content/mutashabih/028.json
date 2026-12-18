@@ -3,7 +3,7 @@
   "id": "mut-517",
   "kind": "mutashabih",
   "title": "﴿قد كانت لكم أسوة﴾ و﴿لقد كان لكم فيهم أسوة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tadhkir_tanith"
   ],
@@ -48,7 +48,7 @@
   "id": "mut-518",
   "kind": "mutashabih",
   "title": "﴿افترى على الله الكذب﴾ و﴿افترى على الله كذبا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tarif_tankir"
   ],
@@ -90,10 +90,103 @@
   "source_no": 518
  },
  {
+  "id": "mut-519",
+  "kind": "mutashabih",
+  "title": "﴿ليطفئوا﴾ و﴿أن يطفئوا﴾",
+  "status": "reviewed",
+  "diff_kind": [],
+  "summary": "باللام لأن المفعول محذوف، وقيل اللام زائدة، وقيل محمول على المصدر.",
+  "anchors": [
+   {
+    "s": 61,
+    "a": 8,
+    "role": "member",
+    "note": "ليطفئوا"
+   },
+   {
+    "s": 9,
+    "a": 32,
+    "role": "member",
+    "note": "أن يطفئوا"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "karmani",
+    "loc": "ص236",
+    "text": "قوله ﴿ليطفئوا﴾ باللام لأن المفعول محذوف وقيل اللام زيادة وقيل محمول على المصدر",
+    "verified": true
+   }
+  ],
+  "source_no": 519
+ },
+ {
+  "id": "mut-520",
+  "kind": "mutashabih",
+  "title": "﴿يغفر لكم ذنوبكم﴾ و﴿تؤمنون﴾",
+  "status": "reviewed",
+  "diff_kind": [],
+  "summary": "جُزم على جواب الأمر، لأن «تؤمنون» بمعنى: آمنوا، وليس بعده «من» ولا «خالدين».",
+  "anchors": [
+   {
+    "s": 61,
+    "a": 12,
+    "role": "member",
+    "note": "يغفر لكم ذنوبكم"
+   },
+   {
+    "s": 61,
+    "a": 11,
+    "role": "member",
+    "note": "تؤمنون"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "karmani",
+    "loc": "ص236",
+    "text": "قوله ﴿يغفر لكم ذنوبكم﴾ جزم على جواب الأمر فإن قوله ﴿تؤمنون﴾ محمول على الأمر أي آمنوا وليس بعده ﴿من﴾ ولا ﴿خالدين﴾",
+    "verified": true
+   }
+  ],
+  "source_no": 520
+ },
+ {
+  "id": "mut-521",
+  "kind": "mutashabih",
+  "title": "﴿ولا يتمنونه﴾ و﴿ولن يتمنوه﴾",
+  "status": "reviewed",
+  "diff_kind": [],
+  "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
+  "anchors": [
+   {
+    "s": 62,
+    "a": 7,
+    "role": "member",
+    "note": "ولا يتمنونه"
+   },
+   {
+    "s": 2,
+    "a": 95,
+    "role": "member",
+    "note": "ولن يتمنوه"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "karmani",
+    "loc": "ص236",
+    "text": "قوله ﴿ولا يتمنونه﴾ وفي البقرة ﴿ولن يتمنوه﴾ سبق",
+    "verified": true
+   }
+  ],
+  "source_no": 521
+ },
+ {
   "id": "mut-522",
   "kind": "mutashabih",
   "title": "﴿لا يفقهون﴾ و﴿لا يعلمون﴾ في المنافقين",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -138,7 +231,7 @@
   "id": "mut-523",
   "kind": "mutashabih",
   "title": "﴿ما في السماوات وما في الأرض﴾ و﴿يعلم ما في السماوات والأرض﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -183,7 +276,7 @@
   "id": "mut-524",
   "kind": "mutashabih",
   "title": "﴿يكفر عنه سيئاته ويدخله﴾ و﴿يدخله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -228,7 +321,7 @@
   "id": "mut-525",
   "kind": "mutashabih",
   "title": "﴿ومن يتق الله﴾ ثلاثًا في الطلاق",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -279,7 +372,7 @@
   "id": "mut-526",
   "kind": "mutashabih",
   "title": "﴿ثيبات وأبكارا﴾ بالواو وحدها",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ذكر الصفات بلا واو ثم ختم بالواو لاستحالة عطف الأبكار على الثيبات، والقول بواو الثمانية بعيد.",
   "anchors": [
@@ -301,10 +394,47 @@
   "source_no": 526
  },
  {
+  "id": "mut-527",
+  "kind": "mutashabih",
+  "title": "﴿فنفخنا فيه﴾",
+  "status": "reviewed",
+  "diff_kind": [],
+  "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
+  "anchors": [
+   {
+    "s": 66,
+    "a": 12,
+    "role": "member",
+    "note": "فنفخنا فيه"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "karmani",
+    "loc": "ص238",
+    "text": "قوله ﴿فنفخنا فيه﴾ سبق",
+    "verified": true
+   },
+   {
+    "book": "malak",
+    "loc": "ج2/ص351",
+    "text": "من سورة الأنبياء قوله تعالى: (وَالَّتِي أَحْصَنَتْ فَرْجَهَا فَنَفَخْنَا فِيهَا مِنْ رُوحِنَا) (الأنبياء: ٩١)، وفي سورة التحريم: (وَمَرْيَمَ ابْنَتَ عِمْرَانَ الَّتِي أَحْصَنَتْ فَرْجَهَا فَنَفَخْنَا فِيهِ مِنْ رُوحِنَا) (التحريم: ١٢)، …",
+    "verified": true
+   },
+   {
+    "book": "durra",
+    "loc": "ج3/ص911",
+    "text": "رحمةً، وأنعم عليه نعمةً لا يُجري أمثالها على أيدي خلقه، بل هي ممّا يختص بفعله، ولا يولّيه مقرَّبًا من ملائكته، وإن كان ما يقدّرهم عليه من مثل ذلك مضافا إلى قدرته تعالى، فهذا فرق ما بين قوله: (رحمة من عندنا) و(رحمة منّا)، وأما قوله: (وذكرى …",
+    "verified": true
+   }
+  ],
+  "source_no": 527
+ },
+ {
   "id": "mut-528",
   "kind": "mutashabih",
   "title": "﴿فارجع البصر﴾ و﴿ثم ارجع البصر كرتين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أي مع الكرة الأولى، وقيل المجموع ثلاث مرات، ويحتمل أربعًا.",
   "anchors": [
@@ -335,7 +465,7 @@
   "id": "mut-529",
   "kind": "mutashabih",
   "title": "﴿أن يخسف بكم الأرض﴾ و﴿أن يرسل عليكم حاصبا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -377,10 +507,115 @@
   "source_no": 529
  },
  {
+  "id": "mut-530",
+  "kind": "mutashabih",
+  "title": "﴿حلاف مهين﴾ و﴿زنيم﴾",
+  "status": "reviewed",
+  "diff_kind": [],
+  "summary": "تسعة أوصاف بلا واو عطف بينها، ولا بعد السابع، فدل على ضعف القول بواو الثمانية.",
+  "anchors": [
+   {
+    "s": 68,
+    "a": 10,
+    "role": "member",
+    "note": "حلاف مهين"
+   },
+   {
+    "s": 68,
+    "a": 13,
+    "role": "member",
+    "note": "زنيم"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "karmani",
+    "loc": "ص239",
+    "text": "قوله تعالى ﴿حلاف مهين﴾ إلى قوله ﴿زنيم﴾ أوصاف تسعة ولم يدخل بينها واو العطف ولا بعد السابع فدل على ضعف القول بواو الثمانية",
+    "verified": true
+   }
+  ],
+  "source_no": 530
+ },
+ {
+  "id": "mut-531",
+  "kind": "mutashabih",
+  "title": "﴿فأقبل بعضهم﴾ و﴿وأقبل بعضهم﴾",
+  "status": "reviewed",
+  "diff_kind": [],
+  "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
+  "anchors": [
+   {
+    "s": 68,
+    "a": 30,
+    "role": "member",
+    "note": "فأقبل بعضهم"
+   },
+   {
+    "s": 37,
+    "a": 50,
+    "role": "member",
+    "note": "فأقبل بعضهم"
+   },
+   {
+    "s": 52,
+    "a": 25,
+    "role": "member",
+    "note": "وأقبل بعضهم"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "karmani",
+    "loc": "ص239",
+    "text": "قوله ﴿فأقبل﴾ بالفاء سبق",
+    "verified": true
+   }
+  ],
+  "source_no": 531
+ },
+ {
+  "id": "mut-532",
+  "kind": "mutashabih",
+  "title": "﴿فاصبر لحكم ربك﴾ و﴿واصبر لحكم ربك﴾",
+  "status": "reviewed",
+  "diff_kind": [],
+  "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
+  "anchors": [
+   {
+    "s": 68,
+    "a": 48,
+    "role": "member",
+    "note": "فاصبر لحكم ربك"
+   },
+   {
+    "s": 52,
+    "a": 48,
+    "role": "member",
+    "note": "واصبر لحكم ربك"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "karmani",
+    "loc": "ص239",
+    "text": "قوله ﴿فاصبر﴾ بالفاء سبق",
+    "verified": true
+   },
+   {
+    "book": "malak",
+    "loc": "ج2/ص419",
+    "text": "أن تكرر أمره، ﵇، بالصبر في الآيات المترددة على كثرتها أدل دليل على الاعتناء به ﷺ لعظم أمر الصبر وشدة الحاجة إليه في كل مطلب ديني من أخذ أو ترك، ولهذا قال ﷺ في صفته: \" الصبر ضياء\"، وقال تعالى في قصة أيوب وحال أبتلائه: (إِنَّا وَجَدْنَاهُ …",
+    "verified": true
+   }
+  ],
+  "source_no": 532
+ },
+ {
   "id": "mut-533",
   "kind": "mutashabih",
   "title": "﴿فأما من أوتي﴾ و﴿وأما من أوتي﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -413,7 +648,7 @@
   "id": "mut-534",
   "kind": "mutashabih",
   "title": "﴿قليلا ما تؤمنون﴾ و﴿قليلا ما تذكرون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -458,7 +693,7 @@
   "id": "mut-535",
   "kind": "mutashabih",
   "title": "زيادة ﴿والذين هم بشهاداتهم قائمون﴾ في المعارج",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -503,7 +738,7 @@
   "id": "mut-536",
   "kind": "mutashabih",
   "title": "﴿قال نوح﴾ و﴿وقال نوح﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -536,7 +771,7 @@
   "id": "mut-537",
   "kind": "mutashabih",
   "title": "﴿إلا ضلالا﴾ و﴿إلا تبارا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -578,10 +813,47 @@
   "source_no": 537
  },
  {
+  "id": "mut-538",
+  "kind": "mutashabih",
+  "title": "﴿وأنه تعالى جد ربنا﴾ و﴿وأنا منا المسلمون﴾ و﴿أوحي إلي أنه﴾",
+  "status": "reviewed",
+  "diff_kind": [],
+  "summary": "تكررت «أنّ» مرات، واختلف القراء في فتح اثنتي عشرة منها وكسرها.",
+  "anchors": [
+   {
+    "s": 72,
+    "a": 3,
+    "role": "member",
+    "note": "وأنه تعالى جد ربنا"
+   },
+   {
+    "s": 72,
+    "a": 14,
+    "role": "member",
+    "note": "وأنا منا المسلمون"
+   },
+   {
+    "s": 72,
+    "a": 1,
+    "role": "member",
+    "note": "أوحي إلي أنه"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "karmani",
+    "loc": "ص241",
+    "text": "قوله ﴿وأنه تعالى جد ربنا﴾ كرر ﴿إن﴾ مرات واختلف القراء في اثنتي عشرة منها وهي من قوله ﴿وأنه تعالى﴾ إلى قوله ﴿وأنا منا المسلمون﴾ ففتحها بعضهم عطفا على ﴿أوحي إلي أنه﴾ وكسرها بعضهم على قوله ﴿إنا سمعنا﴾ وبعضهم فتح أنه عطفا على ﴿أنه﴾ وكسر إنا عطفا على ﴿إنا﴾ وهو شاذ",
+    "verified": true
+   }
+  ],
+  "source_no": 538
+ },
+ {
   "id": "mut-539",
   "kind": "mutashabih",
   "title": "﴿ما تيسر من القرآن﴾ و﴿ما تيسر منه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -614,7 +886,7 @@
   "id": "mut-540",
   "kind": "mutashabih",
   "title": "﴿فقتل كيف قدر﴾ و﴿ثم قتل كيف قدر﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "فكّر الوليد وقدّر ما يقول، فالأول تقدير القول في النبي ﷺ والثاني في القرآن.",
   "anchors": [
@@ -657,7 +929,7 @@
   "id": "mut-541",
   "kind": "mutashabih",
   "title": "﴿إنه تذكرة﴾ و﴿إنها تذكرة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tadhkir_tanith"
   ],
@@ -690,7 +962,7 @@
   "id": "mut-542",
   "kind": "mutashabih",
   "title": "﴿لا أقسم﴾ و﴿ولا أقسم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "فيه ثلاثة أقوال: أقسم بهما، أو لم يقسم بهما، أو أقسم بيوم القيامة دون النفس اللوامة.",
   "anchors": [
@@ -721,7 +993,7 @@
   "id": "mut-543",
   "kind": "mutashabih",
   "title": "﴿وخسف القمر﴾ و﴿وجمع الشمس والقمر﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "قول الجمهور أنهما بمعنى واحد، وجاز تكراره لأنه أخبر عنه بغير الخبر الأول.",
   "anchors": [
@@ -764,7 +1036,7 @@
   "id": "mut-544",
   "kind": "mutashabih",
   "title": "﴿أولى لك فأولى﴾ مرتين",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "المعنى: أولى لك الموت، فأولى لك عذاب القبر، ثم أهوال القيامة، ثم عذاب النار.",
   "anchors": [
@@ -807,7 +1079,7 @@
   "id": "mut-545",
   "kind": "mutashabih",
   "title": "﴿ويطاف عليهم﴾ و﴿ويطوف عليهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -852,7 +1124,7 @@
   "id": "mut-546",
   "kind": "mutashabih",
   "title": "﴿مزاجها كافورا﴾ و﴿مزاجها زنجبيلا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -885,7 +1157,7 @@
   "id": "mut-547",
   "kind": "mutashabih",
   "title": "﴿ويل يومئذ للمكذبين﴾ عشر مرات",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "كل واحدة ذكرت عقب آية غير الأولى فلا يكون تكرارًا مستهجنًا، ولو لم يكرر لكان وعيدًا على بعض دون بعض.",
   "anchors": [
@@ -928,7 +1200,7 @@
   "id": "mut-548",
   "kind": "mutashabih",
   "title": "﴿كلا سيعلمون﴾ و﴿ثم كلا سيعلمون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "قيل للتأكيد، وقيل الأول للكفار والثاني للمؤمنين، وقيل الأول عند النزع والثاني في القيامة.",
   "anchors": [
@@ -971,7 +1243,7 @@
   "id": "mut-549",
   "kind": "mutashabih",
   "title": "﴿جزاء وفاقا﴾ و﴿جزاء من ربك عطاء حسابا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1016,7 +1288,7 @@
   "id": "mut-550",
   "kind": "mutashabih",
   "title": "﴿الطامة الكبرى﴾ و﴿الصاخة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1061,7 +1333,7 @@
   "id": "mut-551",
   "kind": "mutashabih",
   "title": "﴿سجرت﴾ و﴿فجرت﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1106,7 +1378,7 @@
   "id": "mut-552",
   "kind": "mutashabih",
   "title": "﴿ما أحضرت﴾ و﴿ما قدمت وأخرت﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1151,7 +1423,7 @@
   "id": "mut-553",
   "kind": "mutashabih",
   "title": "﴿وما أدراك ما يوم الدين﴾ مرتين",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "تكرار أفاد التعظيم ليوم الدين، وقيل أحدهما للمؤمن والآخر للكافر.",
   "anchors": [
@@ -1182,7 +1454,7 @@
   "id": "mut-554",
   "kind": "mutashabih",
   "title": "﴿كتاب الفجار… سجين﴾ و﴿كتاب الأبرار… عليين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1233,7 +1505,7 @@
   "id": "mut-555",
   "kind": "mutashabih",
   "title": "﴿وأذنت لربها وحقت﴾ مرتين",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "الأول متصل بالسماء والثاني بالأرض، فلا يكون تكرارًا.",
   "anchors": [
@@ -1276,7 +1548,7 @@
   "id": "mut-556",
   "kind": "mutashabih",
   "title": "﴿يكذبون﴾ و﴿في تكذيب﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],

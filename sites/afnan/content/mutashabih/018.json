@@ -3,7 +3,7 @@
   "id": "mut-283",
   "kind": "mutashabih",
   "title": "﴿وثامنهم كلبهم﴾ بالواو",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -42,7 +42,7 @@
   "id": "mut-284",
   "kind": "mutashabih",
   "title": "﴿رددت﴾ و﴿رجعت﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -87,7 +87,7 @@
   "id": "mut-285",
   "kind": "mutashabih",
   "title": "﴿فأعرض عنها﴾ و﴿ثم أعرض عنها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -132,7 +132,7 @@
   "id": "mut-286",
   "kind": "mutashabih",
   "title": "﴿فاتخذ سبيله﴾ و﴿واتخذ سبيله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -165,7 +165,7 @@
   "id": "mut-287",
   "kind": "mutashabih",
   "title": "﴿شيئًا إمرًا﴾ و﴿شيئًا نكرًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -210,7 +210,7 @@
   "id": "mut-288",
   "kind": "mutashabih",
   "title": "﴿ألم أقل إنك﴾ و﴿ألم أقل لك إنك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -255,7 +255,7 @@
   "id": "mut-289",
   "kind": "mutashabih",
   "title": "﴿فأردت﴾ و﴿فأردنا﴾ و﴿فأراد ربك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -294,7 +294,7 @@
   "id": "mut-289م",
   "kind": "mutashabih",
   "title": "﴿تستطع﴾ و﴿تسطع﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -327,7 +327,7 @@
   "id": "mut-290",
   "kind": "mutashabih",
   "title": "﴿فما اسطاعوا﴾ و﴿وما استطاعوا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],

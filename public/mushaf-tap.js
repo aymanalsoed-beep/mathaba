@@ -2,7 +2,8 @@
 // - إعداد «الضغطة» لكل قسم: على الآية كاملة أو على الكلمة (mathaba-tap-<القسم>: a أو w).
 //   الأصل: الكلمة في مرقوم ومكنز، والآية في مثابة وفسر وأفنان.
 // - الضغط على الآية: في مثابة لوح الآية (AyahPanel) بما في الأقسام كلها عنها، وفي الأقسام لوحة فيها
-//   صفحة الآية من مثابة على لوح القسم نفسه وحده (/2/255/?embed=fasr)، ومنها رابط إلى ما في الأقسام كلها.
+//   صفحة الآية من القسم نفسه بكل ما فيه في فسر وأفنان، وفي غيرهما صفحتها من مثابة على لوح القسم وحده
+//   (/2/255/?embed=maknaz)، ومنها رابط إلى ما في الأقسام كلها.
 // - الضغط على الكلمة: في مرقوم ومكنز وفسر ما يعرضه القسم نفسه، وفي مثابة وأفنان بطاقة الكلمة من الأقسام كلها.
 // - تحديد عدة آيات (تضغط الأولى ثم الأخيرة) لنسخها أو مشاركتها.
 // - معلومة مختصرة عن الكلمة عند المرور بالمؤشر (mathaba-hover، تعمل ما لم تكن 0).
@@ -142,6 +143,19 @@ const unlit = (cls) => D.querySelectorAll(`.${cls}`).forEach((e) => e.classList.
 
 // ---------- لوحة الآية في الأقسام ----------
 let shown = null;
+const OWN = {
+  fasr: (s, a) => `${ROOT}فسر/آية/${s}/${a}/?embed=1`,
+  afnan: (s, a) => `${ROOT}أفنان/سورة/${s}/?embed=1#a${a}`,
+};
+// صفحة القسم داخل اللوحة: بلا شريطَي يُمن ولا رأس القسم وتذييله، وروابطها تفتح في الصفحة الأم
+function bare(f) {
+  let d; try { d = f.contentDocument; } catch { return; }
+  if (!d?.head || d.getElementById('mt-embed') || !/[?&]embed=1/.test(d.location.search)) return;
+  const st = d.createElement('style'); st.id = 'mt-embed';
+  st.textContent = '.ymn-top,.ymn-foot,body>.hdr,body>.ftr,.mth-bar{display:none!important}body{padding-top:0!important}main{padding-top:8px!important}';
+  const bs = d.createElement('base'); bs.target = '_top';
+  d.head.append(st, bs);
+}
 async function openAyah(h, lens) {
   if (SEC === 'hub') return window.mathabaPanel?.open(h.s, h.a, h.p, lens, h.w);
   const fx = await fihris();
@@ -149,8 +163,11 @@ async function openAyah(h, lens) {
   unlit('mt-on'); lit('mt-on', h.s, h.a); shown = h;
   sheet.querySelector('b').textContent = `${sn ? `${sn} · ` : ''}الآية ${AR(h.a)}`;
   sheet.querySelector('a').href = `${ROOT}${h.s}/${h.a}/`;
-  const f = sheet.querySelector('iframe'), src = `${ROOT}${h.s}/${h.a}/?embed=${lens || SEC}`;
-  if (f.dataset.src !== src) { f.dataset.src = src; f.src = src; }
+  // في فسر وأفنان: صفحة الآية من القسم نفسه بكل ما فيه (فسر: /فسر/آية/s/a/، أفنان: سورة الآية عندها)،
+  // وفي غيرهما أو عند طلب لوح قسم آخر: صفحة الآية من مثابة على ذلك اللوح وحده
+  const mine = OWN[SEC] && (!lens || lens === SEC);
+  const f = sheet.querySelector('iframe'), src = mine ? OWN[SEC](h.s, h.a) : `${ROOT}${h.s}/${h.a}/?embed=${lens || SEC}`;
+  if (f.dataset.src !== src) { if (mine && (f.dataset.src || '').split('#')[0] !== src.split('#')[0]) f.style.visibility = 'hidden'; f.dataset.src = src; f.src = src; }
   sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false'); D.body.classList.add('mt-sheet-open');
 }
 function closeSheet() {
@@ -158,6 +175,7 @@ function closeSheet() {
   sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true'); D.body.classList.remove('mt-sheet-open'); unlit('mt-on'); shown = null;
 }
 sheet?.querySelector('.mt-x').addEventListener('click', closeSheet);
+sheet?.querySelector('iframe').addEventListener('load', (e) => { bare(e.target); e.target.style.visibility = ''; });
 
 // ---------- بطاقة الكلمة (مثابة وأفنان) ----------
 let cardFor = null;
@@ -276,7 +294,7 @@ D.addEventListener('mouseover', (e) => {
   hvT = setTimeout(async () => {
     const h = A.info(el); if (!h) return; h.el = el;
     const key = await wordOf(h); if (!key || hvEl !== el) return;
-    const html = await (await lenses()).wordBrief(key);
+    const html = await (await lenses()).wordBrief(key, SEC, h.p); // في مثابة الأقسام كلها، وفي القسم ما يخصه
     if (!html || hvEl !== el) return;
     tip.innerHTML = html; tip.hidden = false;
     const r = el.getBoundingClientRect(), w = Math.min(320, innerWidth - 16);

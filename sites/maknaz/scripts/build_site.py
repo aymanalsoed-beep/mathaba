@@ -193,16 +193,24 @@ def tajweed(db, marqum, out):
                         "WHERE r.conditions ? 'tajweed' ORDER BY k.surah_no, k.slot"):
         occ[k].add(int(rid)); per_rule[int(rid)].append(k)
     tagged = json.load(open(os.path.join(marqum, 'data', 'mushaf-data', 'qul', 'text-word', 'qpc-hafs-tajweed-wbw.json'), encoding='utf-8'))
-    tag = re.compile(r'<rule class=([a-z_]+)>(.*?)</rule>')
+    # الوسم في نص QUL يأتي بلا تنصيص وبتنصيص (class=x وclass='x')، وقد تتبعه سمات أخرى، وقد يتداخل وسمان في الكلمة
+    # (عَمِل<rule class=madda_obligatory_monfasel>ُوٓ<rule class=slnt>اۡ</rule>ۚ</rule>): الحرف للوسم الأقرب إليه.
+    tag = re.compile(r'''<rule class=['"]?([a-z_]+)['"]?[^>]*>|</rule>''')
     surahs = defaultdict(dict)
     for k, ids in occ.items():
-        t, segs, pos = tagged[k]['text'], [], 0
+        t, segs, pos, stack = tagged[k]['text'], [], 0, []
+        def add(x):
+            if not x: return
+            r = by_cls.get(stack[-1]) if stack else None
+            rid = r['id'] if r and r['id'] in ids else 0
+            if segs and segs[-1][1] == rid: segs[-1][0] += x
+            else: segs.append([x, rid])
         for m in tag.finditer(t):
-            if m.start() > pos: segs.append([t[pos:m.start()], 0])
-            r = by_cls.get(m.group(1))
-            segs.append([m.group(2), r['id'] if r and r['id'] in ids else 0])
+            add(t[pos:m.start()])
+            if m.group(1): stack.append(m.group(1))
+            elif stack: stack.pop()
             pos = m.end()
-        if pos < len(t): segs.append([t[pos:], 0])
+        add(t[pos:])
         # أحكام يولّدها مكنز (لا وسم لها في نص QUL): تُلحق بلا نص، فتظهر في قائمة أحكام الكلمة
         segs += [['', i] for i in sorted(ids - {x[1] for x in segs})]
         surahs[int(k.split(':')[0])][k] = segs

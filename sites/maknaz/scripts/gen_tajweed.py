@@ -142,7 +142,8 @@ tagged = json.loads(TAGGED.read_text(encoding='utf-8'))
 occ = defaultdict(list)
 for k, x in tagged.items():
     if k not in known: continue                      # أرقام الآي في نص QUL كلمات، وليست في word_keys
-    for c in sorted(set(re.findall(r'class=([a-z_]+)', x['text']))): occ[c].append(k)
+    # الوسم في نص QUL يأتي بلا تنصيص وبتنصيص مفرد أو مزدوج (class=x وclass='x')
+    for c in sorted(set(re.findall(r'''class=['"]?([a-z_]+)''', x['text']))): occ[c].append(k)
 plain = json.loads(PLAIN.read_text(encoding='utf-8'))
 words = sorted(((k, x['text']) for k, x in plain.items() if k in known), key=lambda kt: tuple(map(int, kt[0].split(':'))))
 for r in spec['rules']:

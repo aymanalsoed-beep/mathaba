@@ -1,9 +1,108 @@
 [
  {
+  "id": "mut-199",
+  "kind": "mutashabih",
+  "title": "﴿قالوا اتخذ الله ولدا﴾",
+  "status": "reviewed",
+  "diff_kind": [],
+  "summary": "جاء بغير واو اكتفاءً بالفاء عن واو العطف، ومثله في البقرة على قراءة ابن عامر.",
+  "anchors": [
+   {
+    "s": 10,
+    "a": 68,
+    "role": "member",
+    "note": "قالوا اتخذ الله ولدا"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "karmani",
+    "loc": "ص142",
+    "text": "قوله ﴿قالوا اتخذ الله ولدا﴾ بغير واو ولو لأنه اكتفى بالفاء عن الواو العاطف ومثله في البقرة على قراءة ابن عامر ﴿قالوا اتخذ الله ولدا﴾",
+    "verified": true
+   },
+   {
+    "book": "malak",
+    "loc": "ج1/ص243",
+    "text": "أنه تقدم قبل الآية قوله تعالى: \" ولو أن لكل نفس ظلمت ما فى الأرض لافتدت به \" وهذه الآية مبنية عليها ومجموع الآيتين فى قوة أن لو قيل: \"ولو أن لكل نفس ظلمت ما فى الأرض لافتدت به \" وليس ذلك لها بل كل ذلك لله سبحانه: \"ألا إن لله ما فى السماوات …",
+    "verified": true
+   },
+   {
+    "book": "durra",
+    "loc": "ج2/ص743",
+    "text": "الأولى، واختصاص ما حيث اختصت، واختصاص من حيث اختصت، هو أن الأولى جاءت بعد قوله تعالى: (ولو أن لكل نفس ظلمت ما في الأرض لافتدت به",
+    "verified": true
+   }
+  ],
+  "source_no": 199
+ },
+ {
+  "id": "mut-200",
+  "kind": "mutashabih",
+  "title": "﴿فنجيناه﴾",
+  "status": "reviewed",
+  "diff_kind": [],
+  "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
+  "anchors": [
+   {
+    "s": 10,
+    "a": 73,
+    "role": "member",
+    "note": "فنجيناه"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "karmani",
+    "loc": "ص142",
+    "text": "قوله ﴿فنجيناه﴾ سبق ومثله في الأنبياء والشعراء",
+    "verified": true
+   },
+   {
+    "book": "durra",
+    "loc": "ج2/ص607",
+    "text": "السورتان مكيتان جميعا، إلا الآية في سورة الأعراف، وقوله: أنجينا أصل في هذا الباب، لأن أفعلت في باب النقل أصل ل فعلت وهو أكثر، تقول: نجا، وأنجيته كما تقول: ذهب وأذهبته، ودخل وأدخلته",
+    "verified": true
+   }
+  ],
+  "source_no": 200
+ },
+ {
+  "id": "mut-201",
+  "kind": "mutashabih",
+  "title": "﴿نطبع على﴾",
+  "status": "reviewed",
+  "diff_kind": [],
+  "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
+  "anchors": [
+   {
+    "s": 10,
+    "a": 74,
+    "role": "member",
+    "note": "نطبع على"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "karmani",
+    "loc": "ص142",
+    "text": "قوله ﴿كذبوا﴾ سبق وقوله ﴿نطبع على﴾ قد سبق",
+    "verified": true
+   },
+   {
+    "book": "durra",
+    "loc": "ج2/ص641",
+    "text": "أن سقوط (به) من قوله: (كذبوا) هو للبناء على ما جعل صدرا لهذه الآيات التي نزلت في الترغيب والترهيب، وهو: (ولو أن أهل القرى آمنوا واتقوا لفتحنا عليهم بركات من السماء والأرض ولكن كذبوا فأخذناهم بما كانوا يكسبون الأعراف: ٩٦ فقوله: (ولكن كذبوا) …",
+    "verified": true
+   }
+  ],
+  "source_no": 201
+ },
+ {
   "id": "mut-204",
   "kind": "mutashabih",
   "title": "﴿يستجيبوا لكم فاعلموا﴾ و﴿يستجيبوا لك فاعلم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -33,10 +132,41 @@
   "source_no": 204
  },
  {
+  "id": "mut-205",
+  "kind": "mutashabih",
+  "title": "﴿وهم بالآخرة هم كافرون﴾",
+  "status": "reviewed",
+  "diff_kind": [],
+  "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
+  "anchors": [
+   {
+    "s": 11,
+    "a": 19,
+    "role": "member",
+    "note": "وهم بالآخرة هم كافرون"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "karmani",
+    "loc": "ص143",
+    "text": "قوله ﴿وهم بالآخرة هم كافرون﴾ سبق",
+    "verified": true
+   },
+   {
+    "book": "durra",
+    "loc": "ج2/ص585",
+    "text": "إن الذي في سورة الأعراف جاء على أصله غير مزيد فيه ما يجري مجرى التوكيد، والذي في سورة هود جاء بعد قوله: (ويقول الأشهاد هؤلاء الذي كذبوا على ربهم) فأشير إليهم، ثم قال: (ألا لعنة الله على الظالمين) فأظهر ذكر الظالمين في موضع الإضمار، ولو …",
+    "verified": true
+   }
+  ],
+  "source_no": 205
+ },
+ {
   "id": "mut-206",
   "kind": "mutashabih",
   "title": "﴿هم الأخسرون﴾ و﴿هم الخاسرون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -78,10 +208,41 @@
   "source_no": 206
  },
  {
+  "id": "mut-207",
+  "kind": "mutashabih",
+  "title": "﴿ولقد أرسلنا نوحا إلى قومه إني لكم نذير﴾ و﴿فقال الملأ﴾",
+  "status": "reviewed",
+  "diff_kind": [],
+  "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
+  "anchors": [
+   {
+    "s": 11,
+    "a": 25,
+    "role": "member",
+    "note": "ولقد أرسلنا نوحا إلى قومه إني لكم نذير"
+   },
+   {
+    "s": 11,
+    "a": 27,
+    "role": "member",
+    "note": "فقال الملأ"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "karmani",
+    "loc": "ص144",
+    "text": "قوله ﴿ولقد أرسلنا نوحا إلى قومه إني لكم نذير﴾ بالفاء وبعده ﴿فقال الملأ﴾ بالفاء وهو القياس وقد سبق",
+    "verified": true
+   }
+  ],
+  "source_no": 207
+ },
+ {
   "id": "mut-208",
   "kind": "mutashabih",
   "title": "﴿وآتاني رحمة من عنده﴾ و﴿وآتاني منه رحمة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -132,7 +293,7 @@
   "id": "mut-209",
   "kind": "mutashabih",
   "title": "﴿مالًا﴾ و﴿أجرًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -165,7 +326,7 @@
   "id": "mut-210",
   "kind": "mutashabih",
   "title": "﴿ولا أقول إني ملك﴾ و﴿ولا أقول لكم إني ملك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -198,7 +359,7 @@
   "id": "mut-211",
   "kind": "mutashabih",
   "title": "﴿ولا تضرونه﴾ و﴿ولا تضروه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ذُكر في المتشابه وليس منه: في هود معطوف على ﴿ويستخلف﴾ مرفوع، وفي التوبة على ﴿يعذبكم﴾ و﴿يستبدل﴾ مجزوم.",
   "anchors": [
@@ -229,7 +390,7 @@
   "id": "mut-212",
   "kind": "mutashabih",
   "title": "﴿ولما جاء أمرنا﴾ و﴿فلما جاء أمرنا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -286,7 +447,7 @@
   "id": "mut-213",
   "kind": "mutashabih",
   "title": "﴿في هذه الدنيا لعنة﴾ و﴿في هذه لعنة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -331,7 +492,7 @@
   "id": "mut-214",
   "kind": "mutashabih",
   "title": "﴿قريب مجيب﴾ و﴿رحيم ودود﴾ و﴿لأواه حليم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal",
    "taqdim_takhir"
@@ -383,7 +544,7 @@
   "id": "mut-215",
   "kind": "mutashabih",
   "title": "﴿وإننا لفي شك مما تدعونا﴾ و﴿وإنا لفي شك مما تدعوننا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "idgham_fakk"
   ],
@@ -428,7 +589,7 @@
   "id": "mut-216",
   "kind": "mutashabih",
   "title": "﴿وأخذ﴾ و﴿وأخذت﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tadhkir_tanith"
   ],
@@ -473,7 +634,7 @@
   "id": "mut-217",
   "kind": "mutashabih",
   "title": "﴿في ديارهم﴾ و﴿في دارهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -498,6 +659,12 @@
     "loc": "ص146",
     "text": "فجمعت مع الصيحة وأفردت مع الرجفة",
     "verified": true
+   },
+   {
+    "book": "malak",
+    "loc": "ج1/ص200",
+    "text": "فأقول إن وجه اختصاص كل سورة بما خصت به أن اسم الدار لفظ يقع على المنزل الواحد والمسكن المفرد ويقع على مساكن القبيلة والطائفة الكبيرة وإن اتسعت وافترقت وتعددت مساكنها وديارها إذا ضمها إقليم واحد واجتمعت فى",
+    "verified": true
    }
   ],
   "source_no": 217
@@ -506,7 +673,7 @@
   "id": "mut-218",
   "kind": "mutashabih",
   "title": "﴿ثمودا﴾ بالتنوين",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ثمود اسم قبيلة منصرف من وجه دون وجه، فصرفوه في النصب لأنه أخف الأحوال، ولم يصرفوه في الرفع، وجاز الوجهان في الجر.",
   "anchors": [
@@ -543,7 +710,7 @@
   "id": "mut-219",
   "kind": "mutashabih",
   "title": "﴿ليهلك القرى﴾ و﴿مهلك القرى﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -588,7 +755,7 @@
   "id": "mut-220",
   "kind": "mutashabih",
   "title": "﴿إلا امرأتك﴾ في هود دون الحجر",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],

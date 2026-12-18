@@ -48,7 +48,12 @@ function markMut(el, M) {
       for (const x of M.k[i].an) if (`${x.s}:${x.a}` === a) for (const w of x.w) focus.add(`${a}:${w}`);
     }
   }
-  el.querySelectorAll('.mk[data-a]').forEach((m) => { if (M.a[m.dataset.a]) m.classList.add('tm-mt'); });
+  el.querySelectorAll('.mk[data-a]').forEach((m) => {
+    const it = M.a[m.dataset.a];
+    if (!it) return;
+    m.classList.add('tm-mt');
+    if (it.some(([k]) => k)) m.classList.add('tm-tw'); // لها توجيه في كتب المتشابه
+  });
   el.querySelectorAll('.w[data-w]').forEach((w) => { if (focus.has(w.dataset.w)) w.classList.add('tm-mf'); });
 }
 function showMut(M, key) {
@@ -67,6 +72,7 @@ function showMut(M, key) {
   dl.innerHTML = `
     <div class="tm-dlg-h"><b>متشابه ${place(s, a)}</b><button type="button" data-close aria-label="إغلاق">×</button></div>
     <p class="tm-note">${MUT_NOTE}</p>
+    ${tw.length ? `<p class="tm-has"><a href="#tm-tw">لهذه الآية توجيه في كتب المتشابه ↓</a></p>` : ''}
     ${rules.map((r) => `<section class="tm-rule">
       <h3>قاعدة ${ar(r.n)}</h3><p>${esc(r.t)}</p>
       <p class="tm-lab">الموضع المخالف</p><ul>${r.an.filter((x) => x.m).map(row).join('')}</ul>
@@ -75,7 +81,7 @@ function showMut(M, key) {
       ${(r.notes || []).map((n) => `<p class="meta">${esc(n)}</p>`).join('')}
     </section>`).join('')}
     ${rules.length ? `<p class="tm-src">من «${esc(M.src.title)}» لـ${esc(M.src.author)}، ${esc(M.src.publisher)}، ${esc(M.src.edition)}. ${esc(M.src.permission)}</p>` : ''}
-    ${tw.length ? `<h3 class="tm-tw">التوجيه</h3>${tw.map((e) => `<section class="tm-rule">
+    ${tw.length ? `<h3 class="tm-tw" id="tm-tw">التوجيه</h3>${tw.map((e) => `<section class="tm-rule">
       <h4>${esc(e.t)}</h4>
       <p class="meta">${e.an.map(([x, y]) => place(x, y)).join('، ')}</p>
       ${e.ev.map((v) => `<blockquote>«${esc(v.x)}»<cite>${esc(M.books[v.b]?.t || v.b)}${M.books[v.b]?.a ? `، ${esc(M.books[v.b].a)}` : ''}، ${esc(v.l)}</cite></blockquote>`).join('')}
@@ -214,7 +220,7 @@ function quran(root, D) {
         <button type="button" class="tm-hide" aria-pressed="${V.hide}" data-hide>إخفاء للاختبار</button>
         <button type="button" class="tm-hide" aria-pressed="${V.mark}" data-mark>تعليم الأخطاء</button>
         <button type="button" class="tm-hide" aria-pressed="${V.mut}" data-mut>المتشابهات</button>
-        <span class="meta">${V.mut && !V.mark && !V.hide ? `${MUT_NOTE} الآيات الملوّنة أرقامُها لها متشابه، فاضغطها.` : V.mark ? 'اضغط الكلمة: مرة «خطأ» (أحمر)، ومرتين «تردد» (برتقالي)، وثالثة تمحوها.' : V.hide ? 'اضغط الكلمة لتظهر، أو رقم الآية لتظهر الآية كلها.' : ''}</span>
+        <span class="meta">${V.mut && !V.mark && !V.hide ? `${MUT_NOTE} الآيات الملوّنة أرقامُها لها متشابه، وما حولها دائرة فلها توجيه في كتب المتشابه، فاضغطها.` : V.mark ? 'اضغط الكلمة: مرة «خطأ» (أحمر)، ومرتين «تردد» (برتقالي)، وثالثة تمحوها.' : V.hide ? 'اضغط الكلمة لتظهر، أو رقم الآية لتظهر الآية كلها.' : ''}</span>
       </div>
       <div class="tm-rec"></div>
       <div class="tm-pages${V.hide ? ' tm-hid' : ''}"></div>`;

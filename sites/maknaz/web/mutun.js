@@ -76,9 +76,11 @@ const Mutun = (() => {
     if (at) document.getElementById(`mv${at}`)?.scrollIntoView({block: 'start'});
   }
 
-  function render(path) {  // path: '' أو '<id>' أو '<id>/<n>'
-    const [id, n] = path.split('/').filter(Boolean).map(Number);
-    return id ? renderMatn(id, n) : renderIndex();
+  async function render(path) {  // path: '' أو '<id>' أو '<id>/<n>'، والمعرّف قد يكون اسم المتن المختصر (من البحث الموحد في مثابة)
+    const [p0, p1] = path.split('/').filter(Boolean);
+    let id = Number(p0);
+    if (p0 && !id) { const idx = await getJSON('data/mutun/index.json') || []; id = idx.find(m => m.short === p0 || m.title === p0)?.id; }
+    return id ? renderMatn(id, Number(p1) || undefined) : renderIndex();
   }
   return {render};
 })();

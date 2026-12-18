@@ -3,7 +3,7 @@
   "id": "mut-221",
   "kind": "mutashabih",
   "title": "﴿إن ربك عليم حكيم﴾ في يوسف",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس في القرآن غيره بتقديم ﴿عليم﴾ مع ﴿ربك﴾؛ أي عليم علّمك تأويل الأحاديث، حكيم باجتبائك للرسالة.",
   "anchors": [
@@ -28,7 +28,7 @@
   "id": "mut-222",
   "kind": "mutashabih",
   "title": "تكرار ﴿بل سولت لكم أنفسكم أمرًا فصبر جميل﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: الأول حين نُعي إليه يوسف، والثاني حين رُفع إليه ما جرى على بنيامين.",
   "anchors": [
@@ -59,7 +59,7 @@
   "id": "mut-223",
   "kind": "mutashabih",
   "title": "﴿ولما بلغ أشده﴾ و﴿ولما بلغ أشده واستوى﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -104,7 +104,7 @@
   "id": "mut-224",
   "kind": "mutashabih",
   "title": "تكرار ﴿معاذ الله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: الأول حين دعته إلى المواقعة، والثاني حين دُعي إلى تغيير حكم السرقة.",
   "anchors": [
@@ -135,7 +135,7 @@
   "id": "mut-225",
   "kind": "mutashabih",
   "title": "تكرار ﴿حاش لله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "الأول في حضرة يوسف حين نفين عنه البشرية، والثاني بظهر الغيب حين نفين عنه السوء.",
   "anchors": [
@@ -166,7 +166,7 @@
   "id": "mut-226",
   "kind": "mutashabih",
   "title": "تكرار ﴿إنا نراك من المحسنين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: الأول من كلام صاحبي السجن، والثاني من كلام إخوة يوسف.",
   "anchors": [
@@ -197,7 +197,7 @@
   "id": "mut-227",
   "kind": "mutashabih",
   "title": "تكرار ﴿يا صاحبي السجن﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "الأول حين عدل عن جوابهما إلى دعائهما إلى الإيمان، والثاني حين أجابهما في تعبير الرؤيا تنبيهًا على تمام الكلام الأول.",
   "anchors": [
@@ -228,7 +228,7 @@
   "id": "mut-228",
   "kind": "mutashabih",
   "title": "تكرار ﴿لعل﴾ في آيتين",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -261,7 +261,7 @@
   "id": "mut-229",
   "kind": "mutashabih",
   "title": "﴿تالله﴾ في أربعة مواضع",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أربعة أيمان مختلفة: براءتهم من السرقة، وتحذير أبيهم من الحزن، وإقرارهم بتفضيل يوسف، ويمين أولاده على دوام محبته له.",
   "anchors": [
@@ -304,7 +304,7 @@
   "id": "mut-230",
   "kind": "mutashabih",
   "title": "﴿من قبلك﴾ و﴿قبلك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -349,7 +349,7 @@
   "id": "mut-231",
   "kind": "mutashabih",
   "title": "﴿أفلم يسيروا﴾ و﴿أولم يسيروا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -400,7 +400,7 @@
   "id": "mut-232",
   "kind": "mutashabih",
   "title": "﴿ولدار الآخرة﴾ و﴿والدار الآخرة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -430,6 +430,12 @@
     "book": "durra",
     "loc": "ج2/ص809",
     "text": "فلما ذكرت الدار أضيفت إليها، فكأنه قال: ولدار الساعة الآخرة خير",
+    "verified": true
+   },
+   {
+    "book": "malak",
+    "loc": "ج1/ص157",
+    "text": "أن آية الأنعام تقدمها قوله تعالى معرفا بحال الدنيا \"وما الحياة الدنيا إلا لعب ولهو \" ومعنى التأكيد فى هذا حاصل من جرى الكلام وسياقه لأنك إذا قلت: ما المال إلا الإبل فكأنك نفيت عن غير الإبل أن يكون مالا وأثبت ذلك لها ثباتا مؤكدا وانها المال …",
     "verified": true
    }
   ],

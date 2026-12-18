@@ -3,7 +3,7 @@
   "id": "mut-69",
   "kind": "mutashabih",
   "title": "﴿والله عليم حليم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "لا نظير له؛ أي عليم بالمضارة حليم عن المضادة.",
   "anchors": [
@@ -28,7 +28,7 @@
   "id": "mut-70",
   "kind": "mutashabih",
   "title": "﴿وذلك الفوز العظيم﴾ و﴿ذلك الفوز العظيم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -67,7 +67,7 @@
   "id": "mut-71",
   "kind": "mutashabih",
   "title": "﴿غير مسافحين﴾ و﴿ولا متخذات أخدان﴾ و﴿ولا متخذي أخدان﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -112,7 +112,7 @@
   "id": "mut-72",
   "kind": "mutashabih",
   "title": "﴿فامسحوا بوجوهكم وأيديكم﴾ و﴿منه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -151,7 +151,7 @@
   "id": "mut-73",
   "kind": "mutashabih",
   "title": "﴿فقد افترى إثمًا عظيمًا﴾ و﴿فقد ضل ضلالًا بعيدًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -196,7 +196,7 @@
   "id": "mut-74",
   "kind": "mutashabih",
   "title": "﴿يا أيها الذين أوتوا الكتاب﴾ و﴿يا أهل الكتاب﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -229,7 +229,7 @@
   "id": "mut-75",
   "kind": "mutashabih",
   "title": "﴿درجة﴾ و﴿درجات﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -262,7 +262,7 @@
   "id": "mut-76",
   "kind": "mutashabih",
   "title": "﴿يشاقق﴾ بالإظهار و﴿يشاق﴾ بالإدغام",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "idgham_fakk"
   ],
@@ -313,7 +313,7 @@
   "id": "mut-77",
   "kind": "mutashabih",
   "title": "﴿قوامين بالقسط شهداء لله﴾ و﴿قوامين لله شهداء بالقسط﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -358,7 +358,7 @@
   "id": "mut-78",
   "kind": "mutashabih",
   "title": "﴿إن تبدوا خيرًا﴾ و﴿إن تبدوا شيئًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -403,7 +403,7 @@
   "id": "mut-79",
   "kind": "mutashabih",
   "title": "﴿ما في السماوات والأرض﴾ و﴿ما في السماوات وما في الأرض﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -436,7 +436,7 @@
   "id": "mut-80",
   "kind": "mutashabih",
   "title": "﴿يستفتونك﴾ و﴿ويستفتونك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],

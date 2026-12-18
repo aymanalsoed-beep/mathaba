@@ -8,7 +8,7 @@ interface Props { bookKeys: string[] }
 const { bookKeys } = Astro.props;
 ---
 <div class="etools" data-review-url={url.page('مراجعة')}>
-  <div class="tags" role="group" aria-label="الحالة">
+  <div class="tags st-filter" role="group" aria-label="الحالة" hidden>
     <button type="button" class="tag on" data-st="">الكل <span class="n"></span></button>
     {Object.entries(STATUS).map(([k, v]) => <button type="button" class="tag" data-st={k} title={v.hint}><span class={`status ${k}`}></span>{v.name} <span class="n"></span></button>)}
   </div>
@@ -56,6 +56,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // وضع المراجعة
   if (localStorage.getItem('afnan-review') !== '1') return;
+  box.querySelector('.st-filter').hidden = false; // تصفية الحالة للمراجِع وحده
   var bar = document.querySelector('.rbar'); bar.hidden = false;
   var KEY = 'afnan-review-ids';
   var picked = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));

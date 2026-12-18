@@ -50,7 +50,7 @@ async function tafsir(s, a) {
   let body;
   try { body = tfHtml(await tfText(meta, cur, s, a)); } catch (e) { body = `<p class="muted">${e.message}</p>`; }
   return `<div class="tf" data-k="${s}:${a}"><h4>التفسير</h4><select class="tf-sel" aria-label="كتاب التفسير">${opts}</select><div class="tf-t">${body}</div>
-    <p class="muted tf-src">النصوص من نسخ QUL ولم تُقابَل بالمطبوع بعد، وفي صفحة الآية في فسر كل الكتب والمقارنة بينها.</p></div>`;
+    <p class="muted tf-src">النصوص من نسخ QUL، وفي صفحة الآية في فسر كل الكتب والمقارنة بينها.</p></div>`;
 }
 if (typeof document !== 'undefined') document.addEventListener('change', async (e) => {
   const sel = e.target.closest?.('.tf-sel');
@@ -73,7 +73,7 @@ fill.fasr = async function (s, a, p) {
   }).join('');
   const n = athar ? athar.sections.reduce((t, x) => t + x.items.length, 0) : 0;
   return `${tf}${rows ? `<h4>معاني الكلمات</h4><table class="mini gw"><thead><tr><th>الكلمة</th><th>المعنى</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="muted">المعاني منقولة آليًّا من كتب الغريب ولم تُراجع بعد.</p>` : ''}` +
+    ` : ''}` +
     (n ? `<p>${plural(n, 'أثر', 'آثار', 'أثرًا', 'أثران')} في تفسيرها، تجدها في فسر.</p>` : '');
 };
 

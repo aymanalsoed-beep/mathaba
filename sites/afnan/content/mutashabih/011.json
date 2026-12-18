@@ -3,7 +3,7 @@
   "id": "mut-199",
   "kind": "mutashabih",
   "title": "﴿قالوا اتخذ الله ولدا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "جاء بغير واو اكتفاءً بالفاء عن واو العطف، ومثله في البقرة على قراءة ابن عامر.",
   "anchors": [
@@ -34,7 +34,7 @@
   "id": "mut-200",
   "kind": "mutashabih",
   "title": "﴿فنجيناه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -59,7 +59,7 @@
   "id": "mut-201",
   "kind": "mutashabih",
   "title": "﴿نطبع على﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -84,7 +84,7 @@
   "id": "mut-204",
   "kind": "mutashabih",
   "title": "﴿يستجيبوا لكم فاعلموا﴾ و﴿يستجيبوا لك فاعلم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -117,7 +117,7 @@
   "id": "mut-205",
   "kind": "mutashabih",
   "title": "﴿وهم بالآخرة هم كافرون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -142,7 +142,7 @@
   "id": "mut-206",
   "kind": "mutashabih",
   "title": "﴿هم الأخسرون﴾ و﴿هم الخاسرون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -187,7 +187,7 @@
   "id": "mut-207",
   "kind": "mutashabih",
   "title": "﴿ولقد أرسلنا نوحا إلى قومه إني لكم نذير﴾ و﴿فقال الملأ﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -218,7 +218,7 @@
   "id": "mut-208",
   "kind": "mutashabih",
   "title": "﴿وآتاني رحمة من عنده﴾ و﴿وآتاني منه رحمة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -269,7 +269,7 @@
   "id": "mut-209",
   "kind": "mutashabih",
   "title": "﴿مالًا﴾ و﴿أجرًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -302,7 +302,7 @@
   "id": "mut-210",
   "kind": "mutashabih",
   "title": "﴿ولا أقول إني ملك﴾ و﴿ولا أقول لكم إني ملك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -335,7 +335,7 @@
   "id": "mut-211",
   "kind": "mutashabih",
   "title": "﴿ولا تضرونه﴾ و﴿ولا تضروه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ذُكر في المتشابه وليس منه: في هود معطوف على ﴿ويستخلف﴾ مرفوع، وفي التوبة على ﴿يعذبكم﴾ و﴿يستبدل﴾ مجزوم.",
   "anchors": [
@@ -366,7 +366,7 @@
   "id": "mut-212",
   "kind": "mutashabih",
   "title": "﴿ولما جاء أمرنا﴾ و﴿فلما جاء أمرنا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -423,7 +423,7 @@
   "id": "mut-213",
   "kind": "mutashabih",
   "title": "﴿في هذه الدنيا لعنة﴾ و﴿في هذه لعنة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -468,7 +468,7 @@
   "id": "mut-214",
   "kind": "mutashabih",
   "title": "﴿قريب مجيب﴾ و﴿رحيم ودود﴾ و﴿لأواه حليم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal",
    "taqdim_takhir"
@@ -520,7 +520,7 @@
   "id": "mut-215",
   "kind": "mutashabih",
   "title": "﴿وإننا لفي شك مما تدعونا﴾ و﴿وإنا لفي شك مما تدعوننا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "idgham_fakk"
   ],
@@ -565,7 +565,7 @@
   "id": "mut-216",
   "kind": "mutashabih",
   "title": "﴿وأخذ﴾ و﴿وأخذت﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tadhkir_tanith"
   ],
@@ -610,7 +610,7 @@
   "id": "mut-217",
   "kind": "mutashabih",
   "title": "﴿في ديارهم﴾ و﴿في دارهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -649,7 +649,7 @@
   "id": "mut-218",
   "kind": "mutashabih",
   "title": "﴿ثمودا﴾ بالتنوين",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ثمود اسم قبيلة منصرف من وجه دون وجه، فصرفوه في النصب لأنه أخف الأحوال، ولم يصرفوه في الرفع، وجاز الوجهان في الجر.",
   "anchors": [
@@ -686,7 +686,7 @@
   "id": "mut-219",
   "kind": "mutashabih",
   "title": "﴿ليهلك القرى﴾ و﴿مهلك القرى﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -731,7 +731,7 @@
   "id": "mut-220",
   "kind": "mutashabih",
   "title": "﴿إلا امرأتك﴾ في هود دون الحجر",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],

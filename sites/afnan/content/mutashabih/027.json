@@ -3,7 +3,7 @@
   "id": "mut-465",
   "kind": "mutashabih",
   "title": "﴿إنه علي حكيم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "لا نظير له، والمعنى: تعالى أن يكلَّم، حكيم في تقسيم وجوه التكليم.",
   "anchors": [
@@ -34,7 +34,7 @@
   "id": "mut-467",
   "kind": "mutashabih",
   "title": "﴿جعل لكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -59,7 +59,7 @@
   "id": "mut-471",
   "kind": "mutashabih",
   "title": "﴿إن الله هو ربي وربكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -90,7 +90,7 @@
   "id": "mut-472",
   "kind": "mutashabih",
   "title": "﴿إن هي إلا موتتنا الأولى﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "مرفوع هنا ومنصوب في الصافات، وليس من المتشابه عنده: هنا مبتدأ وخبر، وهناك استثناء.",
   "anchors": [
@@ -115,7 +115,7 @@
   "id": "mut-473",
   "kind": "mutashabih",
   "title": "﴿اخترناهم على علم﴾ و﴿فضلناهم على العالمين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -148,7 +148,7 @@
   "id": "mut-474",
   "kind": "mutashabih",
   "title": "﴿لتجري الفلك فيه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -179,7 +179,7 @@
   "id": "mut-475",
   "kind": "mutashabih",
   "title": "﴿وآتيناهم بينات من الأمر﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -204,7 +204,7 @@
   "id": "mut-476",
   "kind": "mutashabih",
   "title": "﴿نموت ونحيا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ذكر أقوالًا في تقديم «نموت» على «نحيا».",
   "anchors": [
@@ -235,7 +235,7 @@
   "id": "mut-477",
   "kind": "mutashabih",
   "title": "﴿ولتجزى كل نفس بما كسبت﴾ و﴿ليجزي قوما بما كانوا يكسبون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "بالياء موافقةً لقوله «ليجزي قومًا بما كانوا يكسبون».",
   "anchors": [
@@ -266,7 +266,7 @@
   "id": "mut-478",
   "kind": "mutashabih",
   "title": "﴿كنتم تعملون﴾ و﴿وعملوا الصالحات﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -309,7 +309,7 @@
   "id": "mut-479",
   "kind": "mutashabih",
   "title": "﴿ذلك هو الفوز المبين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "وُصف الفوز بالمبين تعظيمًا لإدخال الله المؤمنين في رحمته.",
   "anchors": [
@@ -340,7 +340,7 @@
   "id": "mut-480",
   "kind": "mutashabih",
   "title": "﴿أولياء أولئك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -365,7 +365,7 @@
   "id": "mut-481",
   "kind": "mutashabih",
   "title": "﴿لولا نزلت سورة﴾ و﴿فإذا أنزلت سورة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -404,7 +404,7 @@
   "id": "mut-482",
   "kind": "mutashabih",
   "title": "﴿من بعد ما تبين لهم الهدى﴾ مرتين",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "الأولى نزلت في اليهود والثانية في قوم ارتدوا، وليس بتكرار.",
   "anchors": [
@@ -435,7 +435,7 @@
   "id": "mut-483",
   "kind": "mutashabih",
   "title": "﴿عليما حكيما﴾ و﴿عزيزا حكيما﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -486,7 +486,7 @@
   "id": "mut-484",
   "kind": "mutashabih",
   "title": "﴿فمن يملك لكم من الله شيئا﴾ و﴿فمن يملك من الله شيئا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -531,7 +531,7 @@
   "id": "mut-485",
   "kind": "mutashabih",
   "title": "﴿كذلكم قال الله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "بلفظ الجمع ولا نظير له، وهو خطاب لمن قالوا «لن تتبعونا».",
   "anchors": [
@@ -562,7 +562,7 @@
   "id": "mut-486",
   "kind": "mutashabih",
   "title": "﴿إنما المؤمنون﴾ و﴿يا أيها الناس﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "تكرر «إنما المؤمنون» خطابًا للمؤمنين بأمر ونهي، ثم عمّ في السادس بـ«يا أيها الناس» لأن الناس كلهم في الخلق سواء.",
   "anchors": [
@@ -599,7 +599,7 @@
   "id": "mut-487",
   "kind": "mutashabih",
   "title": "﴿فقال الكافرون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -630,7 +630,7 @@
   "id": "mut-488",
   "kind": "mutashabih",
   "title": "﴿وقال قرينه﴾ و﴿قال قرينه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -675,7 +675,7 @@
   "id": "mut-489",
   "kind": "mutashabih",
   "title": "﴿وقبل الغروب﴾ و﴿وقبل غروبها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -720,7 +720,7 @@
   "id": "mut-490",
   "kind": "mutashabih",
   "title": "﴿في جنات وعيون﴾ و﴿في جنات ونعيم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -765,7 +765,7 @@
   "id": "mut-491",
   "kind": "mutashabih",
   "title": "﴿إني لكم منه نذير مبين﴾ مرتين",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: الأول متعلق بترك الطاعة إلى المعصية، والثاني بالشرك.",
   "anchors": [
@@ -808,7 +808,7 @@
   "id": "mut-492",
   "kind": "mutashabih",
   "title": "﴿أم يقولون شاعر﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أعاد «أم» خمس عشرة مرة، وكلها إلزامات لا جواب للمخاطبين بها.",
   "anchors": [
@@ -833,7 +833,7 @@
   "id": "mut-493",
   "kind": "mutashabih",
   "title": "﴿ويطوف عليهم﴾ و﴿يطوف عليهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -878,7 +878,7 @@
   "id": "mut-494",
   "kind": "mutashabih",
   "title": "﴿واصبر لحكم ربك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -909,7 +909,7 @@
   "id": "mut-495",
   "kind": "mutashabih",
   "title": "﴿إن يتبعون إلا الظن﴾ مرتين",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: الأول في عبادتهم اللات والعزى ومناة، والثاني في عبادتهم الملائكة.",
   "anchors": [
@@ -952,7 +952,7 @@
   "id": "mut-496",
   "kind": "mutashabih",
   "title": "﴿ما أنزل الله بها من سلطان﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -983,7 +983,7 @@
   "id": "mut-497",
   "kind": "mutashabih",
   "title": "﴿ولقد يسرنا القرآن للذكر﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "تكررت الآية بعد قصص نوح وعاد وثمود ولوط، لأن في كل قصة تخويفًا يتعظ به حامل القرآن.",
   "anchors": [
@@ -1026,7 +1026,7 @@
   "id": "mut-498",
   "kind": "mutashabih",
   "title": "﴿فكيف كان عذابي ونذر﴾ مرتين في قصة عاد",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "الأولى في الدنيا والثانية في العقبى، وقيل الأول لتحذيرهم قبل إهلاكهم والثاني لتحذير غيرهم بعده.",
   "anchors": [
@@ -1069,7 +1069,7 @@
   "id": "mut-499",
   "kind": "mutashabih",
   "title": "﴿الميزان﴾ ثلاث مرات مظهرًا",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "صرّح ولم يضمر لكون كل واحد قائمًا بنفسه، وقيل لأن كل واحد غير الآخر.",
   "anchors": [
@@ -1118,7 +1118,7 @@
   "id": "mut-500",
   "kind": "mutashabih",
   "title": "﴿فبأي آلاء ربكما تكذبان﴾ إحدى وثلاثين مرة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ثمانية عقب عجائب الخلق، وسبعة عقب ذكر النار على عدد أبواب جهنم، وثمانية في الجنتين وثمانية في اللتين دونهما.",
   "anchors": [
@@ -1161,7 +1161,7 @@
   "id": "mut-501",
   "kind": "mutashabih",
   "title": "﴿ما أصحاب الميمنة﴾ و﴿ما أصحاب المشأمة﴾ و﴿والسابقون السابقون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -1194,7 +1194,7 @@
   "id": "mut-502",
   "kind": "mutashabih",
   "title": "﴿أفرأيتم﴾ أربعًا في الواقعة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "بدأ بخلق الإنسان ثم الحب ثم الماء ثم النار، وذكر عقب كل واحد ما يفسده إلا النار فجعلها تذكرة ومتاعًا.",
   "anchors": [
@@ -1243,7 +1243,7 @@
   "id": "mut-503",
   "kind": "mutashabih",
   "title": "﴿سبحان﴾ و﴿سبح﴾ و﴿يسبح﴾ و﴿سبح اسم ربك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1294,7 +1294,7 @@
   "id": "mut-504",
   "kind": "mutashabih",
   "title": "﴿ما في السماوات والأرض﴾ و﴿ما في السماوات وما في الأرض﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -1345,7 +1345,7 @@
   "id": "mut-505",
   "kind": "mutashabih",
   "title": "﴿له ملك السماوات والأرض﴾ مرتين في الحديد",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: الأول في الدنيا ﴿يحيي ويميت﴾، والثاني في العقبى ﴿وإلى الله ترجع الأمور﴾.",
   "anchors": [
@@ -1388,7 +1388,7 @@
   "id": "mut-506",
   "kind": "mutashabih",
   "title": "﴿ذلك هو الفوز العظيم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "زاد «هو» تنبيهًا على عظم شأن المذكور.",
   "anchors": [
@@ -1419,7 +1419,7 @@
   "id": "mut-507",
   "kind": "mutashabih",
   "title": "﴿لقد أرسلنا رسلنا﴾ و﴿ولقد أرسلنا نوحا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1452,7 +1452,7 @@
   "id": "mut-508",
   "kind": "mutashabih",
   "title": "﴿ثم يكون حطاما﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -1483,7 +1483,7 @@
   "id": "mut-509",
   "kind": "mutashabih",
   "title": "﴿ما أصاب من مصيبة في الأرض﴾ و﴿ما أصاب من مصيبة إلا بإذن الله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1522,7 +1522,7 @@
   "id": "mut-510",
   "kind": "mutashabih",
   "title": "﴿يظاهرون منكم﴾ و﴿والذين يظاهرون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1555,7 +1555,7 @@
   "id": "mut-511",
   "kind": "mutashabih",
   "title": "﴿عذاب أليم﴾ و﴿عذاب مهين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1600,7 +1600,7 @@
   "id": "mut-512",
   "kind": "mutashabih",
   "title": "﴿يصلونها فبئس المصير﴾ و﴿يصلونها وبئس القرار﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1633,7 +1633,7 @@
   "id": "mut-513",
   "kind": "mutashabih",
   "title": "﴿من الله شيئا أولئك﴾ و﴿من الله شيئا وأولئك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -1666,7 +1666,7 @@
   "id": "mut-514",
   "kind": "mutashabih",
   "title": "﴿وما أفاء الله﴾ و﴿ما أفاء الله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1699,7 +1699,7 @@
   "id": "mut-515",
   "kind": "mutashabih",
   "title": "﴿قوم لا يفقهون﴾ و﴿قوم لا يعقلون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1744,7 +1744,7 @@
   "id": "mut-516",
   "kind": "mutashabih",
   "title": "﴿تلقون إليهم بالمودة﴾ و﴿تسرون إليهم بالمودة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],

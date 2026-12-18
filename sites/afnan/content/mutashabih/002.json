@@ -3,7 +3,7 @@
   "id": "mut-8",
   "kind": "mutashabih",
   "title": "﴿يا أيها الناس اعبدوا ربكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "لا نظير له في القرآن؛ والعبادة فيه التوحيد، وهو أول ما يلزم العبد، فكان أول خطاب للناس في المصحف.",
   "anchors": [
@@ -28,7 +28,7 @@
   "id": "mut-9",
   "kind": "mutashabih",
   "title": "﴿بسورة من مثله﴾ و﴿بسورة مثله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -73,7 +73,7 @@
   "id": "mut-10",
   "kind": "mutashabih",
   "title": "استثناء إبليس من الساجدين في سبع سور",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -136,7 +136,7 @@
   "id": "mut-11",
   "kind": "mutashabih",
   "title": "﴿وكلا منها رغدا﴾ و﴿فكلا من حيث شئتما﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal",
    "ziyada"
@@ -182,7 +182,7 @@
   "id": "mut-12",
   "kind": "mutashabih",
   "title": "تكرار ﴿اهبطوا﴾ في البقرة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "كُرّر الأمر بالهبوط لأن الأول من الجنة والثاني من السماء.",
   "anchors": [
@@ -219,7 +219,7 @@
   "id": "mut-13",
   "kind": "mutashabih",
   "title": "﴿فمن تبع هداي﴾ و﴿فمن اتبع هداي﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -258,7 +258,7 @@
   "id": "mut-14",
   "kind": "mutashabih",
   "title": "تقديم الشفاعة على العدل وتأخيرها في البقرة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -303,7 +303,7 @@
   "id": "mut-15",
   "kind": "mutashabih",
   "title": "﴿يذبحون﴾ و﴿يقتلون﴾ و﴿ويذبحون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada",
    "ibdal"
@@ -355,7 +355,7 @@
   "id": "mut-16",
   "kind": "mutashabih",
   "title": "﴿ولكن كانوا أنفسهم يظلمون﴾ و﴿ولكن أنفسهم يظلمون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -400,7 +400,7 @@
   "id": "mut-17",
   "kind": "mutashabih",
   "title": "قصة دخول القرية في البقرة والأعراف",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal",
    "taqdim_takhir",
@@ -450,7 +450,7 @@
   "id": "mut-18",
   "kind": "mutashabih",
   "title": "﴿فانفجرت﴾ و﴿فانبجست﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -489,7 +489,7 @@
   "id": "mut-19",
   "kind": "mutashabih",
   "title": "﴿بغير الحق﴾ و﴿بغير حق﴾ و﴿النبيين﴾ و﴿الأنبياء﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tarif_tankir",
    "ifrad_jam"
@@ -547,7 +547,7 @@
   "id": "mut-20",
   "kind": "mutashabih",
   "title": "ترتيب النصارى والصابئين في البقرة والحج والمائدة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -598,7 +598,7 @@
   "id": "mut-21",
   "kind": "mutashabih",
   "title": "﴿أيامًا معدودة﴾ و﴿أيامًا معدودات﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -643,7 +643,7 @@
   "id": "mut-22",
   "kind": "mutashabih",
   "title": "﴿ولن يتمنوه﴾ و﴿ولا يتمنونه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -688,7 +688,7 @@
   "id": "mut-23",
   "kind": "mutashabih",
   "title": "﴿بل أكثرهم لا يؤمنون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -715,7 +715,7 @@
   "id": "mut-24",
   "kind": "mutashabih",
   "title": "﴿بعد الذي جاءك﴾ و﴿من بعد ما جاءك﴾ و﴿بعد ما جاءك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal",
    "ziyada"
@@ -767,7 +767,7 @@
   "id": "mut-25",
   "kind": "mutashabih",
   "title": "تكرار ﴿واتقوا يومًا لا تجزي نفس عن نفس شيئًا﴾ في البقرة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "كُرّرت الآيتان لأن كل واحدة صادفت معصية تقتضي وعظًا في غير وقت الأخرى: الأولى بعد ﴿أتأمرون الناس بالبر﴾، والثانية بعد ﴿ولن ترضى عنك اليهود﴾.",
   "anchors": [
@@ -800,7 +800,7 @@
   "id": "mut-26",
   "kind": "mutashabih",
   "title": "﴿هذا بلدًا آمنًا﴾ و﴿هذا البلد آمنًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tarif_tankir"
   ],
@@ -845,7 +845,7 @@
   "id": "mut-27",
   "kind": "mutashabih",
   "title": "﴿وما أنزل إلينا﴾ و﴿وما أنزل علينا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal",
    "ziyada"
@@ -891,7 +891,7 @@
   "id": "mut-28",
   "kind": "mutashabih",
   "title": "تكرار الأمر باستقبال المسجد الحرام ثلاثًا",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -942,7 +942,7 @@
   "id": "mut-29",
   "kind": "mutashabih",
   "title": "﴿إلا الذين تابوا وأصلحوا﴾ بلا ﴿من بعد ذلك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -981,7 +981,7 @@
   "id": "mut-30",
   "kind": "mutashabih",
   "title": "﴿لآيات لقوم يعقلون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "خُصّ العقل بالذكر لأنه به يُتوصّل إلى معرفة الآيات.",
   "anchors": [
@@ -1030,7 +1030,7 @@
   "id": "mut-31",
   "kind": "mutashabih",
   "title": "﴿ما ألفينا عليه آباءنا﴾ و﴿ما وجدنا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1081,7 +1081,7 @@
   "id": "mut-32",
   "kind": "mutashabih",
   "title": "﴿لا يعقلون شيئًا﴾ و﴿لا يعلمون شيئًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1114,7 +1114,7 @@
   "id": "mut-33",
   "kind": "mutashabih",
   "title": "﴿وما أهل به لغير الله﴾ و﴿وما أهل لغير الله به﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -1171,7 +1171,7 @@
   "id": "mut-34",
   "kind": "mutashabih",
   "title": "﴿فلا إثم عليه﴾ في البقرة وحذفها في غيرها",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -1222,7 +1222,7 @@
   "id": "mut-35",
   "kind": "mutashabih",
   "title": "﴿إن الله غفور رحيم﴾ و﴿فإن ربك غفور رحيم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1267,7 +1267,7 @@
   "id": "mut-36",
   "kind": "mutashabih",
   "title": "وعيد كاتمي الكتاب في البقرة وآل عمران",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada",
    "naqs"
@@ -1313,7 +1313,7 @@
   "id": "mut-37",
   "kind": "mutashabih",
   "title": "فاصلتا آيتي الوصية",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1346,7 +1346,7 @@
   "id": "mut-38",
   "kind": "mutashabih",
   "title": "﴿فمن كان منكم مريضًا﴾ و﴿ومن كان مريضًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -1385,7 +1385,7 @@
   "id": "mut-39",
   "kind": "mutashabih",
   "title": "﴿فلا تقربوها﴾ و﴿فلا تعتدوها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1430,7 +1430,7 @@
   "id": "mut-40",
   "kind": "mutashabih",
   "title": "جواب ﴿يسألونك﴾ بلا فاء إلا في طه",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1463,7 +1463,7 @@
   "id": "mut-41",
   "kind": "mutashabih",
   "title": "﴿ويكون الدين لله﴾ و﴿ويكون الدين كله لله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1508,7 +1508,7 @@
   "id": "mut-42",
   "kind": "mutashabih",
   "title": "﴿أم حسبتم﴾ في البقرة وآل عمران والتوبة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1559,7 +1559,7 @@
   "id": "mut-43",
   "kind": "mutashabih",
   "title": "﴿لعلكم تتفكرون في الدنيا والآخرة﴾ و﴿لعلكم تتفكرون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -1593,7 +1593,7 @@
   "id": "mut-44",
   "kind": "mutashabih",
   "title": "﴿ولا تَنكحوا المشركات﴾ و﴿ولا تُنكحوا المشركين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1626,7 +1626,7 @@
   "id": "mut-45",
   "kind": "mutashabih",
   "title": "﴿ولا تمسكوهن﴾ مخففًا",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أُجمع على تخفيفه في البقرة إلا شاذًا، وقُرئ غيره بالوجهين، لأن قبله ﴿فأمسكوهن﴾ و﴿فإمساك﴾.",
   "anchors": [
@@ -1657,7 +1657,7 @@
   "id": "mut-46",
   "kind": "mutashabih",
   "title": "﴿ذلك يوعظ به﴾ و﴿ذلكم يوعظ به﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -1702,7 +1702,7 @@
   "id": "mut-47",
   "kind": "mutashabih",
   "title": "﴿بالمعروف﴾ و﴿من معروف﴾ في آيتي المتوفى عنها",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tarif_tankir"
   ],
@@ -1747,7 +1747,7 @@
   "id": "mut-48",
   "kind": "mutashabih",
   "title": "تكرار ﴿ولو شاء الله ما اقتتلوا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "كُرّر تأكيدًا، وقيل: الأول للجماعة والثاني للمؤمنين، وقيل: تكذيبًا لمن زعم أن ذلك بغير مشيئة الله.",
   "anchors": [
@@ -1772,7 +1772,7 @@
   "id": "mut-49",
   "kind": "mutashabih",
   "title": "﴿ويكفر عنكم من سيئاتكم﴾ بزيادة ﴿من﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1799,7 +1799,7 @@
   "id": "mut-50",
   "kind": "mutashabih",
   "title": "﴿يغفر لمن يشاء ويعذب من يشاء﴾ و﴿يعذب من يشاء ويغفر لمن يشاء﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],

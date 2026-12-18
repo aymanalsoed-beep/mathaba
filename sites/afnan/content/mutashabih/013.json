@@ -3,7 +3,7 @@
   "id": "mut-233",
   "kind": "mutashabih",
   "title": "﴿لأجل مسمى﴾ و﴿إلى أجل مسمى﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -36,7 +36,7 @@
   "id": "mut-234",
   "kind": "mutashabih",
   "title": "﴿لقوم يتفكرون﴾ و﴿لقوم يعقلون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -81,7 +81,7 @@
   "id": "mut-235",
   "kind": "mutashabih",
   "title": "تكرار ﴿لولا أنزل عليه آية من ربه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار محض: الأول آية مما اقترحوا، والثاني آية ما لأنهم لم يهتدوا إلى أن القرآن آية فوق كل آية.",
   "anchors": [
@@ -112,7 +112,7 @@
   "id": "mut-236",
   "kind": "mutashabih",
   "title": "﴿يسجد من في السماوات﴾ و﴿يسجد ما في السماوات﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal",
    "ziyada"
@@ -158,7 +158,7 @@
   "id": "mut-237",
   "kind": "mutashabih",
   "title": "﴿نفعا ولا ضرا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -189,7 +189,7 @@
   "id": "mut-238",
   "kind": "mutashabih",
   "title": "تكرار ﴿كذلك يضرب الله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: التقدير يضرب الله الحق والباطل الأمثال، فلما اعترض ﴿فأما﴾ و﴿وأما﴾ وطال الكلام أعاده.",
   "anchors": [
@@ -214,7 +214,7 @@
   "id": "mut-239",
   "kind": "mutashabih",
   "title": "﴿لافتدوا به﴾ و﴿ليفتدوا به﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -247,7 +247,7 @@
   "id": "mut-240",
   "kind": "mutashabih",
   "title": "تكرار ﴿ما أمر الله به أن يوصل﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: الأول متصل بـ﴿يصلون﴾ وعُطف عليه ﴿ويخشون﴾، والثاني بـ﴿يقطعون﴾ وعُطف عليه ﴿ويفسدون﴾.",
   "anchors": [
@@ -278,7 +278,7 @@
   "id": "mut-241",
   "kind": "mutashabih",
   "title": "تكرار ﴿ولقد أرسلنا رسلًا من قبلك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: في الرعد جوابًا لمن عيّروه بالنكاح، وفي غافر المراد: لست ببدع من الرسل.",
   "anchors": [

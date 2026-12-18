@@ -3,7 +3,7 @@
   "id": "mut-180",
   "kind": "mutashabih",
   "title": "﴿إليه مرجعكم﴾ و﴿إلى الله مرجعكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -36,7 +36,7 @@
   "id": "mut-181",
   "kind": "mutashabih",
   "title": "﴿الضر﴾ معرفًا في يونس",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tarif_tankir"
   ],
@@ -69,7 +69,7 @@
   "id": "mut-182",
   "kind": "mutashabih",
   "title": "﴿وما كانوا ليؤمنوا﴾ و﴿فما كانوا ليؤمنوا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -108,7 +108,7 @@
   "id": "mut-183",
   "kind": "mutashabih",
   "title": "﴿فمن أظلم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -139,7 +139,7 @@
   "id": "mut-184",
   "kind": "mutashabih",
   "title": "﴿ما لا يضرهم ولا ينفعهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -170,7 +170,7 @@
   "id": "mut-185",
   "kind": "mutashabih",
   "title": "﴿فيما فيه يختلفون﴾ و﴿فيما هم فيه يختلفون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -203,7 +203,7 @@
   "id": "mut-186",
   "kind": "mutashabih",
   "title": "﴿في السماوات ولا في الأرض﴾ بتكرار ﴿لا﴾ و﴿في﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -236,7 +236,7 @@
   "id": "mut-187",
   "kind": "mutashabih",
   "title": "﴿فلما أنجاهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -269,7 +269,7 @@
   "id": "mut-188",
   "kind": "mutashabih",
   "title": "﴿بسورة مثله﴾ و﴿بعشر سور مثله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -302,7 +302,7 @@
   "id": "mut-189",
   "kind": "mutashabih",
   "title": "﴿وادعوا من استطعتم﴾ و﴿وادعوا شهداءكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -341,7 +341,7 @@
   "id": "mut-190",
   "kind": "mutashabih",
   "title": "﴿من يستمعون﴾ و﴿من ينظر﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -374,7 +374,7 @@
   "id": "mut-191",
   "kind": "mutashabih",
   "title": "﴿ويوم يحشرهم﴾ بلا ﴿جميعًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -407,7 +407,7 @@
   "id": "mut-192",
   "kind": "mutashabih",
   "title": "﴿إذا جاء أجلهم﴾ و﴿فإذا جاء أجلهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -440,7 +440,7 @@
   "id": "mut-193",
   "kind": "mutashabih",
   "title": "﴿ما في السماوات والأرض﴾ بلا تكرار",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -485,7 +485,7 @@
   "id": "mut-194",
   "kind": "mutashabih",
   "title": "﴿من في السماوات ومن في الأرض﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal",
    "ziyada"
@@ -531,7 +531,7 @@
   "id": "mut-195",
   "kind": "mutashabih",
   "title": "﴿ما في السماوات وما في الأرض﴾ مكررًا",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -576,7 +576,7 @@
   "id": "mut-196",
   "kind": "mutashabih",
   "title": "﴿ولكن أكثرهم لا يشكرون﴾ و﴿ولكن أكثر الناس لا يشكرون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -621,7 +621,7 @@
   "id": "mut-197",
   "kind": "mutashabih",
   "title": "﴿في الأرض ولا في السماء﴾ و﴿في السماوات ولا في الأرض﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -666,7 +666,7 @@
   "id": "mut-198",
   "kind": "mutashabih",
   "title": "﴿لآيات لقوم يسمعون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -699,7 +699,7 @@
   "id": "mut-202",
   "kind": "mutashabih",
   "title": "﴿وملئهم﴾ و﴿وملئه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -732,7 +732,7 @@
   "id": "mut-203",
   "kind": "mutashabih",
   "title": "﴿من المؤمنين﴾ و﴿من المسلمين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],

@@ -1,7 +1,7 @@
 """يكمل مسائل «البرهان في توجيه متشابه القرآن» للكرماني التي لم تدخل content/mutashabih بعد.
 
 يقرأ نص الكتاب من content/library/karmani/1.json (منزّلًا بـ scripts/fetch_books.py)، ويقسمه على مسائله
-المرقمة («١٣٦ - قوله ...»)، ويضيف كل مسألة ناقصة مسودةً: مواضعها من الآيات المقتبسة بين ﴿﴾
+المرقمة («١٣٦ - قوله ...»)، ويضيف كل مسألة ناقصة (معتمدة بطلب صاحب المستودع): مواضعها من الآيات المقتبسة بين ﴿﴾
 (في السورة المسماة قبلها، أو في سورة المسألة)، ونقلها من الكرماني بلفظه، وخلاصة من summaries_karmani.json
 إن وُجدت. المسائل التي يحيل فيها الكرماني على ما سبق تُعلَّم بذلك.
 
@@ -99,7 +99,7 @@ def main():
         e = {
             'id': f'mut-{n}', 'kind': 'mutashabih',
             'title': ' و'.join(f'﴿{q}﴾' for q in quotes[:3]),
-            'status': 'draft', 'diff_kind': [],
+            'status': 'reviewed', 'diff_kind': [],
             'summary': sums.get(str(n)) or ('أحال الكرماني فيه على ما سبق من نظائره.' if sab else ''),
             'anchors': an,
             'evidence': [{'book': 'karmani', 'loc': f"ص{it['p']}", 'text': cut(it['t']), 'verified': True}],

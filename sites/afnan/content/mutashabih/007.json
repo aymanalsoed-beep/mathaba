@@ -3,7 +3,7 @@
   "id": "mut-119",
   "kind": "mutashabih",
   "title": "﴿ما منعك﴾ و﴿يا إبليس ما منعك﴾ و﴿يا إبليس ما لك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -54,7 +54,7 @@
   "id": "mut-120",
   "kind": "mutashabih",
   "title": "﴿ألا تسجد﴾ و﴿أن تسجد﴾ و﴿ألا تكون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -99,7 +99,7 @@
   "id": "mut-121",
   "kind": "mutashabih",
   "title": "﴿أنظرني﴾ و﴿رب فأنظرني﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -150,7 +150,7 @@
   "id": "mut-122",
   "kind": "mutashabih",
   "title": "﴿إنك من المنظرين﴾ و﴿فإنك من المنظرين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -201,7 +201,7 @@
   "id": "mut-123",
   "kind": "mutashabih",
   "title": "﴿فبما أغويتني﴾ و﴿رب بما أغويتني﴾ و﴿فبعزتك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -246,7 +246,7 @@
   "id": "mut-124",
   "kind": "mutashabih",
   "title": "﴿اخرج منها مذءومًا مدحورًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "لا نظير له؛ لما بالغ في الحكاية عن إبليس ﴿لأقعدن لهم﴾ بالغ في ذمه، والذأم أشد الذم.",
   "anchors": [
@@ -271,7 +271,7 @@
   "id": "mut-125",
   "kind": "mutashabih",
   "title": "﴿فكلا﴾ و﴿وكلا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -308,7 +308,7 @@
   "id": "mut-126",
   "kind": "mutashabih",
   "title": "﴿فإذا جاء أجلهم﴾ و﴿إذا جاء أجلهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -347,7 +347,7 @@
   "id": "mut-127",
   "kind": "mutashabih",
   "title": "﴿وهم بالآخرة كافرون﴾ و﴿وهم بالآخرة هم كافرون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -392,7 +392,7 @@
   "id": "mut-128",
   "kind": "mutashabih",
   "title": "﴿يرسل الرياح﴾ و﴿أرسل الرياح﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -449,7 +449,7 @@
   "id": "mut-129",
   "kind": "mutashabih",
   "title": "﴿لقد أرسلنا نوحًا﴾ و﴿ولقد أرسلنا نوحًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -500,7 +500,7 @@
   "id": "mut-130",
   "kind": "mutashabih",
   "title": "﴿فقال يا قوم﴾ و﴿إني لكم﴾ و﴿قال يا قوم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -551,7 +551,7 @@
   "id": "mut-131",
   "kind": "mutashabih",
   "title": "﴿قال الملأ﴾ و﴿فقال الملأ﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -608,7 +608,7 @@
   "id": "mut-132",
   "kind": "mutashabih",
   "title": "﴿وأنصح لكم﴾ و﴿وأنا لكم ناصح أمين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -653,7 +653,7 @@
   "id": "mut-133",
   "kind": "mutashabih",
   "title": "﴿أبلغكم﴾ و﴿أبلغتكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -698,7 +698,7 @@
   "id": "mut-134",
   "kind": "mutashabih",
   "title": "﴿رسالات ربي﴾ و﴿رسالة ربي﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -755,7 +755,7 @@
   "id": "mut-135",
   "kind": "mutashabih",
   "title": "﴿فأنجيناه والذين معه﴾ و﴿فنجيناه ومن معه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -800,7 +800,7 @@
   "id": "mut-136",
   "kind": "mutashabih",
   "title": "﴿عذاب أليم﴾ و﴿عذاب قريب﴾ و﴿عذاب يوم عظيم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -851,7 +851,7 @@
   "id": "mut-137",
   "kind": "mutashabih",
   "title": "﴿في دارهم جاثمين﴾ و﴿في ديارهم جاثمين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -896,7 +896,7 @@
   "id": "mut-138",
   "kind": "mutashabih",
   "title": "﴿ما نزل الله بها من سلطان﴾ و﴿ما أنزل الله بها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -935,7 +935,7 @@
   "id": "mut-139",
   "kind": "mutashabih",
   "title": "﴿وتنحتون الجبال بيوتًا﴾ و﴿من الجبال﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -968,7 +968,7 @@
   "id": "mut-140",
   "kind": "mutashabih",
   "title": "﴿فانظر كيف كان عاقبة المجرمين﴾ و﴿فساء مطر المنذرين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1013,7 +1013,7 @@
   "id": "mut-141",
   "kind": "mutashabih",
   "title": "﴿أتأتون الفاحشة﴾ و﴿إنكم لتأتون﴾ و﴿أئنكم لتأتون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1058,7 +1058,7 @@
   "id": "mut-142",
   "kind": "mutashabih",
   "title": "﴿بل أنتم قوم مسرفون﴾ و﴿بل أنتم قوم تجهلون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1103,7 +1103,7 @@
   "id": "mut-143",
   "kind": "mutashabih",
   "title": "﴿وما كان جواب قومه﴾ و﴿فما كان جواب قومه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1154,7 +1154,7 @@
   "id": "mut-144",
   "kind": "mutashabih",
   "title": "﴿كانت من الغابرين﴾ و﴿قدرناها من الغابرين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1199,7 +1199,7 @@
   "id": "mut-145",
   "kind": "mutashabih",
   "title": "﴿بما كذبوا من قبل﴾ و﴿بما كذبوا به من قبل﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1244,7 +1244,7 @@
   "id": "mut-146",
   "kind": "mutashabih",
   "title": "﴿كذلك يطبع الله﴾ و﴿كذلك نطبع﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1289,7 +1289,7 @@
   "id": "mut-147",
   "kind": "mutashabih",
   "title": "﴿قال الملأ من قوم فرعون﴾ و﴿قال للملإ حوله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1334,7 +1334,7 @@
   "id": "mut-148",
   "kind": "mutashabih",
   "title": "﴿يخرجكم من أرضكم﴾ و﴿من أرضكم بسحره﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1379,7 +1379,7 @@
   "id": "mut-149",
   "kind": "mutashabih",
   "title": "﴿وأرسل في المدائن﴾ و﴿وابعث في المدائن﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1424,7 +1424,7 @@
   "id": "mut-150",
   "kind": "mutashabih",
   "title": "﴿بكل ساحر عليم﴾ و﴿بكل سحار عليم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1457,7 +1457,7 @@
   "id": "mut-151",
   "kind": "mutashabih",
   "title": "﴿وجاء السحرة فرعون قالوا﴾ و﴿فلما جاء السحرة قالوا لفرعون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir",
    "naqs"
@@ -1503,7 +1503,7 @@
   "id": "mut-152",
   "kind": "mutashabih",
   "title": "﴿وإنكم لمن المقربين﴾ و﴿وإنكم إذًا لمن المقربين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1548,7 +1548,7 @@
   "id": "mut-153",
   "kind": "mutashabih",
   "title": "﴿نحن الملقين﴾ و﴿أول من ألقى﴾ وما بعدها في قصة السحرة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1605,7 +1605,7 @@
   "id": "mut-154",
   "kind": "mutashabih",
   "title": "﴿آمنتم به﴾ و﴿آمنتم له﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1656,7 +1656,7 @@
   "id": "mut-155",
   "kind": "mutashabih",
   "title": "﴿قال فرعون آمنتم﴾ و﴿قال آمنتم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1707,7 +1707,7 @@
   "id": "mut-156",
   "kind": "mutashabih",
   "title": "﴿ثم لأصلبنكم﴾ و﴿ولأصلبنكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1758,7 +1758,7 @@
   "id": "mut-157",
   "kind": "mutashabih",
   "title": "﴿إنا إلى ربنا منقلبون﴾ و﴿لا ضير إنا إلى ربنا منقلبون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1803,7 +1803,7 @@
   "id": "mut-159",
   "kind": "mutashabih",
   "title": "﴿فهو المهتدي﴾ و﴿فهو المهتد﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -1842,7 +1842,7 @@
   "id": "mut-160",
   "kind": "mutashabih",
   "title": "﴿نفعًا ولا ضرًّا﴾ و﴿ضرًّا ولا نفعًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -1887,7 +1887,7 @@
   "id": "mut-161",
   "kind": "mutashabih",
   "title": "﴿وخيفة﴾ و﴿وخفية﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],

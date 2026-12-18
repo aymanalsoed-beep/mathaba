@@ -3,7 +3,7 @@
   "id": "mut-51",
   "kind": "mutashabih",
   "title": "﴿إن الله لا يخلف الميعاد﴾ و﴿إنك لا تخلف الميعاد﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -36,7 +36,7 @@
   "id": "mut-52",
   "kind": "mutashabih",
   "title": "﴿فأخذهم الله بذنوبهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -75,7 +75,7 @@
   "id": "mut-53",
   "kind": "mutashabih",
   "title": "تكرار ﴿لا إله إلا هو﴾ في آية الشهادة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "الأول جرى مجرى الشهادة، وأعيد ليكون الثاني حكمًا بصحة ما شهد به الشهود.",
   "anchors": [
@@ -100,7 +100,7 @@
   "id": "mut-54",
   "kind": "mutashabih",
   "title": "تكرار ﴿ويحذركم الله نفسه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -139,7 +139,7 @@
   "id": "mut-55",
   "kind": "mutashabih",
   "title": "تقديم الكبر على عقر المرأة وتأخيره",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -178,7 +178,7 @@
   "id": "mut-56",
   "kind": "mutashabih",
   "title": "﴿أنى يكون لي ولد﴾ و﴿أنى يكون لي غلام﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -211,7 +211,7 @@
   "id": "mut-57",
   "kind": "mutashabih",
   "title": "﴿فأنفخ فيه﴾ و﴿فتنفخ فيها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tadhkir_tanith"
   ],
@@ -256,7 +256,7 @@
   "id": "mut-58",
   "kind": "mutashabih",
   "title": "﴿بإذن الله﴾ مرتين و﴿بإذني﴾ أربعًا",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -295,7 +295,7 @@
   "id": "mut-59",
   "kind": "mutashabih",
   "title": "﴿إن الله ربي وربكم﴾ و﴿إن الله هو ربي وربكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -346,7 +346,7 @@
   "id": "mut-60",
   "kind": "mutashabih",
   "title": "﴿بأنا مسلمون﴾ و﴿بأننا مسلمون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -391,7 +391,7 @@
   "id": "mut-61",
   "kind": "mutashabih",
   "title": "﴿فلا تكن من الممترين﴾ و﴿فلا تكونن﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -424,7 +424,7 @@
   "id": "mut-62",
   "kind": "mutashabih",
   "title": "﴿إن الهدى هدى الله﴾ و﴿إن هدى الله هو الهدى﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -457,7 +457,7 @@
   "id": "mut-63",
   "kind": "mutashabih",
   "title": "﴿من آمن تبغونها عوجًا﴾ و﴿من آمن به وتبغونها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -490,7 +490,7 @@
   "id": "mut-64",
   "kind": "mutashabih",
   "title": "﴿إلا بشرى لكم ولتطمئن قلوبكم به﴾ و﴿إلا بشرى ولتطمئن به قلوبكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir",
    "ziyada",
@@ -537,7 +537,7 @@
   "id": "mut-65",
   "kind": "mutashabih",
   "title": "﴿ونعم أجر العاملين﴾ بالواو",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -588,7 +588,7 @@
   "id": "mut-66",
   "kind": "mutashabih",
   "title": "﴿رسولًا من أنفسهم﴾ و﴿رسولًا منكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -633,7 +633,7 @@
   "id": "mut-67",
   "kind": "mutashabih",
   "title": "﴿بالبينات والزبر﴾ و﴿بالبينات وبالزبر وبالكتاب﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -678,7 +678,7 @@
   "id": "mut-68",
   "kind": "mutashabih",
   "title": "﴿ثم مأواهم جهنم﴾ و﴿ومأواهم جهنم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],

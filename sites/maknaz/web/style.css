@@ -488,6 +488,35 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .sh.muwafiq{border-inline-start:3px solid var(--line)}
 .shtj{margin-top:4px}
 .shm summary{cursor:pointer;color:var(--nili2);margin:6px 0}
+/* ختمات التحضير على الشيوخ (#t/k) وختمات الاستماع (#r) */
+.tkh-l{margin:0 0 10px}.tkh-l a{color:var(--nili2);font-weight:700}
+.tkh-b{border-inline-start:4px solid var(--fay)}
+.kh{max-width:1100px;margin:0 auto}
+.kh h1{color:var(--nili);margin:4px 0}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:14px 0}
+.kcard{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.kcard h2{margin:0 0 4px;font-size:20px}.kcard h2 a{color:var(--nili);text-decoration:none}
+.kcard h3{margin:0 0 6px;color:var(--nili2);font-size:16px}
+.kcard p{margin:6px 0}
+.kbig{font-size:24px;font-weight:800;color:var(--nili)}
+.jmap{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}
+.jc{position:relative;height:34px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--paper)}
+.jc i{position:absolute;inset-inline:0;bottom:0;background:var(--fay-l)}
+.jc.full i{background:var(--fay)}
+.jc.here{outline:2px solid var(--nili);outline-offset:-2px}
+.jc span{position:relative;display:block;text-align:center;font-size:13px;line-height:32px;color:var(--ink)}
+.kdays{flex-wrap:wrap}
+.ktab{width:100%;border-collapse:collapse;background:var(--card,#fff)}
+.ktab th,.ktab td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start}
+.knote{width:100%;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font:inherit}
+.knotes{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit}
+.kfaw{padding-inline-start:20px}.kfaw li{margin:4px 0}
+.kh .trow{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.lkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.lkc{background:var(--card,#fff);border:1px solid var(--fay);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.lkb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pl-lk{border-color:var(--fay)}
+.ix-f select{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;max-width:420px}
 /* لوحة الكلمة: زر المرجع، ومجموعتا الفرش والأصول، ونصوص الكتب */
 .pmseg{display:flex;background:#EEF0F4;border-radius:999px;padding:3px;margin:10px 0 2px;width:max-content}
 .pmseg button{border:0;background:none;padding:3px 14px;border-radius:999px;font:inherit;font-size:14.5px;cursor:pointer;color:var(--nili2)}

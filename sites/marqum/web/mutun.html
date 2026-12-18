@@ -19,13 +19,14 @@
 <body class="doc">
 <header class="site-h">
   <a class="brand" href="./" aria-label="مرقوم، المصحف"><svg class="logo" viewBox="0 0 120 120" aria-hidden="true"></svg><span>مرقوم</span></a>
-  <nav class="sn" aria-label="أقسام الموقع"><a href="./">المصحف</a><a href="mutun.html" aria-current="page">المتون</a><a href="waqf.html">الوقف والابتداء</a><a href="abhath.html">الأبحاث</a></nav>
+  <nav class="sn" aria-label="أقسام الموقع"><a href="./">المصحف</a><a href="mutun.html" aria-current="page">المتون</a><a href="waqf.html">الوقف والابتداء</a><a href="abhath.html">الأبحاث</a><a href="../تعاهد/#متون" title="حفظ المتون في تعاهد">حفظ المتون</a></nav>
   <div class="ctrls">
     <button class="ib sq" id="btn-theme" type="button" aria-label="تبديل الوضع الليلي"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/></svg></button>
   </div>
 </header>
 <main class="wrap" id="main">
 <p class="lead" id="lead">متون علوم رسم المصحف وضبطه وعدّ آيه، كل بيت وتحته شرحه من شرح معتمد، منقولًا بلفظه ومعزوًّا إلى موضعه من المطبوع.</p>
+<p id="hz-top"><a class="hz" href="../تعاهد/#متون">احفظ المتن في تعاهد</a> <span class="by">خطة يومية للحفظ والربط والمراجعة، ومتابعتها.</span></p>
 <div id="list" class="cards"></div>
 <article id="matn" hidden></article>
 </main>
@@ -51,8 +52,8 @@ function sharhHTML(it, sh) {
     <cite>${esc(sh.book)}، ${esc(sh.author)}، ${esc(it.loc)}</cite></div>`;
 }
 async function show(id) {
-  const list = document.getElementById('list'), art = document.getElementById('matn'), lead = document.getElementById('lead');
-  if (!id) { list.hidden = lead.hidden = false; art.hidden = true; document.title = 'مرقوم · المتون'; return; }
+  const list = document.getElementById('list'), art = document.getElementById('matn'), lead = document.getElementById('lead'), hzTop = document.getElementById('hz-top');
+  if (!id) { list.hidden = lead.hidden = hzTop.hidden = false; art.hidden = true; document.title = 'مرقوم · المتون'; return; }
   const m = await J(`data/mutun/${id}.json`);
   const sh = m.sharh, after = {};
   if (sh) sh.items.forEach(it => (after[it.to] = after[it.to] || []).push(it));
@@ -60,6 +61,7 @@ async function show(id) {
   let h = `<a class="back" href="#">→ كل المتون</a><h1>${esc(m.title)}</h1>
     <dl class="info">${Object.entries(m.meta).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}
     ${sh ? `<dt>الشرح</dt><dd>${esc(sh.book)}، ${esc(sh.author)}${sh.edition ? `. ${esc(sh.edition)}` : ''}</dd>` : ''}</dl>
+    <p><a class="hz" href="../تعاهد/#متون/mq-${encodeURIComponent(id)}">احفظه في تعاهد</a></p>
     <label class="tg"><input type="checkbox" id="only" ${only ? 'checked' : ''}> الأبيات المشروحة وحدها</label>
     <nav class="toc">${m.secs.map((s, i) => `<a href="#${id}/s${i}">${esc(s.t)}</a>`).join('')}</nav>`;
   m.secs.forEach((s, i) => {
@@ -72,7 +74,7 @@ async function show(id) {
     });
     h += '</section>';
   });
-  art.innerHTML = h; list.hidden = lead.hidden = true; art.hidden = false; document.title = `مرقوم · ${m.title}`;
+  art.innerHTML = h; list.hidden = lead.hidden = hzTop.hidden = true; art.hidden = false; document.title = `مرقوم · ${m.title}`;
   document.getElementById('only').onchange = e => { only = e.target.checked; show(id); };
 }
 function route() {

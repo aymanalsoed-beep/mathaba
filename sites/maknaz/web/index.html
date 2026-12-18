@@ -29,7 +29,7 @@
     <a class="about-b tah-b" href="#m">المتون</a>
     <a class="about-b tah-b" href="#r">المصاحف المرتلة</a>
     <a class="about-b tah-b" href="#j">التجويد</a>
-    <a class="about-b tah-b" href="#h">حفظ المتون</a>
+    <a class="about-b tah-b" href="../تعاهد/#متون" title="حفظ المتون في تعاهد">حفظ المتون</a>
     <a class="about-b" href="../عن/#مكنز">عن مثابة</a>
   </div>
 </header>
@@ -44,7 +44,6 @@
   <section id="tilawat" hidden></section>
   <section id="mutun" hidden></section>
   <section id="tajweed" class="ayah-v" hidden></section>
-  <section id="hifz" hidden></section>
 </main>
 
 <footer id="lens" class="lens" aria-label="المتن والرواية والتلاوة"><div id="player" class="player" aria-label="المصاحف المرتلة"></div><div id="lensBody"></div></footer>
@@ -64,7 +63,6 @@
 <script src="player.js"></script>
 <script src="tahdir.js"></script>
 <script src="mutun.js"></script>
-<script src="hifz.js"></script>
 <script>
 // القائمة العلوية: تعليم المختار (طريقة القوائم الموحدة في مثابة، public/brand/yumn.css)
 (function(){function mark(){var h=(location.hash.match(/^#([a-z]+)/)||[])[1]||'';document.querySelectorAll('.tops .tah-b').forEach(function(a){var on=a.getAttribute('href')==='#'+h;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}addEventListener('hashchange',mark);mark();})();

@@ -112,6 +112,30 @@ const PARTS: Record<string, () => unknown[]> = {
         out.push([`${wordText.get(k) ?? k} (${ref(s, a)})`, cut(snip, 200), `${home.maknaz}#w/${k}`, 'فرش الحروف']);
       }
     }
+    // المتون: أبيات التحفة والجزرية والشاطبية والدرة؛ الرابط باسم المتن المختصر (#m/<الاسم>/<البيت>، يحله mutun.js)
+    const AN = '٠١٢٣٤٥٦٧٨٩';
+    const num = (t: string) => +t.replace(/[٠-٩]/g, (d) => String(AN.indexOf(d)));
+    const clean = (t: string) => t.replace(/¬\d+/g, '').replace(/\s+/g, ' ').trim();
+    for (const f of list('sites/maknaz/data/mutun')) {
+      const d = J(`sites/maknaz/data/mutun/${f}`), m = d.matn ?? {};
+      const name = m.short_title as string | undefined; if (!name) continue;
+      const push = (n: number, line: string, sec: string) => {
+        const [a, b] = clean(line).split(/\s*(?:…|\.\.\.)\s*/);
+        if (a) out.push([b ? `${a} … ${b}` : a, `${name}، البيت ${n}${sec ? `، ${sec}` : ''}`, `${home.maknaz}#m/${encodeURIComponent(name)}/${n}`, 'المتون']);
+      };
+      if (m.file && ok(`sites/maknaz/${m.file}`)) {
+        let sec = '';
+        for (const line of fs.readFileSync(path.join(ROOT, 'sites/maknaz', m.file), 'utf8').split('\n')) {
+          if (line.startsWith('@s ')) { sec = line.slice(3).trim(); continue; }
+          const v = line.match(/^([٠-٩0-9]+)\s*-\s*(.+)$/);
+          if (v) push(num(v[1]), v[2], sec);
+        }
+      } else if (Array.isArray(d.verses)) {
+        const secs = (d.sections ?? []) as { title: string; from: number; to: number }[];
+        let n = 0;
+        for (const pg of d.verses as { lines: string[] }[]) for (const line of pg.lines) { n++; push(n, line, secs.find((x) => n >= x.from && n <= x.to)?.title ?? ''); }
+      }
+    }
     return out;
   },
 

@@ -382,6 +382,15 @@ async function babNus(sp) {
   const gen = all.filter(x => !/مذهب/.test(x.k));
   return (named.length ? named : gen.length ? gen : all).map(x => nasHTML(x.src, x.t, x.p, x.h)).join('');
 }
+// مع «الطيبة»: نص النشر في القاعدة (data/nusus/nashr_usul.json، يولده scripts/nusus/nashr_usul.py)،
+// والنسبة في الأصول ما زالت على الشاطبية والدرة حتى تُدخل أصول النشر نسبةً نسبةً
+const nashrUsul = () => META.nusus?.nashr_usul ? getJSON('data/nusus/nashr_usul.json') : Promise.resolve(null);
+async function nashrNus(sp, d) {
+  const N = await nashrUsul(), t = sp.rule != null && d?.rules?.[sp.rule]?.title;
+  const ps = ((t && N?.rules[t]) || []).map(k => N.passages[k]);
+  return '<p class="note">النسبة في هذا الأصل على الشاطبية والدرة؛ والشاهد بيت الطيبة ثم نص النشر.</p>' + ps.map(x =>
+    `<div class="nas"><b>النشر</b> ${longTxt(x.t)}<div class="src">النشر في القراءات العشر لابن الجزري، ج${arS(x.v)} ص${arS(x.p)}</div></div>`).join('');
+}
 // «للسوسي»، «لأبي جعفر»، «لحمزة»
 const lam = n => n.startsWith('ال') ? 'ل' + n.slice(1) : 'ل' + n.replace(/^أبو /, 'أبي ').replace(/^ابن /, 'ابن ');
 // تحت قراءة الفرش: ما فيها من الأصول لمن يقرأ بها، مثل «(وفيها للسوسي: الهمز المفرد، انظر الأصول)»
@@ -558,7 +567,7 @@ async function openWord(k) {
     if (usul.length) {
       h += `<div class="lay grp"><h3>الخلاف في الأصول</h3></div>`;
       for (const sp of usul) {
-        const nus = LENS() === 'tayyiba' ? '<p class="note">أصول النشر تُدخل لاحقًا، وتظهر هنا: بيت الطيبة ثم نص النشر في الباب.</p>' : await babNus(sp);
+        const nus = LENS() === 'tayyiba' ? await nashrNus(sp, d) : await babNus(sp);
         h += `<div class="ublk">${spanHTML(sp, d, {bare: true, nus})}</div>`;
       }
     }
@@ -614,7 +623,7 @@ async function khilafReport(keys, d, spans) {
       const ws = g.flatMap(x => [x.keys[0]]).map(k => `<a href="#w/${k}">${esc(words.get(k)?.h || k)}<small>${ar(k.split(':')[1])}</small></a>`).join('');
       // الوجه بوصفه لا بلفظ كلمة بعينها، لأن القاعدة تعم مواضعها
       const gen = g.length > 1 ? {...sp, wujuh: sp.wujuh.map(w => ({...w, text: w.desc || w.text, desc: ''}))} : sp;
-      const nus = LENS() === 'tayyiba' ? '<p class="note">أصول النشر تُدخل لاحقًا.</p>' : await babNus(sp);
+      const nus = LENS() === 'tayyiba' ? await nashrNus(sp, d) : await babNus(sp);
       h += `<div class="mawdi"><h3 style="font-family:var(--ui);font-size:18px">${esc(title)} <small class="muted">${esc(babOf(sp))}</small></h3>
         <div class="uwords">${ws}</div>${spanHTML(gen, d, {bare: true, nus})}</div>`;
     }

@@ -393,7 +393,11 @@ def nusus(out):
     ab = os.path.join(src, 'abwab.json')
     if os.path.exists(ab):
         dump(os.path.join(out, 'data', 'nusus', 'abwab.json'), json.load(open(ab, encoding='utf-8')))
-    return {'surahs': sorted(per), 'sources': sources}
+    # نص «النشر» في كل قاعدة من الأصول (scripts/nusus/nashr_usul، لعدسة «الطيبة»): يُنسخ كما هو
+    nu = os.path.join(src, 'nashr_usul.json')
+    if os.path.exists(nu):
+        dump(os.path.join(out, 'data', 'nusus', 'nashr_usul.json'), json.load(open(nu, encoding='utf-8')))
+    return {'surahs': sorted(per), 'sources': sources, 'nashr_usul': os.path.exists(nu)}
 
 
 def main(db, marqum, out):

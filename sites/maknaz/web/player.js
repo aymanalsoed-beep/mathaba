@@ -273,7 +273,38 @@ const Player = (() => {
       <div class="lkb"><button type="button" class="btn o rc-go" data-rec="${it.id}">استمع</button>
       <button type="button" class="lnk" data-lkn="${it.id}" title="يُحفظ هذا المصحف ويُتابع من حيث توقفت">اختم به استماعًا</button></div></div>`;
   }
+  function bindLk(el, again) {
+    el.querySelectorAll('[data-lkn]').forEach(b => b.onclick = () => resume(LK.add(+b.dataset.lkn)));
+    el.querySelectorAll('[data-lk]').forEach(b => b.onclick = () => resume(b.dataset.lk));
+    el.querySelectorAll('[data-lk0]').forEach(b => b.onclick = () => { LK.set(b.dataset.lk0, y => { y.pos = '1:1'; }); resume(b.dataset.lk0); });
+    el.querySelectorAll('[data-lkx]').forEach(b => b.onclick = () => {
+      if (!confirm('أتحذف ختمة الاستماع هذه؟')) return;
+      LK.save(LK.raw().filter(x => x.id !== b.dataset.lkx)); again();
+    });
+  }
+  // خانة «ختمات الاستماع» (#r/k): ختماتك، واختيار مصحف لختمة جديدة
+  function renderKhatamat() {
+    const el = $('#tilawat');
+    document.title = 'ختمات الاستماع — مكنز';
+    if (!P.ok) { el.innerHTML = '<div class="loading">لم يُحمَّل فهرس المصاحف المرتلة.</div>'; return; }
+    const groups = new Map();
+    for (const it of P.items) {
+      const g = it.jam ? 'مصاحف الجمع' : it.rawi ? `${it.rawi} عن ${it.qari}` : it.qari;
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(it);
+    }
+    const opts = [...groups].map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(it => `<option value="${it.id}">${esc(label(it))}</option>`).join('')}</optgroup>`).join('');
+    el.innerHTML = `<div class="ix"><h1>ختمات الاستماع</h1>
+      <p class="muted">اختر مصحفًا مرتلًا تختم به القرآن استماعًا؛ يبدأ من أوله، ثم يبدأ كل مرة من حيث توقفت، ويُحفظ موضعك مع حسابك.</p>
+      <div class="ix-f"><select id="lkNew" aria-label="المصحف">${opts}</select><button type="button" class="btn" id="lkGo">ابدأ ختمة بهذا المصحف</button>
+      <a class="lnk" href="#r">تصفّح المصاحف المرتلة</a></div>
+      ${samaHTML() || '<div class="none">لا ختمة استماع بعد.</div>'}</div>`;
+    const cur = $('#lkNew'); if (P.cur) cur.value = P.cur;
+    $('#lkGo').onclick = () => resume(LK.add(+cur.value));
+    bindLk(el, renderKhatamat);
+  }
   function renderIndex() {
+    if (/^#r\/k/.test(location.hash)) return renderKhatamat();
     const el = $('#tilawat');
     document.title = 'المصاحف المرتلة — مكنز';
     if (!P.ok) { el.innerHTML = '<div class="loading">لم يُحمَّل فهرس المصاحف المرتلة.</div>'; return; }
@@ -305,13 +336,7 @@ const Player = (() => {
     qi.oninput = () => { IX.q = qi.value; const pos = qi.selectionStart; renderIndex(); const n = $('#ixQ'); n.focus(); n.setSelectionRange(pos, pos); };
     $('#ixT').onchange = e => { IX.timed = e.target.checked; renderIndex(); };
     el.querySelectorAll('[data-rec]').forEach(b => b.onclick = () => listen(+b.dataset.rec));
-    el.querySelectorAll('[data-lkn]').forEach(b => b.onclick = () => resume(LK.add(+b.dataset.lkn)));
-    el.querySelectorAll('[data-lk]').forEach(b => b.onclick = () => resume(b.dataset.lk));
-    el.querySelectorAll('[data-lk0]').forEach(b => b.onclick = () => { LK.set(b.dataset.lk0, y => { y.pos = '1:1'; }); resume(b.dataset.lk0); });
-    el.querySelectorAll('[data-lkx]').forEach(b => b.onclick = () => {
-      if (!confirm('أتحذف ختمة الاستماع هذه؟')) return;
-      LK.save(LK.raw().filter(x => x.id !== b.dataset.lkx)); renderIndex();
-    });
+    bindLk(el, renderIndex);
   }
   // ——— ختمة الاستماع: مصحف مرتل واحد يُختم به القرآن استماعًا، ويُحفظ موضع التوقف (maknaz.sama) ———
   // {id، rec: رقم المصحف، start: تاريخ البدء، pos: «سورة:آية» على الكوفي حيث توقف، at: وقت آخر استماع، n: الختمات التامة}
@@ -353,7 +378,7 @@ const Player = (() => {
   function samaHTML() {
     const L = LK.all();
     if (!L.length) return '';
-    return `<section class="ix-q lk"><h2>ختمات الاستماع</h2>
+    return `<section class="ix-q lk"><h2>${/^#r\/k/.test(location.hash) ? 'ختماتك' : '<a href="#r/k">ختمات الاستماع</a>'}</h2>
       <p class="muted">المصحف الذي تختم به استماعًا: اضغط «أكمل» فيبدأ من حيث توقفت، ويُحفظ موضعك وأنت تستمع.</p>
       <div class="lkgrid">${L.map(x => {
         const [s, a] = x.pos.split(':').map(Number), pct = (ayIdx(s, a) - 1) / AY_ALL * 100;

@@ -744,6 +744,8 @@ addEventListener('scroll', () => { const p = $('#tPop'); if (p && !p.hidden) p.h
 // {id، name، sheikh، start، from: رقم أول آية، pos: رقم أول آية في المجلس القادم، per: {k، n}، days: [أيام الأسبوع]، time،
 //  cfg، sessions: [{d، a، b، note}]، notes، fawaid: [{t، d}]، done: تاريخ الختم}
 const PER = {ayat: 'آيات', rub: 'ربع', hizb: 'حزب', juz: 'جزء', surah: 'سورة'};
+// التذكير بالمجلس يختاره القارئ لكل ختمة: بلا تذكير، أو عند الموعد، أو قبله بمدة
+const REM = {off: 'بلا تذكير', 0: 'عند الموعد', 15: 'قبله بربع ساعة', 30: 'قبله بنصف ساعة', 60: 'قبله بساعة', 120: 'قبله بساعتين', 1440: 'قبله بيوم'};
 const WDAY = [[6, 'السبت'], [0, 'الأحد'], [1, 'الاثنين'], [2, 'الثلاثاء'], [3, 'الأربعاء'], [4, 'الخميس'], [5, 'الجمعة']];
 const KHT = {
   all: () => tLoad(TK.kh, []),
@@ -811,7 +813,7 @@ function khRecord(id, R) {
   toast(x.done ? 'ختمت، بارك الله لك.' : `سُجّل المجلس؛ القادم من ${ayName(x.pos)}`);
   location.hash = `#t/k/${id}`;
 }
-// تقويم بالمجالس الأسبوعية (ملف ics) فيذكّر به تقويم الجهاز قبل كل مجلس بنصف ساعة
+// تقويم بالمجالس الأسبوعية (ملف ics) فيذكّر به تقويم الجهاز قبل كل مجلس بما اختاره القارئ
 function khICS(x) {
   const BY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], [d0] = khDates(x, 1), t = (x.time || '16:00').replace(':', '');
   const title = `مجلس ختمة «${x.name}»${x.sheikh ? ' على ' + x.sheikh : ''}`;
@@ -819,7 +821,8 @@ function khICS(x) {
     `UID:${x.id}@mathaba.aaas.sa`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
     `DTSTART:${d0.replace(/-/g, '')}T${t}00`, 'DURATION:PT1H', `RRULE:FREQ=WEEKLY;BYDAY=${x.days.map(d => BY[d]).join(',')}`,
     `SUMMARY:${title}`, `URL:${location.origin}${location.pathname}#t/x/${x.id}`,
-    'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    ...(x.rem === 'off' ? [] : ['BEGIN:VALARM', `TRIGGER:-PT${+(x.rem ?? 30)}M`, 'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'END:VALARM']),
+    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([ics], {type: 'text/calendar'})); a.download = 'khatma.ics'; a.click();
 }
@@ -844,7 +847,8 @@ const juzMap = (x, R) => {
 };
 function khSchedHTML(x) {
   return `<div class="tchk kdays">${WDAY.map(([d, n]) => `<label><input type="checkbox" data-wd="${d}"${(x.days || []).includes(d) ? ' checked' : ''}> ${n}</label>`).join('')}</div>
-    <label class="tfl">الساعة<input type="time" id="kTime" value="${esc(x.time || '')}"></label>`;
+    <label class="tfl">الساعة<input type="time" id="kTime" value="${esc(x.time || '')}"></label>
+    <label class="tfl">التذكير<select id="kRem">${Object.entries(REM).map(([k, v]) => `<option value="${k}"${String(x.rem ?? 30) === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`;
 }
 function khPerHTML(x) {
   return `<div class="trow"><label class="tfl">مقدار المجلس<input type="number" id="kPerN" min="1" max="60" value="${x.per.n}"></label>
@@ -853,6 +857,7 @@ function khPerHTML(x) {
 function readSched(root, x) {
   x.days = [...root.querySelectorAll('[data-wd]')].filter(b => b.checked).map(b => +b.dataset.wd);
   x.time = root.querySelector('#kTime').value || '';
+  x.rem = root.querySelector('#kRem').value === 'off' ? 'off' : +root.querySelector('#kRem').value;
   x.per = {k: root.querySelector('#kPerK').value, n: Math.max(1, Math.min(60, +root.querySelector('#kPerN').value || 1))};
 }
 
@@ -879,7 +884,7 @@ function renderKhatamat(arg) {
 
 function khNew(root) {
   const c = tFix(tLoad(TK.cur, {})), s0 = c.seg.k === 'ayat' ? c.seg.a : [1, 1];
-  const x = {per: {k: 'rub', n: 1}, days: [], time: ''};
+  const x = {per: {k: 'rub', n: 1}, days: [], time: '', rem: 30};
   const sOpts = META.surahs.map(v => `<option value="${v.n}"${v.n === s0[0] ? ' selected' : ''}>${ar(v.n)}. ${esc(v.name)}</option>`).join('');
   root.innerHTML = `<div class="kh"><p class="tkh-l"><a href="#t/k">→ ختماتي</a></p><h1>ختمة جديدة</h1>
     <div class="tcard"><label class="tfl">اسم الختمة<input id="kName" maxlength="60" value="ختمة ${esc(selLabelT(c))}"></label>
@@ -896,7 +901,7 @@ function khNew(root) {
     const s = +$('#kS').value, a = Math.max(1, Math.min(+$('#kA').value || 1, META.surahs[s - 1].ayat)), from = ayIdx(s, a);
     readSched(root, x);
     const k = {id: Math.random().toString(36).slice(2, 9), name: $('#kName').value.trim() || 'ختمة', sheikh: $('#kSheikh').value.trim(),
-      start: $('#kStart').value || ymd(), from, pos: from, per: x.per, days: x.days, time: x.time, cfg: khCfg(c), sessions: [], notes: '', fawaid: []};
+      start: $('#kStart').value || ymd(), from, pos: from, per: x.per, days: x.days, time: x.time, rem: x.rem, cfg: khCfg(c), sessions: [], notes: '', fawaid: []};
     tSave(TK.kh, [...KHT.all(), k]);
     location.hash = `#t/k/${k.id}`;
   };
@@ -923,7 +928,7 @@ function khPage(root, x) {
         <p class="muted">بقي ${ar(st.left)} آية، نحو ${ar(st.need)} مجلسًا ${ss.length ? 'على متوسط ما قرأت في كل مجلس' : 'بمقدار المجلس المختار'}${x.days?.length ? '، في أيام مجالسك' : '، والأيام على متوسط ما بين مجالسك'}.</p>`}</div>
       <div class="kcard"><h3>المواعيد</h3>${khPerHTML(x)}${khSchedHTML(x)}
         <p><button class="btn o" id="kSched">احفظ</button> ${x.days?.length ? '<button class="btn o" id="kIcs">أضفها إلى تقويمك</button>' : ''}</p>
-        <p class="note">«أضفها إلى تقويمك» ينزّل ملف تقويم بالمجالس الأسبوعية، فيذكّرك به جهازك قبل كل مجلس بنصف ساعة. ويظهر الموعد أيضًا في صفحات مثابة يوم المجلس.</p></div>
+        <p class="note">«أضفها إلى تقويمك» ينزّل ملف تقويم بالمجالس الأسبوعية، فيذكّرك به جهازك في الوقت الذي اخترته. ويظهر الموعد أيضًا في صفحات مثابة يوم المجلس، إلا إن اخترت «بلا تذكير».</p></div>
     </div>
     <section class="tlist"><h2>المجالس <small class="muted">${ar(ss.length)}</small></h2>
       ${ss.length ? `<table class="ktab"><thead><tr><th>#</th><th>التاريخ</th><th>من</th><th>إلى</th><th>ملاحظة الشيخ أو ملاحظتك</th></tr></thead><tbody>${ss.map((m, i) =>

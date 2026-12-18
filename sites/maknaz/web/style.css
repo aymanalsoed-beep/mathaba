@@ -517,3 +517,4 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .lkc{background:var(--card,#fff);border:1px solid var(--fay);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
 .lkb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .pl-lk{border-color:var(--fay)}
+.ix-f select{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;max-width:420px}

@@ -32,8 +32,8 @@ const TAHRIR = {
   jamzuri: 'الفتح الرحماني شرح كنز المعاني — الجمزوري (ت ١٢٠٩هـ)',
 };
 const VIEW = {list: 'الكلمات المخالفة', mushaf: 'المصحف', jam: 'عرض الجمع'};
-const T = {cfg: null, quiz: false, open: new Set(), lesson: null, seq: 0, res: null};
-const TK = {cur: 'maknaz.tahdir', saved: 'maknaz.tahdir.saved', khatma: 'maknaz.khatma'};
+const T = {cfg: null, quiz: false, open: new Set(), lesson: null, seq: 0, res: null, kh: null};
+const TK = {cur: 'maknaz.tahdir', saved: 'maknaz.tahdir.saved', khatma: 'maknaz.khatma', kh: 'maknaz.khatamat'};
 const tdef = () => ({t: 'ifrad', ref: 'sh', r: [1], tq: null, seg: {k: 'rub', a: 1, b: 1}, m: 'ghayth', sb: 'waqf', v: null,
   f: 1, u: 1, ab: null, all: 0, pm: 1, n: {}, pick: {}, title: '', msg: '', th: 0, thb: null});
 
@@ -500,7 +500,7 @@ function tBind(root, c) {
     c.ab = on.length === (META.abwab || []).length ? null : on;
   }));
 }
-function tPersist() { tSave(TK.cur, T.cfg); }
+function tPersist() { if (T.kh) KHT.set(T.kh, x => { x.cfg = khCfg(T.cfg); }); else tSave(TK.cur, T.cfg); }
 
 // ——— الكلمات المخالفة ———
 // في الإفراد براوٍ واحد: قراءته وحدها وما يقرأ به حفص؛ وفي غيره: كل وجه ومن يقرأ به من المختارين وحدهم
@@ -561,7 +561,7 @@ async function tShumus(res) {
 function tResultHTML(c, res) {
   const lesson = T.lesson ? `<div class="tlesson"><b>درس من شيخك${c.title ? ': ' + esc(c.title) : ''}</b>${c.msg ? `<p>${esc(c.msg)}</p>` : ''}</div>` : '';
   const picks = tSel(c).flatMap(r => Object.entries(c.pick[r.id] || {}).map(([g, o]) => `${rwShort(r, c)}: ${g.startsWith('b:') ? g.slice(2) + ' ' : ''}${o}`));
-  let h = `${lesson}<div class="tsum"><h2>${c.t === 'ifrad' ? 'إفراد' : 'جمع ' + JAM[c.m]} ${esc(selLabelT(c))}</h2>
+  let h = `${lesson}${khBanner()}<div class="tsum"><h2>${c.t === 'ifrad' ? 'إفراد' : 'جمع ' + JAM[c.m]} ${esc(selLabelT(c))}</h2>
     <p class="muted">${esc(REF[c.ref].name)} · ${esc(segLabel(c))} · ${[c.f && 'الفرش', c.u && (c.ab ? 'الأصول (' + c.ab.join('، ') + ')' : 'الأصول')].filter(Boolean).join(' و') || 'لا شيء'}</p>
     ${picks.length ? `<p class="muted">الأوجه المختارة: ${esc(picks.join('؛ '))}</p>` : ''}
     ${c.th ? `<p class="muted">${c.thb ? 'بتحرير ' + esc(TAHRIR[c.thb]) + ' (لم تُدخل قيوده بعد)' : 'بالتحريرات: لم يُختر تحرير بعد'}</p>` : ''}
@@ -573,7 +573,8 @@ function tResultHTML(c, res) {
       <button class="btn o" id="tPrint">طباعة أو PDF</button>
       <span class="tsave"><input id="tName" placeholder="اسم التحضير" value="${esc(c.title || '')}"><button class="btn o" id="tSaveB">حفظ</button></span>
       <button class="btn o" id="tTeach">وضع المعلم: رابط الدرس</button>
-      <button class="btn o" id="tDone">سجّلته مقروءًا</button>
+      ${T.kh ? '<button class="btn" id="tDone">قرأته على الشيخ: سجّل المجلس</button>' : `<button class="btn o" id="tDone">سجّلته مقروءًا</button>
+      <button class="btn o" id="tKhNew">احفظه ختمة على شيخ</button>`}
     </div>
     <div id="tTeachBox" class="tteach" hidden>
       <p class="muted">يرسل المعلم المقطع وترتيب الجمع وملاحظاته لطلابه برابط واحد يفتح عندهم هذا التحضير كما هو.</p>
@@ -590,7 +591,7 @@ function tResultHTML(c, res) {
   } else {
     h += `<section class="tlist"><h2>الكلمات المخالفة <small class="muted">${ar(res.mawadi.length)}</small></h2>${listHTML(c, res)}</section>`;
   }
-  h += khatmaHTML(c) + savedHTML();
+  h += (T.kh ? '' : khatmaHTML(c)) + savedHTML();
   return h;
 }
 
@@ -663,7 +664,9 @@ function tTools(c, res) {
     const url = `${location.origin}${location.pathname}#t/${b64e(JSON.stringify({...c, lesson: 1}))}`;
     navigator.clipboard.writeText(url).then(() => toast('نُسخ رابط الدرس'), () => { v('tTeachBox').insertAdjacentHTML('beforeend', `<p class="turl">${esc(url)}</p>`); });
   };
+  if (v('tKhNew')) v('tKhNew').onclick = () => { location.hash = '#t/k/new'; };
   v('tDone').onclick = () => {
+    if (T.kh) { khRecord(T.kh, res.R); return; }
     const L = tLoad(TK.khatma, []);
     L.push({who: selLabelT(c) + ' · ' + REF[c.ref].name, seg: segLabel(c), p1: res.R.p1, p2: res.R.p2, at: Date.now()});
     tSave(TK.khatma, L); toast('سُجّل في متابعة الختمة'); tRun(false);
@@ -688,7 +691,7 @@ async function tRun(form = true) {
   const res = await tCompute(c);
   if (my !== T.seq) return;
   T.res = res;
-  if (form) { const f = root.querySelector('.tah-form'), fy = f.scrollTop; f.innerHTML = `<h1>تحضير القراءة</h1>${tFormHTML(c, res)}`; tBind(f, c); f.scrollTop = fy; }
+  if (form) { const f = root.querySelector('.tah-form'), fy = f.scrollTop; f.innerHTML = `<h1>تحضير القراءة</h1>${khFormHead()}${tFormHTML(c, res)}`; tBind(f, c); f.scrollTop = fy; }
   root.querySelector('.tah-out').innerHTML = tResultHTML(c, res);
   tTools(c, res);
   tShumus(res);
@@ -696,7 +699,17 @@ async function tRun(form = true) {
   tMushaf(c, res, my);
 }
 function renderTahdir(arg) {
-  T.lesson = null;
+  T.lesson = null; T.kh = null;
+  if (/^k(\/|$)/.test(arg || '')) { renderKhatamat(arg.slice(2)); return; }
+  const kx = (arg || '').match(/^x\/(\w+)$/);
+  if (kx) {
+    const x = KHT.get(kx[1]);
+    if (!x) { location.hash = '#t/k'; return; }
+    T.kh = x.id; T.cfg = tFix({...x.cfg, seg: khNextSeg(x)});
+    T.quiz = false; T.open.clear(); $('#tahdir').innerHTML = '';
+    document.title = `${x.name} — مكنز`;
+    tRun(true); return;
+  }
   if (arg) {
     try { const x = JSON.parse(b64d(arg)); T.cfg = tFix(x); if (x.lesson) T.lesson = 1; } catch (e) { T.cfg = tFix(tLoad(TK.cur, {})); }
   } else T.cfg = tFix(tLoad(TK.cur, {}));
@@ -723,3 +736,223 @@ document.addEventListener('click', e => {
   pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left + r.width / 2 - pop.offsetWidth / 2)) + 'px';
 });
 addEventListener('scroll', () => { const p = $('#tPop'); if (p && !p.hidden) p.hidden = true; }, {passive: true});
+
+// ——— ختمات التحضير على الشيوخ (maknaz.khatamat) ———
+// الختمة: اسمها، والشيخ، وتاريخ البدء، وإعدادات التحضير محفوظة (النوع والمرجع والرواة والجمع والتحرير…)،
+// وموضع البدء (من أول القرآن أو من وسطه)، ومقدار المجلس، وأيام المجالس ووقتها، والمجالس المسجلة، والملاحظات والفوائد.
+// المجلس القادم يبدأ من حيث توقف آخر مجلس؛ فمن ختم مجلسه بالنحل حُضّر له المجلس التالي من الإسراء.
+// {id، name، sheikh، start، from: رقم أول آية، pos: رقم أول آية في المجلس القادم، per: {k، n}، days: [أيام الأسبوع]، time،
+//  cfg، sessions: [{d، a، b، note}]، notes، fawaid: [{t، d}]، done: تاريخ الختم}
+const PER = {ayat: 'آيات', rub: 'ربع', hizb: 'حزب', juz: 'جزء', surah: 'سورة'};
+const WDAY = [[6, 'السبت'], [0, 'الأحد'], [1, 'الاثنين'], [2, 'الثلاثاء'], [3, 'الأربعاء'], [4, 'الخميس'], [5, 'الجمعة']];
+const KHT = {
+  all: () => tLoad(TK.kh, []),
+  get: id => KHT.all().find(x => x.id === id),
+  set(id, f) { const L = KHT.all(), x = L.find(y => y.id === id); if (x) { f(x); tSave(TK.kh, L); } },
+};
+const khCfg = c => { const o = {...c}; delete o.seg; delete o.lesson; delete o.msg; delete o.title; return o; };
+const ayKey = i => ayAt(i).join(':');
+const ayName = i => { const [s, a] = ayAt(i); return `${surahName(s)} ${ar(a)}`; };
+const dateAr = d => new Date(d + 'T12:00').toLocaleDateString('ar-u-ca-gregory', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
+const divStarts = k => (META.div[k] || []).map(e => { const [s, a] = kv(e[0]); return ayIdx(s, a); });
+// الآيات المقروءة في الختمة (مجموعة أرقام)، وعددها
+function khRead(x) { const R = new Set(); for (const m of x.sessions || []) for (let i = m.a; i <= m.b; i++) R.add(i); return R; }
+// آخر آية في المجلس الذي يبدأ بالآية i
+function khEnd(x, i) {
+  const {k, n} = x.per;
+  let e;
+  if (k === 'ayat') e = i + n - 1;
+  else if (k === 'surah') { const [s] = ayAt(i), s2 = Math.min(114, s + n - 1); e = ayIdx(s2, META.surahs[s2 - 1].ayat); }
+  else { const L = divStarts(k); let j = 0; while (j + 1 < L.length && L[j + 1] <= i) j++; e = L[j + n] ? L[j + n] - 1 : AY_ALL; }
+  e = Math.min(e, AY_ALL);
+  if (i < x.from && e >= x.from) e = x.from - 1;  // بعد الدوران إلى أول المصحف: لا يتجاوز موضع البدء
+  return Math.max(i, e);
+}
+function khNextSeg(x) { const i = x.pos, e = khEnd(x, i); return {k: 'ayat', a: ayAt(i), b: ayAt(e)}; }
+function khStats(x) {
+  const R = khRead(x), read = R.size, left = AY_ALL - read, ss = x.sessions || [];
+  const per = ss.length ? read / ss.length : khEnd(x, x.pos) - x.pos + 1;
+  const need = left > 0 ? Math.ceil(left / Math.max(1, per)) : 0;
+  return {R, read, left, pct: read / AY_ALL * 100, need, end: need ? khDates(x, need).pop() : null, next: khDates(x, 1)[0]};
+}
+// مواعيد المجالس القادمة على أيام الختمة ووقتها (n موعدًا)؛ وبلا أيام: على متوسط ما بين المجالس، أو كل يوم
+function khDates(x, n) {
+  const out = [], now = new Date(), today = ymd(), hm = x.time || '00:00';
+  const doneToday = (x.sessions || []).some(m => m.d === today);
+  const late = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}` > hm;
+  if (x.days && x.days.length) {
+    const d = new Date(); d.setHours(12, 0, 0, 0);
+    if (doneToday || (x.time && late)) d.setDate(d.getDate() + 1);
+    for (let g = 0; out.length < n && g < 4000; g++) { if (x.days.includes(d.getDay())) out.push(ymd(d)); d.setDate(d.getDate() + 1); }
+    return out;
+  }
+  const ss = x.sessions || [];
+  let gap = 1;
+  if (ss.length > 1) gap = Math.max(1, Math.round((new Date(ss[ss.length - 1].d) - new Date(ss[0].d)) / 864e5 / (ss.length - 1)));
+  const d = new Date((ss.length ? ss[ss.length - 1].d : today) + 'T12:00');
+  if (!ss.length && !doneToday) d.setDate(d.getDate() - gap);
+  for (let i = 0; i < n; i++) { d.setDate(d.getDate() + gap); out.push(ymd(d)); }
+  return out;
+}
+function khSummary(c) {
+  c = tFix({...c});
+  return `${c.t === 'ifrad' ? 'إفراد' : 'جمع ' + JAM[c.m]} ${selLabelT(c)} · ${REF[c.ref].name}${c.th ? ' · ' + (c.thb ? 'بتحرير ' + TAHRIR[c.thb].split(' — ')[0] : 'بالتحريرات') : ' · بلا تحرير'}`;
+}
+// تسجيل المجلس: ما قُرئ فعلًا (المقطع كما في التحضير)، ثم يتقدم موضع المجلس القادم
+function khRecord(id, R) {
+  const a = ayIdx(R.from[0], R.from[1]), b = R.to ? ayIdx(R.to[0], R.to[1]) - 1 : AY_ALL;
+  KHT.set(id, x => {
+    (x.sessions ||= []).push({d: ymd(), a, b: Math.max(a, b), note: ''});
+    let nx = b + 1; if (nx > AY_ALL) nx = 1;
+    x.pos = nx;
+    if (khRead(x).size >= AY_ALL && !x.done) x.done = ymd();
+  });
+  const x = KHT.get(id);
+  toast(x.done ? 'ختمت، بارك الله لك.' : `سُجّل المجلس؛ القادم من ${ayName(x.pos)}`);
+  location.hash = `#t/k/${id}`;
+}
+// تقويم بالمجالس الأسبوعية (ملف ics) فيذكّر به تقويم الجهاز قبل كل مجلس بنصف ساعة
+function khICS(x) {
+  const BY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], [d0] = khDates(x, 1), t = (x.time || '16:00').replace(':', '');
+  const title = `مجلس ختمة «${x.name}»${x.sheikh ? ' على ' + x.sheikh : ''}`;
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//mathaba//maknaz//AR', 'BEGIN:VEVENT',
+    `UID:${x.id}@mathaba.aaas.sa`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
+    `DTSTART:${d0.replace(/-/g, '')}T${t}00`, 'DURATION:PT1H', `RRULE:FREQ=WEEKLY;BYDAY=${x.days.map(d => BY[d]).join(',')}`,
+    `SUMMARY:${title}`, `URL:${location.origin}${location.pathname}#t/x/${x.id}`,
+    'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], {type: 'text/calendar'})); a.download = 'khatma.ics'; a.click();
+}
+function khFormHead() {
+  if (!T.kh) return `<p class="tkh-l"><a href="#t/k">ختماتي على الشيوخ</a></p>`;
+  const x = KHT.get(T.kh);
+  return `<p class="tkh-l"><a href="#t/k/${x.id}">→ ختمة «${esc(x.name)}»</a><br><span class="muted">ما تغيّره هنا يُحفظ إعدادًا للختمة، فيبقى للمجالس القادمة.</span></p>`;
+}
+function khBanner() {
+  if (!T.kh) return '';
+  const x = KHT.get(T.kh), n = (x.sessions || []).length + 1;
+  return `<div class="tlesson tkh-b"><b>المجلس ${ar(n)} من ختمة «${esc(x.name)}»${x.sheikh ? ' على ' + esc(x.sheikh) : ''}</b>
+    <p class="muted">يبدأ من حيث توقفت في المجلس السابق. إن قرأت أقل أو أكثر فعدّل «المقطع» قبل التسجيل.</p></div>`;
+}
+const juzMap = (x, R) => {
+  const L = divStarts('juz');
+  return `<div class="jmap">${L.map((a, j) => {
+    const b = (L[j + 1] || AY_ALL + 1) - 1; let c = 0; for (let i = a; i <= b; i++) if (R.has(i)) c++;
+    const p = c / (b - a + 1) * 100, here = x.pos >= a && x.pos <= b && !x.done;
+    return `<div class="jc${p >= 99.9 ? ' full' : ''}${here ? ' here' : ''}" title="الجزء ${ar(j + 1)}: ${ar(Math.round(p))}٪"><i style="height:${p.toFixed(0)}%"></i><span>${ar(j + 1)}</span></div>`;
+  }).join('')}</div>`;
+};
+function khSchedHTML(x) {
+  return `<div class="tchk kdays">${WDAY.map(([d, n]) => `<label><input type="checkbox" data-wd="${d}"${(x.days || []).includes(d) ? ' checked' : ''}> ${n}</label>`).join('')}</div>
+    <label class="tfl">الساعة<input type="time" id="kTime" value="${esc(x.time || '')}"></label>`;
+}
+function khPerHTML(x) {
+  return `<div class="trow"><label class="tfl">مقدار المجلس<input type="number" id="kPerN" min="1" max="60" value="${x.per.n}"></label>
+    <label class="tfl">&nbsp;<select id="kPerK">${Object.entries(PER).map(([k, v]) => `<option value="${k}"${x.per.k === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>`;
+}
+function readSched(root, x) {
+  x.days = [...root.querySelectorAll('[data-wd]')].filter(b => b.checked).map(b => +b.dataset.wd);
+  x.time = root.querySelector('#kTime').value || '';
+  x.per = {k: root.querySelector('#kPerK').value, n: Math.max(1, Math.min(60, +root.querySelector('#kPerN').value || 1))};
+}
+
+function renderKhatamat(arg) {
+  const root = $('#tahdir');
+  document.title = 'ختماتي — مكنز';
+  if (arg === 'new') return khNew(root);
+  const x = arg && KHT.get(arg);
+  if (x) return khPage(root, x);
+  const L = KHT.all();
+  root.innerHTML = `<div class="kh"><p class="tkh-l"><a href="#t">→ تحضير القراءة</a></p><h1>ختماتي على الشيوخ</h1>
+    <p class="muted">لكل ختمة شيخها وإعدادات تحضيرها، ويُحضَّر كل مجلس من حيث انتهى الذي قبله. تُحفظ في متصفحك، وتنتقل مع حسابك في مثابة إن دخلت به.</p>
+    <p><a class="btn" href="#t/k/new">ختمة جديدة</a></p>
+    ${L.length ? `<div class="kgrid">${L.map(x => {
+      const st = khStats(x), ns = khNextSeg(x);
+      return `<div class="kcard"><h2><a href="#t/k/${x.id}">${esc(x.name)}</a></h2>
+        <p class="muted">${x.sheikh ? 'على الشيخ ' + esc(x.sheikh) + ' · ' : ''}${esc(khSummary(x.cfg))}</p>
+        <div class="tbar"><i style="width:${st.pct.toFixed(1)}%"></i></div>
+        <p>${ar(Math.round(st.pct))}٪ · ${x.done ? 'خُتمت ' + esc(dateAr(x.done)) : `المجلس القادم: ${esc(ayName(ayIdx(...ns.a)))} إلى ${esc(ayName(ayIdx(...ns.b)))}`}</p>
+        ${!x.done && st.next ? `<p class="muted">الموعد: ${esc(dateAr(st.next))}${x.time ? ' الساعة ' + esc(x.time) : ''}</p>` : ''}
+        <p>${x.done ? '' : `<a class="btn" href="#t/x/${x.id}">حضّر المجلس القادم</a> `}<a class="btn o" href="#t/k/${x.id}">لوحة الختمة</a></p></div>`;
+    }).join('')}</div>` : '<div class="none">لا ختمة بعد.</div>'}</div>`;
+}
+
+function khNew(root) {
+  const c = tFix(tLoad(TK.cur, {})), s0 = c.seg.k === 'ayat' ? c.seg.a : [1, 1];
+  const x = {per: {k: 'rub', n: 1}, days: [], time: ''};
+  const sOpts = META.surahs.map(v => `<option value="${v.n}"${v.n === s0[0] ? ' selected' : ''}>${ar(v.n)}. ${esc(v.name)}</option>`).join('');
+  root.innerHTML = `<div class="kh"><p class="tkh-l"><a href="#t/k">→ ختماتي</a></p><h1>ختمة جديدة</h1>
+    <div class="tcard"><label class="tfl">اسم الختمة<input id="kName" maxlength="60" value="ختمة ${esc(selLabelT(c))}"></label>
+      <label class="tfl">الشيخ<input id="kSheikh" maxlength="60" placeholder="اسم الشيخ"></label>
+      <label class="tfl">تاريخ البدء<input type="date" id="kStart" value="${ymd()}"></label></div>
+    <div class="tcard"><h3>إعدادات التحضير</h3><p>${esc(khSummary(c))}</p>
+      <p class="note">تؤخذ من إعداداتك الحالية في <a href="#t">تحضير القراءة</a>، ويمكنك تغييرها من الختمة متى شئت.</p></div>
+    <div class="tcard"><h3>البدء</h3><div class="trow"><label class="tfl">من سورة<select id="kS">${sOpts}</select></label>
+      <label class="tfl">الآية<input type="number" id="kA" min="1" value="${s0[1]}"></label></div>
+      <p class="note">من أول القرآن أو من وسطه؛ فإذا بلغت آخره عادت المجالس إلى الفاتحة حتى موضع البدء.</p></div>
+    <div class="tcard"><h3>المجالس</h3>${khPerHTML(x)}<p class="muted" style="margin:8px 0 2px">أيام المجالس في الأسبوع ووقتها (للموعد والمدة المتوقعة):</p>${khSchedHTML(x)}</div>
+    <p><button class="btn" id="kMake">احفظ الختمة</button></p></div>`;
+  $('#kMake').onclick = () => {
+    const s = +$('#kS').value, a = Math.max(1, Math.min(+$('#kA').value || 1, META.surahs[s - 1].ayat)), from = ayIdx(s, a);
+    readSched(root, x);
+    const k = {id: Math.random().toString(36).slice(2, 9), name: $('#kName').value.trim() || 'ختمة', sheikh: $('#kSheikh').value.trim(),
+      start: $('#kStart').value || ymd(), from, pos: from, per: x.per, days: x.days, time: x.time, cfg: khCfg(c), sessions: [], notes: '', fawaid: []};
+    tSave(TK.kh, [...KHT.all(), k]);
+    location.hash = `#t/k/${k.id}`;
+  };
+}
+
+function khPage(root, x) {
+  const st = khStats(x), ns = khNextSeg(x), ss = x.sessions || [];
+  document.title = `${x.name} — مكنز`;
+  const today = !x.done && st.next === ymd();
+  root.innerHTML = `<div class="kh"><p class="tkh-l"><a href="#t/k">→ ختماتي</a></p>
+    <h1>${esc(x.name)}</h1>
+    <p class="muted">${x.sheikh ? 'على الشيخ <b>' + esc(x.sheikh) + '</b> · ' : ''}بدأت ${esc(dateAr(x.start))} · ${esc(khSummary(x.cfg))}</p>
+    ${today ? `<div class="tlesson tkh-b"><b>موعد مجلسك اليوم${x.time ? ' الساعة ' + esc(x.time) : ''}.</b></div>` : ''}
+    <div class="kgrid">
+      <div class="kcard"><h3>التقدم</h3><p class="kbig">${ar(Math.round(st.pct))}٪</p>
+        <p class="muted">قرأت ${ar(st.read)} آية من ${ar(AY_ALL)} في ${ar(ss.length)} مجلسًا.</p>${juzMap(x, st.R)}</div>
+      <div class="kcard"><h3>${x.done ? 'خُتمت' : 'المجلس القادم'}</h3>
+        ${x.done ? `<p class="kbig">${esc(dateAr(x.done))}</p><p><button class="btn o" id="kAgain">ختمة جديدة بالإعدادات نفسها</button></p>`
+          : `<p class="kbig">${esc(ayName(ayIdx(...ns.a)))}</p><p>إلى ${esc(ayName(ayIdx(...ns.b)))}</p>
+          <p class="muted">${st.next ? `${esc(dateAr(st.next))}${x.time ? ' الساعة ' + esc(x.time) : ''}` : ''}</p>
+          <p><a class="btn" href="#t/x/${x.id}">حضّر المجلس القادم</a></p>`}</div>
+      <div class="kcard"><h3>المتوقع للختم</h3>
+        ${x.done ? '<p>تمّت الختمة.</p>' : `<p class="kbig">${st.end ? esc(dateAr(st.end)) : '—'}</p>
+        <p class="muted">بقي ${ar(st.left)} آية، نحو ${ar(st.need)} مجلسًا ${ss.length ? 'على متوسط ما قرأت في كل مجلس' : 'بمقدار المجلس المختار'}${x.days?.length ? '، في أيام مجالسك' : '، والأيام على متوسط ما بين مجالسك'}.</p>`}</div>
+      <div class="kcard"><h3>المواعيد</h3>${khPerHTML(x)}${khSchedHTML(x)}
+        <p><button class="btn o" id="kSched">احفظ</button> ${x.days?.length ? '<button class="btn o" id="kIcs">أضفها إلى تقويمك</button>' : ''}</p>
+        <p class="note">«أضفها إلى تقويمك» ينزّل ملف تقويم بالمجالس الأسبوعية، فيذكّرك به جهازك قبل كل مجلس بنصف ساعة. ويظهر الموعد أيضًا في صفحات مثابة يوم المجلس.</p></div>
+    </div>
+    <section class="tlist"><h2>المجالس <small class="muted">${ar(ss.length)}</small></h2>
+      ${ss.length ? `<table class="ktab"><thead><tr><th>#</th><th>التاريخ</th><th>من</th><th>إلى</th><th>ملاحظة الشيخ أو ملاحظتك</th></tr></thead><tbody>${ss.map((m, i) =>
+        `<tr><td>${ar(i + 1)}</td><td>${esc(new Date(m.d + 'T12:00').toLocaleDateString('ar'))}</td><td>${esc(ayName(m.a))}</td><td>${esc(ayName(m.b))}</td>
+        <td><input class="knote" data-si="${i}" value="${esc(m.note || '')}" placeholder="…"></td></tr>`).join('')}</tbody></table>
+        <p><button class="lnk" id="kUndo">احذف آخر مجلس</button></p>` : '<div class="none">لم يُسجَّل مجلس بعد. حضّر المجلس ثم اضغط «قرأته على الشيخ».</div>'}</section>
+    <section class="tlist"><h2>الملاحظات</h2><textarea id="kNotes" class="knotes" rows="4" placeholder="ما نبّهك عليه الشيخ، وما تراجعه…">${esc(x.notes || '')}</textarea></section>
+    <section class="tlist"><h2>الفوائد</h2>
+      <ul class="kfaw">${(x.fawaid || []).map((f, i) => `<li><span>${esc(f.t)}</span> <small class="muted">${esc(new Date(f.d + 'T12:00').toLocaleDateString('ar'))}</small> <button class="lnk" data-fx="${i}">حذف</button></li>`).join('')}</ul>
+      <div class="trow"><input id="kFaw" class="knote" placeholder="فائدة من الشيخ في هذا المجلس"><button class="btn o" id="kFawB">أضف</button></div></section>
+    <section class="tlist"><h2>الختمة</h2><div class="trow">
+      <label class="tfl">الاسم<input id="kName" value="${esc(x.name)}"></label><label class="tfl">الشيخ<input id="kSheikh" value="${esc(x.sheikh || '')}"></label>
+      <button class="btn o" id="kRen">احفظ</button></div>
+      <p><a class="lnk" href="#t/x/${x.id}">غيّر إعدادات التحضير</a> · <button class="lnk" id="kDel">احذف الختمة</button></p></section></div>`;
+  const re = () => khPage(root, KHT.get(x.id));
+  $('#kSched').onclick = () => { KHT.set(x.id, y => readSched(root, y)); toast('حُفظت المواعيد'); re(); };
+  if ($('#kIcs')) $('#kIcs').onclick = () => khICS(KHT.get(x.id));
+  root.querySelectorAll('[data-si]').forEach(i => i.onchange = () => KHT.set(x.id, y => { y.sessions[+i.dataset.si].note = i.value.trim(); }));
+  if ($('#kUndo')) $('#kUndo').onclick = () => {
+    if (!confirm('أتحذف آخر مجلس مسجل؟')) return;
+    KHT.set(x.id, y => { const m = y.sessions.pop(); y.pos = m.a; y.done = null; }); re();
+  };
+  $('#kNotes').onchange = e => KHT.set(x.id, y => { y.notes = e.target.value; });
+  $('#kFawB').onclick = () => { const t = $('#kFaw').value.trim(); if (!t) return; KHT.set(x.id, y => { (y.fawaid ||= []).push({t, d: ymd()}); }); re(); };
+  root.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { KHT.set(x.id, y => { y.fawaid.splice(+b.dataset.fx, 1); }); re(); });
+  $('#kRen').onclick = () => { KHT.set(x.id, y => { y.name = $('#kName').value.trim() || y.name; y.sheikh = $('#kSheikh').value.trim(); }); re(); };
+  $('#kDel').onclick = () => { if (!confirm(`أتحذف ختمة «${x.name}» ومجالسها؟`)) return; tSave(TK.kh, KHT.all().filter(y => y.id !== x.id)); location.hash = '#t/k'; };
+  if ($('#kAgain')) $('#kAgain').onclick = () => {
+    const k = {...x, id: Math.random().toString(36).slice(2, 9), name: x.name + ' (٢)', start: ymd(), pos: x.from, sessions: [], notes: '', fawaid: [], done: null};
+    tSave(TK.kh, [...KHT.all(), k]); location.hash = `#t/k/${k.id}`;
+  };
+}

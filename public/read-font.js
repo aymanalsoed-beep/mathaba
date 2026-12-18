@@ -10,6 +10,27 @@
   // شريطا يُمن بلون طراز القارئ في صفحات الأقسام (theme.js يحفظه في mathaba-bar)
   try { var yb = (localStorage.getItem('mathaba-bar') || '').split('|'), rs = document.documentElement.style;
     if (yb[1] && !rs.getPropertyValue('--ymn-bg')) { rs.setProperty('--ymn-bg', yb[0]); rs.setProperty('--ymn-ink', yb[1]); } } catch (e) {}
+  // لون القارئ في الأقسام كاملًا (طلب صاحب المستودع): الأرضية والورق والحبر والخطوط والإطار والتمييز من الطراز
+  // الذي اختاره في مثابة (theme.js يحفظه في mathaba-skin-v)، والشعارات وألوان البيانات (القراءات والرسم) على أصلها.
+  // ولا يتغيّر قسم إلا لمن اختار لونًا بنفسه. لكل قسم أسماء متغيراته:
+  try {
+    var SK = JSON.parse(localStorage.getItem('mathaba-skin-v') || 'null'), P = decodeURIComponent(location.pathname);
+    var sec = /\/مرقوم\//.test(P) ? 'marqum' : /\/فسر\//.test(P) ? 'fasr' : /\/مكنز\//.test(P) ? 'maknaz' : /\/أفنان\//.test(P) ? 'afnan' : '';
+    if (SK && sec) {
+      var c = SK.v, H = document.documentElement, sunk = 'color-mix(in srgb, ' + c.s + ' 92%, ' + c.i + ')';
+      var MAP = {
+        fasr: { surface: c.s, 'surface-raised': c.r, 'surface-sunk': sunk, ink: c.i, 'ink-muted': c.m, line: c.l, navy: c.i,
+          'accent-text': c.a, action: c.a, 'on-action': c.oa, focus: c.a, mark: c.k },
+        afnan: { surface: c.s, 'surface-raised': c.r, 'surface-sunk': sunk, ink: c.i, 'ink-muted': c.m, line: c.l, deep: c.a,
+          'accent-text': c.a, action: c.a, 'on-action': c.oa, focus: c.a, mark: c.k, 'mark-strong': c.k },
+        marqum: { paper: c.s, surface: c.r, page: c.p, ink: c.i, muted: c.m, line: c.l, brand: c.b, onbrand: c.bi, gold: c.a, goldb: c.f, hl: c.k, sel: c.k },
+        maknaz: { paper: c.s, page: c.p, card: c.r, ink: c.i, muted: c.m, line: c.l, nili: c.a, nili2: c.a, 'on-nili': c.oa },
+      }[sec];
+      for (var n in MAP) H.style.setProperty('--' + n, MAP[n]);
+      H.dataset.theme = SK.d ? 'dark' : 'light'; H.style.colorScheme = SK.d ? 'dark' : 'light';
+      var mt = document.querySelector('meta[name=theme-color]'); if (mt && /^#/.test(c.b)) mt.content = c.b;
+    }
+  } catch (e) {}
   var KEY = 'mathaba-read-font';
   // [اسم الخط في Google Fonts، الاسم العربي، العائلة، أوزان متاحة]
   var FONTS = [

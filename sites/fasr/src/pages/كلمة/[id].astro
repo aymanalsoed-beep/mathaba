@@ -8,7 +8,7 @@ import Balagha from '../../components/Balagha.astro';
 import Uslub from '../../components/Uslub.astro';
 import { uslubByAyah } from '../../lib/uslub';
 import {
-  words, wordById, ayahById, surahByNum, wordsByRoot, gharibByWord, lexiconByRoot, irabByAyah, workVisible,
+  words, wordById, ayahById, surahByNum, wordsByRoot, gharibByWord, lexiconByRoot, irabByAyah, tafseelForWord, workVisible,
   deathOf, balaghaForWord, shawahidFor, bookLabel, books, hasStaticPage, url, ar, rootDisplay, counted, TIMES,
 } from '../../lib/data';
 export function getStaticPaths() {
@@ -30,6 +30,8 @@ const shawahid = shawahidFor(id);
 const rootWords = w.root ? wordsByRoot.get(w.root) ?? [] : [];
 const lex = w.root ? lexiconByRoot.get(w.root) : undefined;
 const tafseel = workVisible('tafseel') ? irabByAyah.get(`${s}:${a}`)?.tafseel ?? null : null;
+// إعراب الكلمة وحدها: فقرات التفصيل التي عنوانها الكلمة أو عبارة فيها
+const tfWord = tafseel ? tafseelForWord(id) : null;
 const balagha = balaghaForWord(id);
 // الأسلوب: ما رُبط بهذه الكلمة من أبواب عضيمة، وسائر الآية في صفحتها
 const uslub = (uslubByAyah.get(`${s}:${a}`) ?? []).filter((e) => e.w?.includes(id));
@@ -104,8 +106,14 @@ const POS: Record<string, string> = { N: 'اسم', V: 'فعل', P: 'حرف' };
         </dl>
       </details>
 
+      <details class="card" open>
+        <summary><h3>إعراب الكلمة</h3><span class="meta">(من التفصيل في إعراب آيات التنزيل)</span></summary>
+        {tfWord ? <Tafseel id={`${s}:${a}:${k}`} text={tfWord.segs.map((g, i) => (g.head && g.head !== tfWord.segs[i - 1]?.head ? `## ${g.head}\n` : '') + g.text).join('\n')} footnotes={tfWord.footnotes} />
+          : <p class="card-empty">{tafseel ? 'لم يُفرد التفصيل لهذه الكلمة إعرابًا مستقلًّا؛ انظر إعراب الآية.' : 'لم يُدخل إعراب هذه الآية بعد.'}</p>}
+      </details>
+
       <details class="card">
-        <summary><h3>الإعراب</h3><span class="meta">(الإعراب المعتمد: التفصيل في إعراب آيات التنزيل)</span></summary>
+        <summary><h3>إعراب الآية</h3><span class="meta">(التفصيل في إعراب آيات التنزيل)</span></summary>
         {tafseel ? <Tafseel id={`${s}:${a}`} text={tafseel.text} footnotes={tafseel.footnotes} /> : <p class="card-empty">لم يُدخل إعراب هذه الآية بعد.</p>}
         <p><a href={url.ayah(s, a)}>صفحة الآية</a></p>
       </details>

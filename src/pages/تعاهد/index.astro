@@ -16,7 +16,7 @@ const data = {
   <style is:inline set:html={`@font-face{font-family:'hafs';src:url('${hafsFont}');font-display:swap}`}></style>
   <div class="page-w td">
     <header class="td-h">
-      <h1 class="td-brand"><span class="m">مثابة</span><span class="sep" aria-hidden="true">|</span>تعاهد</h1>
+      <h1 class="td-brand"><span class="mth-crumb"><a href="/" aria-label="مثابة"><img src="/brand/mathaba.svg" alt="" width="40" height="40"><span>مثابة</span></a><span class="sep" aria-hidden="true">›</span><a href="/تعاهد/">تعاهد</a></span></h1>
       <p class="meta">«تعاهدوا هذا القرآن، فوالذي نفسي بيده لهو أشدّ تفلّتًا من الإبل في عُقُلها» (متفق عليه)</p>
     </header>
     <script type="application/json" id="td-data" set:html={JSON.stringify(data)} />
@@ -30,11 +30,9 @@ const data = {
 </Base>
 
 <style is:global>
-  .td { --td: #0F766E; } /* هوية تعاهد المعتمدة: الفيروزي الغامق، والكلمة بالنستعليق */
+  .td { --td: var(--accent); } /* هوية مثابة الواحدة: لا لون خاص لتعاهد، بل لون القارئ */
   .td-h { margin-bottom: 12px; }
-  .td-brand { font-family: "Noto Nastaliq Urdu", serif; font-weight: 700; font-size: 40px; line-height: 1.9; color: var(--td); }
-  :root[data-theme="dark"] .td { --td: #5eead4; }
-  .td-brand .m { color: var(--ink); } .td-brand .sep { color: var(--line); margin: 0 10px; font-family: var(--font-sans); font-weight: 400; }
+  .td-brand { margin: 0; font-size: inherit; }
   .td-tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
   .td-tabs button { border: 0; background: none; font: inherit; font-weight: 700; color: var(--ink-muted); padding: 8px 14px; border-bottom: 3px solid transparent; cursor: pointer; }
   .td-mlink { margin-inline-start: auto; align-self: center; font-weight: 700; color: var(--td); text-decoration: none; border: 1px solid var(--td); border-radius: 999px; padding: 2px 14px; }

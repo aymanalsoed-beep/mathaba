@@ -2,9 +2,14 @@
 // مكنز: المصاحف المرتلة. مشغّل أسفل المصحف يتبع عدسة الرواية: يعرض مصاحف الروايات المختارة،
 // ويظلّل الآية التي يقرؤها القارئ على عدّ روايته، ويقلب الصفحة معه.
 // الفهرس data/recitations.json يولّده scripts/fetch_recitations.py من mp3quran، والصوت يُشغَّل من خوادمه.
+// ترتيب الآية في المصحف على العدّ الكوفي (١–٦٢٣٦) وعكسه، لمتابعة الختمات (هنا وفي tahdir.js)
+const AY_ALL = 6236;
+const ayIdx = (s, a) => { let n = 0; for (let i = 0; i < s - 1; i++) n += META.surahs[i].ayat; return n + a; };
+const ayAt = i => { i = Math.max(1, Math.min(AY_ALL, i)); let s = 1; while (i > META.surahs[s - 1].ayat) { i -= META.surahs[s - 1].ayat; s++; } return [s, i]; };
+const ymd = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 const Player = (() => {
   const P = {items: [], all: false, cur: null, s: null, t: null, c: null, ay: null, n: 0, follow: true, ok: false,
-    opt: false, rep: 1, left: 0, to: null, loop: false, rate: 1, from: null};
+    opt: false, rep: 1, left: 0, to: null, loop: false, rate: 1, from: null, lk: null};
   const audio = new Audio();
   audio.preload = 'none';
   const ICON = {play: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12 8 4 3v10z" fill="currentColor" transform="matrix(-1 0 0 1 16 0)"/></svg>',
@@ -47,6 +52,7 @@ const Player = (() => {
       <button type="button" class="pl-b" id="plNext" title="الآية التالية" aria-label="الآية التالية">‹</button>
       ${list.length ? `<select id="plRec" aria-label="المصحف المرتل">${opts}</select>`
         : `<span class="pl-st">لا مصحف مرتلًا لمن اخترت بعد.</span>`}
+      ${!playing && LK.all().length ? `<button type="button" class="pl-o pl-lk" id="plLk" title="${esc(LK.title(LK.all()[0]))}">أكمل ختمة الاستماع</button>` : ''}
       <label class="pl-all"><input type="checkbox" id="plAll"${P.all ? ' checked' : ''}> كل الروايات</label>
       <button type="button" class="pl-o${P.opt ? ' on' : ''}" id="plOpt" aria-expanded="${P.opt}">خيارات التشغيل</button>
       <span class="pl-st" id="plSt">${esc(status())}</span></div>
@@ -64,6 +70,7 @@ const Player = (() => {
     $('#plPlay').onclick = () => playing ? audio.pause() : start();
     $('#plPrev').onclick = () => step(-1);
     $('#plNext').onclick = () => step(1);
+    if ($('#plLk')) $('#plLk').onclick = () => resume(LK.all()[0].id);
     $('#plAll').onchange = e => { P.all = e.target.checked; render(); };
     $('#plOpt').onclick = () => { P.opt = !P.opt; render(); };
     const setTo = () => { const ts = +$('#plTs').value, ta = +$('#plTa').value;
@@ -74,12 +81,12 @@ const Player = (() => {
     $('#plRate').onchange = e => { P.rate = +e.target.value; audio.playbackRate = P.rate; wa.playbackRate = P.rate; };
     $('#plGo').onclick = () => {
       const fs = +$('#plFs').value, fa = Math.min(Math.max(1, +$('#plFa').value || 1), META.surahs[fs - 1].ayat);
-      setTo(); P.from = `${fs}:${fa}:1`; goAyah(fs, fa); playKey(P.from);
+      setTo(); P.lk = null; P.from = `${fs}:${fa}:1`; goAyah(fs, fa); playKey(P.from);
     };
     const sel = $('#plRec');
     if (sel) sel.onchange = () => {
       const was = !audio.paused, at = P.s && P.n ? keyAt(P.n) : null;
-      P.cur = +sel.value; localStorage.setItem('maknaz.rec', P.cur);
+      P.cur = +sel.value; P.lk = null; localStorage.setItem('maknaz.rec', P.cur);
       audio.pause(); P.s = null;
       if (was && at) playKey(at); else render();
     };
@@ -172,7 +179,7 @@ const Player = (() => {
     P.from = null;
     // من الكلمة المختارة، وإلا من أول ما يظهر من الصفحة
     const k = S.sel || document.querySelector(S.view === 'ayah' ? '#ayah .atext .w[data-k]' : '#mushaf .w[data-k]')?.dataset.k;
-    if (k) playKey(k);
+    if (k) { P.lk = null; playKey(k); }
   }
   function step(d) {
     if (!P.s || !P.c) return;
@@ -184,6 +191,7 @@ const Player = (() => {
   // التظليل: كلمات الآية الجارية، ويُقلب المصحف إلى موضع القراءة
   function paint(n) {
     if (n !== undefined) P.n = n;
+    if (P.lk && P.c && P.n && !audio.paused) LK.at(P.lk, keyAt(P.n));
     document.querySelectorAll('.w.pl').forEach(e => e.classList.remove('pl'));
     setStatus();
     if (!P.s || !P.c || !P.n) return;
@@ -247,7 +255,7 @@ const Player = (() => {
     if (P.to && P.to.s <= P.s) { endRange(); return; }
     let s = P.s + 1;
     while (s <= 114 && !hasSurah(it, s)) s++;
-    if (s > 114) { paint(0); render(); return; }
+    if (s > 114) { if (P.lk) LK.finish(P.lk); paint(0); render(); return; }
     await prepare(s);
     seek(0);
     const ay = await ayatOf(s);
@@ -262,9 +270,41 @@ const Player = (() => {
     return `<div class="rcard${it.id === P.cur ? ' cur' : ''}"><div class="rc-n">${esc(it.reciter)}</div>
       <div class="rc-d">${esc([it.style, it.tariq].filter(Boolean).join(' · ') || 'مرتل')}</div>
       <div class="rc-b">${badges}</div>
-      <button type="button" class="btn o rc-go" data-rec="${it.id}">استمع</button></div>`;
+      <div class="lkb"><button type="button" class="btn o rc-go" data-rec="${it.id}">استمع</button>
+      <button type="button" class="lnk" data-lkn="${it.id}" title="يُحفظ هذا المصحف ويُتابع من حيث توقفت">اختم به استماعًا</button></div></div>`;
+  }
+  function bindLk(el, again) {
+    el.querySelectorAll('[data-lkn]').forEach(b => b.onclick = () => resume(LK.add(+b.dataset.lkn)));
+    el.querySelectorAll('[data-lk]').forEach(b => b.onclick = () => resume(b.dataset.lk));
+    el.querySelectorAll('[data-lk0]').forEach(b => b.onclick = () => { LK.set(b.dataset.lk0, y => { y.pos = '1:1'; }); resume(b.dataset.lk0); });
+    el.querySelectorAll('[data-lkx]').forEach(b => b.onclick = () => {
+      if (!confirm('أتحذف ختمة الاستماع هذه؟')) return;
+      LK.save(LK.raw().filter(x => x.id !== b.dataset.lkx)); again();
+    });
+  }
+  // خانة «ختمات الاستماع» (#r/k): ختماتك، واختيار مصحف لختمة جديدة
+  function renderKhatamat() {
+    const el = $('#tilawat');
+    document.title = 'ختمات الاستماع — مكنز';
+    if (!P.ok) { el.innerHTML = '<div class="loading">لم يُحمَّل فهرس المصاحف المرتلة.</div>'; return; }
+    const groups = new Map();
+    for (const it of P.items) {
+      const g = it.jam ? 'مصاحف الجمع' : it.rawi ? `${it.rawi} عن ${it.qari}` : it.qari;
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(it);
+    }
+    const opts = [...groups].map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(it => `<option value="${it.id}">${esc(label(it))}</option>`).join('')}</optgroup>`).join('');
+    el.innerHTML = `<div class="ix"><h1>ختمات الاستماع</h1>
+      <p class="muted">اختر مصحفًا مرتلًا تختم به القرآن استماعًا؛ يبدأ من أوله، ثم يبدأ كل مرة من حيث توقفت، ويُحفظ موضعك مع حسابك.</p>
+      <div class="ix-f"><select id="lkNew" aria-label="المصحف">${opts}</select><button type="button" class="btn" id="lkGo">ابدأ ختمة بهذا المصحف</button>
+      <a class="lnk" href="#r">تصفّح المصاحف المرتلة</a></div>
+      ${samaHTML() || '<div class="none">لا ختمة استماع بعد.</div>'}</div>`;
+    const cur = $('#lkNew'); if (P.cur) cur.value = P.cur;
+    $('#lkGo').onclick = () => resume(LK.add(+cur.value));
+    bindLk(el, renderKhatamat);
   }
   function renderIndex() {
+    if (/^#r\/k/.test(location.hash)) return renderKhatamat();
     const el = $('#tilawat');
     document.title = 'المصاحف المرتلة — مكنز';
     if (!P.ok) { el.innerHTML = '<div class="loading">لم يُحمَّل فهرس المصاحف المرتلة.</div>'; return; }
@@ -274,7 +314,7 @@ const Player = (() => {
     let h = `<div class="ix"><h1>المصاحف المرتلة</h1>
       <p class="muted">${ar(P.items.length)} مصحفًا مرتلًا بالروايات من <a href="https://mp3quran.net/" target="_blank" rel="noopener">mp3quran</a>، تُشغَّل من خوادمه ولا تُنسخ. ما عليه «تظليل الآيات» تُظلَّل فيه الآية مع القراءة على عدّ روايته، ويُقلب المصحف معها.</p>
       <div class="ix-f"><input id="ixQ" type="search" placeholder="ابحث باسم القارئ" value="${esc(IX.q)}">
-      <label><input type="checkbox" id="ixT"${IX.timed ? ' checked' : ''}> ما فيه تظليل الآيات فقط</label></div>`;
+      <label><input type="checkbox" id="ixT"${IX.timed ? ' checked' : ''}> ما فيه تظليل الآيات فقط</label></div>${samaHTML()}`;
     const qurra = [...new Set(META.riwayat.map(r => r.qari))];
     for (const qari of qurra) {
       const rs = META.riwayat.filter(r => r.qari === qari);
@@ -296,12 +336,67 @@ const Player = (() => {
     qi.oninput = () => { IX.q = qi.value; const pos = qi.selectionStart; renderIndex(); const n = $('#ixQ'); n.focus(); n.setSelectionRange(pos, pos); };
     $('#ixT').onchange = e => { IX.timed = e.target.checked; renderIndex(); };
     el.querySelectorAll('[data-rec]').forEach(b => b.onclick = () => listen(+b.dataset.rec));
+    bindLk(el, renderIndex);
   }
+  // ——— ختمة الاستماع: مصحف مرتل واحد يُختم به القرآن استماعًا، ويُحفظ موضع التوقف (maknaz.sama) ———
+  // {id، rec: رقم المصحف، start: تاريخ البدء، pos: «سورة:آية» على الكوفي حيث توقف، at: وقت آخر استماع، n: الختمات التامة}
+  const LK = {
+    all: () => { try { return (JSON.parse(localStorage.getItem('maknaz.sama')) || []).filter(x => item(x.rec)).sort((a, b) => b.at - a.at); } catch (e) { return []; } },
+    raw: () => { try { return JSON.parse(localStorage.getItem('maknaz.sama')) || []; } catch (e) { return []; } },
+    save: L => localStorage.setItem('maknaz.sama', JSON.stringify(L)),
+    get: id => LK.raw().find(x => x.id === id),
+    set(id, f) { const L = LK.raw(), x = L.find(y => y.id === id); if (x) { f(x); LK.save(L); } },
+    title: x => { const it = item(x.rec); return it ? `${label(it)}${it.rawi ? ' · ' + it.rawi + ' عن ' + it.qari : ''}` : ''; },
+    at(id, k) {
+      const [s, a] = k.split(':').map(Number), x = LK.get(id);
+      if (!x || x.pos === `${s}:${a}`) return;
+      LK.set(id, y => { y.pos = `${s}:${a}`; y.at = Date.now(); });
+    },
+    finish(id) { LK.set(id, y => { y.n = (y.n || 0) + 1; y.pos = '1:1'; y.at = Date.now(); }); toast('ختمت القرآن استماعًا، تقبّل الله.'); },
+    add(rec) {
+      const L = LK.raw(), old = L.find(x => x.rec === rec);
+      if (old) return old.id;
+      const id = Math.random().toString(36).slice(2, 9);
+      L.push({id, rec, start: ymd(), pos: '1:1', at: Date.now(), n: 0}); LK.save(L); return id;
+    },
+  };
+  async function resume(id) {
+    const x = LK.get(id), it = x && item(x.rec);
+    if (!it) return;
+    let [s, a] = x.pos.split(':').map(Number);
+    if (!hasSurah(it, s)) { s = (it.surahs || []).find(n => n > s) || (it.surahs || [1])[0]; a = 1; }
+    audio.pause(); P.s = null; P.to = null; P.from = null;
+    P.cur = it.id; localStorage.setItem('maknaz.rec', it.id);
+    if (!shown().includes(it)) P.all = true;
+    const ay = await ayatOf(s), v = ay?.a.find(y => y.n === a) || ay?.a[0];
+    location.hash = `#p/${v?.p || 1}`;
+    LK.set(id, y => { y.at = Date.now(); });
+    P.lk = id;
+    render();
+    await playKey(`${s}:${v?.n || 1}:1`);
+  }
+  function samaHTML() {
+    const L = LK.all();
+    if (!L.length) return '';
+    return `<section class="ix-q lk"><h2>${/^#r\/k/.test(location.hash) ? 'ختماتك' : '<a href="#r/k">ختمات الاستماع</a>'}</h2>
+      <p class="muted">المصحف الذي تختم به استماعًا: اضغط «أكمل» فيبدأ من حيث توقفت، ويُحفظ موضعك وأنت تستمع.</p>
+      <div class="lkgrid">${L.map(x => {
+        const [s, a] = x.pos.split(':').map(Number), pct = (ayIdx(s, a) - 1) / AY_ALL * 100;
+        return `<div class="lkc"><div class="rc-n">${esc(LK.title(x))}</div>
+          <div class="tbar"><i style="width:${pct.toFixed(1)}%"></i></div>
+          <div class="rc-d">${ar(Math.round(pct))}٪ · وقفت عند سورة ${esc(surahName(s))}، الآية ${ar(a)}${x.n ? ` · ختمات تامة: ${ar(x.n)}` : ''}</div>
+          <div class="rc-d muted">بدأتها ${esc(new Date(x.start).toLocaleDateString('ar'))}، وآخر استماع ${esc(new Date(x.at).toLocaleDateString('ar'))}</div>
+          <div class="lkb"><button type="button" class="btn rc-go" data-lk="${x.id}">أكمل</button>
+          <button type="button" class="lnk" data-lk0="${x.id}">من أول المصحف</button>
+          <button type="button" class="lnk" data-lkx="${x.id}">احذفها</button></div></div>`;
+      }).join('')}</div></section>`;
+  }
+
   // يختار المصحف ويشغّله من أول السورة الأولى التي فيه، على المصحف
   async function listen(id) {
     const it = item(id);
     if (!it) return;
-    audio.pause(); P.s = null;
+    audio.pause(); P.s = null; P.lk = null;
     P.cur = id; localStorage.setItem('maknaz.rec', id);
     if (!shown().includes(it)) P.all = true;
     const s = it.surahs ? it.surahs[0] : 1;
@@ -419,5 +514,7 @@ const Player = (() => {
     render();
     if (S.view === 'tilawat') renderIndex();
   }
-  return {init, render, renderIndex, wordAudio, compare, paint: () => paint(), playKey, has: () => P.ok && !!P.cur};
+  // للمشغّل الثابت في مثابة (public/player-shell.js): عنوان التلاوة الجارية وأزرار الآية في شريطه
+  window.MSH_CTL = {info: () => ({t: item(P.cur) ? label(item(P.cur)) : 'المصحف المرتل', s: status()}), step};
+  return {init, render, renderIndex, wordAudio, compare, paint: () => paint(), playKey: k => { P.lk = null; return playKey(k); }, has: () => P.ok && !!P.cur};
 })();

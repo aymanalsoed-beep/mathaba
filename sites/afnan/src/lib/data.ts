@@ -40,7 +40,25 @@ export type Kind = keyof typeof KINDS;
 
 export const ROLES: Record<string, string> = {
   nasikh: 'الناسخة', mansukh: 'المنسوخة', from: 'طرف', to: 'طرف', member: 'موضع', dalil: 'دليل', main: 'الموضع', mushkil: 'موضع الإشكال', muarid: 'يوهم معارضتها',
+  mujmal: 'المجمل', mubayyin: 'المبيِّن', mufassir: 'تفسّرها',
 };
+
+// أغصان «روابط بين الآيات»: نوع الصلة بين الآيتين. مداخل link بحقلها link_kind، وموهم التعارض من مشكل القرآن،
+// والمتشابه اللفظي، وما سواها باسم علمه.
+export const BRANCHES: Record<string, { name: string; color: string }> = {
+  tafsir: { name: 'تفسير آية بآية', color: '#8A5A44' },
+  bayan: { name: 'المجمل والمبيَّن', color: '#B0703A' },
+  taarud: { name: 'موهم التعارض', color: '#A0762A' },
+  qissa: { name: 'القصة الواحدة', color: '#6B5B95' },
+};
+export function branchOf(e: Entry): { key: string; name: string; color: string } {
+  if (e.kind === 'link') {
+    const k = typeof e.link_kind === 'string' && BRANCHES[e.link_kind] ? e.link_kind : 'tafsir';
+    return { key: k, ...BRANCHES[k] };
+  }
+  if (e.kind === 'mushkil' && e.mushkil_kind === 'mawhum_taarud') return { key: 'taarud', ...BRANCHES.taarud };
+  return { key: e.kind, ...KINDS[e.kind] };
+}
 
 const ROOT = process.cwd();
 const Q = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/quran.json'), 'utf8')) as {
@@ -95,6 +113,9 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
   // وجوه الإعجاز: ملف لكل سورة (content/ijaz/NNN.json) يولّده scripts/ijaz/build.py من نقول كتب الإعجاز (الرماني، الخطابي، الجرجاني)
   .concat(fs.readdirSync(path.join(CONTENT, 'ijaz')).filter((f) => f.endsWith('.json')).sort()
     .flatMap((f) => readJson(`ijaz/${f}`) as Entry[]))
+  // روابط بين الآيات: ملف لكل سورة (content/links/NNN.json) يولّده scripts/links/build.py من «أضواء البيان» للشنقيطي
+  .concat(fs.existsSync(path.join(CONTENT, 'links')) ? fs.readdirSync(path.join(CONTENT, 'links')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`links/${f}`) as Entry[]) : [])
   // أسماء السور: ملف لكل سورة (content/asma/NNN.json) فيه أسماؤها ومن سمّاها بها، بنقول مصادرها
   .concat(fs.readdirSync(path.join(CONTENT, 'asma')).filter((f) => f.endsWith('.json')).sort()
     .map((f) => readJson(`asma/${f}`) as Entry))

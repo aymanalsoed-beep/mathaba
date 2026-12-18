@@ -709,9 +709,10 @@ const letters = t => t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u
 function wordInMushafs(w) {
   const g = groupMushafs(r => textOf(w, r));
   if (g.length < 2) return '';
-  return `<div class="lay"><h3>في مصاحف الروايات</h3><div class="rwg">${g.map(([t, rs]) =>
+  // مطويّ آخر اللوحة: أكثره يكرر الفرش، وفائدته ضبط الكلمة كما طُبع في مصحف كل رواية
+  return `<details class="lay rwm"><summary>الكلمة في مصاحف الروايات (${ar(g.length)})</summary><div class="rwg">${g.map(([t, rs]) =>
     `<div class="rwr"><span class="rt" style="font-family:'rw-${rs[0].font}'">${t == null ? '<i class="muted">ليست في مصحفه</i>' : esc(t)}</span><span class="rn">${rs.map(r => esc(r.rawi)).join('، ')}</span></div>`).join('')}</div>
-    <div class="src">من مصاحف مجمع الملك فهد الرقمية بالروايات، عبر «مرقوم».</div></div>`;
+    <div class="src">من مصاحف مجمع الملك فهد الرقمية بالروايات، عبر «مرقوم».</div></details>`;
 }
 // نص الآية (على حدودها في العدّ الكوفي) في كل مصحف، والمصاحف المتفقة مجموعة
 function ayahInMushafs(x) {

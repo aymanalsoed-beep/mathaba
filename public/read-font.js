@@ -7,6 +7,10 @@
  * يُحمَّل في <head> (مثابة: Base.astro، والأقسام: scripts/sections/build.py)، ويبني زر «الخطوط والألوان»
  * في الشريط العلوي (لوحة الخط هنا، ولوحة الألوان من theme.js)، ولوحتاه تظهران أيضًا في صفحة /إعدادات/. */
 (function () {
+  // «المزيد» بعد خمسة أسطر لكل نص طويل (public/more.js)، يُحمَّل من هنا لأن هذا الملف في مثابة والأقسام كلها
+  try { var me = document.currentScript; if (me && me.src && !document.querySelector('script[data-mth-more]')) {
+    var ms = document.createElement('script'); ms.src = me.src.replace(/read-font\.js(\?.*)?$/, 'more.js'); ms.defer = true; ms.setAttribute('data-mth-more', '');
+    (document.head || document.documentElement).appendChild(ms); } } catch (e) {}
   // شريطا يُمن بلون طراز القارئ في صفحات الأقسام (theme.js يحفظه في mathaba-bar)
   try { var yb = (localStorage.getItem('mathaba-bar') || '').split('|'), rs = document.documentElement.style;
     if (yb[1] && !rs.getPropertyValue('--ymn-bg')) { rs.setProperty('--ymn-bg', yb[0]); rs.setProperty('--ymn-ink', yb[1]); } } catch (e) {}

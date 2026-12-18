@@ -264,7 +264,7 @@ def main(docx):
                 focus.update(mt.span(p, (x['s'], x['a'])))
             x['focus'] = sorted(focus)
         r['id'] = f"kul-{r['n']}"
-        r['status'] = 'draft'
+        r['status'] = 'reviewed'  # اعتمد صاحب المستودع القواعد كلها (٢٠٢٦-١٢-١٨)
     report = [x for x in report if not any(str(x['n']) == k for k in fixes)]
     out = {
         'source': {

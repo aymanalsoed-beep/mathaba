@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import { url, ar, ayahText, surahByNum } from '../../lib/data';
+import { mwTopics, mwById, mwSlug, mwUrl, mwSiteUrl, mwAyatCount, mwSource, type MwTopic, type MwRef } from '../../lib/mawdui';
+export function getStaticPaths() { return mwTopics.map((t) => ({ params: { t: mwSlug(t) }, props: { t } })); }
+const { t } = Astro.props as { t: MwTopic };
+const per: MwRef[][] = t.secs.map(() => []);
+const loose: MwRef[] = [];
+for (const r of t.refs) (r[4] >= 0 ? per[r[4]] : loose).push(r);
+const sub = (i: number) => { let n = per[i].length; for (let j = i + 1; j < t.secs.length && t.secs[j][0] > t.secs[i][0]; j++) n += per[j].length; return n; };
+const refLabel = (r: MwRef) => `${surahByNum.get(r[0])?.name}: ${ar(r[1])}${r[2] > r[1] ? '–' + ar(r[2]) : ''}`;
+const core = t.refs.filter((r) => r[3]).length;
+---
+<Base title={`${t.title}: الخريطة الموضوعية`} section="topics" description={`موضوع «${t.title}» في القرآن الكريم: مباحثه وآياته، من موسوعة التفسير الموضوعي.`}>
+  <Crumbs items={[['الموضوعات', url.page('الموضوعات')], [t.title]]} />
+  <h1>{t.title}</h1>
+  <p class="meta">{t.cat} · {ar(mwAyatCount(t))} آية في {ar(t.refs.length)} إحالة ({ar(core)} في متن البحث) · من «{mwSource.title}»، المجلد {ar(t.vol)} · <a href={mwSiteUrl(t)} target="_blank" rel="noopener">النص الكامل في موقع الموسوعة</a> · <span class="tag">مسودة</span></p>
+  {t.related.length > 0 && <div class="tags" style="margin:8px 0 16px">مواضيع مترابطة: {t.related.map((r) => mwById.get(r)).filter(Boolean).map((r) => <a class="tag" href={mwUrl(r!)}>{r!.title}</a>)}</div>}
+  <div class="card mw-tree">
+    <h2 style="margin-top:0">المباحث وآياتها</h2>
+    <p class="meta">«في المتن»: آية أوردها كاتب البحث. «عارضة»: وردت ضمن نقل عن مفسر أو غيره.</p>
+    {t.secs.map(([lv, h], i) => (lv === 2 && !sub(i)) ? null : (
+      <details class={`mw-sec l${lv}`} open={false}>
+        <summary>{h} <span class="meta">· {ar(sub(i))}</span></summary>
+        {per[i].length ? <ul class="mw-refs">{per[i].map((r) => (
+          <li><a href={url.ayah(r[0], r[1])}>{refLabel(r)}</a> <span class={`tag${r[3] ? '' : ' inc'}`}>{r[3] ? 'في المتن' : 'عارضة'}</span><div class="q">{ayahText(`${r[0]}:${r[1]}`)}{r[2] > r[1] ? ' …' : ''}</div></li>
+        ))}</ul> : null}
+      </details>
+    ))}
+    {loose.length > 0 && <details class="mw-sec l0"><summary>قبل المباحث <span class="meta">· {ar(loose.length)}</span></summary><ul class="mw-refs">{loose.map((r) => <li><a href={url.ayah(r[0], r[1])}>{refLabel(r)}</a><div class="q">{ayahText(`${r[0]}:${r[1]}`)}</div></li>)}</ul></details>}
+  </div>
+</Base>

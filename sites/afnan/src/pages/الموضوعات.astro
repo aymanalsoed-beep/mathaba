@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { url, ar } from '../lib/data';
+import { mwCats, mwTopics, mwUrl, mwAyatCount, mwSource } from '../lib/mawdui';
+const cats = mwCats();
+const nref = mwTopics.reduce((x, t) => x + t.refs.length, 0);
+---
+<Base title="الخريطة الموضوعية للقرآن" section="topics" description="موضوعات القرآن الكريم وآياتها: أكثر من ثلاثمئة موضوع بمباحثها، من موسوعة التفسير الموضوعي للقرآن الكريم.">
+  <Crumbs items={[['الرئيسة', url.home()], ['الموضوعات']]} />
+  <h1>الخريطة الموضوعية للقرآن</h1>
+  <p class="meta" style="max-width:44em">{ar(mwTopics.length)} موضوعًا في {ar(cats.length)} تصنيفًا، و{ar(nref)} إحالة على الآيات، من «{mwSource.title}» ({mwSource.publisher}، {mwSource.edition}). في صفحة كل سورة تظهر موضوعات كل آية. <span class="tag">مسودة</span></p>
+  <div class="card" style="max-width:820px"><input id="mwq" type="search" placeholder="ابحث عن موضوع…" style="width:100%;font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px" /></div>
+  {cats.map(([c, L]) => (
+    <section class="mw-cat card">
+      <h2 style="margin-top:0">{c} <span class="meta">· {ar(L.length)} موضوعًا</span></h2>
+      <div class="grid" style="--min:180px">
+        {L.map((t) => <a class="tile mw-t" data-t={t.title} href={mwUrl(t)}><div><div class="big">{t.title}</div><div class="meta">المجلد {ar(t.vol)} · {ar(mwAyatCount(t))} آية</div></div></a>)}
+      </div>
+    </section>
+  ))}
+  <script is:inline>
+    {
+      const q = document.getElementById('mwq');
+      q.addEventListener('input', () => {
+        const v = q.value.trim();
+        document.querySelectorAll('.mw-t').forEach((e) => (e.style.display = !v || e.dataset.t.includes(v) ? '' : 'none'));
+        document.querySelectorAll('.mw-cat').forEach((c) => (c.style.display = [...c.querySelectorAll('.mw-t')].some((e) => e.style.display !== 'none') ? '' : 'none'));
+      });
+    }
+  </script>
+</Base>

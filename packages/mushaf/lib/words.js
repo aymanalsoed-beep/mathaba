@@ -104,12 +104,37 @@ export async function wordCard(key, p) {
   return { t: w.t || '', html: out.join('') || '<p class="muted">لا بيانات لهذه الكلمة في الأقسام بعد.</p>' };
 }
 
-// معلومة مختصرة عن الكلمة، تظهر عند المرور بالمؤشر
-export async function wordBrief(key) {
+// معلومة مختصرة عن الكلمة، تظهر عند المرور بالمؤشر (public/mushaf-tap.js).
+// في مصحف مثابة (sec = 'hub') تجمع الأقسام كلها: غريب فسر وجذرها، وخلاف مكنز، واختلاف رسمها في مرقوم.
+// وفي مصحف كل قسم ما يخص القسم وحده؛ وفي أفنان لا معلومة على مستوى الكلمة فلا تظهر.
+export async function wordBrief(key, sec = 'hub', p = 0) {
   const s = +key.split(':')[0];
-  const [d, gh] = await Promise.all([fasrData(s), gharibOf(s)]);
+  const want = (id) => sec === 'hub' || sec === id;
+  if (!['hub', 'fasr', 'maknaz', 'marqum'].includes(sec)) return '';
+  const [d, gh, kh, mq] = await Promise.all([
+    fasrData(s), want('fasr') ? gharibOf(s) : null,
+    want('maknaz') ? getJSON(`${site.maknaz.home}data/khilaf/${s}.json`) : null,
+    want('marqum') && p ? marqumWords(p).catch(() => null) : null]);
   const w = d?.words?.[key];
   if (!w) return '';
-  const g = gh?.w?.[key]?.[0];
-  return `<b class="q">${esc(w.t)}</b>${w.root ? ` <span class="muted">· ${esc(w.root)}</span>` : ''}${g ? `<br>${esc(short(g[3], 140))} <span class="muted">(${esc(g[0])})</span>` : w.sarf ? `<br><span class="muted">${esc(w.sarf)}</span>` : ''}`;
+  const rows = [];
+  const tag = (id) => (sec === 'hub' ? `<span class="mt-tg" style="--c:${site[id].color}">${site[id].name}</span> ` : '');
+  if (want('fasr')) {
+    const g = gh?.w?.[key]?.[0];
+    const t = g ? `${esc(short(g[3], 140))} <span class="muted">(${esc(g[0])})</span>` : w.sarf ? `<span class="muted">${esc(w.sarf)}</span>` : '';
+    if (t || w.root) rows.push(`${tag('fasr')}${w.root ? `<span class="muted">${esc(w.root)}</span>${t ? ' · ' : ''}` : ''}${t}`);
+  }
+  if (want('maknaz')) {
+    const sp = (kh?.spans || []).filter((x) => x.keys.includes(key));
+    const wj = sp.flatMap((x) => x.wujuh.map((v) => v.text));
+    if (wj.length) rows.push(`${tag('maknaz')}${wj.length > 1 ? 'فيها خلاف: ' : ''}${wj.slice(0, 4).map((t) => `<span class="q">${esc(t)}</span>`).join(' / ')}${wj.length > 4 ? ' …' : ''}`);
+    else if (sec === 'maknaz') rows.push('<span class="muted">لا خلاف فيها في المدخل بعد</span>');
+  }
+  if (want('marqum')) {
+    const mw = mq?.find((x) => x.key === key);
+    if (mw?.diff.length) rows.push(`${tag('marqum')}يختلف رسمها: ${mw.diff.slice(0, 4).map(([r, t]) => `${esc(r)} <span class="q">${esc(t)}</span>`).join('، ')}`);
+    else if (sec === 'marqum' && mq) rows.push('<span class="muted">رسمها واحد في مصاحف الروايات</span>');
+  }
+  if (!rows.length) return '';
+  return `<b class="q">${esc(w.t)}</b>${rows.map((r) => `<br>${r}`).join('')}`;
 }

@@ -67,7 +67,7 @@ const tariqOk = (a, r) => !(r.m === 'tayyiba' && S.tariq && oneRid() && a.tid) |
 const forRiwaya = (a, r) => (a.rid === r.id || (a.level === 'qari' && a.who === r.qari)) && tariqOk(a, r);
 // مصادر النسبة بحسب المتن (المرجع): «البدور الزاهرة» للشاطبية والدرة في الفرش، وفي الأصول شرحاهما «الوافي» و«البهجة المرضية»،
 // و«النشر» للطيبة. فيُعرف من مصدر النسبة أي مرجع تتبعه
-const MATN_SRC = {shatibiyya: ['البدور الزاهرة', 'الوافي'], durra: ['البدور الزاهرة', 'البهجة المرضية'], tayyiba: ['النشر']};
+const MATN_SRC = {shatibiyya: ['البدور الزاهرة', 'الوافي'], durra: ['البدور الزاهرة', 'البهجة المرضية'], tayyiba: ['النشر', 'شرح النويري على الطيبة']};
 const srcIds = m => m === 'sd' ? [...new Set([...srcIds('shatibiyya'), ...srcIds('durra')])]
   : Object.entries(META.sources).filter(([, x]) => MATN_SRC[m].some(n => (x.short || '').startsWith(n) || x.title.startsWith(n))).map(([i]) => +i);
 // مرجع لوحة الكلمة: «الشاطبية والدرة» (sd) أو «الطيبة»، يختاره القارئ من أعلى اللوحة ويُحفظ له
@@ -425,8 +425,9 @@ function spanHTML(sp0, d, o = {}) {
     </div>`;
   }
   h += '</div>';
-  // مع الطيبة: نص النشر في الموضع ولو لم يكن المختارون من رواة الطيبة
-  if (LENS() === 'tayyiba') for (const w of sp0.wujuh) for (const a of w.attrs) if (a.text && /^النشر/.test(META.sources[a.src]?.short || META.sources[a.src]?.title || '')) texts.add(a.text);
+  // مع الطيبة: نص النشر (أو شرح النويري حيث اضطرب مطبوع النشر) في الموضع ولو لم يكن المختارون من رواة الطيبة
+  const TAY_TXT = /^(النشر|شرح النويري على الطيبة)/;
+  if (LENS() === 'tayyiba') for (const w of sp0.wujuh) for (const a of w.attrs) if (a.text && TAY_TXT.test(META.sources[a.src]?.short || META.sources[a.src]?.title || '')) texts.add(a.text);
   // الشاهد من متون المختارين، وما في غيرها مطويًّا
   const ms = LENS_MATN(), msrc = ms.map(m => META.matn[m]);  // الشاهد بحسب زر المرجع في أعلى اللوحة
   const vs = [...verses].sort((x, y) => coll.has(x) - coll.has(y)).map(v => ({...d.verses[v], coll: coll.has(v)}));
@@ -442,8 +443,8 @@ function spanHTML(sp0, d, o = {}) {
     for (const t of texts) {
       const x = d.texts[t], src = META.sources[x.src];
       // مع الطيبة: نص النشر ظاهرًا بعد بيت الطيبة؛ وغيره مطويًّا
-      if (LENS() === 'tayyiba' && /^النشر/.test(src?.short || src?.title || ''))
-        h += `<div class="nas"><b>النشر</b> ${esc(x.text)}<div class="src">${esc(src.title)} ${x.vol ? 'ج' + arS(x.vol) : ''} ص${arS(x.page || '')}</div></div>`;
+      if (LENS() === 'tayyiba' && TAY_TXT.test(src?.short || src?.title || ''))
+        h += `<div class="nas"><b>${esc(src.short || 'النشر')}</b> ${esc(x.text)}<div class="src">${esc(src.title)} ${x.vol ? 'ج' + arS(x.vol) : ''} ص${arS(x.page || '')}</div></div>`;
       else h += `<details class="ibara"><summary>${esc(src ? src.title : '')} ${x.vol ? 'ج' + arS(x.vol) : ''} ص${arS(x.page || '')}</summary><p>${esc(x.text)}</p></details>`;
     }
     h += '</div>';

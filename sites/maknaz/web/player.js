@@ -514,5 +514,7 @@ const Player = (() => {
     render();
     if (S.view === 'tilawat') renderIndex();
   }
+  // للمشغّل الثابت في مثابة (public/player-shell.js): عنوان التلاوة الجارية وأزرار الآية في شريطه
+  window.MSH_CTL = {info: () => ({t: item(P.cur) ? label(item(P.cur)) : 'المصحف المرتل', s: status()}), step};
   return {init, render, renderIndex, wordAudio, compare, paint: () => paint(), playKey: k => { P.lk = null; return playKey(k); }, has: () => P.ok && !!P.cur};
 })();

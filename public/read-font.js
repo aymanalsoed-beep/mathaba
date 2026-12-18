@@ -14,22 +14,27 @@
   // شريطا يُمن بلون طراز القارئ في صفحات الأقسام (theme.js يحفظه في mathaba-bar)
   try { var yb = (localStorage.getItem('mathaba-bar') || '').split('|'), rs = document.documentElement.style;
     if (yb[1] && !rs.getPropertyValue('--ymn-bg')) { rs.setProperty('--ymn-bg', yb[0]); rs.setProperty('--ymn-ink', yb[1]); } } catch (e) {}
-  // لون القارئ في الأقسام كاملًا (طلب صاحب المستودع): الأرضية والورق والحبر والخطوط والإطار والتمييز من الطراز
-  // الذي اختاره في مثابة (theme.js يحفظه في mathaba-skin-v)، والشعارات وألوان البيانات (القراءات والرسم) على أصلها.
-  // ولا يتغيّر قسم إلا لمن اختار لونًا بنفسه. لكل قسم أسماء متغيراته:
+  // هوية مثابة الواحدة (طلب صاحب المستودع): لا ألوان خاصة للأقسام. كل قسم يأخذ لون مثابة كاملًا: الأرضية والورق والحبر
+  // والخطوط والإطار والتمييز من الطراز الذي اختاره القارئ (theme.js يحفظه في mathaba-skin-v)، أو «لون ١» لمن لم يختر.
+  // الشعار وألوان البيانات (القراءات والرسم) على أصلها. لكل قسم أسماء متغيراته:
   try {
-    var SK = JSON.parse(localStorage.getItem('mathaba-skin-v') || 'null'), P = decodeURIComponent(location.pathname);
+    var DARK = matchMedia('(prefers-color-scheme: dark)').matches;
+    var SK = JSON.parse(localStorage.getItem('mathaba-skin-v') || 'null') || { d: DARK ? 1 : 0, v: DARK
+      ? { s:'#0f172a', r:'#16213a', p:'#16213a', i:'#f8f7f4', m:'#b6c0cf', l:'#26344f', f:'#475569', a:'#f8f7f4', oa:'#0f172a', k:'rgba(248,247,244,.13)', b:'#0a1020', bi:'#f8f7f4' }
+      : { s:'#f8f7f4', r:'#ffffff', p:'#ffffff', i:'#0f172a', m:'#475569', l:'#e2e0da', f:'#94a3b8', a:'#0f172a', oa:'#ffffff', k:'rgba(15,23,42,.09)', b:'#0F172A', bi:'#f8f7f4' } };
+    var P = decodeURIComponent(location.pathname);
     var sec = /\/مرقوم\//.test(P) ? 'marqum' : /\/فسر\//.test(P) ? 'fasr' : /\/مكنز\//.test(P) ? 'maknaz' : /\/أفنان\//.test(P) ? 'afnan' : '';
     if (SK && sec) {
       var c = SK.v, H = document.documentElement, sunk = 'color-mix(in srgb, ' + c.s + ' 92%, ' + c.i + ')';
       var MAP = {
         fasr: { surface: c.s, 'surface-raised': c.r, 'surface-sunk': sunk, ink: c.i, 'ink-muted': c.m, line: c.l, navy: c.i,
-          'accent-text': c.a, action: c.a, 'on-action': c.oa, focus: c.a, mark: c.k },
+          'accent-text': c.a, action: c.a, 'on-action': c.oa, focus: c.a, mark: c.k, coral: c.f },
         afnan: { surface: c.s, 'surface-raised': c.r, 'surface-sunk': sunk, ink: c.i, 'ink-muted': c.m, line: c.l, deep: c.a,
           'accent-text': c.a, action: c.a, 'on-action': c.oa, focus: c.a, mark: c.k, 'mark-strong': c.k },
         marqum: { paper: c.s, surface: c.r, page: c.p, ink: c.i, muted: c.m, line: c.l, brand: c.b, onbrand: c.bi, gold: c.a, goldb: c.f, hl: c.k, sel: c.k },
         maknaz: { paper: c.s, page: c.p, card: c.r, ink: c.i, muted: c.m, line: c.l, nili: c.a, nili2: c.a, 'on-nili': c.oa },
       }[sec];
+      MAP.accent = c.a; MAP['on-accent'] = c.oa;
       for (var n in MAP) H.style.setProperty('--' + n, MAP[n]);
       H.dataset.theme = SK.d ? 'dark' : 'light'; H.style.colorScheme = SK.d ? 'dark' : 'light';
       var mt = document.querySelector('meta[name=theme-color]'); if (mt && /^#/.test(c.b)) mt.content = c.b;
@@ -60,6 +65,8 @@
     ['Thmanyah Sans', 'ثمانية', 'ثمانية', '', 'thmanyahsans']
   ];
   var SELF = (document.currentScript && document.currentScript.src || '').replace(/read-font\.js.*$/, '');
+  // المشغّل الثابت (player-shell.js): لا تنقطع التلاوة بالتنقل بين صفحات مثابة وأقسامها
+  if (!window.MSH) { var ps = document.createElement('script'); ps.src = (SELF || '/') + 'player-shell.js'; document.head.appendChild(ps); }
   var face = function (f) {
     if (!f[4] || document.getElementById('mth-ff-' + f[4])) return;
     var st = document.createElement('style'); st.id = 'mth-ff-' + f[4];

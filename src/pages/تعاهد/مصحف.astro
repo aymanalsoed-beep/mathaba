@@ -18,7 +18,7 @@ const data = {
   <link rel="stylesheet" href={url.asset('mushaf-shell.css')} />
   <div class="page-w td">
     <header class="td-h">
-      <h1 class="td-brand"><span class="m">مثابة</span><span class="sep" aria-hidden="true">|</span>تعاهد</h1>
+      <h1 class="td-brand"><span class="mth-crumb"><a href="/" aria-label="مثابة"><img src="/brand/mathaba.svg" alt="" width="40" height="40"><span>مثابة</span></a><span class="sep" aria-hidden="true">›</span><a href="/تعاهد/">تعاهد</a></span></h1>
       <p class="meta">مصحفك: ورد كل يوم من خطتك في القرآن أو المتون، الحفظ والربط والمراجعة. وفي القرآن استمع إلى وردك أو ردّده مع المصحف المعلم من الشريط أسفل الصفحة، واضغط أي آية ليبدأ منها. <a href={url.page('تعاهد')}>خططي</a> · <a id="tm-remind" href={url.page('إعدادات') + '#تعاهد'}>تذكير يومي</a></p>
     </header>
     <script type="application/json" id="tm-data" set:html={JSON.stringify(data)} />
@@ -34,11 +34,9 @@ const data = {
 </Base>
 
 <style is:global>
-  .td { --td: #0F766E; }
-  :root[data-theme="dark"] .td { --td: #5eead4; }
+  .td { --td: var(--accent); }
   .td-h { margin-bottom: 12px; }
-  .td-brand { font-family: "Noto Nastaliq Urdu", serif; font-weight: 700; font-size: 40px; line-height: 1.9; color: var(--td); }
-  .td-brand .m { color: var(--ink); } .td-brand .sep { color: var(--line); margin: 0 10px; font-family: var(--font-sans); font-weight: 400; }
+  .td-brand { margin: 0; font-size: inherit; }
   .td-h a { color: var(--td); font-weight: 700; }
   .tm-day { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; text-align: center; }
   .tm-nav { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-raised); color: var(--ink); font-size: 26px; line-height: 1; cursor: pointer; flex: none; }

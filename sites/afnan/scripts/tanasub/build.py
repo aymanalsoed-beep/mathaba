@@ -22,7 +22,9 @@ OUT = os.path.join(ROOT, 'content', 'tanasub')
 Q = json.load(open(os.path.join(ROOT, 'src', 'data', 'quran.json')))
 SURAHS = {s['n']: s for s in Q['surahs']}
 AR = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
-MAXLEN = 1600  # نقل أطول من هذا يُترك (غالبًا ليس تمهيدًا واحدًا)
+MAXLEN = 1600
+# أفعال الربط في تمهيد البقاعي إذا لم يبدأ بـ«ولما»
+LINKS = 'أتبع|عطف|علل|عقب|أعقب|استأنف|مستأنف|فسر|مسبب|تسبب|سبب عن|رتب|وصل|تعليل|مبين|أكد|مؤكد'  # نقل أطول من هذا يُترك (غالبًا ليس تمهيدًا واحدًا)
 
 DIAC = re.compile('[ؐ-ًؚ-ٰٟۖ-ۭـ]')
 
@@ -66,7 +68,13 @@ def surah_spans(meta, pages):
     return spans
 
 
-def build_surah(n, pages, span):
+# في صفحات من ملف الكتاب أُحيطت الآيات بأقواس عادية مقلوبة بدل ﴿ ﴾ (فصلت كلها، وكثير من البقرة):
+# فتُبنى كل سورة مرتين، مرة بـ﴿ ﴾ وحدها ومرة يُعد فيها كل ما بين قوسين مقتبسًا محتملًا، وتُجمع النتيجتان.
+# بداية السورة في الكتاب إذا أخطأ الفهرس: (الجزء، الصفحة، النص الذي يبدأ به تفسيرها)
+START_FIX = {41: ('17', '134', ') حم)')}
+
+
+def build_surah(n, pages, span, start_at=None, loose=False):
     i, j = span
     # نص السورة متصلًا، مع حدود كل صفحة لمعرفة موضع النقل
     text, marks = '', []
@@ -75,6 +83,11 @@ def build_surah(n, pages, span):
         t = re.sub(r'\n## ', '', t)  # عناوين الشاملة داخل نص الآية
         marks.append((len(text), v, p))
         text += t + ' '  # فاصل الصفحة مسافة لا سطر: لئلا تُعد «لما» أول الصفحة أول جملة
+    if start_at:  # يُمحى ما قبل بداية تفسير السورة في صفحتها الأولى، ويبقى طول النص كما هو لأجل المواضع
+        cut = text.find(start_at)
+        text = ' ' * cut + text[cut:]
+    OPEN, CLOSE = ('[(﴿)﴾]', '[(﴿)﴾]') if loose else ('﴿', '﴾')
+    frag = re.compile('[(﴿)﴾]([^(﴿)﴾]*)(?=[(﴿)﴾])') if loose else re.compile('﴿([^﴾]*)﴾')
     loc_at = lambda x: next((f'ج{v}/ص{p.split("-")[0]}' for (o, v, p) in reversed(marks) if o <= x), '')
     # تتبع نص السورة في المقتبسات بين ﴿ ﴾ بالترتيب: هيكل حروف السورة متصلًا مع حدود الآيات،
     # وكل مقتبس يطابق الموضع الجاري (أو قريبًا بعده) يتقدم به، وما سواه استشهاد بآية أخرى فيُترك.
@@ -85,8 +98,8 @@ def build_surah(n, pages, span):
         sk += skel(ayah_text(n, a))
     starts = {}  # رقم الآية -> موضع ﴿ التي تبدأ بها في النص
     ptr = 0
-    for m in re.finditer('﴿([^﴾]*)﴾', text):
-        if re.match(r'\s*\[', text[m.end():m.end() + 4]):
+    for m in frag.finditer(text):
+        if re.match(r'.?\s*\[', text[m.end():m.end() + 5]):
             continue  # استشهاد معزو [السورة: الآية]
         f = skel(m.group(1))
         if len(f) < 1:
@@ -107,15 +120,33 @@ def build_surah(n, pages, span):
             stats['missed'].append(a)
             continue
         # من بعد آخر مقتبس قبل بداية هذه الآية إلى بدايتها
-        lo = text.rfind('﴾', 0, x) + 1
+        lo = max(text.rfind(c, 0, x) for c in ('(﴿)﴾' if loose else '﴾')) + 1
         seg = text[lo:x]
         # آخر جملة تمهيد: «ولما» حيث وقعت، أو «لما» في أول سطر أو بعد نقطة
         ks = [m.start(1) if m.group(1) else m.start(2) for m in re.finditer(r'(ولما )|(?:^|\n|\. )(لما )', seg)]
         k = max([x for x in ks if x >= 0], default=-1)
+        if k < 0:
+            # إن لم يمهّد بـ«ولما» فقد يمهّد بجملة أخيرة أولها «ثم» أو «فلما» تختم بـ«فقال:» أو «بقوله:»
+            # مثل: «ثم أتبع هذا الدليل تأييدًا له ما يدل على ... فقال:»
+            m2 = re.search(r'(?:^|[.؛:\n]\s*)((?:ثم|فلما) [^.؛\n]*?(?:فقال|فقالوا|قال|بقوله|قوله)(?: تعالى| سبحانه)?\s*:?\s*)$', seg)
+            if not m2:
+                # أو جملة أخيرة فيها فعل من أفعال الربط عنده (أتبع، عطف، علل، استأنف…) وتختم كذلك
+                m2 = re.search(r'(?:^|[.؛:\n]\s*)([^.؛:\n]*?(' + LINKS + r')[^.؛:\n]*?(?:فقال|فقالوا|قال|بقوله|قوله)(?: تعالى| سبحانه)?\s*:?\s*)$', seg)
+                if m2:  # يبدأ النقل من أول الجملة الصغرى (بعد آخر فاصلة) التي فيها فعل الربط
+                    c = seg.rfind('،', m2.start(1), m2.start(2))
+                    k = c + 1 if c >= 0 else m2.start(1)
+                    k += len(seg[k:]) - len(seg[k:].lstrip())
+            else:
+                k = m2.start(1)
+            r = re.match(r'[\d٠-٩]+\]\s*', seg[k:]) if k >= 0 else None
+            if r:  # بقية عزو آية مثل «[الحديد: ٢٧]» قبل الجملة
+                k += r.end()
+            if k >= 0 and (len(seg) - k > 400 or re.match(r'(أي|\[|\(|\))', seg[k:])):
+                k = -1  # جملة قصيرة مستقلة، لا بقية تفسير الآية السابقة
         if k < 0 or len(seg) - k > MAXLEN:
             stats['missed'].append(a)
             continue
-        close = text.find('﴾', x)
+        close = text.find('﴾', x) if not loose else min([y for y in (text.find(c, x + 1) for c in '(﴿)﴾') if y > 0] or [len(text) - 1])
         quote = re.sub(r'\s+', ' ', (seg[k:] + text[x:close + 1]).strip())
         stats['found'] += 1
         out.append({
@@ -132,6 +163,9 @@ def main():
     only_stats = '--stats' in sys.argv
     meta, pages = load_book()
     spans = surah_spans(meta, pages)
+    pos = {(v, p): k for k, (v, p, _) in enumerate(pages)}
+    for n, (v, p, _) in START_FIX.items():
+        spans[n] = (pos[(v, p)], spans[n][1])
     want = [int(x) for x in args] or sorted(spans)
     os.makedirs(OUT, exist_ok=True)
     tot_a = tot_f = 0
@@ -139,9 +173,15 @@ def main():
         if n not in spans:
             print(f'{n}: لم تُعرف بدايتها في فهرس الكتاب')
             continue
-        out, st = build_surah(n, pages, spans[n])
-        if not st['found'] and n - 1 in spans:  # موضع السورة في فهرس الكتاب خطأ (فصلت): يُبحث من بداية السورة قبلها
-            out, st = build_surah(n, pages, (spans[n - 1][0], spans[n][1]))
+        start_at = START_FIX.get(n, (0, 0, None))[2]
+        # تُجمع نتائج الطريقتين: ما وُجد بـ﴿ ﴾ أولًا، ثم ما زادته الأقواس العادية
+        out, st = build_surah(n, pages, spans[n], start_at, False)
+        out2, _ = build_surah(n, pages, spans[n], start_at, True)
+        have = {e['id'] for e in out}
+        out += [e for e in out2 if e['id'] not in have]
+        out.sort(key=lambda e: e['anchors'][0]['a'])
+        st['missed'] = [a for a in range(2, st['ayat'] + 1) if f'tan-{n}-{a}' not in {e['id'] for e in out}]
+        st['found'] = len(out)
         tot_a += st['ayat'] - 1
         tot_f += st['found']
         if only_stats or len(want) <= 5:

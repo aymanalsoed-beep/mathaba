@@ -79,7 +79,7 @@ function showMut(M, key) {
       <h4>${esc(e.t)}</h4>
       <p class="meta">${e.an.map(([x, y]) => place(x, y)).join('، ')}</p>
       ${e.ev.map((v) => `<blockquote>«${esc(v.x)}»<cite>${esc(M.books[v.b]?.t || v.b)}${M.books[v.b]?.a ? `، ${esc(M.books[v.b].a)}` : ''}، ${esc(v.l)}</cite></blockquote>`).join('')}
-      ${e.s ? `<p class="meta">الخلاصة (مسودة): ${esc(e.s)}</p>` : ''}
+      ${e.s ? `<p class="meta">الخلاصة: ${esc(e.s)}</p>` : ''}
     </section>`).join('')}` : ''}`;
   dl.showModal();
 }

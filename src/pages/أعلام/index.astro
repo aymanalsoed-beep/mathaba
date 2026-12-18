@@ -19,7 +19,7 @@ const line = (p: (typeof alam)[number]) => [p.death ? `ت ${ar(p.death)}هـ` : 
     <h2>التراجم الموسعة</h2>
     {full.map((p) => (
       <article class="card">
-        <header><strong><a href={`${B}أعلام/${p.slug}/`}>{p.name}</a></strong><span class="badge">{p.tarjama!.status === 'draft' ? 'مسودة' : 'منشورة'}</span></header>
+        <header><strong><a href={`${B}أعلام/${p.slug}/`}>{p.name}</a></strong></header>
         <p class="meta">{line(p)}</p>
       </article>
     ))}

@@ -73,7 +73,7 @@ fill.fasr = async function (s, a, p) {
   }).join('');
   const n = athar ? athar.sections.reduce((t, x) => t + x.items.length, 0) : 0;
   return `${tf}<h4>معاني الكلمات</h4><table class="mini gw"><thead><tr><th>الكلمة</th><th>الجذر والصرف</th><th>المعنى</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="muted">المعاني منقولة آليًّا من كتب الغريب ولم تُراجع بعد.</p>` +
+    ` +
     (n ? `<p>${plural(n, 'أثر', 'آثار', 'أثرًا', 'أثران')} في تفسيرها، تجدها في فسر.</p>` : '');
 };
 

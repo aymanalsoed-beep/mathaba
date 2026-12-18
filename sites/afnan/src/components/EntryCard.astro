@@ -16,7 +16,6 @@ const st = shownStatus(e); // موثّق، أو النقل موثّق، أو م�
 ---
 <article class="card entry" style={`--c:${k.color}`} id={e.id} data-status={st} data-books={entryBooks(e).join(' ')}>
   <h3><span class="dot"></span><a class="kind" href={url.kind(e.kind)}>{k.name}</a>
-    <span class={`status ${st}`} title={STATUS[st].hint}>{STATUS[st].name}</span>
     <span class="ttl">{e.title}</span></h3>
   {dj && <p class={`daraja-badge ${dj.level}`}><b>درجة الحديث:</b> {dj.label}<span class="meta"> (بحسب أحكام المحدثين المنقولة أدناه)</span></p>}
   {dj?.level === 'mawdu' && <div class="warn">تنبيه: هذا حديث موضوع (مكذوب على النبي ﷺ) بحكم أهل الحديث، ويُذكر هنا للتحذير منه لا للعمل به.</div>}
@@ -27,7 +26,7 @@ const st = shownStatus(e); // موثّق، أو النقل موثّق، أو م�
   {e.summary && <p>{e.summary}</p>}
   {Array.isArray(e.names) && <div class="tags names">{(e.names as { name: string; by: string[] }[]).map((x) => <span class="tag" title={x.by.map((b) => b === 'mushaf' ? 'المصحف' : books[b]?.title ?? b).join('، ')}>{x.name}</span>)}</div>}
   {Array.isArray(e.sections) && <ol class="maqati">{(e.sections as { from: number; to: number; title: string; loc?: string }[]).map((x) => <li><a href={url.ayah(e.anchors[0].s, x.from)}>{x.title}</a> <span class="meta">الآيات {ar(x.from)}{x.to > x.from ? '–' + ar(x.to) : ''}{x.loc && ` · ${ar(x.loc)}`}</span></li>)}</ol>}
-  {Array.isArray(e.sections) && e.book && <div class="naql"><div class="src">العناوين بنصها من <a class="book" href={`${url.page('المصادر')}#b-${e.book}`} title={books[e.book as string]?.tahqiq ? `الطبعة المعتمدة: ${books[e.book as string].tahqiq}` : undefined}><b>{books[e.book as string]?.title ?? e.book}</b></a>{books[e.book as string]?.death && ` (ت ${ar(books[e.book as string].death!)}هـ)`}<span class="ok"> · روجعت على النص</span></div></div>}
+  {Array.isArray(e.sections) && e.book && <div class="naql"><div class="src">العناوين بنصها من <a class="book" href={`${url.page('المصادر')}#b-${e.book}`} title={books[e.book as string]?.tahqiq ? `الطبعة المعتمدة: ${books[e.book as string].tahqiq}` : undefined}><b>{books[e.book as string]?.title ?? e.book}</b></a>{books[e.book as string]?.death && ` (ت ${ar(books[e.book as string].death!)}هـ)`}</div></div>}
   {e.aqwal && <ul class="aqwal">{e.aqwal.map((q) => <li class={q.rajih ? 'rajih' : undefined}><b>{q.text}</b>{q.by && <span class="meta"> — {q.by}</span>}{q.rajih && <span class="meta"> (الأرجح)</span>}</li>)}</ul>}
   {e.term_note && <div class="note">{e.term_note as string}</div>}
   {e.evidence?.map((v) => {
@@ -38,7 +37,7 @@ const st = shownStatus(e); // موثّق، أو النقل موثّق، أو م�
       {v.text && (v.text.length > LONG
         ? <details class="naql-more"><summary><span class="naql-text">«{v.text.slice(0, v.text.lastIndexOf(' ', CUT))} …»</span> <span class="meta">النص كاملًا</span></summary><p class="naql-text">«{v.text}»</p></details>
         : <p class="naql-text">«{v.text}»</p>)}
-      <div class="src"><a class="book" href={`${url.page('المصادر')}#b-${v.book}`} title={b?.tahqiq ? `الطبعة المعتمدة: ${b.tahqiq}` : undefined}><b>{b?.title ?? v.book}</b></a>{b?.death && ` (ت ${ar(b.death)}هـ)`}{v.loc && `، ${b?.cite ? b.cite + ' ' : ''}${ar(v.loc)}`}{v.speaker && ` · ${v.speaker}`}{v.verified && <span class="ok"> · روجع على النص</span>}{read && <a class="read" href={read}>اقرأ في الكتاب ←</a>}</div>
+      <div class="src"><a class="book" href={`${url.page('المصادر')}#b-${v.book}`} title={b?.tahqiq ? `الطبعة المعتمدة: ${b.tahqiq}` : undefined}><b>{b?.title ?? v.book}</b></a>{b?.death && ` (ت ${ar(b.death)}هـ)`}{v.loc && `، ${b?.cite ? b.cite + ' ' : ''}${ar(v.loc)}`}{v.speaker && ` · ${v.speaker}`}{read && <a class="read" href={read}>اقرأ في الكتاب ←</a>}</div>
       {v.note && <div class="meta">{v.note}</div>}
     </div>;
   })}

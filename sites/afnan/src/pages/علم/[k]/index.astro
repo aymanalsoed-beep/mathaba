@@ -20,8 +20,7 @@ const bookKeys = [...new Set(list.flatMap(entryBooks))];
 <Base title={v.name} section="sciences">
   <Crumbs items={[['العلوم', url.page('العلوم')], [v.name]]} />
   <h1 style={`--c:${v.color}`}><span class="dot" style="width:18px;height:18px;vertical-align:middle"></span> {v.name}</h1>
-  <p class="meta">{list.length ? `${ar(list.length)} مدخل، مرتبة على المصحف${split ? `، في ${ar(groups.size)} سورة` : ''}.` : 'لم تُدخل مادة هذا العلم بعد.'}
-    {list.length > 0 && (Object.keys(STATUS) as Shown[]).filter((s) => all[s]).map((s) => <span> · <span class={`status ${s}`} style="margin:0" title={STATUS[s].hint}>{STATUS[s].name} {ar(all[s])}</span></span>)}</p>
+  <p class="meta">{list.length ? `${ar(list.length)} مدخل، مرتبة على المصحف${split ? `، في ${ar(groups.size)} سورة` : ''}.` : 'لم تُدخل مادة هذا العلم بعد.'}</p>
   {list.length > 0 && <EntrySearch kind={k} />}
   {split ? (
     <section class="sect">
@@ -30,7 +29,7 @@ const bookKeys = [...new Set(list.flatMap(entryBooks))];
         {[...groups].map(([s, l]) => { const c = count(l); return (
           <a class="tile has" href={url.kindSurah(k, s)} data-s={s}>
             <div class="big">{surahByNum.get(s)?.name}</div>
-            <div class="meta">{ar(l.length)} مدخل{c.reviewed ? ` · موثّق ${ar(c.reviewed)}` : ''}{c.draft ? ` · مسودة ${ar(c.draft)}` : ''}</div>
+            <div class="meta">{ar(l.length)} مدخل</div>
           </a>); })}
       </div>
     </section>

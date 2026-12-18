@@ -8,6 +8,8 @@
     (1) نص الحاشية
     @page …
 السطر الذي يبدأ بـ «+» يكمل الفقرة التي قبله (الفقرة المقطوعة بين صفحتين).
+السطر «@sec <نوع>» يفتح بابًا من ذلك النوع لنص لا عنوان باب له في المطبوع
+(كالكلام على الحروف المقطعة قبل «الإيضاح»)، والبابان المتتاليان من نوع واحد يُدمجان.
 """
 import os
 import re
@@ -63,10 +65,16 @@ def parse(path):
     for line in lines:
         if line.startswith('﴿') and re.search(r'\]\s*$', line) and not sections:
             continue  # رأس المقطع
-        k = sec_kind(line)
+        forced = line[5:].strip() if line.startswith('@sec ') else None
+        k = forced or sec_kind(line)
         if k:
-            items = []
-            sections.append({'k': k, 't': line.rstrip(':').strip(), 'items': items})
+            if sections and sections[-1]['k'] == k:
+                items = sections[-1]['items']
+                if forced is None:
+                    sections[-1]['t'] = line.rstrip(':').strip()
+            else:
+                items = []
+                sections.append({'k': k, 't': '' if forced else line.rstrip(':').strip(), 'items': items})
             it = None
             continue
         if items is None:

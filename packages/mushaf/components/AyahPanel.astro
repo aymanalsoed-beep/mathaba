@@ -266,7 +266,7 @@ const base = url.home();
     }).join(' ');
     const legend = [...used].map((id) => R.get(id)).map((r) => `<li><i class="tj-sw" style="background:${r.color}"></i> <a href="${mk}#j/${r.id}">${escH(r.title)}</a></li>`).join('');
     return `<p class="tj-ayah">${words} <span>﴿${ar(a)}﴾</span></p>${legend ? `<ul class="tj-leg">${legend}</ul>` : '<p class="muted">لا أحكام مسجلة في هذه الآية.</p>'}
-      <p class="muted">رواية حفص. مواضع الأحكام من نص حفص الموسوم بالتجويد (QUL) في مكنز، مسودة لم يراجعها مختص.</p>`;
+      <p class="muted">رواية حفص. مواضع الأحكام من نص حفص الموسوم بالتجويد (QUL) في مكنز.</p>`;
   }
   let cardTheme = +(localStorage.getItem('mathaba-card') || 0), cardText = { k: '', t: '' };
   async function drawCard() {

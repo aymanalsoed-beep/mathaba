@@ -5,6 +5,8 @@ SET search_path = maknaz, quran, public;
 
 INSERT INTO abwab (name, parent_id, sort_order) VALUES ('هاء هو وهي', (SELECT id FROM abwab WHERE name = 'سورة أم القرآن'), 3) ON CONFLICT (name) DO NOTHING;
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), '1', '27', '" وهو " قرأ قالوون وأبو جعفر والبصري وعلى بسكون الهاء والباقون بالضم، ووقف عليه يعقوب بهاء السكت.', '690_ha_huwa:budur29');
+INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الدرة'), 64, 'وَالامْرُ اتْلُ وَاعْكِسْ أَوَّلَ الْقَصِّ هُوْ وَهِيْ', 'يُمِلَّ هْوَ ثُمَّ هْوَ اسْكِنًا أُدْ وَحُمِّلَا', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
+INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الشاطبية'), 449, 'وَهَا هُوَ بَعْدَ الْوَاوِ وَالْفَا وَلاَمِهَا', 'وَهَا هِيَ أَسْكِنْ رَاضِياً بَارِداً حَلَا', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
 
 -- إسكان هاء هو وهي بعد الواو والفاء واللام: 232 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'هاء هو وهي'), 'إسكان هاء هو وهي بعد الواو والفاء واللام', 'هاء «هو» و«هي» إذا سبقتها واو أو فاء أو لام: يسكّنها قالون وأبو عمرو والكسائي وأبو جعفر، والباقون بضمها في «هو» وكسرها في «هي». ويقف يعقوب بهاء السكت. وما أُدخل في موضعه من الفرش يبقى على ما أُدخل.', '{"fn": "ha_huwa"}', (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '690_ha_huwa:budur29'));

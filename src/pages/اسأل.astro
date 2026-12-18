@@ -14,7 +14,7 @@ const D = { base: url.home(), data: url.asset('data/search/'), names: Object.fro
       <input type="search" name="q" autocomplete="off" placeholder="مثال: ما معنى الصيب؟ كيف قرأ حمزة عليهم؟ أين الوقف في البقرة ٢٦؟" aria-label="سؤالك" />
       <button type="submit">اسأل</button>
     </form>
-    <p class="meta" id="ask-msg">الجواب مواضع من مثابة نفسها مع روابطها، لا كلام مؤلَّف آليًّا. ما وُسم مسودة لم يُراجع بعد.</p>
+    <p class="meta" id="ask-msg">الجواب مواضع من مثابة نفسها مع روابطها، لا كلام مؤلَّف آليًّا.</p>
     <div id="ask-out"></div>
   </div>
   <script is:inline type="application/json" id="ask-data" set:html={JSON.stringify(D)}></script>

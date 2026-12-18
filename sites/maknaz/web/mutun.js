@@ -11,7 +11,7 @@ const Mutun = (() => {
     const idx = await getJSON('data/mutun/index.json') || [];
     document.title = 'المتون — مكنز';
     let h = `<div class="mt-wrap"><h1 class="mt-h">المتون وشروحها</h1>
-      <p class="muted">كل بيت مربوط بشروحه وحواشيه، وبمواضعه في المصحف. النصوص بحروفها من مصادرها، وكلها مسودة لم تُراجع.</p>`;
+      <p class="muted">كل بيت مربوط بشروحه وحواشيه، وبمواضعه في المصحف. النصوص بحروفها من مصادرها.</p>`;
     for (const sci of Object.keys(SCI)) {
       const ms = idx.filter(m => m.science === sci);
       if (!ms.length) continue;

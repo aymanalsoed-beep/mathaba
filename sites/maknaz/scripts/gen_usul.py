@@ -513,9 +513,32 @@ for k, t in spec['texts'].items():
     text = (root / t['file']).read_text(encoding='utf-8').strip().split('\n')[t['line'] - 1]
     out.append(f"INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES "
                f"({src(t['source'])}, {q(t.get('volume'))}, {q(t['page'])}, {q(text)}, {q(tag + ':' + k)});")
+# أبيات الشواهد: تُحمَّل ملفات المتون (9xx) بعد ملفات الأصول، فيُدرج هنا كل بيت مستشهد به لم يُذكر في "verses"
+# بنصه من ملف المتن في data/mutun/src، وإلا سقط ربط الشاهد بصمت (ON CONFLICT لا يمس ما أدخله الفرش من رموز)
+MATN_SRC = {'الشاطبية': 'data/mutun/src/shatibiyya_7754.txt', 'الدرة': 'data/mutun/src/durra_7749.txt'}
+_matn = {}
+def matn_verse(short, no):
+    if short not in _matn:
+        _matn[short] = {}
+        for line in (root / MATN_SRC[short]).read_text(encoding='utf-8').split('\n'):
+            line = line.strip()
+            if ' - ' not in line or line.startswith(('#', '@')):
+                continue
+            n, body = line.split(' - ', 1)
+            body = re.sub(r'\s*\(¬[٠-٩0-9]+\)', '', body)
+            _matn[short][int(n.translate(str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')))] = [x.strip() for x in body.split('…')]
+    return _matn[short][no]
+have = {(v['source'], v['no']) for v in spec.get('verses', [])}
+for ru in spec['rules']:
+    for w in ru['wujuh']:
+        for sh in w.get('shahid', []):
+            if tuple(sh) not in have and sh[0] in MATN_SRC:
+                have.add(tuple(sh))
+                sadr, ajuz = matn_verse(*sh)
+                spec.setdefault('verses', []).append({'source': sh[0], 'no': sh[1], 'sadr': sadr, 'ajuz': ajuz, 'rumuz': None})
 for v in spec.get('verses', []):
     out.append(f"INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES "
-               f"({src(v['source'])}, {v['no']}, {q(v['sadr'])}, {q(v['ajuz'])}, {q(json.dumps(v['rumuz'], ensure_ascii=False))}) "
+               f"({src(v['source'])}, {v['no']}, {q(v['sadr'])}, {q(v['ajuz'])}, {'NULL' if v['rumuz'] is None else q(json.dumps(v['rumuz'], ensure_ascii=False))}) "
                f"ON CONFLICT (source_id, verse_no) DO NOTHING;")
 out.append("")
 # قيد النسبة بمواضع بعينها: "only" (فيها وحدها) و"except" (إلا فيها)، بمعرّف الكلمة الأولى

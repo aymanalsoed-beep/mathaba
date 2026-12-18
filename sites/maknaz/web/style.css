@@ -502,3 +502,4 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 details.rwm{border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin-top:10px}
 details.rwm>summary{cursor:pointer;color:var(--muted);font-size:15px}
 details.rwm[open]>summary{margin-bottom:8px}
+.shl h4.shh{font-size:15px;margin:12px 0 6px;color:var(--muted);font-weight:700}

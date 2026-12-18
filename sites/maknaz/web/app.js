@@ -389,7 +389,7 @@ function spanHTML(sp0, d, o = {}) {
   // الشاهد من متون المختارين، وما في غيرها مطويًّا
   const ms = LENS_MATN(), msrc = ms.map(m => META.matn[m]);  // الشاهد بحسب زر المرجع في أعلى اللوحة
   const vs = [...verses].sort((x, y) => coll.has(x) - coll.has(y)).map(v => ({...d.verses[v], coll: coll.has(v)}));
-  const here = vs.filter(b => msrc.includes(b.src)), other = vs.filter(b => !msrc.includes(b.src));
+  const here = vs.filter(b => msrc.includes(b.src)).sort((x, y) => msrc.indexOf(x.src) - msrc.indexOf(y.src) || x.coll - y.coll || x.no - y.no), other = vs.filter(b => !msrc.includes(b.src));
   h += `<div class="lay"><h3>الشاهد من ${ms.map(m => MATN[m]).join(' و')}</h3>`;
   if (!here.length) h += `<p class="note">لم يُدخل بعد شاهد هذا الموضع من ${ms.map(m => MATN[m]).join(' ولا ')}.</p>`;
   h += here.map(b => baytHTML(b, b.coll)).join('');
@@ -467,8 +467,10 @@ async function shadhHTML(k) {
   if (!its.length) return '';
   const sh = its.filter(it => it.class === 'shadh'), mw = its.filter(it => it.class !== 'shadh');
   let h = `<div class="lay shl"><h3>القراءات الشاذة <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>`;
-  h += sh.length ? sh.map(it => shItem(it, d)).join('') : '<div class="none">لا قراءة شاذة مذكورة في هذه الكلمة.</div>';
-  if (mw.length) h += `<details class="shm"><summary>ما وافق المتواتر من قراءة غير العشرة (${arS(mw.length)})</summary>${mw.map(it => shItem(it, d)).join('')}</details>`;
+  // القسمان مفتوحان: ما خالف المتواتر، وما وافقه من قراءة غير العشرة
+  h += `<h4 class="shh">ما خالف المتواتر${sh.length ? ` (${arS(sh.length)})` : ''}</h4>`;
+  h += sh.length ? sh.map(it => shItem(it, d)).join('') : '<div class="none">لا قراءة شاذة مخالفة مذكورة في هذه الكلمة.</div>';
+  if (mw.length) h += `<h4 class="shh">ما وافق المتواتر من قراءة غير العشرة (${arS(mw.length)})</h4>${mw.map(it => shItem(it, d)).join('')}`;
   return h + `<div class="src">من «معجم القراءات» لعبد اللطيف الخطيب. الشاذ: ما لم يرد في النشر والطيبة والشاطبية والدرة ولو نُسب إلى أحد العشرة.</div></div>`;
 }
 function citation(k, sp) {

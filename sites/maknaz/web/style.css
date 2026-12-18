@@ -440,6 +440,12 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .sh .sht{font-family:var(--quran);font-size:19px}
 .sh.muwafiq{border-inline-start:3px solid var(--line)}
 .shtj{margin-top:4px}
+.rd{background:var(--paper);border-radius:12px;padding:10px 14px;margin-bottom:8px;line-height:1.9}
+.rd .sht{font-family:var(--quran);font-size:19px}
+.rdh{font-weight:700;margin-top:10px}
+.rds{margin:2px 0}
+.rdx summary{cursor:pointer;color:var(--muted);font-size:15px}
+.rq{margin-inline-start:10px}
 .shm summary{cursor:pointer;color:var(--nili2);margin:6px 0}
 /* ختمات التحضير على الشيوخ (#t/k) وختمات الاستماع (#r) */
 .tkh-l{margin:0 0 10px}.tkh-l a{color:var(--nili2);font-weight:700}

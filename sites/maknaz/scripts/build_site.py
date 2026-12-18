@@ -315,6 +315,25 @@ def shawadh(out):
     return sorted(done)
 
 
+def radd(out):
+    """رد الاعتراضات على القراءات المتواترة (data/radd/*.json، ملف لكل مصدر):
+    تُجمع مسائل المصادر كلها وتُفرَّق على السور data/radd/{s}.json، ولكل مسألة مصدرها."""
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'radd')
+    by = {}
+    for f in sorted(os.listdir(src)) if os.path.isdir(src) else []:
+        if not f.endswith('.json'): continue
+        d = json.load(open(os.path.join(src, f), encoding='utf-8'))
+        meta = {k: d[k] for k in ('id', 'source', 'status') if k in d}
+        for it in d['items']:
+            for s in sorted({int(k.split(':')[0]) for k in it['keys']}):
+                b = by.setdefault(s, {'surah': s, 'sources': {}, 'items': []})
+                b['sources'][d['id']] = meta
+                b['items'].append(dict(it, src=d['id']))
+    for s, b in by.items():
+        dump(os.path.join(out, 'data', 'radd', f'{s}.json'), b)
+    return sorted(by)
+
+
 def nusus(out):
     """نصوص «التيسير» و«تحبير التيسير» (data/nusus، من scripts/nusus): ملف لكل سورة data/nusus/{s}.json
     فيه البنود وخريطة الكلمة ← أرقام بنودها. البند العام («حيث وقع»، «وشبهه») يُربط بكل كلمة لها الرسم نفسه،
@@ -495,6 +514,7 @@ def main(db, marqum, out):
     }
     meta['mutun'] = mutun(db, out)
     meta['shadh_surahs'] = shawadh(out)
+    meta['radd_surahs'] = radd(out)
     meta['nusus'] = nusus(out)
     dump(os.path.join(out, 'data', 'meta.json'), meta)
 

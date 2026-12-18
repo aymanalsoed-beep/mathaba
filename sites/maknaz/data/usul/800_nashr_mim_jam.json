@@ -1,0 +1,225 @@
+{
+ "title": "أصول النشر (١): صلة ميم الجمع، على الطيبة والنشر",
+ "marja": "tayyiba",
+ "out": "db/seed/800_nusul_mim_jam.sql",
+ "texts": {
+  "mim": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "273",
+   "file": "data/usul/nashr/800_nashr_mim_jam.txt",
+   "line": 1
+  },
+  "qalun": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "273",
+   "file": "data/usul/nashr/800_nashr_mim_jam.txt",
+   "line": 2
+  },
+  "warsh": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "274",
+   "file": "data/usul/nashr/800_nashr_mim_jam.txt",
+   "line": 3
+  },
+  "baqun": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "274",
+   "file": "data/usul/nashr/800_nashr_mim_jam.txt",
+   "line": 4
+  }
+ },
+ "rules": [
+  {
+   "title": "صلة ميم الجمع قبل متحرك غير همز القطع",
+   "bab": "ميم الجمع",
+   "text": "mim",
+   "rule": "ميم الجمع الساكنة قبل متحرك: يضمها ابن كثير وأبو جعفر ويصلانها بواو، واختُلف عن قالون في الصلة والإسكان، والباقون بالإسكان. وأجمعوا على الإسكان وقفًا.",
+   "match": {
+    "fn": "mim_jam",
+    "args": {
+     "nxt": "harf"
+    }
+   },
+   "wujuh": [
+    {
+     "hafs": true,
+     "desc": "بإسكان الميم",
+     "shahid": [
+      [
+       "الطيبة",
+       119
+      ]
+     ],
+     "who": [
+      {
+       "p": "قالون",
+       "qari": "نافع",
+       "khulf": true,
+       "text": "qalun"
+      },
+      {
+       "p": "ورش",
+       "qari": "نافع",
+       "text": "baqun"
+      },
+      {
+       "p": "أبو عمرو",
+       "text": "baqun"
+      },
+      {
+       "p": "ابن عامر",
+       "text": "baqun"
+      },
+      {
+       "p": "عاصم",
+       "text": "baqun"
+      },
+      {
+       "p": "حمزة",
+       "text": "baqun"
+      },
+      {
+       "p": "الكسائي",
+       "text": "baqun"
+      },
+      {
+       "p": "يعقوب",
+       "text": "baqun"
+      },
+      {
+       "p": "خلف",
+       "text": "baqun"
+      }
+     ]
+    },
+    {
+     "desc": "بضم الميم وصلتها بواو وصلًا",
+     "shahid": [
+      [
+       "الطيبة",
+       119
+      ]
+     ],
+     "who": [
+      {
+       "p": "ابن كثير",
+       "text": "mim"
+      },
+      {
+       "p": "أبو جعفر",
+       "text": "mim"
+      },
+      {
+       "p": "قالون",
+       "qari": "نافع",
+       "khulf": true,
+       "text": "qalun"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "صلة ميم الجمع قبل همز القطع",
+   "bab": "ميم الجمع",
+   "text": "warsh",
+   "rule": "ميم الجمع الساكنة قبل همزة القطع: يصلها ابن كثير وأبو جعفر وورش، ولقالون الوجهان، والباقون بالإسكان.",
+   "match": {
+    "fn": "mim_jam",
+    "args": {
+     "nxt": "hamz"
+    }
+   },
+   "wujuh": [
+    {
+     "hafs": true,
+     "desc": "بإسكان الميم",
+     "shahid": [
+      [
+       "الطيبة",
+       119
+      ],
+      [
+       "الطيبة",
+       120
+      ]
+     ],
+     "who": [
+      {
+       "p": "قالون",
+       "qari": "نافع",
+       "khulf": true,
+       "text": "qalun"
+      },
+      {
+       "p": "أبو عمرو",
+       "text": "baqun"
+      },
+      {
+       "p": "ابن عامر",
+       "text": "baqun"
+      },
+      {
+       "p": "عاصم",
+       "text": "baqun"
+      },
+      {
+       "p": "حمزة",
+       "text": "baqun"
+      },
+      {
+       "p": "الكسائي",
+       "text": "baqun"
+      },
+      {
+       "p": "يعقوب",
+       "text": "baqun"
+      },
+      {
+       "p": "خلف",
+       "text": "baqun"
+      }
+     ]
+    },
+    {
+     "desc": "بضم الميم وصلتها بواو وصلًا",
+     "shahid": [
+      [
+       "الطيبة",
+       119
+      ],
+      [
+       "الطيبة",
+       120
+      ]
+     ],
+     "who": [
+      {
+       "p": "ابن كثير",
+       "text": "mim"
+      },
+      {
+       "p": "أبو جعفر",
+       "text": "mim"
+      },
+      {
+       "p": "قالون",
+       "qari": "نافع",
+       "khulf": true,
+       "text": "qalun"
+      },
+      {
+       "p": "ورش",
+       "qari": "نافع",
+       "text": "warsh"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

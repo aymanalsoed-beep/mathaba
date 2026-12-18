@@ -85,7 +85,8 @@ const WORD = {
     const who = (v) => [...new Set((v.attrs || []).map((x) => x.who))].join('، ');
     const li = (text, v) => `<li><span class="q">${esc(text)}</span>${who(v) ? ` <span class="muted">${esc(who(v))}</span>` : ''}</li>`;
     const farsh = (kh?.spans || []).filter((x) => x.keys.includes(key)).map((x) => `<ul class="wujuh">${x.wujuh.map((v) => li(v.text, v)).join('')}</ul>`);
-    const usul = (kh?.occ || []).filter((o) => o[2].includes(key)).map(([, tk, , , texts]) => {
+    // قواعد النشر ("m": "t") مستقلة، وتعرضها عدسة «الطيبة» في مكنز؛ واللوحة هنا على الشاطبية والدرة
+    const usul = (kh?.occ || []).filter((o) => o[2].includes(key) && kh.rules?.[o[1]]?.m !== 't').map(([, tk, , , texts]) => {
       const r = kh.rules?.[tk];
       return `<h4>${esc(r?.title || 'أصل')}</h4><ul class="wujuh">${texts.map((t, i) => li(t, r?.wujuh?.[i] || {})).join('')}</ul>`;
     });

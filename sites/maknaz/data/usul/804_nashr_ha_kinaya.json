@@ -1,0 +1,1474 @@
+{
+ "title": "أصول النشر (٥): هاء الكناية، على الطيبة والنشر",
+ "marja": "tayyiba",
+ "out": "db/seed/804_nusul_ha_kinaya.sql",
+ "texts": {
+  "sila": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "305",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 1
+  },
+  "muhana": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "305",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 2
+  },
+  "sukun5": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "305",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 3
+  },
+  "qasr5": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "305",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 4
+  },
+  "baqun5": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "306",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 5
+  },
+  "fayakun5": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "306",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 6
+  },
+  "alqih": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "306",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 7
+  },
+  "yattaqh_s": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "306",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 8
+  },
+  "yattaqh_q": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "307",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 9
+  },
+  "yattaqh_f": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "307",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 10
+  },
+  "yatih": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "310",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 11
+  },
+  "yatih_b": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "310",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 12
+  },
+  "yardah_s": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "307",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 13
+  },
+  "yardah_q": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "309",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 14
+  },
+  "yardah_b": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "309",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 15
+  },
+  "yardah_f": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "309",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 16
+  },
+  "yarah": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "311",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 17
+  },
+  "yarah_y": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "311",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 18
+  },
+  "yadih": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "312",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 19
+  },
+  "tarzuq": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "312",
+   "file": "data/usul/nashr/804_nashr_ha_kinaya.txt",
+   "line": 20
+  }
+ },
+ "rules": [
+  {
+   "title": "صلة هاء الكناية بعد الساكن",
+   "bab": "هاء الكناية",
+   "text": "sila",
+   "rule": "هاء الكناية بعد ساكن قبل متحرك (فيه هدى، منه آيات): يصلها ابن كثير وحده، بياء بعد الياء وبواو بعد غيرها، والباقون بغير صلة.",
+   "match": {
+    "fn": "ha_sila",
+    "args": {
+     "exclude": [
+      "2:172:13",
+      "6:41:2",
+      "9:114:10",
+      "12:9:8",
+      "12:40:24",
+      "12:93:6",
+      "13:22:4",
+      "16:114:12",
+      "17:23:6",
+      "17:67:10",
+      "20:88:10",
+      "20:111:2",
+      "28:38:22",
+      "40:37:5",
+      "41:37:18",
+      "55:27:2",
+      "92:20:3",
+      "24:52:7",
+      "18:63:11"
+     ]
+    }
+   },
+   "wujuh": [
+    {
+     "hafs": true,
+     "desc": "بترك الصلة",
+     "shahid": [
+      [
+       "الطيبة",
+       151
+      ]
+     ],
+     "who": [
+      {
+       "p": "نافع",
+       "text": "sila"
+      },
+      {
+       "p": "أبو عمرو",
+       "text": "sila"
+      },
+      {
+       "p": "ابن عامر",
+       "text": "sila"
+      },
+      {
+       "p": "عاصم",
+       "text": "sila"
+      },
+      {
+       "p": "حمزة",
+       "text": "sila"
+      },
+      {
+       "p": "الكسائي",
+       "text": "sila"
+      },
+      {
+       "p": "أبو جعفر",
+       "text": "sila"
+      },
+      {
+       "p": "يعقوب",
+       "text": "sila"
+      },
+      {
+       "p": "خلف",
+       "text": "sila"
+      }
+     ]
+    },
+    {
+     "desc": "بالصلة",
+     "shahid": [
+      [
+       "الطيبة",
+       151
+      ]
+     ],
+     "who": [
+      {
+       "p": "ابن كثير",
+       "text": "sila"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "«فيه مهانا» بالصلة",
+   "bab": "هاء الكناية",
+   "text": "muhana",
+   "rule": "«فيه مهانا» في الفرقان: يصلها ابن كثير، ووافقه حفص، والباقون بغير صلة.",
+   "match": {
+    "fn": "ha_words",
+    "args": {
+     "keys": [
+      "25:69:7"
+     ]
+    }
+   },
+   "wujuh": [
+    {
+     "hafs": true,
+     "desc": "بالصلة",
+     "shahid": [
+      [
+       "الطيبة",
+       151
+      ]
+     ],
+     "who": [
+      {
+       "p": "ابن كثير",
+       "text": "sila"
+      },
+      {
+       "p": "حفص",
+       "qari": "عاصم",
+       "text": "muhana"
+      }
+     ]
+    },
+    {
+     "desc": "بترك الصلة",
+     "form": "qasr",
+     "shahid": [
+      [
+       "الطيبة",
+       151
+      ]
+     ],
+     "who": [
+      {
+       "p": "نافع",
+       "text": "sila"
+      },
+      {
+       "p": "أبو عمرو",
+       "text": "sila"
+      },
+      {
+       "p": "ابن عامر",
+       "text": "sila"
+      },
+      {
+       "p": "شعبة",
+       "qari": "عاصم",
+       "text": "sila"
+      },
+      {
+       "p": "حمزة",
+       "text": "sila"
+      },
+      {
+       "p": "الكسائي",
+       "text": "sila"
+      },
+      {
+       "p": "أبو جعفر",
+       "text": "sila"
+      },
+      {
+       "p": "يعقوب",
+       "text": "sila"
+      },
+      {
+       "p": "خلف",
+       "text": "sila"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "هاء «يؤده» و«نوله» و«نصله» و«نؤته»",
+   "bab": "هاء الكناية",
+   "text": "sukun5",
+   "rule": "«يؤده» و«نؤته» و«نوله» و«نصله»: أسكن الهاء أبو عمرو وحمزة وشعبة، وكسرها بلا صلة (اختلاس) يعقوب وقالون، وأشبعها الباقون. ولأبي جعفر الإسكان والاختلاس، ولابن ذكوان الصلة والاختلاس، ولهشام الثلاثة.",
+   "match": {
+    "fn": "ha_words",
+    "args": {
+     "keys": [
+      "3:75:8",
+      "3:75:16",
+      "4:115:14",
+      "4:115:17",
+      "3:145:15",
+      "3:145:21",
+      "42:20:15"
+     ]
+    }
+   },
+   "wujuh": [
+    {
+     "hafs": true,
+     "desc": "بإشباع الهاء",
+     "shahid": [
+      [
+       "الطيبة",
+       152
+      ],
+      [
+       "الطيبة",
+       153
+      ]
+     ],
+     "who": [
+      {
+       "p": "ورش",
+       "qari": "نافع",
+       "text": "baqun5"
+      },
+      {
+       "p": "ابن كثير",
+       "text": "baqun5"
+      },
+      {
+       "p": "ابن ذكوان",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "fayakun5"
+      },
+      {
+       "p": "حفص",
+       "qari": "عاصم",
+       "text": "baqun5"
+      },
+      {
+       "p": "الكسائي",
+       "text": "baqun5"
+      },
+      {
+       "p": "هشام",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "fayakun5"
+      },
+      {
+       "p": "خلف",
+       "text": "baqun5"
+      }
+     ]
+    },
+    {
+     "desc": "بقصر الهاء",
+     "form": "qasr",
+     "shahid": [
+      [
+       "الطيبة",
+       152
+      ],
+      [
+       "الطيبة",
+       153
+      ]
+     ],
+     "who": [
+      {
+       "p": "قالون",
+       "qari": "نافع",
+       "text": "qasr5"
+      },
+      {
+       "p": "يعقوب",
+       "text": "qasr5"
+      },
+      {
+       "p": "أبو جعفر",
+       "khulf": true,
+       "text": "fayakun5"
+      },
+      {
+       "p": "هشام",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "fayakun5"
+      },
+      {
+       "p": "ابن ذكوان",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "fayakun5"
+      }
+     ]
+    },
+    {
+     "desc": "بإسكان الهاء",
+     "form": "sukun",
+     "shahid": [
+      [
+       "الطيبة",
+       152
+      ],
+      [
+       "الطيبة",
+       153
+      ]
+     ],
+     "who": [
+      {
+       "p": "أبو عمرو",
+       "text": "sukun5"
+      },
+      {
+       "p": "حمزة",
+       "text": "sukun5"
+      },
+      {
+       "p": "شعبة",
+       "qari": "عاصم",
+       "text": "sukun5"
+      },
+      {
+       "p": "أبو جعفر",
+       "khulf": true,
+       "text": "fayakun5"
+      },
+      {
+       "p": "هشام",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "fayakun5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "هاء «فألقه»",
+   "bab": "هاء الكناية",
+   "text": "alqih",
+   "rule": "«فألقه» في النمل: الخلاف فيها كالخلاف في «يؤده» وأخواتها، إلا أن حفصًا يسكن الهاء، فعاصم بكماله يسكنها.",
+   "match": {
+    "fn": "ha_words",
+    "args": {
+     "keys": [
+      "27:28:4"
+     ]
+    }
+   },
+   "wujuh": [
+    {
+     "hafs": true,
+     "desc": "بإسكان الهاء",
+     "shahid": [
+      [
+       "الطيبة",
+       153
+      ]
+     ],
+     "who": [
+      {
+       "p": "أبو عمرو",
+       "text": "sukun5"
+      },
+      {
+       "p": "حمزة",
+       "text": "sukun5"
+      },
+      {
+       "p": "عاصم",
+       "text": "alqih"
+      },
+      {
+       "p": "أبو جعفر",
+       "khulf": true,
+       "text": "fayakun5"
+      },
+      {
+       "p": "هشام",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "fayakun5"
+      }
+     ]
+    },
+    {
+     "desc": "بقصر الهاء",
+     "form": "qasr",
+     "shahid": [
+      [
+       "الطيبة",
+       153
+      ]
+     ],
+     "who": [
+      {
+       "p": "قالون",
+       "qari": "نافع",
+       "text": "qasr5"
+      },
+      {
+       "p": "يعقوب",
+       "text": "qasr5"
+      },
+      {
+       "p": "أبو جعفر",
+       "khulf": true,
+       "text": "fayakun5"
+      },
+      {
+       "p": "هشام",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "fayakun5"
+      },
+      {
+       "p": "ابن ذكوان",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "fayakun5"
+      }
+     ]
+    },
+    {
+     "desc": "بإشباع الهاء",
+     "form": "ishba",
+     "shahid": [
+      [
+       "الطيبة",
+       153
+      ]
+     ],
+     "who": [
+      {
+       "p": "ورش",
+       "qari": "نافع",
+       "text": "baqun5"
+      },
+      {
+       "p": "ابن كثير",
+       "text": "baqun5"
+      },
+      {
+       "p": "ابن ذكوان",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "fayakun5"
+      },
+      {
+       "p": "الكسائي",
+       "text": "baqun5"
+      },
+      {
+       "p": "هشام",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "fayakun5"
+      },
+      {
+       "p": "خلف",
+       "text": "baqun5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "«ويتقه»",
+   "bab": "هاء الكناية",
+   "text": "yattaqh_s",
+   "rule": "«ويتقه» في النور: أسكن الهاء أبو عمرو وشعبة، وكسرها بلا صلة يعقوب وقالون وحفص (وحفص يسكن القاف)، وأشبعها الباقون. ولخلاد وابن وردان الإسكان والإشباع، ولابن ذكوان وابن جماز القصر والإشباع، ولهشام الثلاثة.",
+   "match": {
+    "fn": "ha_words",
+    "args": {
+     "keys": [
+      "24:52:7"
+     ]
+    }
+   },
+   "wujuh": [
+    {
+     "hafs": true,
+     "desc": "بسكون القاف وقصر الهاء",
+     "shahid": [
+      [
+       "الطيبة",
+       153
+      ],
+      [
+       "الطيبة",
+       154
+      ],
+      [
+       "الطيبة",
+       155
+      ]
+     ],
+     "who": [
+      {
+       "p": "حفص",
+       "qari": "عاصم",
+       "text": "yattaqh_q"
+      }
+     ]
+    },
+    {
+     "desc": "بكسر القاف وقصر الهاء",
+     "forms": {
+      "24:52:7": "وَيَتَّقِهِ"
+     },
+     "shahid": [
+      [
+       "الطيبة",
+       153
+      ],
+      [
+       "الطيبة",
+       154
+      ],
+      [
+       "الطيبة",
+       155
+      ]
+     ],
+     "who": [
+      {
+       "p": "قالون",
+       "qari": "نافع",
+       "text": "yattaqh_q"
+      },
+      {
+       "p": "يعقوب",
+       "text": "yattaqh_q"
+      },
+      {
+       "p": "هشام",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "yattaqh_f"
+      },
+      {
+       "p": "ابن ذكوان",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "yattaqh_f"
+      },
+      {
+       "p": "ابن جماز",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "yattaqh_f"
+      }
+     ]
+    },
+    {
+     "desc": "بكسر القاف وإسكان الهاء",
+     "forms": {
+      "24:52:7": "وَيَتَّقِهۡ"
+     },
+     "shahid": [
+      [
+       "الطيبة",
+       153
+      ],
+      [
+       "الطيبة",
+       154
+      ],
+      [
+       "الطيبة",
+       155
+      ]
+     ],
+     "who": [
+      {
+       "p": "أبو عمرو",
+       "text": "yattaqh_s"
+      },
+      {
+       "p": "شعبة",
+       "qari": "عاصم",
+       "text": "yattaqh_s"
+      },
+      {
+       "p": "هشام",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "yattaqh_f"
+      },
+      {
+       "p": "خلاد",
+       "qari": "حمزة",
+       "khulf": true,
+       "text": "yattaqh_f"
+      },
+      {
+       "p": "ابن وردان",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "yattaqh_f"
+      }
+     ]
+    },
+    {
+     "desc": "بكسر القاف وإشباع الهاء",
+     "forms": {
+      "24:52:7": "وَيَتَّقِهِۦ"
+     },
+     "shahid": [
+      [
+       "الطيبة",
+       153
+      ],
+      [
+       "الطيبة",
+       154
+      ],
+      [
+       "الطيبة",
+       155
+      ]
+     ],
+     "who": [
+      {
+       "p": "ورش",
+       "qari": "نافع",
+       "text": "yattaqh_f"
+      },
+      {
+       "p": "ابن كثير",
+       "text": "yattaqh_f"
+      },
+      {
+       "p": "الكسائي",
+       "text": "yattaqh_f"
+      },
+      {
+       "p": "خلف",
+       "qari": "حمزة",
+       "text": "yattaqh_f"
+      },
+      {
+       "p": "خلف",
+       "text": "yattaqh_f"
+      },
+      {
+       "p": "هشام",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "yattaqh_f"
+      },
+      {
+       "p": "ابن ذكوان",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "yattaqh_f"
+      },
+      {
+       "p": "خلاد",
+       "qari": "حمزة",
+       "khulf": true,
+       "text": "yattaqh_f"
+      },
+      {
+       "p": "ابن وردان",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "yattaqh_f"
+      },
+      {
+       "p": "ابن جماز",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "yattaqh_f"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "هاء «يأته»",
+   "bab": "هاء الكناية",
+   "text": "yatih",
+   "rule": "«يأته مؤمنا» في طه: للسوسي الإسكان والإشباع، ولقالون وابن وردان ورويس الاختلاس والإشباع، والباقون بالإشباع.",
+   "match": {
+    "fn": "ha_words",
+    "args": {
+     "keys": [
+      "20:75:2"
+     ]
+    }
+   },
+   "wujuh": [
+    {
+     "hafs": true,
+     "desc": "بإشباع الهاء",
+     "shahid": [
+      [
+       "الطيبة",
+       156
+      ]
+     ],
+     "who": [
+      {
+       "p": "ورش",
+       "qari": "نافع",
+       "text": "yatih_b"
+      },
+      {
+       "p": "ابن كثير",
+       "text": "yatih_b"
+      },
+      {
+       "p": "الدوري",
+       "qari": "أبو عمرو",
+       "text": "yatih_b"
+      },
+      {
+       "p": "ابن عامر",
+       "text": "yatih_b"
+      },
+      {
+       "p": "عاصم",
+       "text": "yatih_b"
+      },
+      {
+       "p": "حمزة",
+       "text": "yatih_b"
+      },
+      {
+       "p": "الكسائي",
+       "text": "yatih_b"
+      },
+      {
+       "p": "ابن جماز",
+       "qari": "أبو جعفر",
+       "text": "yatih_b"
+      },
+      {
+       "p": "روح",
+       "qari": "يعقوب",
+       "text": "yatih_b"
+      },
+      {
+       "p": "خلف",
+       "text": "yatih_b"
+      },
+      {
+       "p": "السوسي",
+       "qari": "أبو عمرو",
+       "khulf": true,
+       "text": "yatih"
+      },
+      {
+       "p": "قالون",
+       "qari": "نافع",
+       "khulf": true,
+       "text": "yatih"
+      },
+      {
+       "p": "ابن وردان",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "yatih"
+      },
+      {
+       "p": "رويس",
+       "qari": "يعقوب",
+       "khulf": true,
+       "text": "yatih"
+      }
+     ]
+    },
+    {
+     "desc": "بقصر الهاء",
+     "form": "qasr",
+     "shahid": [
+      [
+       "الطيبة",
+       156
+      ]
+     ],
+     "who": [
+      {
+       "p": "قالون",
+       "qari": "نافع",
+       "khulf": true,
+       "text": "yatih"
+      },
+      {
+       "p": "ابن وردان",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "yatih"
+      },
+      {
+       "p": "رويس",
+       "qari": "يعقوب",
+       "khulf": true,
+       "text": "yatih"
+      }
+     ]
+    },
+    {
+     "desc": "بإسكان الهاء",
+     "form": "sukun",
+     "shahid": [
+      [
+       "الطيبة",
+       156
+      ]
+     ],
+     "who": [
+      {
+       "p": "السوسي",
+       "qari": "أبو عمرو",
+       "khulf": true,
+       "text": "yatih"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "هاء «يرضه»",
+   "bab": "هاء الكناية",
+   "text": "yardah_s",
+   "rule": "«يرضه لكم» في الزمر: أسكن الهاء السوسي، واختلس ضمتها نافع وحمزة ويعقوب وحفص، وأشبعها ابن كثير والكسائي وخلف. وللدوري وابن جماز الإسكان والإشباع، ولهشام وشعبة الإسكان والاختلاس، ولابن ذكوان وابن وردان الاختلاس والإشباع.",
+   "match": {
+    "fn": "ha_words",
+    "args": {
+     "keys": [
+      "39:7:13"
+     ]
+    }
+   },
+   "wujuh": [
+    {
+     "hafs": true,
+     "desc": "بقصر الهاء",
+     "shahid": [
+      [
+       "الطيبة",
+       155
+      ],
+      [
+       "الطيبة",
+       156
+      ]
+     ],
+     "who": [
+      {
+       "p": "نافع",
+       "text": "yardah_q"
+      },
+      {
+       "p": "حمزة",
+       "text": "yardah_q"
+      },
+      {
+       "p": "يعقوب",
+       "text": "yardah_q"
+      },
+      {
+       "p": "حفص",
+       "qari": "عاصم",
+       "text": "yardah_q"
+      },
+      {
+       "p": "هشام",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "yardah_f"
+      },
+      {
+       "p": "شعبة",
+       "qari": "عاصم",
+       "khulf": true,
+       "text": "yardah_f"
+      },
+      {
+       "p": "ابن ذكوان",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "yardah_f"
+      },
+      {
+       "p": "ابن وردان",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "yardah_f"
+      }
+     ]
+    },
+    {
+     "desc": "بإسكان الهاء",
+     "form": "sukun",
+     "shahid": [
+      [
+       "الطيبة",
+       155
+      ],
+      [
+       "الطيبة",
+       156
+      ]
+     ],
+     "who": [
+      {
+       "p": "السوسي",
+       "qari": "أبو عمرو",
+       "text": "yardah_s"
+      },
+      {
+       "p": "الدوري",
+       "qari": "أبو عمرو",
+       "khulf": true,
+       "text": "yardah_f"
+      },
+      {
+       "p": "ابن جماز",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "yardah_f"
+      },
+      {
+       "p": "هشام",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "yardah_f"
+      },
+      {
+       "p": "شعبة",
+       "qari": "عاصم",
+       "khulf": true,
+       "text": "yardah_f"
+      }
+     ]
+    },
+    {
+     "desc": "بإشباع الهاء",
+     "form": "ishba",
+     "shahid": [
+      [
+       "الطيبة",
+       155
+      ],
+      [
+       "الطيبة",
+       156
+      ]
+     ],
+     "who": [
+      {
+       "p": "ابن كثير",
+       "text": "yardah_b"
+      },
+      {
+       "p": "الكسائي",
+       "text": "yardah_b"
+      },
+      {
+       "p": "خلف",
+       "text": "yardah_b"
+      },
+      {
+       "p": "الدوري",
+       "qari": "أبو عمرو",
+       "khulf": true,
+       "text": "yardah_f"
+      },
+      {
+       "p": "ابن جماز",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "yardah_f"
+      },
+      {
+       "p": "ابن ذكوان",
+       "qari": "ابن عامر",
+       "khulf": true,
+       "text": "yardah_f"
+      },
+      {
+       "p": "ابن وردان",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "yardah_f"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "هاء «يره» في الزلزلة",
+   "bab": "هاء الكناية",
+   "text": "yarah",
+   "rule": "«يره» في الموضعين من الزلزلة: أسكن الهاء هشام، ولابن وردان الإسكان والاختلاس والإشباع، وليعقوب الاختلاس والإشباع، والباقون بالإشباع.",
+   "match": {
+    "fn": "ha_words",
+    "args": {
+     "keys": [
+      "99:7:6",
+      "99:8:6"
+     ]
+    }
+   },
+   "wujuh": [
+    {
+     "hafs": true,
+     "desc": "بإشباع الهاء",
+     "shahid": [
+      [
+       "الطيبة",
+       156
+      ],
+      [
+       "الطيبة",
+       157
+      ]
+     ],
+     "who": [
+      {
+       "p": "نافع",
+       "text": "yarah"
+      },
+      {
+       "p": "ابن كثير",
+       "text": "yarah"
+      },
+      {
+       "p": "أبو عمرو",
+       "text": "yarah"
+      },
+      {
+       "p": "ابن ذكوان",
+       "qari": "ابن عامر",
+       "text": "yarah"
+      },
+      {
+       "p": "عاصم",
+       "text": "yarah"
+      },
+      {
+       "p": "حمزة",
+       "text": "yarah"
+      },
+      {
+       "p": "الكسائي",
+       "text": "yarah"
+      },
+      {
+       "p": "خلف",
+       "text": "yarah"
+      },
+      {
+       "p": "ابن جماز",
+       "qari": "أبو جعفر",
+       "text": "yarah"
+      },
+      {
+       "p": "ابن وردان",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "yarah"
+      },
+      {
+       "p": "يعقوب",
+       "khulf": true,
+       "text": "yarah_y"
+      }
+     ]
+    },
+    {
+     "desc": "بإسكان الهاء",
+     "form": "sukun",
+     "shahid": [
+      [
+       "الطيبة",
+       156
+      ],
+      [
+       "الطيبة",
+       157
+      ]
+     ],
+     "who": [
+      {
+       "p": "هشام",
+       "qari": "ابن عامر",
+       "text": "yarah"
+      },
+      {
+       "p": "ابن وردان",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "yarah"
+      }
+     ]
+    },
+    {
+     "desc": "باختلاس ضمة الهاء",
+     "form": "qasr",
+     "shahid": [
+      [
+       "الطيبة",
+       156
+      ],
+      [
+       "الطيبة",
+       157
+      ]
+     ],
+     "who": [
+      {
+       "p": "ابن وردان",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "yarah"
+      },
+      {
+       "p": "يعقوب",
+       "khulf": true,
+       "text": "yarah_y"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "هاء «بيده»",
+   "bab": "هاء الكناية",
+   "text": "yadih",
+   "rule": "«بيده» في مواضعه الأربعة: اختلس كسرة الهاء رويس، وأشبعها الباقون.",
+   "match": {
+    "fn": "ha_words",
+    "args": {
+     "keys": [
+      "2:237:20",
+      "2:249:24",
+      "23:88:3",
+      "36:83:3"
+     ]
+    }
+   },
+   "wujuh": [
+    {
+     "hafs": true,
+     "desc": "بإشباع الهاء",
+     "shahid": [
+      [
+       "الطيبة",
+       158
+      ]
+     ],
+     "who": [
+      {
+       "p": "نافع",
+       "text": "yadih"
+      },
+      {
+       "p": "ابن كثير",
+       "text": "yadih"
+      },
+      {
+       "p": "أبو عمرو",
+       "text": "yadih"
+      },
+      {
+       "p": "ابن عامر",
+       "text": "yadih"
+      },
+      {
+       "p": "عاصم",
+       "text": "yadih"
+      },
+      {
+       "p": "حمزة",
+       "text": "yadih"
+      },
+      {
+       "p": "الكسائي",
+       "text": "yadih"
+      },
+      {
+       "p": "أبو جعفر",
+       "text": "yadih"
+      },
+      {
+       "p": "روح",
+       "qari": "يعقوب",
+       "text": "yadih"
+      },
+      {
+       "p": "خلف",
+       "text": "yadih"
+      }
+     ]
+    },
+    {
+     "desc": "بقصر الهاء",
+     "form": "qasr",
+     "shahid": [
+      [
+       "الطيبة",
+       158
+      ]
+     ],
+     "who": [
+      {
+       "p": "رويس",
+       "qari": "يعقوب",
+       "text": "yadih"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "هاء «ترزقانه»",
+   "bab": "هاء الكناية",
+   "text": "tarzuq",
+   "rule": "«ترزقانه» في يوسف: لقالون وابن وردان الاختلاس والإشباع، والباقون بالإشباع.",
+   "match": {
+    "fn": "ha_words",
+    "args": {
+     "keys": [
+      "12:37:5"
+     ]
+    }
+   },
+   "wujuh": [
+    {
+     "hafs": true,
+     "desc": "بإشباع الهاء",
+     "shahid": [
+      [
+       "الطيبة",
+       158
+      ]
+     ],
+     "who": [
+      {
+       "p": "ورش",
+       "qari": "نافع",
+       "text": "tarzuq"
+      },
+      {
+       "p": "ابن كثير",
+       "text": "tarzuq"
+      },
+      {
+       "p": "أبو عمرو",
+       "text": "tarzuq"
+      },
+      {
+       "p": "ابن عامر",
+       "text": "tarzuq"
+      },
+      {
+       "p": "عاصم",
+       "text": "tarzuq"
+      },
+      {
+       "p": "حمزة",
+       "text": "tarzuq"
+      },
+      {
+       "p": "الكسائي",
+       "text": "tarzuq"
+      },
+      {
+       "p": "ابن جماز",
+       "qari": "أبو جعفر",
+       "text": "tarzuq"
+      },
+      {
+       "p": "يعقوب",
+       "text": "tarzuq"
+      },
+      {
+       "p": "خلف",
+       "text": "tarzuq"
+      },
+      {
+       "p": "قالون",
+       "qari": "نافع",
+       "khulf": true,
+       "text": "tarzuq"
+      },
+      {
+       "p": "ابن وردان",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "tarzuq"
+      }
+     ]
+    },
+    {
+     "desc": "بقصر الهاء",
+     "form": "qasr",
+     "shahid": [
+      [
+       "الطيبة",
+       158
+      ]
+     ],
+     "who": [
+      {
+       "p": "قالون",
+       "qari": "نافع",
+       "khulf": true,
+       "text": "tarzuq"
+      },
+      {
+       "p": "ابن وردان",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "tarzuq"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -14,6 +14,7 @@ INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT 
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'أثر القراءات في الوقف والابتداء'), NULL, '510-511', 'والعلماء في قراءة النصب: «وقيلَه» على مذاهب ... فأيّ كلمةٍ حُملت عليها القراءةُ لا يستحسنون الفصل بينهما بالوقف، وإلى ذلك أشار ابن الأنباريّ ... [وجواز] الفصل تسامحًا بين هذه المعطوفات على بعضها، وهو وقفٌ إذا حُملت القراءة على النصب على المصدر بتقدير: قال قيلَه، وإلى ذلك أشار السجاونديّ والعمّانيّ ... أن رأس الآية وقفٌ لا فرق فيه بين القراءتين، وإلى ذلك ذهب الهمذانيّ', '723_shinqiti_khilaf:s8');
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'أثر القراءات في الوقف والابتداء'), NULL, '536-537', 'الذي يترجّح - والعلم عند الله تعالى - هو: أن للقراءات أثرًا في [الوقف على رأس الآية لمن] ينتصب «والحبَّ»، وأمّا ما ذكره الجعبري مع أنه مرجوح عنده فقد انفرد به بين العلماء', '723_shinqiti_khilaf:s9');
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'أثر القراءات في الوقف والابتداء'), NULL, '566-567', 'هذه الأقوال متفقة على أنَّ رأس الآية وقفٌ لمن كسر همزة «إنّا صببنا». والذي يترجّح - والعلم عند الله تعالى - هو: تقييد هذا الإطلاق بالقيد الذي وضعه ابن غلبون والداني ... أنَّ قراءة كسر الهمزة قد يمتنع فيها الوقف على رأس الآية إن حُمل الكسر على تفسير الأمر بالنظر للطعام', '723_shinqiti_khilaf:s10');
+INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'أثر القراءات في الوقف والابتداء'), NULL, '488', 'وكذلك من نصب فقرأ: «قال فالحقَّ» وحمل ذلك على إضمار فعل بمعنى: (اتبعوا الحقَّ)، فهذا ينقضي له الكلام عند هذا الموضع ولا يتّصل بتاليه فيكون هذا وقفه، وبهذا التفصيل قال ابنُ الأنباري والنحاس والدانيّ والهمذانيّ ... وذهب العمّانيُّ إلى أنَّ قراءة الرفع يوقف فيها ... ومنع الوقف لمن قرأ بالنصب ... أمّا الجعبري فيوقف عنده على جملة: «قال فالحق» في القراءتين ... وجائزٌ في قراءة النصب على وجهي القَسَم والإغراء، وكافٍ على وجه التكرير', '723_shinqiti_khilaf:s11');
 
 -- 6:96:2
 WITH j AS (INSERT INTO waqf_judgments (point_id, grade, grade_alt, condition, source_id, source_text_id, volume, page, notes)
@@ -40,6 +41,17 @@ INSERT INTO waqf_judgment_wujuh (judgment_id, wajh_id) SELECT j.id, v.w FROM j C
 WITH j AS (INSERT INTO waqf_judgments (point_id, grade, grade_alt, condition, source_id, source_text_id, volume, page, notes)
   VALUES (waqf_point('16:12:4'), 'waqf', NULL, 'على رفع «والشمسُ والقمرُ والنجومُ مسخراتٌ» (ابن عامر) استئنافًا', (SELECT id FROM sources WHERE short_title = 'أثر القراءات في الوقف والابتداء'), (SELECT id FROM source_texts WHERE notes = '723_shinqiti_khilaf:s4'), NULL, '337', 'قول ابن الأنباري ومن وافقه؛ لم يرجّح المؤلف لاتفاقهم') RETURNING id)
 INSERT INTO waqf_judgment_wujuh (judgment_id, wajh_id) SELECT j.id, v.w FROM j CROSS JOIN (VALUES (wajh_at('16:12:5', NULL, 'وَٱلشَّمۡسُ وَٱلۡقَمَرُ وَٱلنُّجُومُ مُسَخَّرَٰتُۢ'))) v(w);
+
+-- 38:84:2
+WITH j AS (INSERT INTO waqf_judgments (point_id, grade, grade_alt, condition, source_id, source_text_id, volume, page, notes)
+  VALUES (waqf_point('38:84:2'), 'waqf', NULL, 'على نصب «فالحقَّ» بإضمار فعل (اتبعوا الحق): قول ابن الأنباري والنحاس والداني والهمذاني', (SELECT id FROM sources WHERE short_title = 'أثر القراءات في الوقف والابتداء'), (SELECT id FROM source_texts WHERE notes = '723_shinqiti_khilaf:s11'), NULL, '488', 'ذكر المؤلف الخلاف ولم يرجّح في قراءة النصب') RETURNING id)
+INSERT INTO waqf_judgment_wujuh (judgment_id, wajh_id) SELECT j.id, v.w FROM j CROSS JOIN (VALUES (wajh_at('38:84:2', NULL, 'فَٱلۡحَقَّ'))) v(w);
+WITH j AS (INSERT INTO waqf_judgments (point_id, grade, grade_alt, condition, source_id, source_text_id, volume, page, notes)
+  VALUES (waqf_point('38:84:2'), 'la_waqf', NULL, 'على نصب «فالحقَّ»: قول العماني', (SELECT id FROM sources WHERE short_title = 'أثر القراءات في الوقف والابتداء'), (SELECT id FROM source_texts WHERE notes = '723_shinqiti_khilaf:s11'), NULL, '488', 'ذكر المؤلف الخلاف ولم يرجّح في قراءة النصب') RETURNING id)
+INSERT INTO waqf_judgment_wujuh (judgment_id, wajh_id) SELECT j.id, v.w FROM j CROSS JOIN (VALUES (wajh_at('38:84:2', NULL, 'فَٱلۡحَقَّ'))) v(w);
+WITH j AS (INSERT INTO waqf_judgments (point_id, grade, grade_alt, condition, source_id, source_text_id, volume, page, notes)
+  VALUES (waqf_point('38:84:2'), 'jaiz', NULL, 'على نصب «فالحقَّ» قسمًا أو إغراءً، وكافٍ على التكرير: قول الجعبري', (SELECT id FROM sources WHERE short_title = 'أثر القراءات في الوقف والابتداء'), (SELECT id FROM source_texts WHERE notes = '723_shinqiti_khilaf:s11'), NULL, '488', 'ذكر المؤلف الخلاف ولم يرجّح في قراءة النصب') RETURNING id)
+INSERT INTO waqf_judgment_wujuh (judgment_id, wajh_id) SELECT j.id, v.w FROM j CROSS JOIN (VALUES (wajh_at('38:84:2', NULL, 'فَٱلۡحَقَّ'))) v(w);
 
 -- 16:12:6
 WITH j AS (INSERT INTO waqf_judgments (point_id, grade, grade_alt, condition, source_id, source_text_id, volume, page, notes)

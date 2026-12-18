@@ -79,7 +79,10 @@ def parse(path):
             continue
         if items is None:
             continue
-        if line.endswith(':') and len(line) < 200:
+        if line.startswith('@sum '):  # خلاصة ثانية داخل النكتة نفسها، كما في نص الموقع
+            it = {'sum': line[5:].strip(), 'p': []}
+            items.append(it)
+        elif line.endswith(':') and len(line) < 200:
             it = {'h': line.rstrip(':').strip(), 'p': []}
             items.append(it)
         elif it is not None and 'h' in it and 'sum' not in it and not it['p'] and len(line) < 200 and '[[' not in line:

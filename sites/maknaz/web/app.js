@@ -32,6 +32,8 @@ const COUNT_NAME = {1: 'المدني الأول', 2: 'المدني الأخير'
 function MUSHAF() {
   const sel = META.riwayat.filter(r => RIDS().includes(r.id)), misrs = new Set(sel.map(r => MISR[r.qari] || 'kufi'));
   const hafs = META.riwayat.find(r => r.rawi === 'حفص');
+  // مصحف التجويد لحفص وحده، بخط الصفحة الملوّن
+  if (S.tajweed) return {r: hafs, count: 6, glyph: true, misr: 'kufi', mixed: false};
   if (misrs.size !== 1) return {r: hafs, count: 6, glyph: true, misr: 'kufi', mixed: sel.length > 0};
   const m = [...misrs][0];
   const def = META.riwayat.find(x => x.rawi === MISR_DEFAULT[m] && x.ed);
@@ -161,8 +163,9 @@ function lineHTML(L, glyph) {
     if (w.m !== undefined) { if (glyph) h += `<span class="mk">${w.g}</span>`; continue; }
     if (w.k) words.set(w.k, w);
     const cls = ['w'];
-    if (w.k && differs(w.k)) cls.push('x' + (w.x || 'f'));
-    if (w.k && waqfDiffers(w.k)) cls.push('wq');
+    // مصحف التجويد بلا علامات الخلاف بين القراء
+    if (w.k && !S.tajweed && differs(w.k)) cls.push('x' + (w.x || 'f'));
+    if (w.k && !S.tajweed && waqfDiffers(w.k)) cls.push('wq');
     if (w.k && S.sel === w.k) cls.push('on');
     const attr = w.k ? `data-k="${w.k}" title="${esc(w.h)} (${w.k})"` : '';
     if (glyph) {
@@ -544,6 +547,8 @@ async function openWord(k) {
   }
   let h = `<div class="wh"><span class="big">${esc(w.h || '')}</span><span class="key">${k}</span></div>
     <div class="muted">سورة ${esc(surahName(s))}، الآية ${ar(a)}</div>`;
+  // مصحف التجويد: أحكام التجويد وحدها، بلا شيء من القراءات
+  if (S.tajweed) { await openTajweedWord(k, s, a, w, h); return; }
   // زر المرجع: «الشاطبية والدرة» (الأبيات ثم التيسير ثم التحبير) أو «الطيبة» (بيت الطيبة ثم النشر)
   h += `<div class="pmseg" role="radiogroup">${[['sd', 'الشاطبية والدرة'], ['tayyiba', 'الطيبة']].map(([m, t]) =>
     `<button type="button" data-pm="${m}" class="${LENS() === m ? 'on' : ''}" role="radio" aria-checked="${LENS() === m}">${t}</button>`).join('')}</div>`;
@@ -566,8 +571,6 @@ async function openWord(k) {
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
   if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
   h += await shadhHTML(k);
-  const tjh = await tajweedHTML(k);
-  h = S.tajweed && tjh ? h.replace(/<div class="muted">سورة [^<]*<\/div>/, m => m + tjh) : h + tjh;
   h += wordInMushafs(w);
   h += '<div id="wordAudio"></div>';
   const issue = `${REPO}/issues/new?title=${encodeURIComponent('خطأ في ' + k)}&body=${encodeURIComponent('الكلمة: ' + (w.h || '') + ' (' + k + ')\nالرابط: ' + location.href + '\n\nالخطأ:\n')}`;
@@ -783,15 +786,35 @@ function renderBar() {
   bindPicker(bar.querySelector('#lensPick'), on);
   if (typeof Player !== 'undefined') Player.render();  // المصاحف المرتلة تتبع المختارين
 }
-// شريط المفتاح: علامات الخلاف، أو مفتاح ألوان مصحف التجويد
+// لوحة الكلمة في مصحف التجويد: الكلمة وأحكامها وأبيات شواهدها، ولا شيء من القراءات
+async function openTajweedWord(k, s, a, w, h) {
+  h += await tajweedHTML(k) || `<div class="lay"><div class="none">لا حكم مسجّل في هذه الكلمة.</div></div>`;
+  h += '<div id="wordAudio"></div>';
+  h += `<div class="acts">${typeof Player !== 'undefined' && Player.has() ? '<button class="btn o" id="listen">استمع من هنا</button>' : ''}<a class="btn o" href="#j">أحكام التجويد ومواضعها</a></div>`;
+  $('#pbody').innerHTML = h;
+  $('#panel').hidden = false;
+  if (typeof Player !== 'undefined') Player.wordAudio(k, $('#wordAudio'));
+  if ($('#listen')) $('#listen').onclick = () => Player.playKey(k);
+}
+// المصحفان في القائمة العليا: مصحف القراءات (الأصل) ومصحف التجويد. لكلٍّ مفتاحه ولوحته
+function setMode(tj) {
+  S.tajweed = tj; localStorage.setItem('maknaz.tajweed', tj ? '1' : '');
+  if (S.view !== 'mushaf') { location.hash = `#p/${S.page}`; return; }
+  closePanel(); $('#lens').hidden = tj; applyLens(); markMode();
+  if (typeof Player !== 'undefined') Player.render();
+}
+function markMode() {
+  const inM = S.view === 'mushaf';
+  document.querySelectorAll('.tops [data-mode]').forEach(b => {
+    if (inM && (b.dataset.mode === 'tj') === !!S.tajweed) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+}
+// شريط المفتاح: علامات الخلاف في مصحف القراءات، ومفتاح الألوان في مصحف التجويد
 function renderLegend() {
-  const tj = TJ();
-  $('#legend').innerHTML = `<button type="button" class="tjb${S.tajweed ? ' on' : ''}" id="tjB" aria-pressed="${!!S.tajweed}" title="مصحف التجويد الملوّن">${S.tajweed ? '✓ ' : ''}مصحف التجويد</button>` +
-    (tj ? TJ_KEY.map(([c, t]) => `<span><i class="sw" style="background:${c}"></i>${t}</span>`).join('') +
-      '<a class="muted" href="#j">أحكام التجويد ومواضعها</a>'
-    : `<span><i class="sw f"></i>خلاف فرش</span><span><i class="sw u"></i>خلاف في الأصول</span><span><i class="sw wq"></i>يتغير الوقف بالقراءة</span><span class="muted">${esc(META.cover || '')}</span>` +
-      (S.tajweed ? '<span class="muted">مصحف التجويد الملوّن لرواية حفص، ويظهر حين يكون المعروض مصحف حفص.</span>' : ''));
-  $('#tjB').onclick = () => { S.tajweed = !S.tajweed; localStorage.setItem('maknaz.tajweed', S.tajweed ? '1' : ''); renderLegend(); applyLens(); if (typeof Player !== 'undefined') Player.render(); };
+  $('#legend').innerHTML = S.tajweed
+    ? TJ_KEY.map(([c, t]) => `<span><i class="sw" style="background:${c}"></i>${t}</span>`).join('') +
+      '<span class="muted">رواية حفص عن عاصم.</span><a class="muted" href="#j">أحكام التجويد ومواضعها</a>'
+    : `<span><i class="sw f"></i>خلاف فرش</span><span><i class="sw u"></i>خلاف في الأصول</span><span><i class="sw wq"></i>يتغير الوقف بالقراءة</span><span class="muted">${esc(META.cover || '')}</span>`;
 }
 function applyLens() {
   renderLegend();
@@ -881,6 +904,7 @@ async function renderTajweed(arg) {
 async function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   let m;
+  S.view = ''; markMode();  // يُعلَّم المصحف المختار في القائمة حين يُعرض المصحف
   if (/^h(\/|$)/.test(h)) {  // حفظ المتون انتقل إلى تعاهد: الروابط القديمة #h و#h/<رقم المتن> تحيل إليه
     const id = /^h\/(\d+)$/.exec(h);
     location.replace(`../تعاهد/#متون${id ? `/mk${id[1]}` : ''}`);
@@ -888,7 +912,7 @@ async function route() {
   }
   const tah = /^t(\/|$)/.test(h);
   $('#pagek').hidden = true;
-  $('#tahdir').hidden = !tah; $('#lens').hidden = tah; $('#legend').hidden = tah; $('#tajweed').hidden = true; $('#mutun').hidden = true;
+  $('#tahdir').hidden = !tah; $('#lens').hidden = tah || S.tajweed; $('#legend').hidden = tah; $('#tajweed').hidden = true; $('#mutun').hidden = true;
   document.body.classList.toggle('in-tahdir', tah);
   if (tah) {  // منصة التحضير (tahdir.js)
     S.view = 'tahdir'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
@@ -933,7 +957,7 @@ async function route() {
     const ay = await ayatOf(+m[1]); const x = ay?.a.find(v => v.n === +m[2]); if (x) { S.page = x.p; syncNav(); }
     return;
   }
-  $('#mushaf').hidden = false; $('#ayah').hidden = true; S.view = 'mushaf';
+  $('#mushaf').hidden = false; $('#ayah').hidden = true; S.view = 'mushaf'; markMode();
   document.title = 'مَكْنَز — القرآن كما تُلُقّي';
   if ((m = h.match(/^w\/(\d+):(\d+):(\d+)$/))) {
     const [s, a] = [+m[1], +m[2]];
@@ -962,6 +986,7 @@ async function init() {
   $('#next').onclick = () => go(S.page + (innerWidth >= 1150 ? 2 : 1));
   $('#closeP').onclick = closePanel;
   S.tajweed = !!localStorage.getItem('maknaz.tajweed');
+  document.querySelectorAll('.tops [data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode === 'tj'));
   const fs = META.farsh_surahs || META.khilaf_surahs || [];
   const where = fs.length >= 114 ? 'القرآن كله' : fs.length > 3 ? `${ar(fs.length)} سورة` : fs.map(x => 'سورة ' + surahName(x)).join('، ');
   META.cover = `الخلاف المدخل: الفرش في ${where} (${ar(META.counts.spans)} موضعًا، ${ar(META.counts.wujuh)} وجهًا)${META.counts.usul ? `، والأصول في القرآن كله (${ar(META.counts.usul)} موضعًا)` : ''}`;

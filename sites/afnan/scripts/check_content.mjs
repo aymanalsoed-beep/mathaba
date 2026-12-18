@@ -4,7 +4,7 @@ const Q = JSON.parse(fs.readFileSync('src/data/quran.json', 'utf8'));
 const ayatCount = Object.fromEntries(Q.surahs.map((s) => [s.n, s.ayat]));
 const books = JSON.parse(fs.readFileSync('content/books.json', 'utf8'));
 const KINDS = ['sabab', 'makan', 'naskh', 'munasaba', 'mutashabih', 'mushkil', 'hukm', 'ijaz', 'fadl', 'asma', 'maqati', 'maqsad', 'link'];
-const ROLES = ['main', 'nasikh', 'mansukh', 'from', 'to', 'member', 'dalil'];
+const ROLES = ['main', 'nasikh', 'mansukh', 'from', 'to', 'member', 'dalil', 'mushkil', 'muarid', 'mujmal', 'mubayyin', 'mufassir'];
 const errs = [], ids = new Set();
 let n = 0;
 const files = [
@@ -21,6 +21,7 @@ const files = [
   ...fs.readdirSync('content/ijaz').filter((f) => f.endsWith('.json')).map((f) => `ijaz/${f}`),
   ...fs.readdirSync('content/tanasub').filter((f) => f.endsWith('.json')).map((f) => `tanasub/${f}`),
   ...fs.readdirSync('content/maqati').filter((f) => f.endsWith('.json')).map((f) => `maqati/${f}`),
+  ...fs.readdirSync('content/links').filter((f) => f.endsWith('.json')).map((f) => `links/${f}`),
 ];
 const LEVELS = ['sahih', 'hasan', 'mukhtalaf', 'daif', 'daif_jiddan', 'mawdu', 'mawquf', 'mursal', 'nohukm'];
 // درجة تثبتها عبارة المصدر نفسه (كقول السيوطي «موقوفًا» أو «من مرسل فلان» أو «فإنه موضوع»)

@@ -197,6 +197,13 @@ function splitTafseel(text: string, wids: string[]): Map<string, IrabSeg[]> {
   return out;
 }
 const irabSplitCache = new Map<string, Map<string, IrabSeg[]>>();
+/** تقسيم إعراب الآية على كلماتها (للصفحة الثابتة وملف السورة لصفحات الكلمات المعروضة في المتصفح). */
+export function tafseelSplit(aid: string): Map<string, IrabSeg[]> | null {
+  const t = irabByAyah.get(aid)?.tafseel, wids = Q.ayat[aid]?.words;
+  if (!t?.text || !wids) return null;
+  if (!irabSplitCache.has(aid)) irabSplitCache.set(aid, splitTafseel(t.text, wids));
+  return irabSplitCache.get(aid)!;
+}
 /** فقرات «التفصيل» التي تخص الكلمة (عنوانها الكلمة أو عبارة فيها)، مع حواشي الآية التي تحيل إليها. */
 export function tafseelForWord(id: string): { segs: IrabSeg[]; footnotes: { n: number; text: string }[] } | null {
   const [s, a] = id.split(':'), aid = `${s}:${a}`;

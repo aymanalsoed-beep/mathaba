@@ -281,6 +281,7 @@ async function renderMushaf() {
 
 function syncNav() {
   $('#page').value = S.page;
+  if ($('#pgk')) $('#pgk').href = `#k/${S.page}`;
   let s = 1;
   for (const x of META.surahs) if (x.page <= S.page) s = x.n;
   $('#surah').value = s;
@@ -293,6 +294,46 @@ async function spansFor(keys) {
   if (!d) return {d: null, spans: []};
   const set = new Set(keys);
   return {d, spans: d.spans.filter(sp => sp.keys.some(k => set.has(k)))};
+}
+// القراءة الممتدة على أكثر من كلمة (﴿ويوم نسير الجبال﴾، ﴿زين لكثير… قتل أولادهم شركائهم﴾): مواضع الفرش في الآية الواحدة
+// التي اتحد فيها توزيع القراء على الأوجه وعبارة المصدر تُجمع موضعًا واحدًا، ونص كل وجه ممتدٌّ من أول كلماتها إلى آخرها
+const isFarsh = sp => sp.wujuh.some(w => w.kind === 'farsh');
+const ayahOfKey = k => k.split(':').slice(0, 2).join(':');
+const slotOf = k => +k.split(':')[2];
+const whoSig = w => [...new Set(w.attrs.map(a => `${a.who}|${a.qari || ''}|${a.khulf ? 1 : 0}|${a.src}`))].sort().join(',');
+function linkSig(sp) {
+  const texts = [...new Set(sp.wujuh.flatMap(w => w.attrs.map(a => a.text)).filter(Boolean))].sort().join(',');
+  return texts ? `${ayahOfKey(sp.keys[0])}#${sp.wujuh.map(whoSig).sort().join(';')}#${texts}` : `${sp.id}`;
+}
+function mergeSpans(g) {
+  g = [...g].sort((x, y) => slotOf(x.keys[0]) - slotOf(y.keys[0]));
+  const keys = [...new Set(g.flatMap(sp => sp.keys))].sort((x, y) => slotOf(x) - slotOf(y));
+  const [s, a] = keys[0].split(':'), from = slotOf(keys[0]), to = slotOf(keys[keys.length - 1]);
+  const wujuh = g[0].wujuh.map(w0 => {
+    const sig = whoSig(w0), parts = g.map(sp => sp.wujuh.find(w => whoSig(w) === sig) || w0);
+    const out = [];
+    for (let i = from; i <= to; i++) {
+      const k = `${s}:${a}:${i}`, j = g.findIndex(sp => sp.keys.includes(k));
+      const t = j < 0 ? words.get(k)?.h : sp_first(g[j], k) ? parts[j].text : null;
+      if (t && out[out.length - 1] !== t) out.push(t);
+    }
+    return {...w0, text: out.join(' '), desc: [...new Set(parts.map(w => w.desc).filter(Boolean))].join('، و'),
+      shawahid: [...new Set(parts.flatMap(w => w.shawahid))], attrs: w0.attrs};
+  });
+  return {...g[0], keys, wujuh, linked: g};
+}
+const sp_first = (sp, k) => sp.keys[0] === k;
+function linkFarsh(spans) {
+  const groups = new Map();
+  for (const sp of spans.filter(isFarsh)) { const g = linkSig(sp); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(sp); }
+  return [...groups.values()].map(g => g.length > 1 ? mergeSpans(g) : g[0]);
+}
+// كلمات الآيات في words (لنص القراءة الممتدة)
+async function loadAyahWords(keys) {
+  for (const sa of new Set(keys.map(ayahOfKey))) {
+    const [s, a] = sa.split(':').map(Number), ay = await ayatOf(s), x = ay?.a.find(v => v.n === a);
+    for (const w of x?.w || []) if (!words.has(w[0])) words.set(w[0], {h: w[1], x: w[2], t: w[3]});
+  }
 }
 function srcLabel(id, vol, page) {
   const s = META.sources[id];
@@ -530,7 +571,16 @@ async function openWord(k) {
   const [s, a] = k.split(':').map(Number);
   if (!words.has(k)) { const ay = await ayatOf(s); const w = ay?.a.find(x => x.n === a)?.w.find(x => x[0] === k); if (w) words.set(k, {h: w[1], x: w[2], t: w[3]}); }
   const w = words.get(k) || {};
-  const {d, spans} = await spansFor([k]);
+  const {d, spans: own} = await spansFor([k]);
+  let spans = own;
+  // القراءة الممتدة على أكثر من كلمة تُعرض كاملة، وتُعلَّم كلماتها كلها في المصحف
+  if (own.some(isFarsh)) {
+    const ak = (await ayatOf(s))?.a.find(v => v.n === a)?.w.map(x => x[0]) || [k];
+    await loadAyahWords(ak);
+    const linked = linkFarsh((await spansFor(ak)).spans).filter(sp => sp.keys.includes(k));
+    spans = [...linked, ...own.filter(sp => !isFarsh(sp))];
+    for (const sp of linked) for (const x of sp.keys) document.querySelectorAll(`.w[data-k="${x}"]`).forEach(e => e.classList.add('on'));
+  }
   let h = `<div class="wh"><span class="big">${esc(w.h || '')}</span><span class="key">${k}</span></div>
     <div class="muted">سورة ${esc(surahName(s))}، الآية ${ar(a)}</div>`;
   // زر المرجع: «الشاطبية والدرة» (الأبيات ثم التيسير ثم التحبير) أو «الطيبة» (بيت الطيبة ثم النشر)
@@ -580,6 +630,72 @@ function toast(t) {
 }
 
 // ——— صفحة الآية ———
+// تقرير القراءات لمجموعة كلمات (آية أو صفحة): الأصول أولًا، مجموعةً بقاعدتها مع كلماتها وشاهدها مرة واحدة،
+// ويختار القارئ أبوابها المعروضة؛ ثم الفرش موضعًا موضعًا (والقراءة الممتدة على أكثر من كلمة موضعٌ واحد) مع الشواهد
+const UB_HIDE = () => { try { return new Set(JSON.parse(localStorage.getItem('maknaz.ub') || '[]')); } catch (e) { return new Set(); } };
+const babOf = sp => (sp.wujuh.find(w => !w.hafs) || sp.wujuh[0])?.bab || 'أصول';
+async function khilafReport(keys, d, spans) {
+  await loadAyahWords(keys);
+  const sel = SEL(), hide = UB_HIDE(), mine = sp => S.all || !sel.length || spanDiffers(sp);
+  let h = `<div class="pmseg" role="radiogroup">${[['sd', 'الشاطبية والدرة'], ['tayyiba', 'الطيبة']].map(([m, t]) =>
+    `<button type="button" data-pm="${m}" class="${LENS() === m ? 'on' : ''}" role="radio" aria-checked="${LENS() === m}">${t}</button>`).join('')}</div>
+    ${sel.length ? `<p class="muted">المختارون: ${esc(sel.map(r => r.rawi).join('، '))}. <button class="lnk" data-all>${S.all ? 'المختارون فقط' : 'إظهار كل القراء'}</button></p>` : ''}`;
+  // الأصول: القاعدة الواحدة في مواضعها كلها مرة واحدة
+  const usul = spans.filter(sp => !isFarsh(sp) && mine(sp)), rules = new Map();
+  for (const sp of usul) { const id = sp.rule != null ? 'r' + sp.rule : 's' + sp.id; if (!rules.has(id)) rules.set(id, []); rules.get(id).push(sp); }
+  const abwab = [...new Set([...rules.values()].map(g => babOf(g[0])))];
+  h += '<section><h2>الأصول</h2>';
+  if (!abwab.length) h += '<div class="none">لا خلاف في الأصول هنا.</div>';
+  else {
+    h += `<div class="ubab" aria-label="الأبواب المعروضة">${abwab.map(b => `<button type="button" data-ub="${esc(b)}" aria-pressed="${!hide.has(b)}">${esc(b)} (${ar([...rules.values()].filter(g => babOf(g[0]) === b).reduce((n, g) => n + g.length, 0))})</button>`).join('')}</div>`;
+    for (const g of rules.values()) {
+      if (hide.has(babOf(g[0]))) continue;
+      const sp = g[0], title = (sp.rule != null && d?.rules?.[sp.rule]?.title) || babOf(sp);
+      const ws = g.flatMap(x => [x.keys[0]]).map(k => `<a href="#w/${k}">${esc(words.get(k)?.h || k)}<small>${ar(k.split(':')[1])}</small></a>`).join('');
+      // الوجه بوصفه لا بلفظ كلمة بعينها، لأن القاعدة تعم مواضعها
+      const gen = g.length > 1 ? {...sp, wujuh: sp.wujuh.map(w => ({...w, text: w.desc || w.text, desc: ''}))} : sp;
+      const nus = LENS() === 'tayyiba' ? '<p class="note">أصول النشر تُدخل لاحقًا.</p>' : await babNus(sp);
+      h += `<div class="mawdi"><h3 style="font-family:var(--ui);font-size:18px">${esc(title)} <small class="muted">${esc(babOf(sp))}</small></h3>
+        <div class="uwords">${ws}</div>${spanHTML(gen, d, {bare: true, nus})}</div>`;
+    }
+  }
+  h += '</section><section><h2>الفرش</h2>';
+  const farsh = linkFarsh(spans).filter(mine).sort((x, y) => keys.indexOf(x.keys[0]) - keys.indexOf(y.keys[0]));
+  if (!farsh.length) h += '<div class="none">لا خلاف في الفرش هنا.</div>';
+  for (const sp of farsh) {
+    const t = sp.keys.length > 1 && sp.linked ? sp.wujuh.find(w => w.hafs)?.text || sp.keys.map(k => words.get(k)?.h).join(' ') : sp.keys.map(k => words.get(k)?.h || k).join(' ');
+    h += `<div class="mawdi"><h3><a href="#w/${sp.keys[0]}" style="color:inherit;text-decoration:none">${esc(t)}</a> <small class="muted" style="font-family:var(--ui);font-size:14px">${esc(surahName(+sp.keys[0].split(':')[0]))} ${ar(sp.keys[0].split(':')[1])}</small></h3>${spanHTML(sp, d, {bare: true, nus: await farshNus(sp)})}</div>`;
+  }
+  return h + '</section>';
+}
+function bindReport(root, again) {
+  root.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { S.pm = b.dataset.pm; localStorage.setItem('maknaz.pm', S.pm); again(); });
+  root.querySelectorAll('[data-all]').forEach(b => b.onclick = () => { S.all = !S.all; again(); });
+  root.querySelectorAll('[data-ub]').forEach(b => b.onclick = () => {
+    const x = UB_HIDE(), n = b.dataset.ub; x.has(n) ? x.delete(n) : x.add(n);
+    localStorage.setItem('maknaz.ub', JSON.stringify([...x])); again();
+  });
+}
+// قراءات الصفحة كاملة (#k/رقم الصفحة)
+async function renderPageK(n) {
+  const pd = await pageData(n), el = $('#pagek');
+  const keys = (pd?.l || []).flatMap(L => (L.k || []).map(w => w.k).filter(Boolean));
+  if (!keys.length) { el.innerHTML = '<div class="loading">لا توجد هذه الصفحة.</div>'; return; }
+  for (const L of pd.l) for (const w of L.k || []) if (w.k && !words.has(w.k)) words.set(w.k, {h: w.h, x: w.x, t: w.t});
+  const bySurah = new Map();
+  for (const k of keys) { const x = surahOfKey(k); if (!bySurah.has(x)) bySurah.set(x, []); bySurah.get(x).push(k); }
+  let h = `<div class="crumb"><a href="#p/${n}">المصحف، الصفحة ${ar(n)}</a><span>·</span><span>الجزء ${ar(juzOf(n))}</span></div>
+    <h1>قراءات الصفحة ${ar(n)}</h1>`;
+  // صفحة فيها سورتان: يُعرض تقرير كل سورة ببياناتها
+  for (const [x, ks] of bySurah) {
+    const r = await spansFor(ks);
+    if (bySurah.size > 1) h += `<h2>سورة ${esc(surahName(x))}</h2>`;
+    h += r.d ? await khilafReport(ks, r.d, r.spans) : '<div class="none">لم يُدخل الخلاف في هذه السورة بعد.</div>';
+  }
+  h += `<div class="anav">${n > 1 ? `<a class="btn o" href="#k/${n - 1}">› الصفحة السابقة</a>` : '<span></span>'}${n < META.pages ? `<a class="btn o" href="#k/${n + 1}">الصفحة التالية ‹</a>` : ''}</div>`;
+  el.innerHTML = h;
+  bindReport(el, () => renderPageK(n));
+}
 async function renderAyah(s, a) {
   const ay = await ayatOf(s), x = ay?.a.find(v => v.n === a);
   const el = $('#ayah');
@@ -597,11 +713,8 @@ async function renderAyah(s, a) {
     <h1>سورة ${esc(surahName(s))}، الآية ${ar(a)}</h1>
     <div class="atext"${useRw ? ` style="font-family:'rw-${r.font}'"` : ''}>${x.w.map(w => { const t = useRw ? textOf({h: w[1], t: w[3]}, r) : w[1]; return t == null ? '' : `<button class="w${differs(w[0]) ? ' x' + (w[2] || 'f') : ''}${waqfDiffers(w[0]) ? ' wq' : ''}" data-k="${w[0]}">${esc(t)}</button>`; }).join(' ')} <span class="an">﴿${ar(a)}﴾</span></div>
     <p class="muted">${esc(mushafLabel())}. ورقم الآية هنا على العدّ الكوفي.</p>
-    <section><h2>الخلاف في الآية</h2>`;
-  if (spans.length) for (const sp of spans) {
-    const t = sp.keys.map(k => words.get(k)?.h || k).join(' ');
-    h += `<div class="mawdi"><h3>${esc(t)} <small class="muted" style="font-family:var(--ui);font-size:14px">${sp.keys.join('، ')}</small></h3>${spanHTML(sp, d)}</div>`;
-  } else h += `<div class="none">لا خلاف مسجّلًا في هذه الآية بعد.</div>`;
+    <section><h2>القراءات في الآية</h2>`;
+  h += spans.length ? await khilafReport(keys, d, spans) : `<div class="none">لا خلاف مسجّلًا في هذه الآية بعد.</div>`;
   h += `</section>
     <section><h2>الآية في مصاحف الروايات</h2>${ayahInMushafs(x)}</section>
     <section><h2>أثر القراءات في الوقف والابتداء</h2>${waqfHTML(keys, d) || `<div class="none">لا موضع وقف يتغير بالقراءة مسجّلًا في هذه الآية.</div>`}</section>
@@ -609,6 +722,7 @@ async function renderAyah(s, a) {
     <section><h2>قريبًا في صفحة الآية</h2><div class="none">مواضعها في المتون وشروحها، والمظانّ.</div></section>
     <div class="anav">${prev ? `<a class="btn o" href="${prev}">› الآية السابقة</a>` : '<span></span>'}${next ? `<a class="btn o" href="${next}">الآية التالية ‹</a>` : ''}</div>`;
   el.innerHTML = h;
+  bindReport(el, () => renderAyah(s, a));
   if (typeof Player !== 'undefined') { Player.paint(); Player.compare(s, a, $('#cmpBox')); }
   scrollTo(0, 0);
 }
@@ -809,6 +923,7 @@ async function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   let m;
   const tah = /^t(\/|$)/.test(h), hz = /^h(\/|$)/.test(h);
+  $('#pagek').hidden = true;
   $('#tahdir').hidden = !tah; $('#lens').hidden = tah || hz; $('#legend').hidden = tah || hz; $('#tajweed').hidden = true; $('#mutun').hidden = true;
   $('#hifz').hidden = !hz;
   document.body.classList.toggle('in-tahdir', tah || hz);
@@ -843,6 +958,13 @@ async function route() {
   if (til) {  // فهرس المصاحف المرتلة (player.js)
     S.view = 'tilawat'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
     if (typeof Player !== 'undefined') Player.renderIndex(); scrollTo(0, 0);
+    return;
+  }
+  if ((m = h.match(/^k\/(\d+)$/))) {  // قراءات الصفحة كاملة
+    S.view = 'pagek'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true; $('#pagek').hidden = false;
+    S.page = Math.min(Math.max(1, +m[1]), META.pages); syncNav();
+    document.title = `قراءات الصفحة ${ar(S.page)} — مكنز`;
+    await renderPageK(S.page); scrollTo(0, 0);
     return;
   }
   if ((m = h.match(/^a\/(\d+)\/(\d+)$/))) {
@@ -881,7 +1003,6 @@ async function init() {
   $('#prev').onclick = () => go(S.page - (innerWidth >= 1150 ? 2 : 1));
   $('#next').onclick = () => go(S.page + (innerWidth >= 1150 ? 2 : 1));
   $('#closeP').onclick = closePanel;
-  $('#aboutB').onclick = () => $('#about').showModal();
   S.tajweed = !!localStorage.getItem('maknaz.tajweed');
   const fs = META.farsh_surahs || META.khilaf_surahs || [];
   const where = fs.length >= 114 ? 'القرآن كله' : fs.length > 3 ? `${ar(fs.length)} سورة` : fs.map(x => 'سورة ' + surahName(x)).join('، ');

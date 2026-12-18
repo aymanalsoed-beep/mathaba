@@ -3,7 +3,7 @@
   "id": "mut-249",
   "kind": "mutashabih",
   "title": "﴿لو ما﴾ و﴿لولا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -36,7 +36,7 @@
   "id": "mut-250",
   "kind": "mutashabih",
   "title": "﴿إني خالق بشرًا﴾ و﴿إني جاعل في الأرض خليفة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -75,7 +75,7 @@
   "id": "mut-251",
   "kind": "mutashabih",
   "title": "﴿فسجد الملائكة كلهم أجمعون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -114,7 +114,7 @@
   "id": "mut-252",
   "kind": "mutashabih",
   "title": "﴿عليك اللعنة﴾ و﴿عليك لعنتي﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tarif_tankir"
   ],
@@ -159,7 +159,7 @@
   "id": "mut-253",
   "kind": "mutashabih",
   "title": "﴿إخوانًا﴾ في الحجر",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -192,7 +192,7 @@
   "id": "mut-254",
   "kind": "mutashabih",
   "title": "﴿قال إنا منكم وجلون﴾ وقصة الضيف في هود",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -225,7 +225,7 @@
   "id": "mut-255",
   "kind": "mutashabih",
   "title": "﴿واتبع أدبارهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -256,7 +256,7 @@
   "id": "mut-256",
   "kind": "mutashabih",
   "title": "﴿وأمطرنا عليهم﴾ و﴿وأمطرنا عليها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -295,7 +295,7 @@
   "id": "mut-257",
   "kind": "mutashabih",
   "title": "﴿لآيات للمتوسمين﴾ و﴿لآية للمؤمنين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],

@@ -24,6 +24,7 @@ a{color:var(--nili2)}
 .nbs{display:flex;gap:6px}
 .nb{width:40px;height:36px;border-radius:8px;border:1px solid #4a5188;background:var(--nili2);color:var(--on-nili,#fff);cursor:pointer;font-size:22px;line-height:1}
 .nb:hover,.about-b:hover{border-color:var(--fay)}
+.nb.pk{width:auto;padding:0 10px;font-size:14px;display:inline-flex;align-items:center;text-decoration:none}
 .about-b{background:none;border:1px solid #4a5188;color:var(--fay-l);border-radius:8px;height:36px;padding:0 12px;cursor:pointer}
 
 .legend{display:flex;gap:6px 20px;flex-wrap:wrap;align-items:center;padding:8px clamp(14px,3vw,32px);font-size:14.5px;border-bottom:1px solid var(--line);background:var(--card,#fff)}
@@ -505,3 +506,11 @@ details.rwm{border:1px solid var(--line);border-radius:12px;padding:8px 14px;mar
 details.rwm>summary{cursor:pointer;color:var(--muted);font-size:15px}
 details.rwm[open]>summary{margin-bottom:8px}
 .shl h4.shh{font-size:15px;margin:12px 0 6px;color:var(--muted);font-weight:700}
+
+/* تقرير القراءات في الآية والصفحة: الأصول ثم الفرش */
+.ubab{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.ubab button{min-height:36px;border:1px solid var(--line);border-radius:18px;background:var(--card,#fff);color:var(--ink);padding:2px 12px;cursor:pointer;font:inherit;font-size:14px}
+.ubab button[aria-pressed=true]{background:var(--nili);color:#fff;border-color:var(--nili)}
+.uwords{display:flex;flex-wrap:wrap;gap:4px 12px;font-family:var(--quran);font-size:24px;margin:0 0 6px}
+.uwords a{text-decoration:none;color:var(--ink)}
+.uwords small{font-family:var(--ui);font-size:12px;color:var(--muted);margin-inline-start:3px}

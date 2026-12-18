@@ -3,7 +3,7 @@
   "id": "mut-338",
   "kind": "mutashabih",
   "title": "﴿إن الله خبير بما يصنعون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "متصل بآيات غض البصر، ولا نظير له.",
   "anchors": [
@@ -28,7 +28,7 @@
   "id": "mut-340",
   "kind": "mutashabih",
   "title": "﴿وعد الله الذين آمنوا منكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "زاد «منكم» لأنهم المهاجرون، و«مِن» للتبيين.",
   "anchors": [
@@ -53,7 +53,7 @@
   "id": "mut-342",
   "kind": "mutashabih",
   "title": "﴿تبارك الذي﴾ ثلاثًا في الفرقان",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "لفظة لا تستعمل إلا لله وبلفظ الماضي، وخصت هذه المواضع لأن ما بعدها عظائم: الفرقان، والنبي، والبروج والشمس والقمر.",
   "anchors": [
@@ -90,7 +90,7 @@
   "id": "mut-343",
   "kind": "mutashabih",
   "title": "﴿من دونه﴾ و﴿من دون الله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -141,7 +141,7 @@
   "id": "mut-344",
   "kind": "mutashabih",
   "title": "﴿ضرا ولا نفعا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -164,6 +164,12 @@
     "loc": "ج2/ص279",
     "text": "أن آية الفرقان قد عطف عليها بالواو المشركة في الإعراب والمعنى قوله تعالى: (وَلَا يَمْلِكُونَ مَوْتًا وَلَا حَيَاةً وَلَا نُشُورًا)، وقدم قبلها ما عطفت عليه بالواو أيضًا وذلك قوله تعالى: (وَاتَّخَذُوا مِنْ دُونِهِ آلِهَةً لَا يَخْلُقُونَ …",
     "verified": true
+   },
+   {
+    "book": "durra",
+    "loc": "ج3/ص1086",
+    "text": "قال: إنه لما قال في سورة الفرقان فأخبر عن نفسه، لا كإخبار المتكلم بلفظة (التاء والنون والألف فى مثل: فعلت، وفعلنا، بل كما يخبر المخبِر عن غيره فقال: (تَبَارَكَ الَّذِي نَزَّلَ الْفُرْقَانَ عَلَى عَبْدِهِ لِيَكُونَ لِلْعَالَمِينَ نَذِيرًا …",
+    "verified": true
    }
   ],
   "source_no": 344
@@ -172,7 +178,7 @@
   "id": "mut-345",
   "kind": "mutashabih",
   "title": "﴿ما لا ينفعهم ولا يضرهم﴾ و﴿هذا عذب فرات وهذا ملح أجاج﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -195,6 +201,12 @@
     "loc": "ص189",
     "text": "قوله ﴿ما لا ينفعهم ولا يضرهم﴾ قدم النفع موافقة لقوله ﴿هذا عذب فرات وهذا ملح أجاج﴾ وقد سبق",
     "verified": true
+   },
+   {
+    "book": "durra",
+    "loc": "ج2/ص733",
+    "text": "إنما قدم: (ما لا يضرهم) على (لا ينفعهم) في الآية الأولى لأن العبادة تقام للمعبود خوفا من العقاب أولا، ثم رجاء للثواب ثانيا، وقد تقدم في هذا المكان ما أوجب تقديم (ما لا يضرهم) على (لا ينفعهم) في الآية الأولى، وهو قوله: (",
+    "verified": true
    }
   ],
   "source_no": 345
@@ -203,7 +215,7 @@
   "id": "mut-346",
   "kind": "mutashabih",
   "title": "﴿وعمل عملا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -234,7 +246,7 @@
   "id": "mut-347",
   "kind": "mutashabih",
   "title": "﴿الذي خلق السماوات والأرض وما بينهما في ستة أيام﴾ في الفرقان والسجدة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "يجوز أن يكون ﴿الذي﴾ مبتدأ في السورتين، خبره ﴿الرحمن﴾ في الفرقان، و﴿ما لكم من دونه﴾ في السجدة.",
   "anchors": [
@@ -265,7 +277,7 @@
   "id": "mut-348",
   "kind": "mutashabih",
   "title": "﴿وما يأتيهم من ذكر من الرحمن محدث﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -288,6 +300,12 @@
     "loc": "ج2/ص345",
     "text": "أن هذين الاسمين العظيمين وهما: الرب والرحمان تواردا في الكتاب العزيز كثيرًا، أول ذلك في الفاتحة، ثم إن اسمه سبحانه الرجمان يغلب وروده حيث يراد الإشارة إلى العفو والإحسان والرفق بالعباد والتلطف والتأنيس، فمن مراده في التأنيس، فمن مراده في …",
     "verified": true
+   },
+   {
+    "book": "durra",
+    "loc": "ج3/ص963",
+    "text": "وأما قوله في سورة الأنبياء (ما يأتيهم من ذكر من ربهم محدَثٍ ",
+    "verified": true
    }
   ],
   "source_no": 348
@@ -296,7 +314,7 @@
   "id": "mut-349",
   "kind": "mutashabih",
   "title": "﴿فسيأتيهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -321,7 +339,7 @@
   "id": "mut-350",
   "kind": "mutashabih",
   "title": "﴿إن في ذلك لآية﴾ ثماني مرات في الشعراء",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "تكررت الآية خاتمةً لكل قصة: النبي ﷺ، ثم موسى، ثم إبراهيم، ثم نوح، ثم هود، ثم صالح، ثم لوط، ثم شعيب.",
   "anchors": [
@@ -388,7 +406,7 @@
   "id": "mut-351",
   "kind": "mutashabih",
   "title": "﴿ألا تتقون﴾ إلى ﴿رب العالمين﴾ خمس مرات",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ذُكر في قصص نوح وهود وصالح ولوط وشعيب، ولم يُذكر في قصة موسى لأن فرعون ربّاه، ولا في قصة إبراهيم لأن أباه في المخاطبين.",
   "anchors": [
@@ -437,7 +455,7 @@
   "id": "mut-352",
   "kind": "mutashabih",
   "title": "﴿ما تعبدون﴾ و﴿ماذا تعبدون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -482,7 +500,7 @@
   "id": "mut-353",
   "kind": "mutashabih",
   "title": "﴿فهو يهدين﴾ و﴿هو يطعمني﴾ و﴿فهو يشفين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -539,7 +557,7 @@
   "id": "mut-354",
   "kind": "mutashabih",
   "title": "﴿ما أنت﴾ و﴿وما أنت﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -584,7 +602,7 @@
   "id": "mut-355",
   "kind": "mutashabih",
   "title": "﴿فلما جاءها﴾ و﴿فلما أتاها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -629,7 +647,7 @@
   "id": "mut-356",
   "kind": "mutashabih",
   "title": "﴿وألق عصاك﴾ و﴿وأن ألق عصاك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -668,7 +686,7 @@
   "id": "mut-357",
   "kind": "mutashabih",
   "title": "﴿لا تخف﴾ و﴿أقبل ولا تخف﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -707,7 +725,7 @@
   "id": "mut-358",
   "kind": "mutashabih",
   "title": "﴿وأدخل يدك﴾ و﴿اسلك يدك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -740,7 +758,7 @@
   "id": "mut-359",
   "kind": "mutashabih",
   "title": "﴿إلى فرعون وقومه﴾ و﴿إلى فرعون وملئه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -773,7 +791,7 @@
   "id": "mut-360",
   "kind": "mutashabih",
   "title": "﴿وأنجينا﴾ و﴿ونجينا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -806,7 +824,7 @@
   "id": "mut-362",
   "kind": "mutashabih",
   "title": "خواتيم ﴿أإله مع الله﴾ الخمس",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -869,7 +887,7 @@
   "id": "mut-363",
   "kind": "mutashabih",
   "title": "﴿ففزع﴾ و﴿فصعق﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -902,7 +920,7 @@
   "id": "mut-364",
   "kind": "mutashabih",
   "title": "﴿بلغ أشده واستوى﴾ و﴿بلغ أشده آتيناه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -933,6 +951,12 @@
     "loc": "ج2/ص268",
     "text": "الاستواء في قصته وورد في قصة موسى",
     "verified": true
+   },
+   {
+    "book": "durra",
+    "loc": "ج2/ص795",
+    "text": "إن بلوغ الأشد مختلف فيه: قيل: هو أن يبلغ ثلاثا وثلاثين سنة، وقيل: خمسا وعشرين سنة، وقيل: عشرين سنة وإحدى عشرين، لأنه يقال: إن الصبي يثغر لسبع سنين، ويبلغ لسبع بعدها، ويتناهى طوله لسبع بعدها، وحجه من قال ذلك: أنه قال: (آتيناه حكما وعلما …",
+    "verified": true
    }
   ],
   "source_no": 364
@@ -941,7 +965,7 @@
   "id": "mut-365",
   "kind": "mutashabih",
   "title": "﴿رجل من أقصى المدينة﴾ و﴿من أقصى المدينة رجل﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -986,7 +1010,7 @@
   "id": "mut-366",
   "kind": "mutashabih",
   "title": "﴿من الصالحين﴾ و﴿من الصابرين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1019,7 +1043,7 @@
   "id": "mut-367",
   "kind": "mutashabih",
   "title": "﴿أعلم بمن جاء﴾ و﴿أعلم من جاء﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -1052,7 +1076,7 @@
   "id": "mut-368",
   "kind": "mutashabih",
   "title": "﴿لعلي أطلع﴾ و﴿لعلي أبلغ الأسباب﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],

@@ -3,7 +3,7 @@
   "id": "mut-81",
   "kind": "mutashabih",
   "title": "﴿واخشون﴾ بحذف الياء و﴿واخشوني﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -42,7 +42,7 @@
   "id": "mut-82",
   "kind": "mutashabih",
   "title": "﴿عليم بذات الصدور﴾ و﴿خبير بما تعملون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -75,7 +75,7 @@
   "id": "mut-83",
   "kind": "mutashabih",
   "title": "﴿لهم مغفرة وأجر عظيم﴾ و﴿منهم مغفرة وأجرًا عظيمًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -120,7 +120,7 @@
   "id": "mut-84",
   "kind": "mutashabih",
   "title": "﴿يحرفون الكلم عن مواضعه﴾ و﴿من بعد مواضعه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada",
    "ibdal"
@@ -166,7 +166,7 @@
   "id": "mut-85",
   "kind": "mutashabih",
   "title": "تكرار ﴿ونسوا حظًّا مما ذكروا به﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "كُرّر لأن الأولى في اليهود والثانية في النصارى.",
   "anchors": [
@@ -197,7 +197,7 @@
   "id": "mut-86",
   "kind": "mutashabih",
   "title": "تكرار ﴿يا أهل الكتاب قد جاءكم رسولنا يبين لكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "الأولى في كتمان اليهود صفة النبي وآية الرجم وكتمان النصارى البشارة به، والثانية بعد قولهم ﴿نحن أبناء الله وأحباؤه﴾.",
   "anchors": [
@@ -240,7 +240,7 @@
   "id": "mut-87",
   "kind": "mutashabih",
   "title": "تكرار ﴿ولله ملك السماوات والأرض وما بينهما﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "الأولى ردّ على النصارى في قولهم ﴿إن الله هو المسيح﴾، والثانية ردّ على قول اليهود والنصارى ﴿نحن أبناء الله﴾، والأب لا يملك ابنه ولا يعذبه.",
   "anchors": [
@@ -283,7 +283,7 @@
   "id": "mut-88",
   "kind": "mutashabih",
   "title": "﴿يا قوم اذكروا﴾ و﴿اذكروا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -328,7 +328,7 @@
   "id": "mut-89",
   "kind": "mutashabih",
   "title": "﴿الكافرون﴾ و﴿الظالمون﴾ و﴿الفاسقون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -379,7 +379,7 @@
   "id": "mut-90",
   "kind": "mutashabih",
   "title": "تكرار ﴿لقد كفر الذين قالوا﴾ في المائدة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "كُرّر لاختلاف أقوال النصارى، فأخبر الله أنهم كلهم كفار.",
   "anchors": [
@@ -416,7 +416,7 @@
   "id": "mut-91",
   "kind": "mutashabih",
   "title": "﴿رضي الله عنهم ورضوا عنه ذلك الفوز العظيم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ذُكرت هذه الخلال جملةً في المائدة، ثم فُصّلت بعدُ، لأنها أول ما ذُكرت.",
   "anchors": [
@@ -438,6 +438,12 @@
     "book": "malak",
     "loc": "ج1/ص101",
     "text": "فلما كان المشار إليهم فى الآيتين هم الأسوة والقدوة لمن سواهم ناسب حالهم الإطناب فذكر الرضا والتأييد",
+    "verified": true
+   },
+   {
+    "book": "durra",
+    "loc": "ج1/ص472",
+    "text": "صدقهم) أي: الذين صدقوا في الدنيا، ينفعهم اليوم صدقهم",
     "verified": true
    }
   ],

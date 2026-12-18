@@ -3,7 +3,7 @@
   "id": "mut-92",
   "kind": "mutashabih",
   "title": "﴿فقد كذبوا بالحق لما جاءهم فسوف يأتيهم﴾ و﴿فقد كذبوا فسيأتيهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada",
    "ibdal"
@@ -49,7 +49,7 @@
   "id": "mut-93",
   "kind": "mutashabih",
   "title": "﴿ألم يروا﴾ و﴿أولم يروا﴾ و﴿أفلم يروا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -100,7 +100,7 @@
   "id": "mut-94",
   "kind": "mutashabih",
   "title": "﴿ثم انظروا﴾ و﴿فانظروا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -157,7 +157,7 @@
   "id": "mut-95",
   "kind": "mutashabih",
   "title": "تكرار ﴿الذين خسروا أنفسهم فهم لا يؤمنون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس تكرارًا: الأول في الكفار والثاني في أهل الكتاب.",
   "anchors": [
@@ -188,7 +188,7 @@
   "id": "mut-96",
   "kind": "mutashabih",
   "title": "﴿ومن أظلم… الظالمون﴾ و﴿فمن أظلم… المجرمون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -233,7 +233,7 @@
   "id": "mut-97",
   "kind": "mutashabih",
   "title": "﴿ومنهم من يستمع إليك﴾ و﴿يستمعون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -278,7 +278,7 @@
   "id": "mut-98",
   "kind": "mutashabih",
   "title": "﴿وقفوا على النار﴾ و﴿وقفوا على ربهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -311,7 +311,7 @@
   "id": "mut-99",
   "kind": "mutashabih",
   "title": "﴿إن هي إلا حياتنا الدنيا﴾ بلا ﴿نموت ونحيا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -356,7 +356,7 @@
   "id": "mut-100",
   "kind": "mutashabih",
   "title": "تقديم اللعب على اللهو وتأخيره",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -419,7 +419,7 @@
   "id": "mut-101",
   "kind": "mutashabih",
   "title": "﴿أرأيتكم﴾ و﴿أرأيتم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -470,7 +470,7 @@
   "id": "mut-102",
   "kind": "mutashabih",
   "title": "﴿يتضرعون﴾ و﴿يضرعون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "idgham_fakk"
   ],
@@ -509,7 +509,7 @@
   "id": "mut-103",
   "kind": "mutashabih",
   "title": "تكرار ﴿انظر كيف نصرف الآيات﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "كُرّر لأنهم يصدفون عنها فلا تُعرض عنهم بل تُكرّر لهم لعلهم يفقهون.",
   "anchors": [
@@ -540,7 +540,7 @@
   "id": "mut-104",
   "kind": "mutashabih",
   "title": "﴿ولا أقول لكم إني ملك﴾ و﴿ولا أقول إني ملك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -579,7 +579,7 @@
   "id": "mut-105",
   "kind": "mutashabih",
   "title": "﴿إلا ذكرى للعالمين﴾ و﴿إلا ذكر للعالمين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -618,7 +618,7 @@
   "id": "mut-106",
   "kind": "mutashabih",
   "title": "﴿ومخرج الميت من الحي﴾ و﴿ويخرج﴾ و﴿وتخرج﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -675,7 +675,7 @@
   "id": "mut-107",
   "kind": "mutashabih",
   "title": "﴿يعلمون﴾ و﴿يفقهون﴾ و﴿يؤمنون﴾ في آيات الأنعام",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -726,7 +726,7 @@
   "id": "mut-108",
   "kind": "mutashabih",
   "title": "﴿أنشأكم﴾ و﴿خلقكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -771,7 +771,7 @@
   "id": "mut-109",
   "kind": "mutashabih",
   "title": "﴿مشتبهًا وغير متشابه﴾ و﴿متشابهًا وغير متشابه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -810,7 +810,7 @@
   "id": "mut-110",
   "kind": "mutashabih",
   "title": "﴿لا إله إلا هو خالق كل شيء﴾ و﴿خالق كل شيء لا إله إلا هو﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -855,7 +855,7 @@
   "id": "mut-111",
   "kind": "mutashabih",
   "title": "﴿ولو شاء ربك ما فعلوه﴾ و﴿ولو شاء الله ما فعلوه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -900,7 +900,7 @@
   "id": "mut-112",
   "kind": "mutashabih",
   "title": "﴿أعلم من يضل عن سبيله﴾ و﴿أعلم بمن ضل عن سبيله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada",
    "ibdal"
@@ -946,7 +946,7 @@
   "id": "mut-113",
   "kind": "mutashabih",
   "title": "﴿فسوف تعلمون﴾ و﴿سوف تعلمون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -997,7 +997,7 @@
   "id": "mut-114",
   "kind": "mutashabih",
   "title": "﴿ما أشركنا﴾ و﴿ما عبدنا من دونه من شيء نحن﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1042,7 +1042,7 @@
   "id": "mut-115",
   "kind": "mutashabih",
   "title": "﴿نحن نرزقكم وإياهم﴾ و﴿نحن نرزقهم وإياكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -1087,7 +1087,7 @@
   "id": "mut-116",
   "kind": "mutashabih",
   "title": "﴿تعقلون﴾ و﴿تذكرون﴾ و﴿تتقون﴾ في الوصايا",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1138,7 +1138,7 @@
   "id": "mut-117",
   "kind": "mutashabih",
   "title": "﴿خلائف الأرض﴾ و﴿خلائف في الأرض﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tarif_tankir"
   ],
@@ -1189,7 +1189,7 @@
   "id": "mut-118",
   "kind": "mutashabih",
   "title": "﴿سريع العقاب﴾ و﴿لسريع العقاب﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],

@@ -604,7 +604,6 @@ async function init() {
     S.hl = [+b.dataset.s, +b.dataset.a]; $('#search').hidden = true;
     go(+(S.lay === 'v2' ? b.dataset.p2 : b.dataset.p1));
   });
-  $('#btn-about').onclick = () => { $('#about').hidden = false; };
   document.querySelectorAll('.drawer').forEach(d => d.addEventListener('click', e => {
     if (e.target === d || e.target.closest('[data-close]')) d.hidden = true;
   }));

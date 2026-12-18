@@ -39,6 +39,7 @@ button,select,input{font:inherit;color:inherit}
 .ib{background:transparent;border:1px solid rgba(243,235,211,.35);color:var(--onbrand);border-radius:8px;padding:7px 12px;cursor:pointer;align-self:flex-end}
 .ib:hover{border-color:var(--goldb)}
 .ib.sq{width:38px;padding:7px 0}
+a.ib{text-decoration:none;display:inline-flex;align-items:center}
 
 /* اللوغو */
 .logo .i{fill:var(--onbrand)} .logo .a{fill:var(--goldb)} .logo .bb{fill:var(--brand)} .logo .m{fill:var(--goldb)}

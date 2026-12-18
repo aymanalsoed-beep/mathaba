@@ -6,6 +6,8 @@ import Naql from '../../../components/Naql.astro';
 import Tafseel from '../../../components/Tafseel.astro';
 import Balagha from '../../../components/Balagha.astro';
 import Uslub from '../../../components/Uslub.astro';
+import Hqsa from '../../../components/Hqsa.astro';
+import { hqsaFor } from '../../../lib/hqsa';
 import { uslubByAyah } from '../../../lib/uslub';
 import Athar from '../../../components/Athar.astro';
 import TafsirSection from '../../../components/TafsirSection.astro';
@@ -18,6 +20,7 @@ const ayah = ayahById.get(`${s}:${n}`)!;
 const surah = surahByNum.get(s)!;
 const irab = irabByAyah.get(ayah.id);
 const uslub = uslubByAyah.get(ayah.id) ?? [];
+const hqsa = hqsaFor(s, n);
 const prev = ayahById.get(`${s}:${n - 1}`) ?? null;
 const next = ayahById.get(`${s}:${n + 1}`) ?? null;
 const gharibHere = ayah.words.flatMap((id) => (gharibByWord.get(id) ?? []).map((g) => ({ id, g })));
@@ -65,10 +68,12 @@ const pg = (p: [number, number]) => p[0] === p[1] ? `ص${ar(p[0])}` : `ص${ar(p[
 
       <Uslub entries={uslub} />
 
-      <details class="card" open={!!irab?.balagha?.length}>
+      <Hqsa s={s} a={n} />
+
+      {(irab?.balagha?.length || !hqsa) && <details class="card" open={!!irab?.balagha?.length}>
         <summary><h3>البلاغة</h3><span class="meta">{irab?.balagha?.length ? `${ar(irab.balagha.length)} نكات` : 'لم تُدخل لهذه الآية بعد'}</span></summary>
         {irab?.balagha?.length ? <Balagha notes={irab.balagha} /> : <p class="card-empty">الأساليب البلاغية في الآية، كل أسلوب بنطاقه وشرحه ونصوص المفسرين فيه.</p>}
-      </details>
+      </details>}
 
       {quotes.length > 0 && (
         <details class="card">

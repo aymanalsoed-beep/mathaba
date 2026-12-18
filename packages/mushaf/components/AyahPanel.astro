@@ -63,6 +63,7 @@ const base = url.home();
   import * as NT from '../lib/notes.js';
   import * as CARD from '../lib/card.js';
   import * as VOC from '../lib/vocab.js'; // مستويات اللوحة: الكلمة والصفحة وعلوم السورة
+  import { marqumFull } from '../lib/marqum-full.js'; // صفحة الآية داخل مصحف مرقوم: ما فيه كله عنها
   const LAQT = 'laqt';
   const panel = document.getElementById('panel');
   const base = panel.dataset.base;
@@ -176,11 +177,16 @@ const base = url.home();
     document.querySelectorAll('.lens').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lens === lens)));
     const body = document.getElementById('panel-b');
     if (lens === LAQT) { renderLaqt(body, s, a); if (inlineAyah) history.replaceState(null, '', '#لقط'); return; }
-    const more = (x.link ? `<a class="more" href="${x.link.replace('{s}', s).replace('{a}', a).replace('{p}', p)}">المزيد في ${x.name} ←</a>` : '')
+    // داخل مصحف مرقوم تُعرض بيانات مرقوم كلها عن الآية، فلا حاجة إلى «المزيد في مرقوم»
+    const whole = own === 'marqum' && lens === 'marqum' ? marqumFull : null;
+    const more = (x.link && !whole ? `<a class="more" href="${x.link.replace('{s}', s).replace('{a}', a).replace('{p}', p)}">المزيد في ${x.name} ←</a>` : '')
       + (own ? `<a class="more others" href="${base}${s}/${a}/">ما في الأقسام الأخرى عن الآية ←</a>` : '');
     body.innerHTML = `<section class="site${lens === ALL.id ? ' all' : ''}" style="--c:${x.color}"><h3>${x.name} <small>${x.about}</small></h3>
       <div class="body">${fill[lens] ? '…' : ''}</div>${more}</section>`;
-    if (fill[lens]) {
+    if (whole) {
+      const want = `${lens}|${s}:${a}`;
+      whole(s, a, p).then((h) => { if (want === `${lens}|${cur.s}:${cur.a}`) body.querySelector('.body').innerHTML = h || '<p class="muted">لا بيانات في مرقوم لهذه الآية بعد.</p>'; });
+    } else if (fill[lens]) {
       const want = `${lens}|${s}:${a}`;
       // «الكل» بترتيب الأقسام الذي اختاره القارئ في الإعدادات
       const order = [...panel.querySelectorAll('.lens:not([hidden])')].map((b) => b.dataset.lens).filter((id) => site[id]);
@@ -312,6 +318,7 @@ const base = url.home();
     if (b) b.textContent = on ? 'المزيد' : 'أقل';
   }
   function clampAll() {
+    if (own === 'marqum') return; // داخل مرقوم تُعرض بياناته كاملة
     const root = document.getElementById('panel-b');
     root.querySelectorAll('.tf-t, p, li, blockquote').forEach((el) => {
       if (el.dataset.cl === 'clamp' || el.dataset.cl === 'open' || !el.offsetHeight) return;

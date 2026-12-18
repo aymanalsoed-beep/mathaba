@@ -3,7 +3,7 @@
   "id": "mut-272",
   "kind": "mutashabih",
   "title": "﴿أجرًا كبيرًا﴾ و﴿أجرًا حسنًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -36,7 +36,7 @@
   "id": "mut-273",
   "kind": "mutashabih",
   "title": "﴿فتقعد مذمومًا مخذولًا﴾ و﴿فتقعد ملومًا محسورًا﴾ و﴿فتلقى في جهنم ملومًا مدحورًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -75,7 +75,7 @@
   "id": "mut-274",
   "kind": "mutashabih",
   "title": "﴿صرفنا في هذا القرآن﴾ و﴿صرفنا للناس في هذا القرآن﴾ و﴿في هذا القرآن للناس﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir",
    "ziyada"
@@ -127,7 +127,7 @@
   "id": "mut-275",
   "kind": "mutashabih",
   "title": "تكرار ﴿أئذا كنا عظامًا ورفاتًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: الأول من كلامهم في الدنيا، والثاني من كلام الله حين جازاهم على إنكارهم البعث.",
   "anchors": [
@@ -158,7 +158,7 @@
   "id": "mut-276",
   "kind": "mutashabih",
   "title": "﴿ذلك جزاؤهم بأنهم﴾ و﴿ذلك جزاؤهم جهنم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -197,7 +197,7 @@
   "id": "mut-277",
   "kind": "mutashabih",
   "title": "﴿من دونه﴾ و﴿من دون الله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -242,7 +242,7 @@
   "id": "mut-278",
   "kind": "mutashabih",
   "title": "﴿أرأيتك﴾ و﴿أرأيت﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -275,7 +275,7 @@
   "id": "mut-279",
   "kind": "mutashabih",
   "title": "﴿أن يؤمنوا﴾ و﴿أن يؤمنوا ويستغفروا ربهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -314,7 +314,7 @@
   "id": "mut-280",
   "kind": "mutashabih",
   "title": "﴿شهيدًا بيني وبينكم﴾ و﴿بيني وبينكم شهيدًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -353,7 +353,7 @@
   "id": "mut-281",
   "kind": "mutashabih",
   "title": "﴿قادر﴾ و﴿بقادر﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -392,7 +392,7 @@
   "id": "mut-282",
   "kind": "mutashabih",
   "title": "﴿مسحورًا﴾ و﴿مثبورًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],

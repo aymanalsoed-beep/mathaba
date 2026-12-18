@@ -22,7 +22,7 @@ BEGIN
   RETURN r;
 END $$;
 
--- موضع لقاعدة من باب: أول طبقة لا أوجه فيها؛ ولا شيء (NULL) إن كان على الكلمات نفسها فرش أو حكم من الباب نفسه
+-- موضع لقاعدة من باب: أول طبقة لا أوجه فيها، ولو كان على الكلمات فرش (فيظهر الأصل مع الفرش)؛ ولا شيء (NULL) إن كان عليها حكم من الباب نفسه
 CREATE OR REPLACE FUNCTION span_for_bab(from_key text, to_key text, bab text) RETURNS bigint LANGUAGE plpgsql AS $$
 DECLARE s smallint; a numeric; b numeric; l smallint := 0;
 BEGIN
@@ -31,7 +31,7 @@ BEGIN
   IF a IS NULL OR b IS NULL THEN RAISE EXCEPTION 'موضع غير معروف: % - %', from_key, to_key; END IF;
   IF EXISTS (SELECT 1 FROM maknaz.spans sp JOIN maknaz.wujuh w ON w.span_id = sp.id
              WHERE sp.surah_no = s AND sp.from_slot = a AND sp.to_slot = b
-               AND (w.kind = 'farsh' OR w.bab_id = (SELECT id FROM maknaz.abwab WHERE name = bab))) THEN
+               AND w.bab_id = (SELECT id FROM maknaz.abwab WHERE name = bab)) THEN
     RETURN NULL;
   END IF;
   WHILE EXISTS (SELECT 1 FROM maknaz.spans sp JOIN maknaz.wujuh w ON w.span_id = sp.id

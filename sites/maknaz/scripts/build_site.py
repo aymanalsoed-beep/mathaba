@@ -307,6 +307,57 @@ def shawadh(out):
     return sorted(done)
 
 
+def nusus(out):
+    """نصوص «التيسير» و«تحبير التيسير» (data/nusus، من scripts/nusus): ملف لكل سورة data/nusus/{s}.json
+    فيه البنود وخريطة الكلمة ← أرقام بنودها. البند العام («حيث وقع»، «وشبهه») يُربط بكل كلمة لها الرسم نفسه،
+    إلا كلمة لها بند خاص بها في الكتاب نفسه. وأبواب الأصول تُنسخ كما هي في data/nusus/abwab.json."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    src = os.path.join(here, '..', 'data', 'nusus')
+    if not os.path.isdir(src):
+        return []
+    sys.path.insert(0, os.path.join(here, 'nusus'))
+    from extract import skel, WORDS
+    words = [l.rstrip('\n').split('\t') for l in open(WORDS, encoding='utf-8')][1:]
+    sk = {w[0]: skel(w[3]) for w in words}
+    per = defaultdict(lambda: {'items': [], 'keys': defaultdict(list)})
+    sources = {}
+    for key in ('taysir', 'tahbir'):
+        f = os.path.join(src, f'{key}.json')
+        if not os.path.exists(f):
+            continue
+        d = json.load(open(f, encoding='utf-8'))
+        sources[key] = d['source']
+        direct = {k for it in d['items'] for k in it['k']}
+        general = defaultdict(list)
+        for it in d['items']:
+            if it.get('g'):
+                for k in it['k']:
+                    general[sk[k]].append(it)
+        targets = defaultdict(set)  # (سورة، بند) ← الكلمات
+        for it in d['items']:
+            for k in it['k']:
+                targets[(int(k.split(':')[0]), id(it))].add(k)
+        for k, s_ in sk.items():
+            if k in direct:
+                continue
+            for it in general.get(s_, []):
+                targets[(int(k.split(':')[0]), id(it))].add(k)
+        byid = {id(it): it for it in d['items']}
+        for (s, i), ks in targets.items():
+            it = byid[i]
+            S = per[s]
+            n = len(S['items'])
+            S['items'].append({'b': key, 't': it['t'], 'p': it['p']})
+            for k in ks:
+                S['keys'][k].append(n)
+    for s, S in per.items():
+        dump(os.path.join(out, 'data', 'nusus', f'{s}.json'), {'items': S['items'], 'keys': S['keys']})
+    ab = os.path.join(src, 'abwab.json')
+    if os.path.exists(ab):
+        dump(os.path.join(out, 'data', 'nusus', 'abwab.json'), json.load(open(ab, encoding='utf-8')))
+    return {'surahs': sorted(per), 'sources': sources}
+
+
 def main(db, marqum, out):
     web = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web')
     brand = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'brand')
@@ -406,6 +457,7 @@ def main(db, marqum, out):
     }
     meta['mutun'] = mutun(db, out)
     meta['shadh_surahs'] = shawadh(out)
+    meta['nusus'] = nusus(out)
     dump(os.path.join(out, 'data', 'meta.json'), meta)
 
     # الخطوط: خط كل صفحة (QCF v2) بصيغة woff2، وترويسة السورة والبسملة واسمها.

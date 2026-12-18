@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import EntryCard from '../../components/EntryCard.astro';
 import LinkTree from '../../components/LinkTree.astro';
+import { mwOfSurah, mwSurahMap, mwUrl } from '../../lib/mawdui';
 import { ayahPage, surahs, surahByNum, ayatOf, entriesByAyah, surahEntries, surahInfo, linksOf, KINDS, url, ar } from '../../lib/data';
 export function getStaticPaths() { return surahs.map((s) => ({ params: { n: String(s.n) } })); }
 const n = Number(Astro.params.n);
@@ -12,6 +13,8 @@ const info = surahInfo[String(n)] ?? {};
 const sEntries = surahEntries.get(n) ?? [];
 const panes = list.filter((a) => entriesByAyah.has(a.id)).map((a) => ({ a, es: entriesByAyah.get(a.id)!, links: linksOf(a.id) }));
 const prev = surahByNum.get(n - 1), next = surahByNum.get(n + 1);
+const mwTop = mwOfSurah(n, s.ayat).slice(0, 12);
+const mwMap = mwSurahMap(n, s.ayat);
 const pad = (x: number) => String(x).padStart(3, '0');
 ---
 <Base title={`سورة ${s.name}`} section="surahs" description={`علوم القرآن في سورة ${s.name}: أسباب النزول والمكي والمدني والناسخ والمنسوخ والمناسبات وغيرها، آيةً آية.`}>
@@ -33,6 +36,7 @@ const pad = (x: number) => String(x).padStart(3, '0');
         {info.maqasid && !sEntries.some((e) => e.kind === 'maqsad') && <div class="card"><h3>مقاصدها</h3><ul style="margin:0;padding-inline-start:22px">{info.maqasid.map((m) => <li>{m}</li>)}</ul><p class="meta">تلخيص تحريري، يُوثّق لاحقًا.</p></div>}
         {sEntries.map((e) => <EntryCard e={e} />)}
         {!info.names && !sEntries.length && <div class="card empty">لم تُدخل مادة هذه السورة بعد. اضغط أي آية لتراها هنا، وستظهر علومها حين تُدخل.</div>}
+        {mwTop.length > 0 && <div class="card"><h3>أبرز موضوعاتها</h3><div class="tags" style="margin-top:6px">{mwTop.map((x) => <a class="tag" href={mwUrl(x.t)}>{x.t.title} · {ar(x.n)} آية</a>)}</div><p class="meta" style="margin-bottom:0">من «موسوعة التفسير الموضوعي». اضغط أي آية لترى موضوعاتها، أو <a href={url.page('الموضوعات')}>تصفح الموضوعات كلها</a>.</p></div>}
         {panes.length > 0 && <div class="card"><h3>آيات لها مادة</h3><div class="tags" style="margin-top:6px">{panes.map((p) => <a class="tag" href={`#a${p.a.a}`}>الآية {ar(p.a.a)} · {ar(p.es.length)}</a>)}</div></div>}
       </section>
       {panes.map((p) => (
@@ -53,7 +57,7 @@ const pad = (x: number) => String(x).padStart(3, '0');
     {prev ? <a href={url.surah(prev.n)}>→ سورة {prev.name}</a> : <span></span>}
     {next ? <a href={url.surah(next.n)}>سورة {next.name} ←</a> : <span></span>}
   </nav>
-  <script is:inline define:vars={{ name: s.name }}>
+  <script is:inline define:vars={{ name: s.name, mw: mwMap }}>
     {
       const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
       const panes = [...document.querySelectorAll('.pane')];
@@ -69,6 +73,23 @@ const pad = (x: number) => String(x).padStart(3, '0');
           document.getElementById('x-q').textContent = el ? el.dataset.t : '';
         }
         panes.forEach((p) => (p.hidden = p.dataset.pane !== key));
+        const pane = panes.find((p) => p.dataset.pane === key);
+        pane.querySelector('.mw-ay')?.remove();
+        const L = m ? mw[a] : null;
+        if (L) {
+          const c = document.createElement('div');
+          c.className = 'card mw-ay';
+          c.innerHTML = '<h3>موضوعاتها في الخريطة الموضوعية</h3><div class="tags"></div><p class="meta" style="margin-bottom:0">الأقوى صلة أولًا. المنقّط: وردت الآية في نقل عن مفسر.</p>';
+          const tg = c.querySelector('.tags');
+          for (const [t, u, sec, core] of L) {
+            const x = document.createElement('a');
+            x.className = 'tag' + (core ? '' : ' inc'); x.href = u; x.textContent = t;
+            if (sec) { const sm = document.createElement('small'); sm.textContent = ' › ' + sec.slice(0, 40); x.append(sm); }
+            tg.append(x);
+          }
+          const hdr = pane.querySelector('.pane-h');
+          if (key === 'x') pane.querySelector('.empty').before(c); else hdr.after(c);
+        }
         document.querySelectorAll('.ay.on').forEach((x) => x.classList.remove('on'));
         if (m) document.getElementById('a' + a)?.classList.add('on');
         wrap.scrollTop = 0;

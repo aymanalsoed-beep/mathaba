@@ -9,9 +9,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# لا يُلغى النشر الجاري عند دمج جديد (طلب صاحب المستودع، 2026-12-18): يكتمل ثم يبدأ آخر ما دُمج،
+# لأن الدمج المتتابع كان يلغي كل نشر قبل اكتماله فلا يظهر شيء على الموقع.
 concurrency:
   group: deploy-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest

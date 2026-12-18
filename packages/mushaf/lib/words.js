@@ -10,7 +10,7 @@ export const ROOT = site.fasr.home.slice(0, -'فسر/'.length);
 const fasrData = (s) => getJSON(`${site.fasr.home}data/s/${s}.json`);
 const gharibOf = (s) => getJSON(`${ROOT}data/gharib/${s}.json`);
 const short = (t, n) => { t = String(t ?? ''); return t.length > n ? t.slice(0, n) + '…' : t; };
-const naql = (g) => `${esc(g[3])} <span class="muted">(${esc(g[0])}${g[2] ? `، ${esc(g[2])}` : ''})</span>`;
+const naql = (g) => `${esc(g[3])} <span class="muted cite">(${esc(g[0])}${g[2] ? `، ${esc(g[2])}` : ''})</span>`;
 
 // نص الآية من بيانات فسر (للنسخ والمشاركة)
 export async function ayahText(s, a) {

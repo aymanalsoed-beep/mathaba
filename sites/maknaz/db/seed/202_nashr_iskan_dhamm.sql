@@ -1779,7 +1779,6 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:16:10') AND text = hafs
          (person('حمزة'), NULL::int, NULL::int, false, NULL::text),
          (person('الكسائي'), NULL::int, NULL::int, false, NULL::text),
          (person('أبو جعفر'), NULL::int, NULL::int, false, NULL::text),
-         (person('يعقوب'), NULL::int, NULL::int, false, NULL::text),
          (person('خلف'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
 SELECT 1 FROM w;
@@ -1799,7 +1798,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:16:10') AND text = 'أ�
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
        SELECT w.id, v.p, v.r, v.t, 'mutawatir', v.k, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '202_nashr_iskan_dhamm:ukul'), '2', '216', v.n
        FROM w CROSS JOIN (VALUES
-         (person('أبو عمرو'), NULL::int, NULL::int, false, 'وموضع الإضافة في فرش سبأ'::text)
+         (person('أبو عمرو'), NULL::int, NULL::int, false, 'وموضع الإضافة في فرش سبأ، وهي للبصريين'::text)
        ) v(p, r, t, k, n))
 SELECT 1 FROM w;
 

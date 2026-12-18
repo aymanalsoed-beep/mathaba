@@ -32,6 +32,8 @@ const COUNT_NAME = {1: 'المدني الأول', 2: 'المدني الأخير'
 function MUSHAF() {
   const sel = META.riwayat.filter(r => RIDS().includes(r.id)), misrs = new Set(sel.map(r => MISR[r.qari] || 'kufi'));
   const hafs = META.riwayat.find(r => r.rawi === 'حفص');
+  // مصحف التجويد لحفص وحده، بخط الصفحة الملوّن
+  if (S.tajweed) return {r: hafs, count: 6, glyph: true, misr: 'kufi', mixed: false};
   if (misrs.size !== 1) return {r: hafs, count: 6, glyph: true, misr: 'kufi', mixed: sel.length > 0};
   const m = [...misrs][0];
   const def = META.riwayat.find(x => x.rawi === MISR_DEFAULT[m] && x.ed);
@@ -67,7 +69,7 @@ const tariqOk = (a, r) => !(r.m === 'tayyiba' && S.tariq && oneRid() && a.tid) |
 const forRiwaya = (a, r) => (a.rid === r.id || (a.level === 'qari' && a.who === r.qari)) && tariqOk(a, r);
 // مصادر النسبة بحسب المتن (المرجع): «البدور الزاهرة» للشاطبية والدرة في الفرش، وفي الأصول شرحاهما «الوافي» و«البهجة المرضية»،
 // و«النشر» للطيبة. فيُعرف من مصدر النسبة أي مرجع تتبعه
-const MATN_SRC = {shatibiyya: ['البدور الزاهرة', 'الوافي'], durra: ['البدور الزاهرة', 'البهجة المرضية'], tayyiba: ['النشر']};
+const MATN_SRC = {shatibiyya: ['البدور الزاهرة', 'الوافي'], durra: ['البدور الزاهرة', 'البهجة المرضية'], tayyiba: ['النشر', 'شرح النويري على الطيبة']};
 const srcIds = m => m === 'sd' ? [...new Set([...srcIds('shatibiyya'), ...srcIds('durra')])]
   : Object.entries(META.sources).filter(([, x]) => MATN_SRC[m].some(n => (x.short || '').startsWith(n) || x.title.startsWith(n))).map(([i]) => +i);
 // مرجع لوحة الكلمة: «الشاطبية والدرة» (sd) أو «الطيبة»، يختاره القارئ من أعلى اللوحة ويُحفظ له
@@ -135,9 +137,9 @@ const TJ_OVER = {madda_obligatory_monfasel: /المنفصل/, madda_obligatory_m
   raa_tafkhim: /الراء/, raa_tarqiq: /الراء/, raa_jawaz: /الراء/};
 const rawiName = r => r.rawi === 'خلف' && r.qari === 'حمزة' ? 'خلف عن حمزة' : r.rawi;
 const spanTitle = (sp, d) => (sp.rule != null && d?.rules?.[sp.rule]?.title) || (sp.wujuh.find(w => !w.hafs) || sp.wujuh[0])?.bab || 'أصل';
-async function tajweedHTML(k, spans = [], d = null) {
+async function tajweedHTML(k, spans = [], d = null, sel = []) {
   const segs = (await tajOf(surahOfKey(k)))?.[k] || [];
-  const sel = SEL(), hafs = [...new Set(segs.map(x => x[1]).filter(Boolean))].map(tjRule).filter(Boolean);
+  const hafs = [...new Set(segs.map(x => x[1]).filter(Boolean))].map(tjRule).filter(Boolean);
   const usul = sel.length ? spans.filter(sp => !sp.wujuh.some(w => w.kind === 'farsh') && TJ_BAB.includes((sp.wujuh.find(w => !w.hafs) || sp.wujuh[0])?.bab)) : [];
   if (!hafs.length && !usul.length) return '';
   const ms = LENS_MATN(), msrc = ms.map(m => META.matn[m]);
@@ -173,7 +175,7 @@ async function tajweedHTML(k, spans = [], d = null) {
       <div class="tjsh">${(r?.verses || []).map(b => baytHTML(b)).join('')}${here.map(b => baytHTML(b)).join('')}${nus}
       ${!here.length ? `<p class="note">لم يُدخل بعد شاهد هذا الحكم من ${ms.map(m => MATN[m]).join(' ولا ')}.</p>` : ''}</div></div>`;
   }
-  if (sel.length && spans.some(sp => sp.wujuh.some(w => w.kind === 'farsh') && spanDiffers(sp)))
+  if (sel.length && spans.some(sp => isFarsh(sp) && sel.some(r => wajhOf(sp, r).some(w => !w.hafs))))
     h += '<p class="note">الأحكام المتفق عليها هنا على لفظ حفص؛ ومن قرأ في الفرش بغيره فأحكامه على لفظ قراءته.</p>';
   return h + '<div class="src">مواضع أحكام حفص من نصه الموسوم بأحكام التجويد (QUL)، والخلاف من أبواب الأصول في مكنز.</div></div>';
 }
@@ -201,8 +203,9 @@ function lineHTML(L, glyph) {
     if (w.m !== undefined) { if (glyph) h += `<span class="mk">${w.g}</span>`; continue; }
     if (w.k) words.set(w.k, w);
     const cls = ['w'];
-    if (w.k && differs(w.k)) cls.push('x' + (w.x || 'f'));
-    if (w.k && waqfDiffers(w.k)) cls.push('wq');
+    // مصحف التجويد بلا علامات الخلاف بين القراء
+    if (w.k && !S.tajweed && differs(w.k)) cls.push('x' + (w.x || 'f'));
+    if (w.k && !S.tajweed && waqfDiffers(w.k)) cls.push('wq');
     if (w.k && S.sel === w.k) cls.push('on');
     const attr = w.k ? `data-k="${w.k}" title="${esc(w.h)} (${w.k})"` : '';
     if (glyph) {
@@ -446,7 +449,7 @@ function spanHTML(sp0, d, o = {}) {
   // يُعرض من الأوجه ما قرأ به المختارون، ومن النسب نسبتهم وحدهم (كلٌّ من مصدر متنه)، إلا مع «إظهار الكل»
   // وبلا اختيار: نسب المرجع المختار وحده (الشاطبية أو الطيبة...)، فلا تختلط نسبة السوسي على الشاطبية بنسبته على الطيبة
   const shown = S.all || !sel.length ? lensSpan(sp0, LENS()).wujuh : sp0.wujuh.map(w => ({...w, attrs: w.attrs.filter(a => sel.some(r => okFor(a, r, sp0)))})).filter(w => w.attrs.length);
-  let h = o.bare ? '<div class="lay sp">' : `<div class="lay"><h3>المتواتر <button class="lnk" data-all>${S.all ? 'المختارون فقط' : 'إظهار كل القراء'}</button></h3>`;
+  let h = o.bare ? '<div class="lay sp">' : '<div class="lay"><h3>المتواتر</h3>';
   const lacking = [...new Set(sel.map(r => r.m))].filter(m => lensSpan(sp0, m).other);
   if (lacking.length) h += `<p class="note">لم يُدخل هذا الموضع من «${[...new Set(lacking.map(m => MATN_SRC[m][0]))].join('» ولا «')}» بعد، والمعروض لمختاري ${lacking.map(m => MATN[m]).join(' و')} من مصدر آخر.</p>`;
   if (!shown.length && sel.length) h += `<p class="note">لم يُدخل بعد وجه ${sel.map(r => esc(r.rawi)).join(' ولا ')} في هذا الموضع.</p>`;
@@ -465,8 +468,9 @@ function spanHTML(sp0, d, o = {}) {
     </div>`;
   }
   h += '</div>';
-  // مع الطيبة: نص النشر في الموضع ولو لم يكن المختارون من رواة الطيبة
-  if (LENS() === 'tayyiba') for (const w of sp0.wujuh) for (const a of w.attrs) if (a.text && /^النشر/.test(META.sources[a.src]?.short || META.sources[a.src]?.title || '')) texts.add(a.text);
+  // مع الطيبة: نص النشر (أو شرح النويري حيث اضطرب مطبوع النشر) في الموضع ولو لم يكن المختارون من رواة الطيبة
+  const TAY_TXT = /^(النشر|شرح النويري على الطيبة)/;
+  if (LENS() === 'tayyiba') for (const w of sp0.wujuh) for (const a of w.attrs) if (a.text && TAY_TXT.test(META.sources[a.src]?.short || META.sources[a.src]?.title || '')) texts.add(a.text);
   // الشاهد من متون المختارين، وما في غيرها مطويًّا
   const ms = LENS_MATN(), msrc = ms.map(m => META.matn[m]);  // الشاهد بحسب زر المرجع في أعلى اللوحة
   const vs = [...verses].sort((x, y) => coll.has(x) - coll.has(y)).map(v => ({...d.verses[v], coll: coll.has(v)}));
@@ -482,8 +486,8 @@ function spanHTML(sp0, d, o = {}) {
     for (const t of texts) {
       const x = d.texts[t], src = META.sources[x.src];
       // مع الطيبة: نص النشر ظاهرًا بعد بيت الطيبة؛ وغيره مطويًّا
-      if (LENS() === 'tayyiba' && /^النشر/.test(src?.short || src?.title || ''))
-        h += `<div class="nas"><b>النشر</b> ${esc(x.text)}<div class="src">${esc(src.title)} ${x.vol ? 'ج' + arS(x.vol) : ''} ص${arS(x.page || '')}</div></div>`;
+      if (LENS() === 'tayyiba' && TAY_TXT.test(src?.short || src?.title || ''))
+        h += `<div class="nas"><b>${esc(src.short || 'النشر')}</b> ${esc(x.text)}<div class="src">${esc(src.title)} ${x.vol ? 'ج' + arS(x.vol) : ''} ص${arS(x.page || '')}</div></div>`;
       else h += `<details class="ibara"><summary>${esc(src ? src.title : '')} ${x.vol ? 'ج' + arS(x.vol) : ''} ص${arS(x.page || '')}</summary><p>${esc(x.text)}</p></details>`;
     }
     h += '</div>';
@@ -519,7 +523,7 @@ function waqfHTML(keys, d) {
       h += `<div class="wqj${mine ? ' mine' : ''}${WAQF_NO.has(j.g) ? ' no' : ''}">
         <div><span class="g">${esc(WAQF[j.g] || j.g)}${j.g2 ? ' أو ' + esc(WAQF[j.g2] || j.g2) : ''}</span> <span class="c">${esc(j.c || '')}</span></div>
         <div class="who">${j.r ? ridsLabel(j.r) : '<span class="muted">على القراءات كلها</span>'}</div>
-        <div class="src">${esc(srcLabel(j.src, j.vol, j.page))}${j.n ? ' · ' + esc(j.n) : ''} ${j.st ? '' : '<span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span>'}</div>
+        <div class="src">${esc(srcLabel(j.src, j.vol, j.page))}${j.n ? ' · ' + esc(j.n) : ''}</div>
         ${x ? `<details class="ibara"><summary>عبارة ${esc(META.sources[j.src]?.short || '')}</summary><p>${esc(x.text)}</p></details>` : ''}</div>`;
     }
     h += '</div>';
@@ -547,7 +551,7 @@ async function shadhHTML(k) {
   const its = d?.items.filter(it => it.keys.includes(k)) || [];
   if (!its.length) return '';
   const sh = its.filter(it => it.class === 'shadh'), mw = its.filter(it => it.class !== 'shadh');
-  let h = `<div class="lay shl"><h3>القراءات الشاذة <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>`;
+  let h = `<div class="lay shl"><h3>القراءات الشاذة</h3>`;
   // القسمان مفتوحان: ما خالف المتواتر، وما وافقه من قراءة غير العشرة
   h += `<h4 class="shh">ما خالف المتواتر${sh.length ? ` (${arS(sh.length)})` : ''}</h4>`;
   h += sh.length ? sh.map(it => shItem(it, d)).join('') : '<div class="none">لا قراءة شاذة مخالفة مذكورة في هذه الكلمة.</div>';
@@ -583,19 +587,21 @@ async function openWord(k) {
   }
   let h = `<div class="wh"><span class="big">${esc(w.h || '')}</span><span class="key">${k}</span></div>
     <div class="muted">سورة ${esc(surahName(s))}، الآية ${ar(a)}</div>`;
+  // مصحف التجويد: أحكام التجويد وحدها، بلا شيء من القراءات
+  if (S.tajweed) { await openTajweedWord(k, s, a, w, h); return; }
   // زر المرجع: «الشاطبية والدرة» (الأبيات ثم التيسير ثم التحبير) أو «الطيبة» (بيت الطيبة ثم النشر)
   h += `<div class="pmseg" role="radiogroup">${[['sd', 'الشاطبية والدرة'], ['tayyiba', 'الطيبة']].map(([m, t]) =>
     `<button type="button" data-pm="${m}" class="${LENS() === m ? 'on' : ''}" role="radio" aria-checked="${LENS() === m}">${t}</button>`).join('')}</div>`;
   if (spans.length) {
     const farsh = spans.filter(sp => sp.wujuh.some(w => w.kind === 'farsh')), usul = spans.filter(sp => !farsh.includes(sp));
     h += wordSummary(spans, d);
-    const allBtn = `<button class="lnk" data-all>${S.all ? 'المختارون فقط' : 'إظهار كل القراء'}</button>`;
+    // كل القراء يظهرون دائمًا والمختارون مميَّزون، بلا زر «المختارون فقط» (بطلب صاحب المشروع)
     if (farsh.length) {
-      h += `<div class="lay grp"><h3>الخلاف في الفرش ${allBtn}</h3></div>`;
+      h += `<div class="lay grp"><h3>الخلاف في الفرش</h3></div>`;
       for (const sp of farsh) h += spanHTML(sp, d, {bare: true, usul, nus: await farshNus(sp)});
     }
     if (usul.length) {
-      h += `<div class="lay grp"><h3>الخلاف في الأصول ${farsh.length ? '' : allBtn}</h3></div>`;
+      h += `<div class="lay grp"><h3>الخلاف في الأصول</h3></div>`;
       for (const sp of usul) {
         const nus = LENS() === 'tayyiba' ? '<p class="note">أصول النشر تُدخل لاحقًا، وتظهر هنا: بيت الطيبة ثم نص النشر في الباب.</p>' : await babNus(sp);
         h += `<div class="ublk">${spanHTML(sp, d, {bare: true, nus})}</div>`;
@@ -605,8 +611,6 @@ async function openWord(k) {
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
   if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
   h += await shadhHTML(k);
-  const tjh = await tajweedHTML(k, spans, d);
-  h = S.tajweed && tjh ? h.replace(/<div class="muted">سورة [^<]*<\/div>/, m => m + tjh) : h + tjh;
   h += wordInMushafs(w);
   h += '<div id="wordAudio"></div>';
   const issue = `${REPO}/issues/new?title=${encodeURIComponent('خطأ في ' + k)}&body=${encodeURIComponent('الكلمة: ' + (w.h || '') + ' (' + k + ')\nالرابط: ' + location.href + '\n\nالخطأ:\n')}`;
@@ -614,7 +618,6 @@ async function openWord(k) {
   $('#pbody').innerHTML = h;
   $('#panel').hidden = false;
   if (typeof Player !== 'undefined') Player.wordAudio(k, $('#wordAudio'));
-  $('#pbody').querySelectorAll('[data-all]').forEach(b => b.onclick = () => { S.all = !S.all; openWord(k); });
   $('#pbody').querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { S.pm = b.dataset.pm; localStorage.setItem('maknaz.pm', S.pm); openWord(k); });
   if ($('#listen')) $('#listen').onclick = () => Player.playKey(k);
   $('#cite').onclick = () => navigator.clipboard.writeText(citation(k, spans[0])).then(() => toast('نُسخ'));
@@ -639,7 +642,7 @@ async function khilafReport(keys, d, spans) {
   const sel = SEL(), hide = UB_HIDE(), mine = sp => S.all || !sel.length || spanDiffers(sp);
   let h = `<div class="pmseg" role="radiogroup">${[['sd', 'الشاطبية والدرة'], ['tayyiba', 'الطيبة']].map(([m, t]) =>
     `<button type="button" data-pm="${m}" class="${LENS() === m ? 'on' : ''}" role="radio" aria-checked="${LENS() === m}">${t}</button>`).join('')}</div>
-    ${sel.length ? `<p class="muted">المختارون: ${esc(sel.map(r => r.rawi).join('، '))}. <button class="lnk" data-all>${S.all ? 'المختارون فقط' : 'إظهار كل القراء'}</button></p>` : ''}`;
+    ${sel.length ? `<p class="muted">المختارون: ${esc(sel.map(r => r.rawi).join('، '))}.</p>` : ''}`;
   // الأصول: القاعدة الواحدة في مواضعها كلها مرة واحدة
   const usul = spans.filter(sp => !isFarsh(sp) && mine(sp)), rules = new Map();
   for (const sp of usul) { const id = sp.rule != null ? 'r' + sp.rule : 's' + sp.id; if (!rules.has(id)) rules.set(id, []); rules.get(id).push(sp); }
@@ -670,7 +673,6 @@ async function khilafReport(keys, d, spans) {
 }
 function bindReport(root, again) {
   root.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { S.pm = b.dataset.pm; localStorage.setItem('maknaz.pm', S.pm); again(); });
-  root.querySelectorAll('[data-all]').forEach(b => b.onclick = () => { S.all = !S.all; again(); });
   root.querySelectorAll('[data-ub]').forEach(b => b.onclick = () => {
     const x = UB_HIDE(), n = b.dataset.ub; x.has(n) ? x.delete(n) : x.add(n);
     localStorage.setItem('maknaz.ub', JSON.stringify([...x])); again();
@@ -824,15 +826,50 @@ function renderBar() {
   bindPicker(bar.querySelector('#lensPick'), on);
   if (typeof Player !== 'undefined') Player.render();  // المصاحف المرتلة تتبع المختارين
 }
-// شريط المفتاح: علامات الخلاف، أو مفتاح ألوان مصحف التجويد
+// لوحة الكلمة في مصحف التجويد: الكلمة وأحكامها وأبيات شواهدها، ولا شيء من القراءات
+// رواة مصحف التجويد: اختيار مستقل عن مصحف القراءات (maknaz.tjpicks)، وبلا اختيار فحفص وحده
+const TJ_SEL = () => (S.tjPicks || []).map(i => META.riwayat.find(r => r.id === i)).filter(Boolean).map(r => ({...r, m: r.matn}));
+function tjPickerHTML() {
+  const qurra = [];
+  for (const r of META.riwayat) { let q = qurra.find(x => x.name === r.qari); if (!q) qurra.push(q = {name: r.qari, rs: []}); q.rs.push(r); }
+  return `<details class="tjpk"${S.tjPicks?.length ? ' open' : ''}><summary>الرواة: ${S.tjPicks?.length ? esc(TJ_SEL().map(rawiName).join('، ')) : 'حفص وحده'}</summary>
+    <div class="pick">${qurra.map(q => `<div class="pq"><span class="qb">${esc(q.name)}</span>${q.rs.map(r =>
+      `<button type="button" class="rb${S.tjPicks?.includes(r.id) ? ' on' : ''}" data-tjr="${r.id}">${esc(r.rawi)}</button>`).join('')}</div>`).join('')}
+    ${S.tjPicks?.length ? '<button type="button" class="clr" data-tjclear>حفص وحده</button>' : ''}</div></details>`;
+}
+async function openTajweedWord(k, s, a, w, h) {
+  const {d, spans} = await spansFor([k]);
+  h += tjPickerHTML();
+  h += await tajweedHTML(k, spans, d, TJ_SEL()) || `<div class="lay"><div class="none">لا حكم مسجّل في هذه الكلمة.</div></div>`;
+  h += '<div id="wordAudio"></div>';
+  h += `<div class="acts">${typeof Player !== 'undefined' && Player.has() ? '<button class="btn o" id="listen">استمع من هنا</button>' : ''}<a class="btn o" href="#j">أحكام التجويد ومواضعها</a></div>`;
+  $('#pbody').innerHTML = h;
+  $('#panel').hidden = false;
+  if (typeof Player !== 'undefined') Player.wordAudio(k, $('#wordAudio'));
+  if ($('#listen')) $('#listen').onclick = () => Player.playKey(k);
+  const save = () => { localStorage.setItem('maknaz.tjpicks', JSON.stringify(S.tjPicks)); openWord(k); };
+  $('#pbody').querySelectorAll('[data-tjr]').forEach(b => b.onclick = () => { const i = +b.dataset.tjr; S.tjPicks = S.tjPicks.includes(i) ? S.tjPicks.filter(x => x !== i) : [...S.tjPicks, i]; save(); });
+  $('#pbody').querySelectorAll('[data-tjclear]').forEach(b => b.onclick = () => { S.tjPicks = []; save(); });
+}
+// المصحفان في القائمة العليا: مصحف القراءات (الأصل) ومصحف التجويد. لكلٍّ مفتاحه ولوحته
+function setMode(tj) {
+  S.tajweed = tj; localStorage.setItem('maknaz.tajweed', tj ? '1' : '');
+  if (S.view !== 'mushaf') { location.hash = `#p/${S.page}`; return; }
+  closePanel(); $('#lens').hidden = tj; applyLens(); markMode();
+  if (typeof Player !== 'undefined') Player.render();
+}
+function markMode() {
+  const inM = S.view === 'mushaf';
+  document.querySelectorAll('.tops [data-mode]').forEach(b => {
+    if (inM && (b.dataset.mode === 'tj') === !!S.tajweed) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+}
+// شريط المفتاح: علامات الخلاف في مصحف القراءات، ومفتاح الألوان في مصحف التجويد
 function renderLegend() {
-  const tj = TJ();
-  $('#legend').innerHTML = `<button type="button" class="tjb${S.tajweed ? ' on' : ''}" id="tjB" aria-pressed="${!!S.tajweed}" title="مصحف التجويد الملوّن">${S.tajweed ? '✓ ' : ''}مصحف التجويد</button>` +
-    (tj ? TJ_KEY.map(([c, t]) => `<span><i class="sw" style="background:${c}"></i>${t}</span>`).join('') +
-      '<a class="muted" href="#j">أحكام التجويد ومواضعها</a>'
-    : `<span><i class="sw f"></i>خلاف فرش</span><span><i class="sw u"></i>خلاف في الأصول</span><span><i class="sw wq"></i>يتغير الوقف بالقراءة</span><span class="muted">${esc(META.cover || '')}</span>` +
-      (S.tajweed ? '<span class="muted">مصحف التجويد الملوّن لرواية حفص، ويظهر حين يكون المعروض مصحف حفص.</span>' : ''));
-  $('#tjB').onclick = () => { S.tajweed = !S.tajweed; localStorage.setItem('maknaz.tajweed', S.tajweed ? '1' : ''); renderLegend(); applyLens(); if (typeof Player !== 'undefined') Player.render(); };
+  $('#legend').innerHTML = S.tajweed
+    ? TJ_KEY.map(([c, t]) => `<span><i class="sw" style="background:${c}"></i>${t}</span>`).join('') +
+      '<span class="muted">رواية حفص عن عاصم.</span><a class="muted" href="#j">أحكام التجويد ومواضعها</a>'
+    : `<span><i class="sw f"></i>خلاف فرش</span><span><i class="sw u"></i>خلاف في الأصول</span><span><i class="sw wq"></i>يتغير الوقف بالقراءة</span><span class="muted">${esc(META.cover || '')}</span>`;
 }
 function applyLens() {
   renderLegend();
@@ -898,7 +935,7 @@ async function renderTajweed(arg) {
   if (!r) {
     const babs = [...new Set(T.map(x => x.bab))];
     el.innerHTML = `<h1>أحكام التجويد</h1>
-      <p class="muted">أحكام التجويد في رواية حفص عن عاصم، كل حكم بتعريفه وشاهده ومواضعه في المصحف كله. والألوان ألوان مصحف التجويد، ويُفعَّل من زر «مصحف التجويد» فوق المصحف. المواضع مولَّدة من نص حفص الموسوم بالتجويد (QUL)، وكلها مسودة لم تُراجع.</p>
+      <p class="muted">أحكام التجويد في رواية حفص عن عاصم، كل حكم بتعريفه وشاهده ومواضعه في المصحف كله. والألوان ألوان مصحف التجويد، ويُفعَّل من زر «مصحف التجويد» فوق المصحف. المواضع مولَّدة من نص حفص الموسوم بالتجويد (QUL).</p>
       ${babs.map(b => `<section><h2>${esc(b)}</h2><div class="tjc">${T.filter(x => x.bab === b).map(x =>
         `<a class="tjk" href="#j/${x.id}"><span><i class="sw" style="background:${x.color}"></i><b>${esc(x.title)}</b></span><span class="muted">${ar(x.n)} موضعًا</span><span class="d">${esc(x.rule)}</span></a>`).join('')}</div></section>`).join('')}`;
     return;
@@ -914,7 +951,7 @@ async function renderTajweed(arg) {
     <section><h2>مواضعه: ${ar(keys.length)} كلمة في ${ar(bySurah.size)} سورة</h2>
     <label class="fld tjs">السورة<select id="tjS">${[...bySurah].map(([n, ks]) => `<option value="${n}"${n === s ? ' selected' : ''}>${ar(n)}. ${esc(surahName(n))} (${ar(ks.length)})</option>`).join('')}</select></label>
     <div class="tjlist">${(bySurah.get(s) || []).map(k => `<a href="#w/${k}" title="${k}">${d[k] ? tjWord(d[k], r.id) : k}<small>${arS(k.split(':')[1])}</small></a>`).join('')}</div></section>
-    <p class="muted">مواضع الحكم من نص حفص الموسوم بالتجويد (QUL)، مسودة لم تُراجع. والمعرّف سورة:آية:كلمة.</p>`;
+    <p class="muted">مواضع الحكم من نص حفص الموسوم بالتجويد (QUL). والمعرّف سورة:آية:كلمة.</p>`;
   $('#tjS').onchange = e => { location.hash = `#j/${r.id}/${e.target.value}`; };
 }
 
@@ -922,16 +959,16 @@ async function renderTajweed(arg) {
 async function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   let m;
-  const tah = /^t(\/|$)/.test(h), hz = /^h(\/|$)/.test(h);
-  $('#pagek').hidden = true;
-  $('#tahdir').hidden = !tah; $('#lens').hidden = tah || hz; $('#legend').hidden = tah || hz; $('#tajweed').hidden = true; $('#mutun').hidden = true;
-  $('#hifz').hidden = !hz;
-  document.body.classList.toggle('in-tahdir', tah || hz);
-  if (hz) {  // خطة حفظ المتون وإتقانها (hifz.js)
-    S.view = 'hifz'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true; $('#tilawat').hidden = true;
-    Hifz.render(h.slice(2)); scrollTo(0, 0);
+  S.view = ''; markMode();  // يُعلَّم المصحف المختار في القائمة حين يُعرض المصحف
+  if (/^h(\/|$)/.test(h)) {  // حفظ المتون انتقل إلى تعاهد: الروابط القديمة #h و#h/<رقم المتن> تحيل إليه
+    const id = /^h\/(\d+)$/.exec(h);
+    location.replace(`../تعاهد/#متون${id ? `/mk${id[1]}` : ''}`);
     return;
   }
+  const tah = /^t(\/|$)/.test(h);
+  $('#pagek').hidden = true;
+  $('#tahdir').hidden = !tah; $('#lens').hidden = tah || S.tajweed; $('#legend').hidden = tah; $('#tajweed').hidden = true; $('#mutun').hidden = true;
+  document.body.classList.toggle('in-tahdir', tah);
   if (tah) {  // منصة التحضير (tahdir.js)
     S.view = 'tahdir'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
     renderTahdir(h.slice(2)); scrollTo(0, 0);
@@ -975,7 +1012,7 @@ async function route() {
     const ay = await ayatOf(+m[1]); const x = ay?.a.find(v => v.n === +m[2]); if (x) { S.page = x.p; syncNav(); }
     return;
   }
-  $('#mushaf').hidden = false; $('#ayah').hidden = true; S.view = 'mushaf';
+  $('#mushaf').hidden = false; $('#ayah').hidden = true; S.view = 'mushaf'; markMode();
   document.title = 'مَكْنَز — القرآن كما تُلُقّي';
   if ((m = h.match(/^w\/(\d+):(\d+):(\d+)$/))) {
     const [s, a] = [+m[1], +m[2]];
@@ -1004,9 +1041,11 @@ async function init() {
   $('#next').onclick = () => go(S.page + (innerWidth >= 1150 ? 2 : 1));
   $('#closeP').onclick = closePanel;
   S.tajweed = !!localStorage.getItem('maknaz.tajweed');
+  try { S.tjPicks = (JSON.parse(localStorage.getItem('maknaz.tjpicks')) || []).filter(i => META.riwayat.some(r => r.id === i)); } catch (e) { S.tjPicks = []; }
+  document.querySelectorAll('.tops [data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode === 'tj'));
   const fs = META.farsh_surahs || META.khilaf_surahs || [];
   const where = fs.length >= 114 ? 'القرآن كله' : fs.length > 3 ? `${ar(fs.length)} سورة` : fs.map(x => 'سورة ' + surahName(x)).join('، ');
-  META.cover = `الخلاف المدخل: الفرش في ${where} (${ar(META.counts.spans)} موضعًا، ${ar(META.counts.wujuh)} وجهًا)${META.counts.usul ? `، والأصول في القرآن كله (${ar(META.counts.usul)} موضعًا)` : ''}، مسودة لم تُراجع`;
+  META.cover = `الخلاف المدخل: الفرش في ${where} (${ar(META.counts.spans)} موضعًا، ${ar(META.counts.wujuh)} وجهًا)${META.counts.usul ? `، والأصول في القرآن كله (${ar(META.counts.usul)} موضعًا)` : ''}`;
   document.addEventListener('click', e => {
     const mk = e.target.closest('#mushaf .mk');
     if (mk && typeof Player !== 'undefined' && Player.has()) {
@@ -1014,7 +1053,7 @@ async function init() {
       if (p) { Player.playKey(p.dataset.k); return; }
     }
     const b = e.target.closest('.w[data-k]');
-    if (b && S.view !== 'tahdir' && S.view !== 'hifz') { const k = b.dataset.k; history.replaceState(null, '', S.view === 'ayah' ? location.hash : `#w/${k}`); openWord(k); }
+    if (b && S.view !== 'tahdir') { const k = b.dataset.k; history.replaceState(null, '', S.view === 'ayah' ? location.hash : `#w/${k}`); openWord(k); }
   });
   document.addEventListener('keydown', e => {
     if (e.target.matches('input,select')) return;

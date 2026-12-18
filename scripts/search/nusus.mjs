@@ -3,7 +3,8 @@
 //
 // المصادر الآن:
 //   أفنان: كتب المكتبة (content/library) صفحةً صفحة، ومداخل العلوم بأقوالها ونقولها.
-//   فسر:   إعراب «التفصيل» آيةً آية (content/irab)، ونصوص المعاجم لكل جذر (content/mawad).
+//   فسر:   إعراب «التفصيل» آيةً آية (content/irab)، ونصوص المعاجم لكل جذر (content/mawad)، و«دراسات لأسلوب القرآن» لعضيمة.
+//   مكنز:  المتون وشروحها، وكتب الأصول، وفرش البدور والنشر، والشواذ من «معجم القراءات».
 // ولكل سجل مرشّح القسم (sec) والكتاب (book)، فتُجمع النتائج حسب القسم ويُقدَّم القسم الذي جاء منه الباحث.
 //
 // عدد الملفات: سجلّ لكل ٥٠ صفحة من الكتاب ولكل ٢٠ آية من الإعراب (كقارئ أفنان)، لا لكل صفحة أو آية،
@@ -114,6 +115,72 @@ export async function buildNusus(root, dist, base) {
     const body = Object.entries(d.books ?? {}).map(([k, locs]) =>
       `<h2>${esc(fsBooks[k]?.title ?? k)}</h2>${(locs ?? []).map((l) => (l.paras ?? []).map((p) => `<p>${txt(p)}</p>`).join('')).join('')}`).join('');
     if (body) await add('fasr', 'المعاجم', `مادة ${r.replaceAll('-', ' ')}`, `${base}فسر/جذر/${r}/`, body, 'نصوص المعاجم');
+  }
+
+  // ── مكنز: المتون وشروحها، وكتب الأصول (الوافي والبهجة والنشر)، وفرش البدور والنشر لكل سورة، والشواذ من «معجم القراءات» ──
+  const MK = P('sites/maknaz/data'), mk = `${base}مكنز/`;
+  const meta = J(P('sites/marqum/web/data/meta.json'));
+  const sName = (n) => norm(meta.surahs[n - 1]?.name ?? String(n));
+  // رقم السورة من اسم الملف الإنجليزي (baqarah، al_imran، maida…) بمطابقته مع أسماء ملفات الشواذ بلا «al_» ولا هاء آخره ولا حرف مكرر
+  const skel = (x) => x.replace(/^(al|an|at|ar|ash|as|az|ad|adh)_/, '').replace(/_/g, '').replace(/h$/, '').replace(/(.)\1+/g, '$1');
+  const SL = new Map(jsons(path.join(MK, 'shawadh')).map((f) => [skel(f.slice(4, -5)), +f.slice(0, 3)]));
+  SL.set('mumtahina', 60);
+  const surahOf = (slug) => { const t = slug.split('_'); for (let k = t.length; k > 0; k--) { const n = SL.get(skel(t.slice(0, k).join('_'))); if (n) return n; } return null; };
+  const lines = (f) => fs.readFileSync(f, 'utf8').split('\n');
+  const title1 = (f) => (lines(f).find((l) => l.startsWith('# ')) ?? '').slice(2).split(' — ')[0].trim();
+  // المتون والشروح: ٦٠ سطرًا في السجل، وعنوان لكل صفحة من المطبوع (@p) ولكل باب (@s)
+  const MSRC = path.join(MK, 'mutun', 'src');
+  for (const f of fs.existsSync(MSRC) ? fs.readdirSync(MSRC).filter((x) => x.endsWith('.txt')).sort() : []) {
+    const book = title1(path.join(MSRC, f)) || f; let buf = [], n = 0, i = 0, sec = '';
+    const flush = async () => { if (!buf.length) return; await add('maknaz', book, `${book}${sec ? `: ${sec}` : ''}`, `${mk}?r=${i++}-${f}#m`, buf.join('')); buf = []; n = 0; };
+    for (const l of lines(path.join(MSRC, f))) {
+      if (!l.trim() || l.startsWith('#')) continue;
+      if (l.startsWith('@s ')) { sec = l.slice(3).trim(); buf.push(`<h2>${txt(sec)}</h2>`); continue; }
+      if (l.startsWith('@')) continue;
+      buf.push(`<p>${txt(l)}</p>`); if (++n >= 60) await flush();
+    }
+    await flush();
+  }
+  // الأصول: نقول الوافي والبهجة والنشر في كل باب، والكتاب من اسم الملف وعنوان الباب من ملف القاعدة
+  const SRCN = { wafi: 'الوافي في شرح الشاطبية', bahja: 'البهجة المرضية شرح الدرة', nashr: 'النشر في القراءات العشر' };
+  const babOf = new Map();
+  for (const f of jsons(path.join(MK, 'usul'))) { const d = J(path.join(MK, 'usul', f)); for (const t of Object.values(d.texts ?? {})) if (t.file) babOf.set(path.basename(t.file), String(d.title ?? '').replace(/^الأصول \([^)]*\):\s*/, '')); }
+  for (const f of fs.readdirSync(path.join(MK, 'usul')).filter((x) => x.endsWith('.txt')).sort()) {
+    const book = SRCN[f.split('_')[0]] ?? f, body = lines(path.join(MK, 'usul', f)).filter((l) => l.trim()).map((l) => `<p>${txt(l)}</p>`).join('');
+    if (body) await add('maknaz', book, `${book}${babOf.get(f) ? `: ${babOf.get(f)}` : ''}`, `${mk}?r=${f}`, body, 'أصول القراءات');
+  }
+  // الفرش: البدور الزاهرة والنشر، ملف لكل سورة أو سورتين، والرابط أول آية من السورة في مكنز
+  for (const [dir, book] of [['budur', 'البدور الزاهرة'], ['nashr', 'النشر في القراءات العشر']]) {
+    for (const f of fs.readdirSync(path.join(MK, dir)).filter((x) => x.endsWith('.txt')).sort()) {
+      const s = surahOf(f.replace(/_(p|j)\d.*$/, '')), body = lines(path.join(MK, dir, f)).filter((l) => l.trim()).map((l) => `<p>${txt(l)}</p>`).join('');
+      if (body) await add('maknaz', book, `${book}${s ? `: سورة ${sName(s)}` : ''}`, s ? `${mk}?r=${f}#a/${s}/1` : `${mk}?r=${f}`, body, 'فرش الحروف');
+    }
+  }
+  // الشواذ: سجل لكل سورة، وعنوان لكل قراءة برابط كلمتها في مكنز
+  for (const f of jsons(path.join(MK, 'shawadh'))) {
+    const d = J(path.join(MK, 'shawadh', f)), s = d.surah;
+    const body = (d.items ?? []).map((x) => `<h2 id="w/${x.keys?.[0] ?? `${s}:1:1`}">${txt(x.text)}</h2><p>${txt([x.desc, x.quote].filter(Boolean).join('. '))}</p>`).join('');
+    if (body) await add('maknaz', d.source?.title ?? 'معجم القراءات', `${d.source?.title ?? 'معجم القراءات'}: سورة ${sName(s)}`, `${mk}?sh=${s}#a/${s}/1`, body, d.source?.author ?? '');
+  }
+
+  // ── فسر: «دراسات لأسلوب القرآن» لعضيمة: ٢٠٠ موضع في السجل، وعنوان لكل باب فرعي برابط آيته الأولى في فسر ──
+  const UF = P('data/uslub/adhima.json');
+  if (fs.existsSync(UF)) {
+    const U = J(UF), book = U.source?.book ?? 'دراسات لأسلوب القرآن الكريم', byC = new Map();
+    for (const e of U.entries) { if (!byC.has(e.c)) byC.set(e.c, []); byC.get(e.c).push(e); }
+    for (const [c, es] of byC) {
+      const ch = U.chapters[c]?.title ?? '';
+      for (let i = 0; i * 200 < es.length; i++) {
+        let h = -1, body = '';
+        for (const e of es.slice(i * 200, (i + 1) * 200)) {
+          const [s, a] = e.r.split(':');
+          if (e.h !== h) { h = e.h; body += `<h2 id="a-${s}-${a}">${txt((U.heads[h] || ch).split(' › ').pop())}</h2>`; }
+          body += `<p>${txt(e.q ?? '')} (${ar(e.r)})${e.n?.length ? ` ${txt(e.n.join(' '))}` : ''}</p>`;
+        }
+        const [s0, a0] = es[i * 200].r.split(':');
+        await add('fasr', book, `${book}: ${ch}`, `${base}فسر/آية/${s0}/${a0}/?u=${c}-${i}`, body, U.source?.author ?? '');
+      }
+    }
   }
 
   const out = path.join(dist, 'data', 'nusus');

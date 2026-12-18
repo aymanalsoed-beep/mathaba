@@ -56,7 +56,7 @@ export async function draw(canvas, { text, s, a, surah, theme = 0, fontUrl }) {
   ctx.fillStyle = T.ink; ctx.font = `${fs}px hafs-card, "Amiri Quran", serif`;
   const top = (H - lines.length * lh) / 2 + lh / 2 + 20;
   lines.forEach((l, i) => ctx.fillText(l, W / 2, top + i * lh));
-  ctx.fillStyle = T.sub; ctx.font = '700 40px "Noto Nastaliq Urdu", serif';
+  ctx.fillStyle = T.sub; ctx.font = '700 44px "Aref Ruqaa", serif';
   ctx.fillText('مثابة', W / 2, H - 150);
   ctx.font = '28px Zain, system-ui, sans-serif';
   ctx.direction = 'ltr'; ctx.fillText(`${location.host}/${s}/${a}/`, W / 2, H - 95);

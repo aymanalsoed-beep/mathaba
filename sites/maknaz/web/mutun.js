@@ -11,7 +11,8 @@ const Mutun = (() => {
     const idx = await getJSON('data/mutun/index.json') || [];
     document.title = 'المتون — مكنز';
     let h = `<div class="mt-wrap"><h1 class="mt-h">المتون وشروحها</h1>
-      <p class="muted">كل بيت مربوط بشروحه وحواشيه، وبمواضعه في المصحف. النصوص بحروفها من مصادرها، وكلها مسودة لم تُراجع.</p>`;
+      <p class="muted">كل بيت مربوط بشروحه وحواشيه، وبمواضعه في المصحف. النصوص بحروفها من مصادرها.</p>
+      <p><a class="btn" href="../تعاهد/#متون">احفظ المتن في تعاهد</a> <span class="muted">خطة يومية للحفظ والربط والمراجعة، ومتابعتها.</span></p>`;
     for (const sci of Object.keys(SCI)) {
       const ms = idx.filter(m => m.science === sci);
       if (!ms.length) continue;
@@ -19,7 +20,7 @@ const Mutun = (() => {
       for (const m of ms) {
         const withText = m.shuruh.filter(s => s.segs), cat = m.shuruh.filter(s => !s.segs);
         h += `<div class="mt-cardw"><a class="mt-card" href="#m/${m.id}"><b>${esc(m.title)}</b><span class="muted">${who(m)}</span>
-          <span>${ar(m.verses)} بيتًا مدخلًا${withText.length ? ` · ${ar(withText.length)} ${withText.length > 1 ? 'شروح' : 'شرح'} بنصها` : ''}${cat.length ? ` · ${ar(cat.length)} في الفهرس` : ''}</span></a><a class="btn o mt-hz" href="#h/${m.id}">احفظه / أتقنه</a></div>`;
+          <span>${ar(m.verses)} بيتًا مدخلًا${withText.length ? ` · ${ar(withText.length)} ${withText.length > 1 ? 'شروح' : 'شرح'} بنصها` : ''}${cat.length ? ` · ${ar(cat.length)} في الفهرس` : ''}</span></a><a class="btn o mt-hz" href="../تعاهد/#متون/mk${m.id}">احفظه في تعاهد</a></div>`;
       }
       h += '</div>';
     }
@@ -42,7 +43,7 @@ const Mutun = (() => {
 
     let h = `<div class="mt-wrap"><div class="crumb"><a href="#m">المتون</a><span>·</span><span>${SCI[m.science] || ''}</span></div>
       <h1 class="mt-h">${esc(m.title)}</h1><div class="muted">${who(m)}${m.notes ? ` — ${esc(m.notes)}` : ''}</div>
-      <p><a class="btn o" href="#h/${m.id}">احفظه / أتقنه</a></p>`;
+      <p><a class="btn o" href="../تعاهد/#متون/mk${m.id}">احفظه في تعاهد</a></p>`;
     if (withText.length) h += `<div class="mt-sh"><span>الشروح الظاهرة:</span>${withText.map(s =>
       `<label class="chip"><input type="checkbox" data-s="${s.id}"${shown.has(s.id) ? ' checked' : ''}> ${esc(s.short)}</label>`).join('')}</div>`;
     const cat = m.shuruh.filter(s => !s.segs);

@@ -19,7 +19,7 @@ const afnanOf = (s) => getJSON(`${site.afnan.home}data/a/${s}.json`);
 const muted = (t) => `<p class="muted">${t}</p>`;
 const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
 const table = (rows) => `<table class="kv"><tbody>${rows.filter(Boolean).join('')}</tbody></table>`;
-const afnanTag = (e) => { const st = e.shown || (e.status === 'draft' ? 'draft' : 'reviewed'); return st === 'reviewed' ? '' : ` <small class="muted">(${st === 'naql' ? 'النقل موثّق' : 'مسودة'})</small>`; };
+const afnanTag = (e) => ''; // وسوم الحالة لا تظهر للقارئ
 
 // أزرار المصادر: لكل مصدر زر، ويظهر نصّ المختار وحده
 export function srcs(list) {
@@ -56,7 +56,7 @@ async function jadwalAt(s, a) {
 function jadwalCite(jd, g) {
   const pg = g.p.length ? `، ج${ar(g.p[0][0])} ص${ar(g.p[0][1])}${g.p.length > 1 ? `–${ar(g.p[g.p.length - 1][1])}` : ''}` : '';
   const span = g.a[0] === g.a[1] ? '' : ` (الكلام على الآيات ${ar(g.a[0])}–${ar(g.a[1])} معًا)`;
-  return `<p class="muted">${esc(jd.book.title)}، ${esc(jd.book.author)}${pg}${span}. <a href="${jd.book.source}" target="_blank" rel="noopener">المصدر</a>. ربط الأقوال بالكلمات آلي، ولم يراجعه مختص.</p>`;
+  return `<p class="muted">${esc(jd.book.title)}، ${esc(jd.book.author)}${pg}${span}. <a href="${jd.book.source}" target="_blank" rel="noopener">المصدر</a>.</p>`;
 }
 
 // ---------- الكلمة ----------
@@ -77,7 +77,7 @@ const WORD = {
     // «أضف إلى مفرداتي» (lib/vocab.js): يحفظ الكلمة مع أول معنى، ويراجعها القارئ في /مفرداتي/
     const vb = `<button type="button" class="btn ghost vocab-add" data-vocab="${key}" data-m="${esc(g[0][3])}" data-src="${esc(g[0][0])}">＋ أضف إلى مفرداتي</button>`;
     return vb + srcs(g.map((x) => ({ name: x[0], html: `<p>${esc(x[3])}</p><p class="muted">${esc(x[0])}${x[1] ? `، ${esc(x[1])}` : ''}${x[2] ? `، ${esc(x[2])}` : ''}</p>` }))) +
-      `<p class="muted">المعاني منقولة آليًّا من كتب الغريب ولم تُراجع بعد.</p><a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a>`;
+      `<a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a>`;
   },
   async qiraat(key, s) {
     const kh = await khilafOf(s);
@@ -140,7 +140,7 @@ const WORD = {
       const b = bk[e.b] || { short: e.b };
       return `<li><b>${esc(b.short)}</b>${b.death ? ` <span class="muted">(ت ${ar(b.death)}هـ)</span>` : ''}: <span class="${neg(e.g) ? 'neg' : 'pos'}">${esc(e.g)}</span>` +
         `<details><summary>نصّه</summary><blockquote>${esc(e.q || '')}</blockquote><p class="muted">${esc(b.title || '')}${e.l ? `، ${esc(e.l)}` : ''}${e.source_url ? ` · <a href="${esc(e.source_url)}" target="_blank" rel="noopener">المصدر</a>` : ''}</p></details></li>`;
-    }).join('')}</ul><p class="muted">استُخرجت الأحكام آليًّا من الكتب بلفظها ولم تُراجع بعد، وخلوّ كتاب منها لا يعني أنه يوافق أو يخالف.</p>` + more;
+    }).join('')}</ul><p class="muted">خلوّ كتاب من حكم لا يعني أنه يوافق أو يخالف.</p>` + more;
   },
   // الأسلوب: عضيمة، «دراسات لأسلوب القرآن الكريم» (data/uslub/adhima.json، انظر scripts/uslub/extract.py)
   // ما رُبط بهذه الكلمة أولًا، ثم سائر ما في الآية مجموعًا على أبواب الكتاب.
@@ -163,8 +163,7 @@ const WORD = {
         return `<details${open ? ' open' : ''}><summary>${esc(ch.title)} <small class="muted">(${esc(ch.sec)}${es.length > 1 ? `، ${ar(es.length)}` : ''})</small></summary>${es.map(one).join('')}</details>`; }).join('');
     };
     const mine = all.filter((e) => e.w?.includes(key)), rest = all.filter((e) => !e.w?.includes(key));
-    return (u.src.status === 'draft' ? '<p class="muted">مسودة: مستخرجة آليًّا من الكتاب ومطابقة بالمصحف، ولم تُراجع بعد.</p>' : '') +
-      (mine.length ? `<h4>في هذه الكلمة</h4>${groups(mine, true)}` : '') +
+    return (mine.length ? `<h4>في هذه الكلمة</h4>${groups(mine, true)}` : '') +
       (rest.length ? `<h4>في الآية</h4>${groups(rest, !mine.length && rest.length < 3)}` : '') +
       `<p class="muted">${esc(u.src.author)} (ت ${ar(u.src.death)}هـ)، ${esc(u.src.book)}.</p>` +
       `<a class="more" href="${site.fasr.home}آية/${s}/${a}/#uslub">الأسلوب في فسر ←</a>`;

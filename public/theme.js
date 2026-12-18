@@ -56,16 +56,16 @@
     root.style.setProperty('--ymn-bg', yb); root.style.setProperty('--ymn-ink', yi);
     put('mathaba-bar', yb + '|' + yi);
     root.dataset.skin = t[0];
-    // الأقسام تأخذ لون القارئ كاملًا (read-font.js يطبّقه فيها)، ويبقى كل قسم على ألوانه ما لم يختر القارئ لونًا بنفسه.
+    // الأقسام تأخذ لون القارئ كاملًا (read-font.js يطبّقه فيها، و«لون ١» لمن لم يختر): هوية مثابة الواحدة بلا ألوان للأقسام.
     // «الأصل» و«الليل» ألوانهما في global.css، فتُكتب هنا للأقسام.
-    if (get(KEY)) {
+    {
       var base = t[3] ? {s:'#0f172a',r:'#16213a',p:'#16213a',i:'#f8f7f4',m:'#b6c0cf',l:'#26344f',f:'#475569',a:'#f8f7f4',oa:'#0f172a',k:'rgba(248,247,244,.13)'}
         : {s:'#f8f7f4',r:'#ffffff',p:'#ffffff',i:'#0f172a',m:'#475569',l:'#e2e0da',f:'#94a3b8',a:'#0f172a',oa:'#ffffff',k:'rgba(15,23,42,.09)'};
       var sv = {};
       for (k in base) sv[k] = v[k] != null ? v[k] : base[k];
       sv.p = v.p || sv.r; sv.b = yb; sv.bi = yi; sv.n = v.n || sv.a; sv.h = v.h || sv.a;
       put('mathaba-skin-v', JSON.stringify({ d: t[3] ? 1 : 0, v: sv }));
-    } else put('mathaba-skin-v', null);
+    }
     var m = document.querySelector('meta[name=theme-color]');
     if (m) m.content = /^#/.test(v.b || '') ? v.b : (t[3] ? '#0a1020' : '#0F172A');
     return t;

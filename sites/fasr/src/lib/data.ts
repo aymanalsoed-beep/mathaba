@@ -144,6 +144,73 @@ for (const f of Object.values(irabFiles) as any[]) {
     for (const w of a.words ?? []) irabByWord.set(w.id, w);
   }
 }
+// ——— إعراب الكلمة وحدها من «التفصيل» ———
+// نص التفصيل للآية مقسوم على عناوين بلفظ القرآن (**لفظ**: إعرابه)، والعنوان كلمة أو عبارة.
+// يُطابَق كل عنوان بكلمات الآية بالترتيب (بلا تشكيل، ثم بهيكل الحروف بلا حروف المد لاختلاف الرسم)،
+// فتأخذ كل كلمة الفقرات التي عنوانها هي أو عبارة تشملها. وتنبيهات الجمل (※) للآية لا للكلمة.
+const IRAB_DI = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+const irabNz = (t: string) => t.replace(IRAB_DI, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+  .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '').replace(/[^\u0621-\u064A]/g, '');
+const irabSk = (t: string) => t.replace(/[اوي]/g, '');
+export type IrabSeg = { head: string; text: string };
+function splitTafseel(text: string, wids: string[]): Map<string, IrabSeg[]> {
+  const nt = wids.map((w) => irabNz(Q.words[w]?.t ?? '')), kt = nt.map(irabSk);
+  const out = new Map<string, IrabSeg[]>();
+  let ptr = 0, head = '', cur: string[] | null = null, buf: string[] = [];
+  const flush = () => {
+    if (cur) for (const w of cur) { if (!out.has(w)) out.set(w, []); out.get(w)!.push({ head, text: buf.join('\n').trim() }); }
+    cur = null; buf = [];
+  };
+  const match = (tok: string): string[] | null => {
+    const t = irabNz(tok), k = irabSk(t);
+    if (!t) return null;
+    for (const start of [ptr, 0]) for (let j = start; j < wids.length; j++) {
+      let a1 = '', a2 = '';
+      for (let e = j; e < wids.length; e++) {
+        a1 += nt[e]; a2 += kt[e];
+        if (a1 === t || a2 === k) { ptr = j; return wids.slice(j, e + 1); }
+        if (a2.length > k.length) break;
+      }
+    }
+    if (t.length > 1) for (const start of [ptr, 0]) for (let j = start; j < wids.length; j++) if (nt[j].includes(t)) { ptr = j; return [wids[j]]; }
+    return null;
+  };
+  for (const ln of text.split('\n')) {
+    const s = ln.trim();
+    if (!s) continue;
+    if (s.startsWith('## ')) { flush(); head = s.slice(3); continue; }
+    if (s.startsWith('※')) { flush(); continue; }
+    const ms = [...s.matchAll(/\*\*([^*]+?)\*\*/g)];
+    if (!ms.length || ms[0].index! > 0) { if (cur) buf.push(s); continue; }  // تتمة الفقرة (أوجه مرقّمة ونحوها)
+    // يبدأ السطر بعنوان؛ وقد يتبعه عنوان آخر بعد نهاية جملة
+    const pieces = ms.filter((m, i) => i === 0 || ['.', '؛'].includes(s.slice(m.index! - 2, m.index!).trim()));
+    pieces.forEach((m, i) => {
+      const seg = s.slice(m.index!, i + 1 < pieces.length ? pieces[i + 1].index! : s.length);
+      // عنوان بلا إعراب بعده (كالآية كلها تُذكر ثم تُفصَّل) لا يُنسب إلى كلماتها
+      if (!seg.slice(m[0].length).replace(/\[[0-9٠-٩]+\]|[:：\s]/g, '')) { flush(); return; }
+      const ws = match(m[1]);
+      if (ws) { flush(); cur = ws; buf = [seg]; }
+      else if (cur) buf.push(seg);  // عنوان لم يطابق كلمة (جزء منها كـ«اسم» في «بسم»): تتمة لما قبله
+    });
+  }
+  flush();
+  return out;
+}
+const irabSplitCache = new Map<string, Map<string, IrabSeg[]>>();
+/** فقرات «التفصيل» التي تخص الكلمة (عنوانها الكلمة أو عبارة فيها)، مع حواشي الآية التي تحيل إليها. */
+export function tafseelForWord(id: string): { segs: IrabSeg[]; footnotes: { n: number; text: string }[] } | null {
+  const [s, a] = id.split(':'), aid = `${s}:${a}`;
+  const t = irabByAyah.get(aid)?.tafseel;
+  const wids = Q.ayat[aid]?.words;
+  if (!t?.text || !wids) return null;
+  if (!irabSplitCache.has(aid)) irabSplitCache.set(aid, splitTafseel(t.text, wids));
+  const segs = irabSplitCache.get(aid)!.get(id);
+  if (!segs?.length) return null;
+  const AR = '٠١٢٣٤٥٦٧٨٩', refs = new Set<number>();
+  for (const g of segs) for (const m of g.text.matchAll(/\[([0-9٠-٩]{1,3})\]/g)) refs.add(Number(m[1].replace(/[٠-٩]/g, (d) => String(AR.indexOf(d)))));
+  return { segs, footnotes: (t.footnotes ?? []).filter((f) => refs.has(f.n)) };
+}
+
 /** النكات البلاغية التي يشمل نطاقها الكلمة. */
 /** شواهد الغريب: كل شاهد في نقول كتب الغريب (المعنى والاشتقاق) للمداخل التي تشمل الكلمة،
  * بلا تكرار، ومع كل شاهد الكتب التي استشهدت به. يُجمع آليًا فيظهر كل شاهد يُضاف إلى نقل. */

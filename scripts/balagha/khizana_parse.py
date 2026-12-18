@@ -25,7 +25,7 @@ def sec_kind(line):
         return None
     t = STRIP.sub('', line)
     for k, w in SEC:
-        if w in t and ('لما قبل' in t or k != 'munasaba') and (k != 'tarif' or 'بالسور' in t):
+        if w in t and (k != 'munasaba' or ('لما قبل' in t and ('الآية' in t or 'الآيات' in t or 'الآيتين' in t or 'السورة' in t))) and (k != 'tarif' or 'بالسور' in t):
             return k
     return None
 

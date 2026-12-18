@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Logo from '../components/Logo.astro';
 import { surahs, entries, KINDS, surahCount, url, ar } from '../lib/data';
 const counts = Object.fromEntries(Object.keys(KINDS).map((k) => [k, entries.filter((e) => e.kind === k).length]));
 const withContent = surahs.filter((s) => surahCount(s.n) > 0);
@@ -17,7 +16,7 @@ const withContent = surahs.filter((s) => surahCount(s.n) > 0);
       </p>
       <p class="meta">المادة تُدخل على مراحل. فيها الآن {ar(entries.length)} مدخلًا في {ar(withContent.length)} سور.</p>
     </div>
-    <div class="hero-art"><Logo size={360} /></div>
+    <div class="hero-art"><img src="/brand/mathaba.svg" alt="" width="300" height="300" style="border-radius:24%" /></div>
   </section>
 
   <section class="sect">

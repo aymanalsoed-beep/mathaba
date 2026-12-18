@@ -25,10 +25,11 @@
     </div>
   </nav>
   <div class="tops">
+    <button type="button" class="about-b tah-b" data-mode="q">مصحف القراءات</button>
+    <button type="button" class="about-b tah-b" data-mode="tj">مصحف التجويد</button>
     <a class="about-b tah-b" href="#t">تحضير القراءة</a>
     <a class="about-b tah-b" href="#m">المتون</a>
     <a class="about-b tah-b" href="#r">المصاحف المرتلة</a>
-    <a class="about-b tah-b" href="#j">التجويد</a>
     <a class="about-b tah-b" href="#h">حفظ المتون</a>
     <a class="about-b" href="../عن/#مكنز">عن مثابة</a>
   </div>
@@ -67,7 +68,7 @@
 <script src="hifz.js"></script>
 <script>
 // القائمة العلوية: تعليم المختار (طريقة القوائم الموحدة في مثابة، public/brand/yumn.css)
-(function(){function mark(){var h=(location.hash.match(/^#([a-z]+)/)||[])[1]||'';document.querySelectorAll('.tops .tah-b').forEach(function(a){var on=a.getAttribute('href')==='#'+h;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}addEventListener('hashchange',mark);mark();})();
+(function(){function mark(){var h=(location.hash.match(/^#([a-z]+)/)||[])[1]||'';document.querySelectorAll('.tops .tah-b[href]').forEach(function(a){var on=a.getAttribute('href')==='#'+h;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}addEventListener('hashchange',mark);mark();})();
 </script>
 </body>
 </html>

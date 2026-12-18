@@ -124,18 +124,58 @@ const surahName = s => META.surahs[s - 1].name;
 const tajOf = s => META.tajweed ? getJSON(`data/tajweed/${s}.json`) : Promise.resolve(null);
 const tjRule = id => META.tajweed?.find(r => r.id === id);
 const tjWord = (segs, only) => segs.map(([t, id]) => id && (!only || id === only) ? `<span style="color:${tjRule(id).color}">${esc(t)}</span>` : esc(t)).join('');
-async function tajweedHTML(k) {
-  const segs = (await tajOf(surahOfKey(k)))?.[k];
-  if (!segs) return '';
-  const rules = [...new Set(segs.map(x => x[1]).filter(Boolean))].map(tjRule);
-  // الكلمة بخط صفحتها الملوّن إن كانت معروضة في مصحف التجويد (ألوان المصحف نفسها)، وإلا بالنص الموسوم
-  const el = document.querySelector(`.frame.tj .w[data-k="${k}"]`), pg = el?.closest('.pg')?.dataset.p;
-  const glyph = el && pg ? `<span style="font-family:'tj-${pg}'">${esc(el.textContent)}</span>` : '';
-  return `<div class="lay tjl"><h3>أحكام التجويد <small class="muted">رواية حفص</small></h3>
-    <div class="tjw">${glyph || tjWord(segs)}</div>
-    ${rules.map(r => `<div class="tjr"><div><i class="sw" style="background:${r.color}"></i><a href="#j/${r.id}"><b>${esc(r.title)}</b></a> <span class="tag">${esc(r.bab)}</span> <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></div>
-      <p>${esc(r.rule)}</p>${r.verses.map(baytHTML).join('')}</div>`).join('')}
-    <div class="src">مواضع الأحكام من نص حفص الموسوم بأحكام التجويد (QUL)، والألوان ألوان مصحف التجويد.</div></div>`;
+// طبقة التجويد في لوحة الكلمة، حكمًا حكمًا: لكل حكم الرواة المختارون مجموعين بوجههم، وتحته شاهده
+// (بيت التحفة لأصل الحكم، وأبيات المرجع المختار لما اختلفوا فيه، ثم نص التيسير والتحبير في الباب).
+// المتفق عليه من نص حفص الموسوم (QUL)؛ والمختلف فيه من مواضع الأصول على الكلمة، وهو يحل محل حكم حفص المقابل.
+// بلا مختارين: أحكام حفص وحدها
+const TJ_BAB = ['المد والقصر', 'نقل حركة الهمزة إلى الساكن قبلها', 'أحكام النون الساكنة والتنوين', 'الإدغام الكبير', 'حروف قربت مخارجها',
+  'ذال إذ', 'دال قد', 'تاء التأنيث', 'لام هل وبل', 'الراءات', 'اللامات'];
+const TJ_SAKIN = ['ذال إذ', 'دال قد', 'تاء التأنيث', 'لام هل وبل', 'حروف قربت مخارجها', 'أحكام النون الساكنة والتنوين'];
+const TJ_OVER = {madda_obligatory_monfasel: /المنفصل/, madda_obligatory_mottasel: /المتصل/, madda_permissible: /اللين/, idgham_ghunnah: /النون الساكنة/, ikhafa: /النون الساكنة/,
+  raa_tafkhim: /الراء/, raa_tarqiq: /الراء/, raa_jawaz: /الراء/};
+const rawiName = r => r.rawi === 'خلف' && r.qari === 'حمزة' ? 'خلف عن حمزة' : r.rawi;
+const spanTitle = (sp, d) => (sp.rule != null && d?.rules?.[sp.rule]?.title) || (sp.wujuh.find(w => !w.hafs) || sp.wujuh[0])?.bab || 'أصل';
+async function tajweedHTML(k, spans = [], d = null) {
+  const segs = (await tajOf(surahOfKey(k)))?.[k] || [];
+  const sel = SEL(), hafs = [...new Set(segs.map(x => x[1]).filter(Boolean))].map(tjRule).filter(Boolean);
+  const usul = sel.length ? spans.filter(sp => !sp.wujuh.some(w => w.kind === 'farsh') && TJ_BAB.includes((sp.wujuh.find(w => !w.hafs) || sp.wujuh[0])?.bab)) : [];
+  if (!hafs.length && !usul.length) return '';
+  const ms = LENS_MATN(), msrc = ms.map(m => META.matn[m]);
+  const left = new Set(usul), items = [];
+  for (const r of hafs) {
+    const sp = TJ_OVER[r.cls] && usul.find(x => left.has(x) && TJ_OVER[r.cls].test(spanTitle(x, d)));
+    if (sp) { left.delete(sp); items.push({sp, r}); } else items.push({r});
+  }
+  for (const sp of usul) if (left.has(sp)) items.push({sp});
+  let h = `<div class="lay tjl"><h3>التجويد <small class="muted">${sel.length ? 'للرواة المختارين' : 'رواية حفص'}</small></h3>`;
+  for (const {sp, r} of items) {
+    if (!sp) {
+      h += `<div class="tjr"><div><b>${esc(r.title)}</b>${sel.length ? ' <span class="muted">للجميع</span>' : ''}</div><p>${esc(r.rule)}</p>
+        <div class="tjsh">${r.verses.map(b => baytHTML(b)).join('')}</div></div>`;
+      continue;
+    }
+    // الرواة المختارون مجموعين بأوجههم في الموضع
+    const groups = new Map();
+    for (const x of sel) {
+      const ws = wajhOf(sp, x), key = ws.map(w => w.id).join(',');
+      const t = ws.length ? ws.map(w => (w.desc || w.text).replace(/^ب(?=\S)/, '')).join('، أو ') : 'لم يُدخل وجهه بعد';
+      if (!groups.has(key)) groups.set(key, {t, who: []});
+      groups.get(key).who.push(rawiName(x));
+    }
+    const vs = new Set();
+    for (const x of sel) for (const w of wajhOf(sp, x)) w.shawahid.forEach(v => vs.add(v));
+    const here = [...vs].map(v => d.verses[v]).filter(b => b && msrc.includes(b.src)).sort((x, y) => msrc.indexOf(x.src) - msrc.indexOf(y.src) || x.no - y.no);
+    // نص الباب من التيسير والتحبير، إلا أبواب «الإظهار والإدغام للحروف السواكن»: أول الباب فيها عن «إذ» لا عن الحكم نفسه
+    const bab = (sp.wujuh.find(w => !w.hafs) || sp.wujuh[0])?.bab;
+    const nus = LENS() === 'sd' && !TJ_SAKIN.includes(bab) ? await babNus(sp) : '';
+    h += `<div class="tjr"><div><b>${esc(r ? (r.cls.startsWith('raa_') ? 'الراء' : r.title) : spanTitle(sp, d))}</b></div>
+      <ul class="tjg">${[...groups.values()].map(g => `<li>${esc([...new Set(g.who)].join(' و'))}: ${esc(g.t)}</li>`).join('')}</ul>
+      <div class="tjsh">${(r?.verses || []).map(b => baytHTML(b)).join('')}${here.map(b => baytHTML(b)).join('')}${nus}
+      ${!here.length ? `<p class="note">لم يُدخل بعد شاهد هذا الحكم من ${ms.map(m => MATN[m]).join(' ولا ')}.</p>` : ''}</div></div>`;
+  }
+  if (sel.length && spans.some(sp => sp.wujuh.some(w => w.kind === 'farsh') && spanDiffers(sp)))
+    h += '<p class="note">الأحكام المتفق عليها هنا على لفظ حفص؛ ومن قرأ في الفرش بغيره فأحكامه على لفظ قراءته.</p>';
+  return h + '<div class="src">مواضع أحكام حفص من نصه الموسوم بأحكام التجويد (QUL)، والخلاف من أبواب الأصول في مكنز.</div></div>';
 }
 
 // مصحف التجويد الملوّن: خط المجمع الملوّن (QCF v4، طبقات ألوان COLR) لكل صفحة، ورموز كلماته هي رموز v2 نفسها،
@@ -515,7 +555,7 @@ async function openWord(k) {
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
   if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
   h += await shadhHTML(k);
-  const tjh = await tajweedHTML(k);
+  const tjh = await tajweedHTML(k, spans, d);
   h = S.tajweed && tjh ? h.replace(/<div class="muted">سورة [^<]*<\/div>/, m => m + tjh) : h + tjh;
   h += wordInMushafs(w);
   h += '<div id="wordAudio"></div>';

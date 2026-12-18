@@ -410,7 +410,7 @@ async function raddHTML(k) {
     h += `<div class="rd"><div><b class="sht">${esc(it.text)}</b> <span class="muted">قراءة ${esc(it.readers)}</span></div>
       ${side('اعترض عليها', it.objections, it.obj_sum, 'نصوص الاعتراض')}
       ${side('وردّ عليهم', it.replies, it.rep_sum, 'نصوص الرد')}
-      <div class="src">من «${esc(s.title || '')}» لـ${esc(s.author || '')}، ص ${arS(it.page)}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">المصدر</a>` : ''}</div></div>`;
+      <div class="src">من «${esc(s.title || '')}» لـ${esc(s.author || '')}، ${it.vol ? 'ج' + arS(it.vol) + ' ' : ''}ص ${arS(it.page)}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">المصدر</a>` : ''}</div></div>`;
   }
   return h + '</div>';
 }

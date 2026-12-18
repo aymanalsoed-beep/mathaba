@@ -347,12 +347,12 @@ def _haraka(t):
     return h, 'ا' + t[m.end():]
 
 
-def naql(words, kind, exclude=()):
+def naql(words, kind, exclude=(), only=()):
     """kalimatayn: ساكن صحيح آخر الكلمة (أو تنوين أو لين) قبل همز قطع في الآية نفسها، غير ميم الجمع (موضع كلمتين، بصورة ورش)؛
-    lam: لام التعريف قبل الهمز في كلمة؛ shay: «شيء، شيئا» في غير آخر الآية."""
+    lam: لام التعريف قبل الهمز في كلمة؛ shay: «شيء، شيئا» في غير آخر الآية. only: هذه المواضع وحدها (بالكلمة الأولى)."""
     out = []
     for i, (k, t) in enumerate(words):
-        if k in exclude: continue
+        if k in exclude or (only and k not in only): continue
         last = i + 1 == len(words) or words[i + 1][0].split(':')[:2] != k.split(':')[:2]
         if kind == 'kalimatayn':
             if last: continue

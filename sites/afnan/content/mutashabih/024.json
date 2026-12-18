@@ -3,7 +3,7 @@
   "id": "mut-361",
   "kind": "mutashabih",
   "title": "﴿وأنزل لكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -34,7 +34,7 @@
   "id": "mut-369",
   "kind": "mutashabih",
   "title": "﴿من الكاذبين﴾ و﴿كاذبا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -67,7 +67,7 @@
   "id": "mut-370",
   "kind": "mutashabih",
   "title": "﴿وما أوتيتم﴾ و﴿فما أوتيتم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -112,7 +112,7 @@
   "id": "mut-371",
   "kind": "mutashabih",
   "title": "﴿فمتاع الحياة الدنيا وزينتها﴾ و﴿فمتاع الحياة الدنيا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -157,7 +157,7 @@
   "id": "mut-372",
   "kind": "mutashabih",
   "title": "﴿الليل سرمدا… أفلا تسمعون﴾ و﴿النهار سرمدا… أفلا تبصرون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal",
    "taqdim_takhir"
@@ -203,7 +203,7 @@
   "id": "mut-373",
   "kind": "mutashabih",
   "title": "﴿ويكأن﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار، لأن كلًّا منهما متصل بغير ما اتصل به الآخر، وذكر أقوال أهل العربية في «وي».",
   "anchors": [
@@ -234,7 +234,7 @@
   "id": "mut-374",
   "kind": "mutashabih",
   "title": "﴿بوالديه حسنا﴾ و﴿حملته﴾ و﴿إحسانا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -285,7 +285,7 @@
   "id": "mut-375",
   "kind": "mutashabih",
   "title": "﴿لتشرك بي﴾ و﴿على أن تشرك بي﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -324,7 +324,7 @@
   "id": "mut-376",
   "kind": "mutashabih",
   "title": "﴿يعذب من يشاء ويرحم من يشاء﴾ بتقديم العذاب",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -357,7 +357,7 @@
   "id": "mut-377",
   "kind": "mutashabih",
   "title": "﴿في الأرض ولا في السماء﴾ و﴿في الأرض﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -402,7 +402,7 @@
   "id": "mut-378",
   "kind": "mutashabih",
   "title": "﴿لآيات لقوم يؤمنون﴾ و﴿لآية للمؤمنين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -447,7 +447,7 @@
   "id": "mut-379",
   "kind": "mutashabih",
   "title": "﴿أئنكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -484,7 +484,7 @@
   "id": "mut-380",
   "kind": "mutashabih",
   "title": "﴿ولما أن جاءت﴾ و﴿ولما جاءت﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -529,7 +529,7 @@
   "id": "mut-381",
   "kind": "mutashabih",
   "title": "﴿وإلى مدين أخاهم شعيبا فقال﴾ و﴿ولقد أرسلنا نوحا إلى قومه فلبث﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "معطوف على قوله «ولقد أرسلنا نوحًا إلى قومه فلبث».",
   "anchors": [
@@ -560,7 +560,7 @@
   "id": "mut-382",
   "kind": "mutashabih",
   "title": "﴿قل كفى بالله بيني وبينكم شهيدا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -585,7 +585,7 @@
   "id": "mut-383",
   "kind": "mutashabih",
   "title": "﴿ويقدر له﴾ و﴿من عباده ويقدر﴾ و﴿لمن يشاء ويقدر﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -642,7 +642,7 @@
   "id": "mut-384",
   "kind": "mutashabih",
   "title": "﴿من بعد موتها﴾ و﴿بعد موتها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -699,7 +699,7 @@
   "id": "mut-385",
   "kind": "mutashabih",
   "title": "﴿نعم أجر العاملين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "بغير واو لشدة اتصاله بما قبله، وتقديره: ذلك نعم أجر العاملين.",
   "anchors": [
@@ -730,7 +730,7 @@
   "id": "mut-386",
   "kind": "mutashabih",
   "title": "﴿أولم يسيروا﴾ و﴿أفلم يسيروا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -781,7 +781,7 @@
   "id": "mut-387",
   "kind": "mutashabih",
   "title": "﴿كانوا أشد منهم قوة﴾ ونظائرها",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -838,7 +838,7 @@
   "id": "mut-388",
   "kind": "mutashabih",
   "title": "ختم ﴿خلق لكم من أنفسكم أزواجا﴾ بـ﴿يتفكرون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "الفكر يؤدي إلى الوقوف على المعاني التي خلقت لها الأزواج من التآنس والسكون.",
   "anchors": [
@@ -875,7 +875,7 @@
   "id": "mut-389",
   "kind": "mutashabih",
   "title": "ختم ﴿خلق السماوات والأرض واختلاف ألسنتكم﴾ بـ﴿للعالمين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "الكل تظلهم السماء وتقلهم الأرض، واختلاف الأصوات والصور يشترك في معرفته الناس جميعًا.",
   "anchors": [
@@ -912,7 +912,7 @@
   "id": "mut-390",
   "kind": "mutashabih",
   "title": "ختم ﴿منامكم بالليل﴾ بـ﴿يسمعون﴾ و﴿يريكم البرق﴾ بـ﴿يعقلون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -957,7 +957,7 @@
   "id": "mut-391",
   "kind": "mutashabih",
   "title": "﴿ومن آياته يريكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ذكر في تقدير «يريكم» أقوالًا: أنه يريكم، أو ويريكم من آياته البرق، أو أن يريكم.",
   "anchors": [
@@ -982,7 +982,7 @@
   "id": "mut-392",
   "kind": "mutashabih",
   "title": "﴿أولم يروا﴾ و﴿أولم يعلموا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1027,7 +1027,7 @@
   "id": "mut-393",
   "kind": "mutashabih",
   "title": "﴿ولتجري الفلك بأمره﴾ و﴿لتجري الفلك فيه بأمره﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1072,7 +1072,7 @@
   "id": "mut-394",
   "kind": "mutashabih",
   "title": "﴿كأن لم يسمعها كأن في أذنيه وقرا﴾ و﴿كأن لم يسمعها فبشره﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1117,7 +1117,7 @@
   "id": "mut-395",
   "kind": "mutashabih",
   "title": "﴿إلى أجل مسمى﴾ و﴿لأجل مسمى﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1162,7 +1162,7 @@
   "id": "mut-396",
   "kind": "mutashabih",
   "title": "﴿ألف سنة﴾ و﴿خمسين ألف سنة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1207,7 +1207,7 @@
   "id": "mut-398",
   "kind": "mutashabih",
   "title": "﴿الذي كنتم به تكذبون﴾ و﴿التي كنتم بها تكذبون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tadhkir_tanith"
   ],

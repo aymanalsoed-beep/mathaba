@@ -3,7 +3,7 @@
   "id": "mut-258",
   "kind": "mutashabih",
   "title": "﴿لآيات﴾ و﴿لآية﴾ في النحل",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam",
    "ibdal"
@@ -55,7 +55,7 @@
   "id": "mut-259",
   "kind": "mutashabih",
   "title": "﴿مواخر فيه ولتبتغوا﴾ و﴿فيه مواخر لتبتغوا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir",
    "ziyada"
@@ -101,7 +101,7 @@
   "id": "mut-260",
   "kind": "mutashabih",
   "title": "﴿أساطير الأولين﴾ و﴿خيرًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -134,7 +134,7 @@
   "id": "mut-261",
   "kind": "mutashabih",
   "title": "﴿فلبئس مثوى المتكبرين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس له نظير: الفاء للعطف على فاء التعقيب، واللام للتأكيد موافقةً لقوله ﴿ولنعم دار المتقين﴾.",
   "anchors": [
@@ -165,7 +165,7 @@
   "id": "mut-262",
   "kind": "mutashabih",
   "title": "﴿سيئات ما عملوا﴾ و﴿سيئات ما كسبوا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -204,7 +204,7 @@
   "id": "mut-263",
   "kind": "mutashabih",
   "title": "﴿لو شاء الله ما عبدنا من دونه من شيء﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -235,7 +235,7 @@
   "id": "mut-264",
   "kind": "mutashabih",
   "title": "﴿ولله يسجد ما في السماوات﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -266,7 +266,7 @@
   "id": "mut-265",
   "kind": "mutashabih",
   "title": "﴿ولله يسجد من في السماوات﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -297,7 +297,7 @@
   "id": "mut-266",
   "kind": "mutashabih",
   "title": "﴿فتمتعوا فسوف تعلمون﴾ و﴿وليتمتعوا فسوف يعلمون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -342,7 +342,7 @@
   "id": "mut-267",
   "kind": "mutashabih",
   "title": "﴿ما ترك عليها﴾ و﴿ما ترك على ظهرها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -381,7 +381,7 @@
   "id": "mut-267م",
   "kind": "mutashabih",
   "title": "﴿بعد موتها﴾ و﴿من بعد موتها﴾، و﴿بعد علم﴾ و﴿من بعد علم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -438,7 +438,7 @@
   "id": "mut-268",
   "kind": "mutashabih",
   "title": "﴿في بطونه﴾ و﴿في بطونها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tadhkir_tanith"
   ],
@@ -483,7 +483,7 @@
   "id": "mut-269",
   "kind": "mutashabih",
   "title": "﴿هم يكفرون﴾ و﴿يكفرون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -528,7 +528,7 @@
   "id": "mut-270",
   "kind": "mutashabih",
   "title": "تكرار ﴿إن ربك﴾ في آية واحدة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -561,7 +561,7 @@
   "id": "mut-271",
   "kind": "mutashabih",
   "title": "﴿ولا تك﴾ و﴿ولا تكن﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],

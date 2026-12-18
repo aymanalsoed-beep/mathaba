@@ -3,7 +3,7 @@
   "id": "mut-314",
   "kind": "mutashabih",
   "title": "﴿فنفخنا فيها﴾ و﴿فنفخنا فيه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tadhkir_tanith"
   ],
@@ -48,7 +48,7 @@
   "id": "mut-315",
   "kind": "mutashabih",
   "title": "﴿يوم ترونها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -73,7 +73,7 @@
   "id": "mut-316",
   "kind": "mutashabih",
   "title": "﴿ولا هدى ولا كتاب منير﴾ في الحج ولقمان",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "جاءت الآية في الموضعين موافقة لفواصل ما قبلها وما بعدها.",
   "anchors": [
@@ -104,7 +104,7 @@
   "id": "mut-317",
   "kind": "mutashabih",
   "title": "﴿من تراب ثم من نطفة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -135,7 +135,7 @@
   "id": "mut-318",
   "kind": "mutashabih",
   "title": "﴿قدمت يداك﴾ و﴿قدمت أيديكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -168,7 +168,7 @@
   "id": "mut-319",
   "kind": "mutashabih",
   "title": "﴿والصابئين والنصارى﴾ و﴿والنصارى والصابئين﴾ و﴿والصابئون والنصارى﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -205,7 +205,7 @@
   "id": "mut-320",
   "kind": "mutashabih",
   "title": "﴿يسجد له من في السماوات﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -230,7 +230,7 @@
   "id": "mut-321",
   "kind": "mutashabih",
   "title": "﴿من غم أعيدوا فيها﴾ في الحج دون السجدة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -275,7 +275,7 @@
   "id": "mut-322",
   "kind": "mutashabih",
   "title": "﴿وذوقوا﴾ و﴿وقيل لهم ذوقوا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -314,7 +314,7 @@
   "id": "mut-323",
   "kind": "mutashabih",
   "title": "تكرار ﴿إن الله يدخل الذين آمنوا﴾ في الحج",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "موجب التكرار ﴿هذان خصمان﴾: لما ذكر أحد الخصمين وهم الكفار لزم ذكر الخصم الآخر.",
   "anchors": [
@@ -351,7 +351,7 @@
   "id": "mut-324",
   "kind": "mutashabih",
   "title": "﴿للطائفين والقائمين﴾ و﴿للطائفين والعاكفين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -390,7 +390,7 @@
   "id": "mut-325",
   "kind": "mutashabih",
   "title": "تكرار ﴿فكلوا منها وأطعموا﴾ في الحج",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -423,7 +423,7 @@
   "id": "mut-326",
   "kind": "mutashabih",
   "title": "﴿أهلكناها﴾ و﴿أمليت لها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -468,7 +468,7 @@
   "id": "mut-327",
   "kind": "mutashabih",
   "title": "﴿هو الباطل﴾ و﴿من دونه الباطل﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -513,7 +513,7 @@
   "id": "mut-328",
   "kind": "mutashabih",
   "title": "﴿فواكه كثيرة ومنها تأكلون﴾ و﴿فاكهة كثيرة منها تأكلون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam",
    "ziyada"
@@ -547,7 +547,7 @@
   "id": "mut-329",
   "kind": "mutashabih",
   "title": "﴿الذين كفروا من قومه﴾ و﴿من قومه الذين كفروا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -592,7 +592,7 @@
   "id": "mut-330",
   "kind": "mutashabih",
   "title": "﴿ولو شاء الله﴾ و﴿لو شاء ربنا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -625,7 +625,7 @@
   "id": "mut-331",
   "kind": "mutashabih",
   "title": "﴿بما تعملون عليم﴾ و﴿بما تعملون بصير﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -658,7 +658,7 @@
   "id": "mut-332",
   "kind": "mutashabih",
   "title": "﴿للقوم الظالمين﴾ و﴿لقوم لا يؤمنون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tarif_tankir"
   ],
@@ -703,7 +703,7 @@
   "id": "mut-333",
   "kind": "mutashabih",
   "title": "﴿وعدنا نحن وآباؤنا هذا﴾ و﴿وعدنا هذا نحن وآباؤنا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -748,7 +748,7 @@
   "id": "mut-334",
   "kind": "mutashabih",
   "title": "﴿سيقولون لله﴾ ثلاثًا",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "الأول مطابق للسؤال لفظًا ومعنى، والثاني والثالث مطابقان في المعنى، ولذا قرأهما أبو عمرو ﴿الله﴾.",
   "anchors": [
@@ -791,7 +791,7 @@
   "id": "mut-335",
   "kind": "mutashabih",
   "title": "﴿قد كانت آياتي تتلى عليكم﴾ و﴿ألم تكن آياتي تتلى عليكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: الأول في الدنيا عند نزول العذاب، والثاني في القيامة وهم في الجحيم.",
   "anchors": [
@@ -822,7 +822,7 @@
   "id": "mut-336",
   "kind": "mutashabih",
   "title": "﴿وأن الله تواب حكيم﴾ على رأس العشر",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -867,7 +867,7 @@
   "id": "mut-337",
   "kind": "mutashabih",
   "title": "﴿وأن الله رءوف رحيم﴾ على رأس العشرين",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "حُذف الجواب أيضًا وتقديره: لعجّل لكم العذاب، وهو متصل بقصة الإفك.",
   "anchors": [
@@ -904,7 +904,7 @@
   "id": "mut-339",
   "kind": "mutashabih",
   "title": "﴿ولقد أنزلنا إليكم آيات﴾ و﴿لقد أنزلنا آيات﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -937,7 +937,7 @@
   "id": "mut-341",
   "kind": "mutashabih",
   "title": "﴿يبين الله لكم آياته﴾ و﴿يبين الله لكم الآيات﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tarif_tankir"
   ],

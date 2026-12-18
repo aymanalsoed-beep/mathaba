@@ -3,7 +3,7 @@
   "id": "mut-242",
   "kind": "mutashabih",
   "title": "﴿وإما نرينك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -28,7 +28,7 @@
   "id": "mut-243",
   "kind": "mutashabih",
   "title": "﴿ويذبحون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -53,7 +53,7 @@
   "id": "mut-244",
   "kind": "mutashabih",
   "title": "﴿تدعوننا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -84,7 +84,7 @@
   "id": "mut-245",
   "kind": "mutashabih",
   "title": "﴿فليتوكل المؤمنون﴾ و﴿فليتوكل المتوكلون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -117,7 +117,7 @@
   "id": "mut-246",
   "kind": "mutashabih",
   "title": "﴿مما كسبوا على شيء﴾ و﴿على شيء مما كسبوا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -150,7 +150,7 @@
   "id": "mut-247",
   "kind": "mutashabih",
   "title": "﴿وأنزل من السماء ماء﴾ و﴿وأنزل لكم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],

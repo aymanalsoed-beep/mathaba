@@ -3,7 +3,7 @@
   "id": "mut-557",
   "kind": "mutashabih",
   "title": "﴿ذلك الفوز الكبير﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس في القرآن نظيره.",
   "anchors": [
@@ -28,7 +28,7 @@
   "id": "mut-558",
   "kind": "mutashabih",
   "title": "﴿فمهل الكافرين أمهلهم رويدا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "تكرار تقديره: مهّل مهّل مهّل، عدل في الثاني إلى ﴿أمهل﴾ وفي الثالث إلى ﴿رويدا﴾ كراهة التكرار.",
   "anchors": [
@@ -53,7 +53,7 @@
   "id": "mut-559",
   "kind": "mutashabih",
   "title": "﴿سبح اسم ربك الأعلى﴾ و﴿اقرأ باسم ربك الذي خلق﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -86,7 +86,7 @@
   "id": "mut-560",
   "kind": "mutashabih",
   "title": "﴿وجوه يومئذ﴾ مرتين في الغاشية",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: الأول الكفار والثاني المؤمنون، وجاء بلا واو موافقة للجمل قبلها وبعدها.",
   "anchors": [
@@ -117,7 +117,7 @@
   "id": "mut-561",
   "kind": "mutashabih",
   "title": "﴿وأكواب موضوعة﴾ و﴿ونمارق﴾ و﴿إلى السماء﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -160,7 +160,7 @@
   "id": "mut-562",
   "kind": "mutashabih",
   "title": "﴿فأما الإنسان إذا ما ابتلاه﴾ و﴿وأما إذا ما ابتلاه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -193,7 +193,7 @@
   "id": "mut-563",
   "kind": "mutashabih",
   "title": "﴿بهذا البلد﴾ فاصلة في آيتين",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "التقدير: لا أقسم بهذا البلد وهو حرام، وأنت حلّ بهذا البلد وهو حلال لك، فلما اختلف المعنى صار كأنه غير الأول.",
   "anchors": [
@@ -236,7 +236,7 @@
   "id": "mut-564",
   "kind": "mutashabih",
   "title": "﴿إذ انبعث أشقاها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "قيل هما رجلان، فوُحّد لرويّ الآية.",
   "anchors": [
@@ -261,7 +261,7 @@
   "id": "mut-565",
   "kind": "mutashabih",
   "title": "﴿فسنيسره لليسرى﴾ و﴿فسنيسره للعسرى﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -294,7 +294,7 @@
   "id": "mut-566",
   "kind": "mutashabih",
   "title": "﴿فأما اليتيم﴾ و﴿وأما السائل﴾ و﴿وأما بنعمة ربك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "كرر ﴿أما﴾ ثلاثًا لأنها وقعت في مقابلة ثلاث آيات: اليتم والضلال والعيلة.",
   "anchors": [
@@ -331,7 +331,7 @@
   "id": "mut-567",
   "kind": "mutashabih",
   "title": "﴿إن مع العسر يسرا﴾ مرتين",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: يسر في العاجل ويسر في الآجل، فالعسر واحد واليسر اثنان.",
   "anchors": [
@@ -374,7 +374,7 @@
   "id": "mut-568",
   "kind": "mutashabih",
   "title": "﴿في أحسن تقويم﴾ و﴿في كبد﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -419,7 +419,7 @@
   "id": "mut-569",
   "kind": "mutashabih",
   "title": "﴿اقرأ باسم ربك﴾ و﴿اقرأ وربك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "﴿اقرأ﴾ مطلق فقيّده بالثاني، و﴿الذي خلق﴾ عام فخصّه بما بعده، و﴿علم﴾ مبهم ففسّره.",
   "anchors": [
@@ -450,7 +450,7 @@
   "id": "mut-570",
   "kind": "mutashabih",
   "title": "﴿ليلة القدر﴾ ثلاثًا",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "صرّح بها وحقّها الكناية رفعًا لمنزلتها، فالاسم قد يُصرَّح به موضع الكناية تعظيمًا.",
   "anchors": [
@@ -487,7 +487,7 @@
   "id": "mut-571",
   "kind": "mutashabih",
   "title": "﴿شر البرية﴾ و﴿خير البرية﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -518,7 +518,7 @@
   "id": "mut-572",
   "kind": "mutashabih",
   "title": "﴿فمن يعمل مثقال ذرة﴾ مرتين",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: الأول متصل بالخير والثاني بالشر.",
   "anchors": [
@@ -549,7 +549,7 @@
   "id": "mut-573",
   "kind": "mutashabih",
   "title": "﴿والعاديات﴾ و﴿فالموريات﴾ و﴿فالمغيرات﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أقسم بثلاثة أشياء، وجعل جواب القسم ثلاثة أشياء.",
   "anchors": [
@@ -604,7 +604,7 @@
   "id": "mut-574",
   "kind": "mutashabih",
   "title": "﴿فأما من ثقلت موازينه﴾ و﴿وأما من خفت موازينه﴾ و﴿عن الأهلة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "جمع الموازين لاختلاف الموزونات وتجدد الوزن، وقيل هي جمع موزون.",
   "anchors": [
@@ -641,7 +641,7 @@
   "id": "mut-575",
   "kind": "mutashabih",
   "title": "﴿كلا﴾ و﴿ثم كلا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "في «كلا» في المواضع الثلاثة قولان: الردع والزجر، أو أنها بمعنى القسم.",
   "anchors": [
@@ -678,7 +678,7 @@
   "id": "mut-576",
   "kind": "mutashabih",
   "title": "﴿كلا سوف تعلمون﴾ مرتين",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "تكرار للتأكيد عند بعضهم، وعند آخرين هما في وقتين: القبر والقيامة.",
   "anchors": [
@@ -721,7 +721,7 @@
   "id": "mut-577",
   "kind": "mutashabih",
   "title": "﴿لترون الجحيم﴾ و﴿ثم لترونها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "تأكيد، وقيل الأول قبل الدخول والثاني بعده، وقيل الأول رؤية القلب والثاني رؤية العين.",
   "anchors": [
@@ -752,7 +752,7 @@
   "id": "mut-578",
   "kind": "mutashabih",
   "title": "﴿وتواصوا بالحق وتواصوا بالصبر﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "كرر لاختلاف المفعولين: الحق والصبر.",
   "anchors": [
@@ -777,7 +777,7 @@
   "id": "mut-580",
   "kind": "mutashabih",
   "title": "﴿الذي جمع﴾ و﴿لمزة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "فيه اشتباه، وذكر أوجه إعراب «الذي».",
   "anchors": [
@@ -808,7 +808,7 @@
   "id": "mut-581",
   "kind": "mutashabih",
   "title": "﴿ألم تر كيف فعل﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أتى في مواضع، وهذا آخرها.",
   "anchors": [
@@ -833,7 +833,7 @@
   "id": "mut-582",
   "kind": "mutashabih",
   "title": "﴿لإيلاف قريش﴾ و﴿إيلافهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "الثاني بدل من الأول أفاد بيان المفعول ﴿رحلة الشتاء والصيف﴾.",
   "anchors": [
@@ -864,7 +864,7 @@
   "id": "mut-583",
   "kind": "mutashabih",
   "title": "﴿الذين هم﴾ مرتين في الماعون",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "كرر لامتناع عطف الفعل على الاسم، ولم يقل ﴿الذين هم يمنعون﴾ لأنه فعل فحسن عطفه على الفعل.",
   "anchors": [
@@ -895,7 +895,7 @@
   "id": "mut-584",
   "kind": "mutashabih",
   "title": "﴿إنا أعطيناك الكوثر﴾ و﴿إن شانئك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أكّد الخبرين بـ«إنّ»، والخبر المؤكد بها قارب القسم.",
   "anchors": [
@@ -926,7 +926,7 @@
   "id": "mut-585",
   "kind": "mutashabih",
   "title": "﴿لا أعبد ما تعبدون﴾ وتكرار النفي",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "هذا التكرار اختصار وإعجاز: نفى العبادتين في الأزمنة الثلاثة، فاقتصر على الحال واسم الفاعل الصالح للأزمنة.",
   "anchors": [
@@ -975,7 +975,7 @@
   "id": "mut-586",
   "kind": "mutashabih",
   "title": "﴿إذا جاء نصر الله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "جواب «إذا» مضمر، وتسمى السورة سورة التوديع.",
   "anchors": [
@@ -1000,7 +1000,7 @@
   "id": "mut-587",
   "kind": "mutashabih",
   "title": "﴿تبت يدا أبي لهب وتب﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: الأول جرى مجرى الدعاء والثاني خبر بالجزاء أي وقد تبّ.",
   "anchors": [
@@ -1025,7 +1025,7 @@
   "id": "mut-588",
   "kind": "mutashabih",
   "title": "﴿الله أحد﴾ و﴿الله الصمد﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "كرر اسم الجلالة لتكون كل جملة مستقلة بذاتها غير محتاجة إلى ما قبلها.",
   "anchors": [
@@ -1056,7 +1056,7 @@
   "id": "mut-589",
   "kind": "mutashabih",
   "title": "﴿من شر﴾ أربع مرات في الفلق",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "كرر لأن شر كل واحد منها غير الآخر.",
   "anchors": [
@@ -1087,7 +1087,7 @@
   "id": "mut-590",
   "kind": "mutashabih",
   "title": "﴿الناس﴾ خمس مرات",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "كرر تبجيلًا لهم، أو لانفصال كل آية عن الأخرى لعدم حرف العطف، وقيل المراد بكل لفظ صنف من الناس.",
   "anchors": [

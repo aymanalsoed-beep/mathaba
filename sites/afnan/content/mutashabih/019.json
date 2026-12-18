@@ -3,7 +3,7 @@
   "id": "mut-291",
   "kind": "mutashabih",
   "title": "﴿جبارًا عصيًّا﴾ و﴿جبارًا شقيًّا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -42,7 +42,7 @@
   "id": "mut-292",
   "kind": "mutashabih",
   "title": "﴿وسلام عليه﴾ و﴿والسلام علي﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "tarif_tankir"
   ],
@@ -75,7 +75,7 @@
   "id": "mut-293",
   "kind": "mutashabih",
   "title": "﴿فويل للذين كفروا﴾ و﴿فويل للذين ظلموا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -120,7 +120,7 @@
   "id": "mut-294",
   "kind": "mutashabih",
   "title": "﴿وعمل صالحًا﴾ و﴿وعمل عملًا صالحًا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],

@@ -3,7 +3,7 @@
   "id": "mut-158",
   "kind": "mutashabih",
   "title": "﴿يسومونكم سوء العذاب يقتلون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -34,7 +34,7 @@
   "id": "mut-162",
   "kind": "mutashabih",
   "title": "﴿وما جعله الله إلا بشرى﴾ و﴿ومن يشاقق الله﴾ و﴿ويكون الدين كله لله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -71,7 +71,7 @@
   "id": "mut-163",
   "kind": "mutashabih",
   "title": "تكرار ﴿كدأب آل فرعون﴾ في الأنفال",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -116,7 +116,7 @@
   "id": "mut-164",
   "kind": "mutashabih",
   "title": "﴿بأموالهم وأنفسهم في سبيل الله﴾ و﴿في سبيل الله بأموالهم وأنفسهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],

@@ -3,7 +3,7 @@
   "id": "mut-434",
   "kind": "mutashabih",
   "title": "﴿وقال الكافرون﴾ و﴿فقال الكافرون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -48,7 +48,7 @@
   "id": "mut-435",
   "kind": "mutashabih",
   "title": "﴿أأنزل عليه الذكر﴾ و﴿أألقي الذكر عليه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal",
    "taqdim_takhir"
@@ -82,7 +82,7 @@
   "id": "mut-436",
   "kind": "mutashabih",
   "title": "﴿رحمة منا﴾ و﴿رحمة من عندنا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -115,7 +115,7 @@
   "id": "mut-437",
   "kind": "mutashabih",
   "title": "﴿وعاد وفرعون ذو الأوتاد﴾ و﴿وأصحاب الرس وثمود﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -172,7 +172,7 @@
   "id": "mut-438",
   "kind": "mutashabih",
   "title": "﴿إني خالق بشرا من طين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -197,7 +197,7 @@
   "id": "mut-439",
   "kind": "mutashabih",
   "title": "﴿أنزلنا إليك الكتاب﴾ و﴿أنزلنا عليك الكتاب﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -242,7 +242,7 @@
   "id": "mut-440",
   "kind": "mutashabih",
   "title": "﴿أمرت أن أعبد الله﴾ و﴿وأمرت لأن أكون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -287,7 +287,7 @@
   "id": "mut-441",
   "kind": "mutashabih",
   "title": "﴿مخلصا له ديني﴾ و﴿مخلصا له الدين﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -320,7 +320,7 @@
   "id": "mut-442",
   "kind": "mutashabih",
   "title": "﴿بأحسن الذي كانوا﴾ و﴿بأحسن ما كانوا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -365,7 +365,7 @@
   "id": "mut-443",
   "kind": "mutashabih",
   "title": "﴿سيئات ما كسبوا﴾ و﴿سيئات ما عملوا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -410,7 +410,7 @@
   "id": "mut-444",
   "kind": "mutashabih",
   "title": "﴿ثم يجعله حطاما﴾ و﴿ثم يكون حطاما﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -455,7 +455,7 @@
   "id": "mut-445",
   "kind": "mutashabih",
   "title": "﴿فتحت أبوابها﴾ و﴿وفتحت أبوابها﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -500,7 +500,7 @@
   "id": "mut-446",
   "kind": "mutashabih",
   "title": "﴿فمن اهتدى فلنفسه﴾ و﴿فإنما يهتدي لنفسه﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -533,7 +533,7 @@
   "id": "mut-447",
   "kind": "mutashabih",
   "title": "﴿أولم يسيروا في الأرض﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -564,7 +564,7 @@
   "id": "mut-448",
   "kind": "mutashabih",
   "title": "﴿بأنهم كانت﴾ و﴿بأنه كانت﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ifrad_jam"
   ],
@@ -597,7 +597,7 @@
   "id": "mut-449",
   "kind": "mutashabih",
   "title": "﴿فلما جاءهم بالحق﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "في هذه السورة وحدها، لأن الفعل لموسى، وفي سائر القرآن الفعل للحق.",
   "anchors": [
@@ -622,7 +622,7 @@
   "id": "mut-450",
   "kind": "mutashabih",
   "title": "﴿إن الساعة لآتية﴾ و﴿إن الساعة آتية﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -667,7 +667,7 @@
   "id": "mut-451",
   "kind": "mutashabih",
   "title": "﴿أكثر الناس لا يشكرون﴾ و﴿أكثرهم لا يشكرون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -712,7 +712,7 @@
   "id": "mut-452",
   "kind": "mutashabih",
   "title": "﴿لا يعلمون﴾ و﴿لا يؤمنون﴾ و﴿لا يشكرون﴾ في غافر",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -763,7 +763,7 @@
   "id": "mut-453",
   "kind": "mutashabih",
   "title": "﴿خالق كل شيء لا إله إلا هو﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "أحال الكرماني فيه على ما سبق من نظائره.",
   "anchors": [
@@ -794,7 +794,7 @@
   "id": "mut-454",
   "kind": "mutashabih",
   "title": "﴿رب العالمين﴾ ثلاث آيات متوالية",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "مدح الله نفسه فختم ثلاث آيات متوالية بـ﴿رب العالمين﴾ وليس له في القرآن نظير.",
   "anchors": [
@@ -831,7 +831,7 @@
   "id": "mut-455",
   "kind": "mutashabih",
   "title": "﴿وخسر هنالك المبطلون﴾ و﴿وخسر هنالك الكافرون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -864,7 +864,7 @@
   "id": "mut-456",
   "kind": "mutashabih",
   "title": "﴿في يومين﴾ و﴿في أربعة أيام﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "الأربعة مع اليومين المتقدمين لئلا يزيد العدد على ستة أيام، والتقدير: ذلك رب العالمين خلق الأرض وجعل فيها رواسي… في أربعة أيام.",
   "anchors": [
@@ -901,7 +901,7 @@
   "id": "mut-457",
   "kind": "mutashabih",
   "title": "﴿حتى إذا ما جاءوها﴾ و﴿حتى إذا جاءنا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -946,7 +946,7 @@
   "id": "mut-458",
   "kind": "mutashabih",
   "title": "﴿إنه هو السميع العليم﴾ و﴿إنه سميع عليم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada",
    "tarif_tankir"
@@ -992,7 +992,7 @@
   "id": "mut-459",
   "kind": "mutashabih",
   "title": "﴿لقضي بينهم﴾ و﴿إلى أجل مسمى لقضي بينهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1037,7 +1037,7 @@
   "id": "mut-460",
   "kind": "mutashabih",
   "title": "﴿فيئوس قنوط﴾ و﴿فذو دعاء عريض﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "لا منافاة: قنوط من الضيم داعٍ لله، أو يئوس بالقلب داعٍ باللسان، أو هما في قومين.",
   "anchors": [
@@ -1068,7 +1068,7 @@
   "id": "mut-461",
   "kind": "mutashabih",
   "title": "﴿رحمة منا من بعد ضراء﴾ و﴿نعماء بعد ضراء﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1113,7 +1113,7 @@
   "id": "mut-462",
   "kind": "mutashabih",
   "title": "﴿ثم كفرتم به﴾ و﴿وكفرتم به﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1158,7 +1158,7 @@
   "id": "mut-463",
   "kind": "mutashabih",
   "title": "﴿لمن عزم الأمور﴾ و﴿من عزم الأمور﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1203,7 +1203,7 @@
   "id": "mut-464",
   "kind": "mutashabih",
   "title": "﴿فما له من ولي﴾ و﴿فما له من سبيل﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1236,7 +1236,7 @@
   "id": "mut-466",
   "kind": "mutashabih",
   "title": "﴿لعل الساعة قريب﴾ و﴿لعل الساعة تكون قريبا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -1269,7 +1269,7 @@
   "id": "mut-468",
   "kind": "mutashabih",
   "title": "﴿إن هم إلا يخرصون﴾ و﴿إن هم إلا يظنون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1314,7 +1314,7 @@
   "id": "mut-469",
   "kind": "mutashabih",
   "title": "﴿مهتدون﴾ و﴿مقتدون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -1359,7 +1359,7 @@
   "id": "mut-470",
   "kind": "mutashabih",
   "title": "﴿لمنقلبون﴾ و﴿منقلبون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],

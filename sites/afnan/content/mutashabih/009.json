@@ -3,7 +3,7 @@
   "id": "mut-165",
   "kind": "mutashabih",
   "title": "تكرار ﴿أنكم غير معجزي الله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: الأول للمكان والثاني للزمان، وقد تقدم ذكرهما في ﴿فسيحوا في الأرض أربعة أشهر﴾.",
   "anchors": [
@@ -34,7 +34,7 @@
   "id": "mut-166",
   "kind": "mutashabih",
   "title": "تكرار ﴿فإن تابوا وأقاموا الصلاة وآتوا الزكاة﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [],
   "summary": "ليس بتكرار: الأول في الكفار وجزاؤه تخلية سبيلهم، والثاني في اليهود أو في الكفار وجزاؤه إثبات الأخوة.",
   "anchors": [
@@ -65,7 +65,7 @@
   "id": "mut-167",
   "kind": "mutashabih",
   "title": "تكرار ﴿كيف﴾ في أول براءة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -98,7 +98,7 @@
   "id": "mut-168",
   "kind": "mutashabih",
   "title": "﴿لا يرقبوا فيكم﴾ و﴿لا يرقبون في مؤمن﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -131,7 +131,7 @@
   "id": "mut-169",
   "kind": "mutashabih",
   "title": "تقديم ﴿في سبيل الله﴾ في براءة",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "taqdim_takhir"
   ],
@@ -176,7 +176,7 @@
   "id": "mut-170",
   "kind": "mutashabih",
   "title": "﴿بالله وبرسوله﴾ و﴿بالله ورسوله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -221,7 +221,7 @@
   "id": "mut-171",
   "kind": "mutashabih",
   "title": "﴿فلا تعجبك﴾ و﴿ولا تعجبك﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -266,7 +266,7 @@
   "id": "mut-172",
   "kind": "mutashabih",
   "title": "﴿ولا أولادهم﴾ و﴿وأولادهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -311,7 +311,7 @@
   "id": "mut-173",
   "kind": "mutashabih",
   "title": "﴿ليعذبهم﴾ و﴿أن يعذبهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -356,7 +356,7 @@
   "id": "mut-174",
   "kind": "mutashabih",
   "title": "﴿في الحياة الدنيا﴾ و﴿في الدنيا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "naqs"
   ],
@@ -401,7 +401,7 @@
   "id": "mut-175",
   "kind": "mutashabih",
   "title": "﴿أن يطفئوا﴾ و﴿ليطفئوا﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ibdal"
   ],
@@ -446,7 +446,7 @@
   "id": "mut-176",
   "kind": "mutashabih",
   "title": "﴿ذلك الفوز﴾ و﴿ذلك هو الفوز﴾ و﴿وذلك هو الفوز﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],
@@ -491,7 +491,7 @@
   "id": "mut-177",
   "kind": "mutashabih",
   "title": "﴿وطبع على قلوبهم﴾ و﴿وطبع الله﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada",
    "ibdal"
@@ -537,7 +537,7 @@
   "id": "mut-178",
   "kind": "mutashabih",
   "title": "﴿وسيرى الله عملكم ورسوله﴾ و﴿فسيرى الله عملكم ورسوله والمؤمنون﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada",
    "ibdal"
@@ -583,7 +583,7 @@
   "id": "mut-179",
   "kind": "mutashabih",
   "title": "﴿إلا كتب لهم به عمل صالح﴾ و﴿إلا كتب لهم﴾",
-  "status": "draft",
+  "status": "reviewed",
   "diff_kind": [
    "ziyada"
   ],

@@ -60,6 +60,8 @@
     ['Thmanyah Sans', 'ثمانية', 'ثمانية', '', 'thmanyahsans']
   ];
   var SELF = (document.currentScript && document.currentScript.src || '').replace(/read-font\.js.*$/, '');
+  // المشغّل الثابت (player-shell.js): لا تنقطع التلاوة بالتنقل بين صفحات مثابة وأقسامها
+  if (!window.MSH) { var ps = document.createElement('script'); ps.src = (SELF || '/') + 'player-shell.js'; document.head.appendChild(ps); }
   var face = function (f) {
     if (!f[4] || document.getElementById('mth-ff-' + f[4])) return;
     var st = document.createElement('style'); st.id = 'mth-ff-' + f[4];

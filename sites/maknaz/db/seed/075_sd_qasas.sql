@@ -660,7 +660,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('28:34:9') AND text = 'رِ
          (person('نافع'), NULL::int, NULL::int, false, 'أبو جعفر يبدل التنوين ألفًا في الحالين، ونافع عند الوقف فقط'::text),
          (person('أبو جعفر'), NULL::int, NULL::int, false, 'أبو جعفر يبدل التنوين ألفًا في الحالين، ونافع عند الوقف فقط'::text)
        ) v(p, r, t, k, n))
-INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 234);
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 234) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 36);
 
 -- 28:34:10
 WITH f AS (SELECT id FROM wujuh WHERE span_id = span('28:34:10') AND text = hafs_text('28:34:10') AND is_hafs = true ORDER BY id LIMIT 1),

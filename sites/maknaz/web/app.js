@@ -406,7 +406,7 @@ function spanHTML(sp0, d, o = {}) {
   // يُعرض من الأوجه ما قرأ به المختارون، ومن النسب نسبتهم وحدهم (كلٌّ من مصدر متنه)، إلا مع «إظهار الكل»
   // وبلا اختيار: نسب المرجع المختار وحده (الشاطبية أو الطيبة...)، فلا تختلط نسبة السوسي على الشاطبية بنسبته على الطيبة
   const shown = S.all || !sel.length ? lensSpan(sp0, LENS()).wujuh : sp0.wujuh.map(w => ({...w, attrs: w.attrs.filter(a => sel.some(r => okFor(a, r, sp0)))})).filter(w => w.attrs.length);
-  let h = o.bare ? '<div class="lay sp">' : `<div class="lay"><h3>المتواتر <button class="lnk" data-all>${S.all ? 'المختارون فقط' : 'إظهار كل القراء'}</button></h3>`;
+  let h = o.bare ? '<div class="lay sp">' : '<div class="lay"><h3>المتواتر</h3>';
   const lacking = [...new Set(sel.map(r => r.m))].filter(m => lensSpan(sp0, m).other);
   if (lacking.length) h += `<p class="note">لم يُدخل هذا الموضع من «${[...new Set(lacking.map(m => MATN_SRC[m][0]))].join('» ولا «')}» بعد، والمعروض لمختاري ${lacking.map(m => MATN[m]).join(' و')} من مصدر آخر.</p>`;
   if (!shown.length && sel.length) h += `<p class="note">لم يُدخل بعد وجه ${sel.map(r => esc(r.rawi)).join(' ولا ')} في هذا الموضع.</p>`;
@@ -549,13 +549,13 @@ async function openWord(k) {
   if (spans.length) {
     const farsh = spans.filter(sp => sp.wujuh.some(w => w.kind === 'farsh')), usul = spans.filter(sp => !farsh.includes(sp));
     h += wordSummary(spans, d);
-    const allBtn = `<button class="lnk" data-all>${S.all ? 'المختارون فقط' : 'إظهار كل القراء'}</button>`;
+    // كل القراء يظهرون دائمًا والمختارون مميَّزون، بلا زر «المختارون فقط» (بطلب صاحب المشروع)
     if (farsh.length) {
-      h += `<div class="lay grp"><h3>الخلاف في الفرش ${allBtn}</h3></div>`;
+      h += `<div class="lay grp"><h3>الخلاف في الفرش</h3></div>`;
       for (const sp of farsh) h += spanHTML(sp, d, {bare: true, usul, nus: await farshNus(sp)});
     }
     if (usul.length) {
-      h += `<div class="lay grp"><h3>الخلاف في الأصول ${farsh.length ? '' : allBtn}</h3></div>`;
+      h += `<div class="lay grp"><h3>الخلاف في الأصول</h3></div>`;
       for (const sp of usul) {
         const nus = LENS() === 'tayyiba' ? '<p class="note">أصول النشر تُدخل لاحقًا، وتظهر هنا: بيت الطيبة ثم نص النشر في الباب.</p>' : await babNus(sp);
         h += `<div class="ublk">${spanHTML(sp, d, {bare: true, nus})}</div>`;
@@ -574,7 +574,6 @@ async function openWord(k) {
   $('#pbody').innerHTML = h;
   $('#panel').hidden = false;
   if (typeof Player !== 'undefined') Player.wordAudio(k, $('#wordAudio'));
-  $('#pbody').querySelectorAll('[data-all]').forEach(b => b.onclick = () => { S.all = !S.all; openWord(k); });
   $('#pbody').querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { S.pm = b.dataset.pm; localStorage.setItem('maknaz.pm', S.pm); openWord(k); });
   if ($('#listen')) $('#listen').onclick = () => Player.playKey(k);
   $('#cite').onclick = () => navigator.clipboard.writeText(citation(k, spans[0])).then(() => toast('نُسخ'));
@@ -599,7 +598,7 @@ async function khilafReport(keys, d, spans) {
   const sel = SEL(), hide = UB_HIDE(), mine = sp => S.all || !sel.length || spanDiffers(sp);
   let h = `<div class="pmseg" role="radiogroup">${[['sd', 'الشاطبية والدرة'], ['tayyiba', 'الطيبة']].map(([m, t]) =>
     `<button type="button" data-pm="${m}" class="${LENS() === m ? 'on' : ''}" role="radio" aria-checked="${LENS() === m}">${t}</button>`).join('')}</div>
-    ${sel.length ? `<p class="muted">المختارون: ${esc(sel.map(r => r.rawi).join('، '))}. <button class="lnk" data-all>${S.all ? 'المختارون فقط' : 'إظهار كل القراء'}</button></p>` : ''}`;
+    ${sel.length ? `<p class="muted">المختارون: ${esc(sel.map(r => r.rawi).join('، '))}.</p>` : ''}`;
   // الأصول: القاعدة الواحدة في مواضعها كلها مرة واحدة
   const usul = spans.filter(sp => !isFarsh(sp) && mine(sp)), rules = new Map();
   for (const sp of usul) { const id = sp.rule != null ? 'r' + sp.rule : 's' + sp.id; if (!rules.has(id)) rules.set(id, []); rules.get(id).push(sp); }
@@ -630,7 +629,6 @@ async function khilafReport(keys, d, spans) {
 }
 function bindReport(root, again) {
   root.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { S.pm = b.dataset.pm; localStorage.setItem('maknaz.pm', S.pm); again(); });
-  root.querySelectorAll('[data-all]').forEach(b => b.onclick = () => { S.all = !S.all; again(); });
   root.querySelectorAll('[data-ub]').forEach(b => b.onclick = () => {
     const x = UB_HIDE(), n = b.dataset.ub; x.has(n) ? x.delete(n) : x.add(n);
     localStorage.setItem('maknaz.ub', JSON.stringify([...x])); again();

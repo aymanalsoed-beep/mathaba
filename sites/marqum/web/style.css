@@ -39,6 +39,7 @@ button,select,input{font:inherit;color:inherit}
 .ib{background:transparent;border:1px solid rgba(243,235,211,.35);color:var(--onbrand);border-radius:8px;padding:7px 12px;cursor:pointer;align-self:flex-end}
 .ib:hover{border-color:var(--goldb)}
 .ib.sq{width:38px;padding:7px 0}
+a.ib{text-decoration:none;display:inline-flex;align-items:center}
 
 /* اللوغو */
 .logo .i{fill:var(--onbrand)} .logo .a{fill:var(--goldb)} .logo .bb{fill:var(--brand)} .logo .m{fill:var(--goldb)}
@@ -183,6 +184,8 @@ table.rw tr.cur td{background:var(--hl)}
 .prog i{display:block;height:100%;background:var(--gold);min-width:3px}
 .empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:20px;color:var(--muted)}
 .back{text-decoration:none;font-size:14px}
+.hz{display:inline-block;text-decoration:none;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:3px 14px;color:inherit}
+.hz:hover{border-color:currentColor}
 .info{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:0 0 14px}
 .info dt{color:var(--muted)} .info dd{margin:0}
 .tg{display:inline-flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}

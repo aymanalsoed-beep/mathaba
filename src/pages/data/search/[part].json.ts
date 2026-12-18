@@ -142,6 +142,26 @@ const PARTS: Record<string, () => unknown[]> = {
   // نص الآيات بالرسم العثماني مضبوطًا، لعرض نتائج البحث في المصحف (public/mushaf-shell.js) لا للبحث نفسه: { r: {"2:255": "…"} }
   uthmani: () => Object.fromEntries(ayahText) as unknown as unknown[],
 
+  // الجذور لبحث المصحف بالجذر (public/mushaf-shell.js): من صرف كلمات القرآن في فسر (sites/fasr/src/data/quran.json)
+  // { r: { roots: ["ص ر ط"…], k: ["1:6:2 1:7:1 …"…] كلمات كل جذر، p: {صيغة الكلمة بلا ضبط ولا ألفات ولا همزات: رقم جذرها الأكثر} } }
+  roots: () => {
+    const W = J('sites/fasr/src/data/quran.json').words as Record<string, { plain?: string; root?: string }>;
+    const norm = (t: string) => t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[اء]/g, '').trim();
+    const idx = new Map<string, number>(), roots: string[] = [], keys: string[][] = [], forms = new Map<string, Map<number, number>>();
+    for (const [k, w] of Object.entries(W)) {
+      if (!w.root) continue;
+      const r = w.root.split('-').join(' ');
+      if (!idx.has(r)) { idx.set(r, roots.length); roots.push(r); keys.push([]); }
+      const i = idx.get(r)!; keys[i].push(k);
+      const f = norm(w.plain ?? ''); if (!f) continue;
+      if (!forms.has(f)) forms.set(f, new Map());
+      forms.get(f)!.set(i, (forms.get(f)!.get(i) ?? 0) + 1);
+    }
+    const p = Object.fromEntries([...forms].map(([f, m]) => [f, [...m].sort((a, b) => b[1] - a[1])[0][0]]));
+    return { roots, k: keys.map((x) => x.join(' ')), p } as unknown as unknown[];
+  },
+
   // الكتب: جدول الكتب الموحّد، ورابط كل كتاب في قسمه
   kutub: () => {
     const NAME = Object.fromEntries(SITES.map((s) => [s.id, s.name]));

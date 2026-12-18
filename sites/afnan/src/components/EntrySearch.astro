@@ -10,7 +10,6 @@ const { kind, big = false } = Astro.props;
     <input type="search" name="q" placeholder={kind ? `ابحث في ${KINDS[kind as keyof typeof KINDS].name}…` : 'ابحث في مداخل أفنان…'} aria-label="ابحث في المداخل" autocomplete="off" />
     {!kind && <select name="kind" aria-label="العلم"><option value="">كل العلوم</option>{Object.values(KINDS).map((v) => <option>{v.name}</option>)}</select>}
     <select name="surah" aria-label="السورة"><option value="">كل السور</option>{surahs.map((s) => <option>{s.name}</option>)}</select>
-    <select name="status" aria-label="الحالة"><option value="">كل الحالات</option>{Object.values(STATUS).map((v) => <option>{v.name}</option>)}</select>
   </div>
   <div class="lib-res" aria-live="polite"></div>
 </form>

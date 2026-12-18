@@ -1,0 +1,3 @@
+-- شرح النويري على طيبة النشر: يُرجع إليه حيث يضطرب مطبوع النشر أو يسقط منه قارئ
+SET search_path = maknaz, quran, public;
+INSERT INTO sources (title, short_title, author, author_death_hijri, kind, science, parent_source_id, is_jami, khizana_book_id, url, notes) SELECT 'شرح طيبة النشر في القراءات العشر', 'شرح النويري على الطيبة', 'محب الدين محمد بن محمد النويري', 857, 'sharh', 'qiraat', (SELECT id FROM sources WHERE short_title = 'الطيبة'), false, '38740', NULL, 'في خزانة المعارف 38740. يُرجع إليه في مواضع النشر المضطربة أو الساقطة في المطبوع.' WHERE NOT EXISTS (SELECT 1 FROM sources WHERE short_title = 'شرح النويري على الطيبة');

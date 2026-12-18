@@ -332,7 +332,7 @@ function wqHtml(w) {
     for (const e of E) {
       const b = WQ.bk[e.b];
       h += `<div class="wqe"><div class="wqe-h"><span class="tag ${/قبيح|لا يوقف|غير جائز|^لا$/.test(e.g) ? 'r' : 'g'}">${esc(e.g)}</span> <b>${esc(b.author)}</b>${b.death ? ` <span class="muted">(ت ${ar(b.death)}هـ)</span>` : ''}</div>
-        <p>«${esc(e.q)}»</p>${e.n ? `<p class="muted">${esc(e.n)}</p>` : ''}<cite>${esc(b.title)}، ${esc(e.l)}${e.status === 'draft' ? ' · مسودة' : ''}${e.source_url ? ` · <a href="${esc(e.source_url)}">المصدر</a>` : ''}</cite></div>`;
+        <p>«${esc(e.q)}»</p>${e.n ? `<p class="muted">${esc(e.n)}</p>` : ''}<cite>${esc(b.title)}، ${esc(e.l)}${e.source_url ? ` · <a href="${esc(e.source_url)}">المصدر</a>` : ''}</cite></div>`;
     }
     h += `</div>`;
     if (Object.keys(g).length > 1) h += `<div class="callout" style="border-color:var(--wq)"><b>خلاف بين الكتب:</b> ${Object.entries(g).map(([k, v]) => `«${esc(k)}» عند ${v.join('، ')}`).join('؛ و')}.</div>`;
@@ -604,7 +604,6 @@ async function init() {
     S.hl = [+b.dataset.s, +b.dataset.a]; $('#search').hidden = true;
     go(+(S.lay === 'v2' ? b.dataset.p2 : b.dataset.p1));
   });
-  $('#btn-about').onclick = () => { $('#about').hidden = false; };
   document.querySelectorAll('.drawer').forEach(d => d.addEventListener('click', e => {
     if (e.target === d || e.target.closest('[data-close]')) d.hidden = true;
   }));

@@ -34,7 +34,6 @@ const entries = lex ? [...lex.entries].sort((a, b) => (a.book === 'ibn_faris_maq
         <summary><h3>نصوص المعاجم</h3><span class="meta">{lex ? 'المقاييس أولًا، ثم بترتيب الوفاة' : 'لم تُدخل بعد'}</span></summary>
         {lex ? (
           <>
-            {lex.status !== 'published' && <p class="notice">مسودة: النقول مطابقة للمطبوع، ولم تمر بعد على المراجعة العلمية.</p>}
             {entries.map((e) => (
               <div class="naql">
                 <Naql naql={{ book: e.book, loc: e.loc, text: e.texts.join(' … '), verified: e.verified, note: e.note ?? undefined }} />

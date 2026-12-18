@@ -415,35 +415,116 @@
     .then((d) => d.r.map(([s, a, t, im]) => { const n = norm(`${t} ${im || ''}`); return [s, a, im || t, n, loose(n)]; })).catch((e) => { ayat = null; throw e; }));
   let uthm = null;
   const uthP = () => (uthm ||= fetch(`${ROOT}data/search/uthmani.json`).then((x) => x.json()).then((d) => d.r).catch((e) => { uthm = null; throw e; }));
+  // طريقة البحث في المصحف (أزرار فوق النتائج): اللفظ كما كُتب، أو جذره، أو الكلمات التي تبدأ به
+  let sm = 'p';
+  let rootsD = null;
+  const rootsP = () => (rootsD ||= fetch(`${ROOT}data/search/roots.json`).then((x) => x.json()).then((d) => d.r).catch((e) => { rootsD = null; throw e; }));
+  // جذر اللفظ: يُكتب الجذر نفسه (صرط) أو كلمة منه (الصراط، صراط)، ويُجرَّب بلا سوابق (و، ف، ب، ل، ك، ال)
+  function rootOf(R, v) {
+    const n = norm(v).replace(/\s/g, ''), L = loose(n);
+    let i = R.roots.findIndex((r) => norm(r).replace(/\s/g, '') === n);
+    if (i >= 0) return i;
+    for (const f of [L, L.replace(/^(و|ف)/, ''), L.replace(/^(و|ف)?(ب|ل|ك)?(ل)?/, ''), L.replace(/^(و|ف)?(ب|ك)?ل/, '')]) if (f && R.p[f] != null) return R.p[f];
+    return -1;
+  }
+  let lastHits = null; // نتائج آخر بحث: { label, keys, list: [[s, a]] }، لإبقاء تلوينها في المصحف
   function renderAyat(v, row) {
     const terms = norm(v).split(' ').filter(Boolean), nm = (s) => data.s[s - 1][1];
+    const single = terms.length === 1;
+    if (!single && sm !== 'p') sm = 'p';
     list.innerHTML = '<p class="ms-muted">يُحمَّل نص الآيات…</p>';
-    Promise.all([ayatP(), uthP().catch(() => null)]).then(([rows, uth]) => {
+    Promise.all([ayatP(), uthP().catch(() => null), sm === 'r' ? rootsP().catch(() => null) : null]).then(([rows, uth, R]) => {
       if (strip(q.value) !== v) return;
-      let all = rows.filter((x) => terms.every((t) => x[3].includes(t))), ph = terms.join(' '), at = 3;
-      // إن لم يوجد اللفظ كما كُتب: يُبحث بلا ألفات ولا همزات، فيُوجد ما خالف الرسم العثماني أو الإملائي
-      if (!all.length) { const lt = terms.map(loose).filter(Boolean); ph = loose(ph); at = 4; all = rows.filter((x) => lt.every((t) => x[4].includes(t))); }
-      // الترتيب كما في البحث الموحّد: اللفظ كلمةً كاملة، ثم كلمة تبدأ به، ثم في أثناء كلمة، ثم كلماته متفرقة؛ وفي كل منزلة ترتيب المصحف
-      const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const whole = new RegExp(`(^| )${esc(ph)}( |$)`), start = new RegExp(`(^| )${esc(ph)}`);
-      const rank = (x) => (whole.test(x[at]) ? 0 : start.test(x[at]) ? 1 : x[at].includes(ph) ? 2 : 3);
-      const hits = all.map((x, i) => [rank(x), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((r) => r[2]);
-      const sur = data.s.filter((x) => strip(x[1]) === v || strip(x[1]).startsWith(v) || strip(x[1]).includes(v));
-      // إبراز اللفظ في نص الآية: كل كلمة فيها أحد ألفاظ البحث (بعد التطبيع نفسه)
-      const tl = terms.map(at === 4 ? loose : (z) => z);
-      const lit = (t) => t.split(' ').map((w) => { const n = at === 4 ? loose(norm(w)) : norm(w); return n && tl.some((z) => n.includes(z)) ? `<mark>${w}</mark>` : w; }).join(' ');
-      // النص المعروض بالرسم العثماني مضبوطًا (data/search/uthmani.json) إن وصل، وإلا النص المبسط
       const U = uth || {}, both = (w) => [norm(w), norm(w.replace(/\u0670/g, 'ا'))];
-      const lit2 = (t) => t.split(' ').map((w) => { const ns = both(w).map((n) => (at === 4 ? loose(n) : n)); return ns.some((n) => n && tl.some((z) => n.includes(z))) ? `<mark>${w}</mark>` : w; }).join(' ');
-      const card = (s, a, t0) => { const u = U[`${s}:${a}`], t = u || t0; return cardH(s, a, u ? lit2(t) : lit(t)); };
-      const cardH = (s, a, html) => `<a class="ms-r ms-ay" href="${pageUrl(pageOf(s, a))}#${s}:${a}" data-p="${pageOf(s, a)}" data-k="${s}:${a}"><span class="ms-ay-h"><b>${nm(s)}: ${ar(a)}</b><span class="ms-p">${ar(pageOf(s, a))}</span></span><span class="ms-ay-t">${html}</span></a>`;
-      list.innerHTML = (sur.length ? `<h3 class="ms-g">${sur.length > 1 ? `${ar(sur.length)} سور` : 'سورة'}</h3>` + sur.map(([n, name, ayat, pg, m]) => row(pg, `<i class="ms-n">${ar(n)}</i> ${name}`, `${m ? 'مدنية' : 'مكية'} · ${ar(ayat)} آية`, X ? `${n}:1` : '')).join('') : '') +
-        `<h3 class="ms-g">${hits.length ? (hits.length === 1 ? 'آية واحدة' : hits.length === 2 ? 'آيتان' : `${ar(hits.length)} آية`) : 'لا آيات بهذا اللفظ'}</h3>` +
-        hits.slice(0, 150).map(([s, a, t]) => card(s, a, t)).join('') +
-        (hits.length > 150 ? `<p class="ms-muted">أول ١٥٠ آية. زد كلمة لتضييق البحث.</p>` : '') +
+      const sur = data.s.filter((x) => strip(x[1]) === v || strip(x[1]).startsWith(v) || strip(x[1]).includes(v));
+      // الآيات: [[سورة، آية، أرقام الكلمات المطابقة (من ١)]]
+      let hits = [], label = '', none = 'لا آيات بهذا اللفظ', fallback = null;
+      if (sm === 'r' && R) {
+        const i = rootOf(R, v);
+        if (i < 0) { none = 'لم يُعرف جذر هذا اللفظ'; }
+        else {
+          label = `الجذر ${R.roots[i]}`;
+          const by = new Map();
+          for (const k of R.k[i].split(' ')) { const [s, a, w] = k.split(':').map(Number), id = `${s}:${a}`; if (!by.has(id)) by.set(id, [s, a, []]); by.get(id)[2].push(w); }
+          hits = [...by.values()];
+        }
+      } else if (sm === 's' && uth) {
+        const t = terms[0];
+        label = `ما يبدأ بـ«${v}»`;
+        for (const [k, txt] of Object.entries(U)) {
+          const ws = txt.split(' ').map((w, j) => (both(w).some((n) => n.startsWith(t) || n.replace(/^(و|ف)?(ب|ل|ك)?(ال)?/, '').startsWith(t)) ? j + 1 : 0)).filter(Boolean);
+          if (ws.length) { const [s, a] = k.split(':').map(Number); hits.push([s, a, ws]); }
+        }
+        hits.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+      } else {
+        let all = rows.filter((x) => terms.every((t) => x[3].includes(t))), ph = terms.join(' '), at = 3;
+        // إن لم يوجد اللفظ كما كُتب: يُبحث بلا ألفات ولا همزات، فيُوجد ما خالف الرسم العثماني أو الإملائي
+        if (!all.length) { const lt = terms.map(loose).filter(Boolean); ph = loose(ph); at = 4; all = rows.filter((x) => lt.every((t) => x[4].includes(t))); }
+        // الترتيب كما في البحث الموحّد: اللفظ كلمةً كاملة، ثم كلمة تبدأ به، ثم في أثناء كلمة، ثم كلماته متفرقة؛ وفي كل منزلة ترتيب المصحف
+        const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const whole = new RegExp(`(^| )${esc(ph)}( |$)`), start = new RegExp(`(^| )${esc(ph)}`);
+        const rank = (x) => (whole.test(x[at]) ? 0 : start.test(x[at]) ? 1 : x[at].includes(ph) ? 2 : 3);
+        const tl = terms.map(at === 4 ? loose : (z) => z);
+        const match = (w) => both(w).map((n) => (at === 4 ? loose(n) : n)).some((n) => n && tl.some((z) => n.includes(z)));
+        hits = all.map((x, i) => [rank(x), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , x]) => {
+          const u = U[`${x[0]}:${x[1]}`];
+          return [x[0], x[1], u ? u.split(' ').map((w, j) => (match(w) ? j + 1 : 0)).filter(Boolean) : [], u ? null : x[2]];
+        });
+        label = `«${v}»`; fallback = (t) => t.split(' ').map((w) => { const n = at === 4 ? loose(norm(w)) : norm(w); return n && tl.some((z) => n.includes(z)) ? `<mark>${w}</mark>` : w; }).join(' ');
+      }
+      const keys = hits.flatMap(([s, a, ws]) => ws.map((w) => `${s}:${a}:${w}`));
+      lastHits = { label, keys, list: hits.map(([s, a]) => [s, a]) };
+      const card = ([s, a, ws, plain]) => {
+        const u = U[`${s}:${a}`], set = new Set(ws);
+        const html = u ? u.split(' ').map((w, j) => (set.has(j + 1) ? `<mark>${w}</mark>` : w)).join(' ') : fallback ? fallback(plain || '') : '';
+        return `<a class="ms-r ms-ay" href="${pageUrl(pageOf(s, a))}#${s}:${a}" data-p="${pageOf(s, a)}" data-k="${s}:${a}"><span class="ms-ay-h"><b>${nm(s)}: ${ar(a)}</b><span class="ms-p">${ar(pageOf(s, a))}</span></span><span class="ms-ay-t">${html}</span></a>`;
+      };
+      const nS = new Set(hits.map((h) => h[0])).size;
+      const stat = hits.length ? (sm === 'p' ? (hits.length === 1 ? 'آية واحدة' : hits.length === 2 ? 'آيتان' : `${ar(hits.length)} آية`)
+        : `${ar(keys.length)} كلمة في ${ar(hits.length)} آية من ${ar(nS)} سورة`) : none;
+      const chips = single ? `<div class="ms-sm" role="group" aria-label="طريقة البحث">${[['p', 'اللفظ'], ['r', 'الجذر'], ['s', 'يبدأ بها']].map(([m, t]) => `<button type="button" data-sm="${m}" aria-pressed="${sm === m}">${t}${sm === m && label && m === 'r' ? ` ${label.slice(6)}` : ''}</button>`).join('')}</div>` : '';
+      list.innerHTML = chips + (sur.length && sm === 'p' ? `<h3 class="ms-g">${sur.length > 1 ? `${ar(sur.length)} سور` : 'سورة'}</h3>` + sur.map(([n, name, ayat, pg, m]) => row(pg, `<i class="ms-n">${ar(n)}</i> ${name}`, `${m ? 'مدنية' : 'مكية'} · ${ar(ayat)} آية`, X ? `${n}:1` : '')).join('') : '') +
+        `<h3 class="ms-g">${stat}</h3>` +
+        hits.slice(0, 150).map(card).join('') +
+        (hits.length > 150 ? `<p class="ms-muted">أول ١٥٠ آية من ${ar(hits.length)}، ويتنقل شريط التلوين بينها كلها بعد فتح إحداها.</p>` : '') +
         `<a class="ms-all" href="${ROOT}بحث/?q=${encodeURIComponent(q.value)}">ابحث عن «${q.value.replace(/[<>&"]/g, '')}» في مثابة كلها ←</a>`;
     }).catch(() => { list.innerHTML = '<p class="ms-muted">تعذّر تحميل نص الآيات.</p>'; });
   }
+  list.addEventListener('click', (e) => { const b = e.target.closest('[data-sm]'); if (!b) return; e.preventDefault(); e.stopPropagation(); sm = b.dataset.sm; renderFx(); }, true);
+
+  // ---------- تلوين نتائج البحث في المصحف: يبقى في كل الصفحات حتى يمسحه القارئ ----------
+  // يُحفظ في mathaba-find { label, keys, list, i }، وشريط صغير أعلى المصحف فيه الموضع والسهمان وزر المسح
+  const pill = D.createElement('div');
+  pill.className = 'ms-find'; pill.hidden = true; pill.dir = 'rtl';
+  pill.innerHTML = '<span class="ms-find-t"></span><button type="button" data-f="-1" aria-label="الموضع السابق">‹</button><button type="button" data-f="1" aria-label="الموضع التالي">›</button><button type="button" data-f="x" aria-label="مسح التلوين">✕</button>';
+  D.body.append(pill);
+  let HL = store.get('mathaba-find', null), HS = new Set(HL?.keys || []);
+  function paintFind() {
+    D.querySelectorAll('.ms-hit').forEach((e) => e.classList.remove('ms-hit'));
+    if (!HL) { pill.hidden = true; return; }
+    pill.hidden = false;
+    pill.querySelector('.ms-find-t').textContent = `${HL.label} · ${ar(HL.i + 1)} من ${ar(HL.list.length)}`;
+    const n = new Map(); // رقم الكلمة في آيتها لما ليس عليه معرّفها
+    D.querySelectorAll('.w[data-a]:not(.mk), .w[data-w], .w[data-k]').forEach((e) => {
+      let k = e.dataset.w || e.dataset.k;
+      if (!k) { const a = e.dataset.a; n.set(a, (n.get(a) || 0) + 1); k = `${a}:${n.get(a)}`; }
+      if (HS.has(k)) e.classList.add('ms-hit');
+    });
+  }
+  function setFind(v) { HL = v; HS = new Set(v?.keys || []); v ? store.set('mathaba-find', v) : localStorage.removeItem('mathaba-find'); paintFind(); }
+  pill.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-f]'); if (!b || !HL) return;
+    if (b.dataset.f === 'x') return setFind(null);
+    const i = (HL.i + +b.dataset.f + HL.list.length) % HL.list.length, [s, a] = HL.list[i];
+    setFind({ ...HL, i }); goTo(pageOf(s, a), `${s}:${a}`);
+  });
+  list.addEventListener('click', (e) => {
+    const r = e.target.closest('.ms-ay'); if (!r || !lastHits?.keys.length) return;
+    const [s, a] = r.dataset.k.split(':').map(Number);
+    setFind({ ...lastHits, i: Math.max(0, lastHits.list.findIndex((x) => x[0] === s && x[1] === a)) });
+  }, true);
+  new MutationObserver(() => { clearTimeout(paintFind.t); paintFind.t = setTimeout(paintFind, 80); }).observe(spread || D.body, { childList: true, subtree: true });
+  paintFind();
   fx.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; renderFx(); }));
   q.addEventListener('input', () => { if (tab !== 's' && q.value) tab = 's'; renderFx(); });
   list.addEventListener('click', (e) => { const r = e.target.closest('.ms-r'); if (!r) return; e.preventDefault(); goTo(+r.dataset.p, r.dataset.k); });

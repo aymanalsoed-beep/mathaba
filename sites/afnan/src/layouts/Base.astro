@@ -1,6 +1,5 @@
 ---
 import '../styles/global.css';
-import Logo from '../components/Logo.astro';
 import { url } from '../lib/data';
 
 interface Props { title?: string; description?: string; section?: string }
@@ -13,7 +12,7 @@ const nav = [
   ['sources', 'المصادر', url.page('المصادر')],
   ['library', 'المكتبة', url.page('كتاب')],
   ['search', 'البحث', url.page('بحث')],
-  ['about', 'عن أفنان', url.page('عن')],
+  ['about', 'عن مثابة', url.home() + '../عن/#أفنان'],
 ];
 ---
 <!doctype html>
@@ -43,7 +42,7 @@ const nav = [
 <body>
   <header class="hdr">
     <div class="hdr-in">
-      <a class="brand" href={url.home()} aria-label="أفنان: الصفحة الرئيسة"><Logo size={42} /><b>أفنان</b></a>
+      <span class="mth-crumb"><a href="/" aria-label="مثابة"><img src="/brand/mathaba.svg" alt="" width="40" height="40"><span>مثابة</span></a><span class="sep" aria-hidden="true">›</span><a href={url.home()} aria-label="أفنان: الصفحة الأولى">أفنان</a></span>
       <nav class="nav" aria-label="أقسام الموقع">
         {nav.map(([id, label, href]) => <a href={href} aria-current={section === id ? 'page' : undefined}>{label}</a>)}
       </nav>

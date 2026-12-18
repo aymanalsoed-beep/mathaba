@@ -50,7 +50,7 @@ async function tafsir(s, a) {
   let body;
   try { body = tfHtml(await tfText(meta, cur, s, a)); } catch (e) { body = `<p class="muted">${e.message}</p>`; }
   return `<div class="tf" data-k="${s}:${a}"><h4>التفسير</h4><select class="tf-sel" aria-label="كتاب التفسير">${opts}</select><div class="tf-t">${body}</div>
-    <p class="muted tf-src">النصوص من نسخ QUL ولم تُقابَل بالمطبوع بعد، وفي صفحة الآية في فسر كل الكتب والمقارنة بينها.</p></div>`;
+    <p class="muted tf-src">النصوص من نسخ QUL، وفي صفحة الآية في فسر كل الكتب والمقارنة بينها.</p></div>`;
 }
 if (typeof document !== 'undefined') document.addEventListener('change', async (e) => {
   const sel = e.target.closest?.('.tf-sel');
@@ -73,7 +73,7 @@ fill.fasr = async function (s, a, p) {
   }).join('');
   const n = athar ? athar.sections.reduce((t, x) => t + x.items.length, 0) : 0;
   return `${tf}${rows ? `<h4>معاني الكلمات</h4><table class="mini gw"><thead><tr><th>الكلمة</th><th>المعنى</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="muted">المعاني منقولة آليًّا من كتب الغريب ولم تُراجع بعد.</p>` : ''}` +
+    ` : ''}` +
     (n ? `<p>${plural(n, 'أثر', 'آثار', 'أثرًا', 'أثران')} في تفسيرها، تجدها في فسر.</p>` : '');
 };
 
@@ -86,8 +86,8 @@ function waqfLamha(s, a, W, wq) {
   const books = Object.fromEntries((W?.books || []).map((b) => [b.key, b.short]));
   const es = Object.keys(wq.k || {}).filter((k) => k.startsWith(`${s}:${a}:`)).flatMap((k) => (wq.w?.[wq.k[k]] || []).map((e) => ({ ...e, t: wq.ctx?.[wq.k[k]]?.[3] })));
   if (!es.length) return '';
-  const nb = new Set(es.map((e) => e.b)).size, e = es.find((x) => /تام|كاف|حسن/.test(x.g)) || es[0];
-  return `${es.length === 1 ? 'حكم واحد' : plural(es.length, 'حكم', 'أحكام', 'حكمًا', 'حكمان')} من ${nb === 1 ? 'كتاب واحد' : plural(nb, 'كتاب', 'كتب', 'كتابًا', 'كتابين')}، ${es.length === 1 ? 'هو' : 'منها'}: الوقف على <span class="q">${esc(e.t)}</span> ${esc(e.g)} عند ${esc(books[e.b] || e.b)}`;
+  const nb = new Set(es.map((e) => e.b)).size, strong = es.filter((x) => /تام|كاف|حسن|قبيح|لازم/.test(x.g)), e = pick(strong.length ? strong : es);
+  return `الوقف على <span class="q">${esc(e.t)}</span> ${esc(e.g)} عند ${esc(books[e.b] || e.b)}${es.length > 1 ? ` <span class="muted">ومعه ${plural(es.length - 1, 'حكم آخر', 'أحكام أخرى', 'حكمًا آخر', 'حكمان آخران')} من ${nb === 1 ? 'كتاب واحد' : plural(nb, 'كتاب', 'كتب', 'كتابًا', 'كتابين')}</span>` : ''}`;
 }
 // لوح مرقوم في مثابة: العدّ والرسم (lenses.js) وتحتهما لمحة الوقف والابتداء
 const baseMarqum = fill.marqum;
@@ -97,49 +97,76 @@ fill.marqum = async function (s, a, p) {
   return h + (w ? `<p><b>الوقف والابتداء:</b> ${w}</p>` : '');
 };
 
-// لمحات قصيرة من كل قسم عن الآية، تشوّق إلى ما فيه: سطر لكل علم يبدأ باسمه، والتفصيل في القسم نفسه
-const line = (name, h) => (h ? `<li><b>${name}:</b> ${h}</li>` : '');
-const LIST = (xs) => { const h = xs.filter(Boolean).join(''); return h ? `<ul class="lamha">${h}</ul>` : ''; };
-const firstOf = (xs, n, more) => xs.slice(0, n).join('، ') + (xs.length > n ? ` ${more(xs.length - n)}` : '');
+// لمحات قصيرة من كل قسم عن الآية، تشوّق إلى ما فيه وتتنوّع في كل مرة:
+// يُجمع لكل قسم ما يتوفر عن الآية من أصنافه (سطر لكل صنف يبدأ باسمه، مختصر لا كامل)، ثم يُعرض صنفان منها
+// بترتيب عشوائي ومثال عشوائي، وزر «لمحات أخرى» يُظهر الباقي، والتفصيل كله بـ«المزيد في …».
+const line = (name, h) => (h ? `<b>${name}:</b> ${h}` : '');
+const pick = (xs) => xs[Math.floor(Math.random() * xs.length)];
+const shuffle = (xs) => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const SHOW = 2;
+function LIST(xs, weak = []) {
+  let all = shuffle(xs.filter(Boolean));
+  if (!all.length) all = weak.filter(Boolean);
+  if (!all.length) return '';
+  const li = (h, i) => `<li${i >= SHOW ? ' hidden' : ''}>${h}</li>`;
+  return `<ul class="lamha">${all.map(li).join('')}</ul>${all.length > SHOW ? `<button type="button" class="lamha-more">لمحات أخرى (${ar(all.length - SHOW)})</button>` : ''}`;
+}
+if (typeof document !== 'undefined') document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('.lamha-more');
+  if (!b) return;
+  b.previousElementSibling?.querySelectorAll('li[hidden]').forEach((x) => (x.hidden = false));
+  b.remove();
+});
+const one = (n, w1, few, many, two) => (n === 1 ? `${w1} واحد` : plural(n, w1, few, many, two));
+const firstLine = (t) => { const ls = String(t || '').split('\n').map((x) => x.replace(/^\s*[-–•]\s*/, '').trim()).filter((x) => x.length > 12); return ls.length ? pick(ls) : ''; };
 export const teaser = {
   async marqum(s, a, p) {
     const [ws, W, wq] = await Promise.all([marqumWords(p).then((x) => x?.filter((w) => w.ayah === `${s}:${a}`)), ...waqfData(s)]);
-    const out = [];
+    const out = [], weak = [];
     const nums = ws?.find((w) => w.nums)?.nums;
     if (nums) {
-      if (nums.every(([, v]) => v === a)) out.push(line('العدّ', `رقمها ${ar(a)} في الأعداد الستة`));
+      if (nums.every(([, v]) => v === a)) weak.push(line('العدّ', `رقمها ${ar(a)} في الأعداد الستة`));
       else { const g = new Map(); for (const [n, v] of nums) g.set(v, [...(g.get(v) || []), n]); out.push(line('العدّ', `يختلف رقمها: ${[...g].map(([v, ns]) => `${v == null ? 'غير معدودة' : ar(v)} في ${ns.map(esc).join(' و')}`).join('، و')}`)); }
     }
     if (ws?.length) {
       const d = ws.filter((w) => w.diff.length);
-      out.push(line('الرسم', d.length ? `يختلف رسم ${firstOf(d.map((w) => `<span class="q">${esc(w.h)}</span>`), 2, (n) => `و${plural(n, 'كلمة أخرى', 'كلمات أخرى', 'كلمة أخرى', 'كلمتين أخريين')}`)} في مصاحف الروايات` : 'لا يختلف رسم كلماتها في مصاحف الروايات السبع'));
+      if (d.length) { const w = pick(d), [r, t] = pick(w.diff); out.push(line('الرسم', `<span class="q">${esc(w.h)}</span> تُرسم في مصحف ${esc(r)} <span class="q">${esc(t)}</span>${d.length > 1 ? ` <span class="muted">و${one(d.length - 1, 'كلمة أخرى', 'كلمات أخرى', 'كلمة أخرى', 'كلمتان أخريان')}</span>` : ''}`)); }
+      else weak.push(line('الرسم', 'لا يختلف رسم كلماتها في مصاحف الروايات السبع'));
     }
     out.push(line('الوقف والابتداء', waqfLamha(s, a, W, wq)));
-    return LIST(out);
+    return LIST(out, weak);
   },
-  async fasr(s, a) {
-    const [d, gh, ir, athar] = await Promise.all([fasrData(s), gharibOf(s), getJSON(`${ROOT}data/irab/${s}.json`), getJSON(`${site.fasr.home}data/athar/${s}/${a}.json`)]);
-    const ids = d?.ayat?.[a - 1] || [], g = ids.filter((id) => gh?.w?.[id]?.length);
-    const out = [];
-    if (g.length) { const x = gh.w[g[0]][0]; out.push(line('الغريب', `<span class="q">${esc(d.words[g[0]]?.t)}</span>: ${esc(short(x[3], 110))}${g.length > 1 ? ` <span class="muted">ومعاني ${plural(g.length - 1, 'كلمة أخرى', 'كلمات أخرى', 'كلمة أخرى', 'كلمتين أخريين')}</span>` : ''}`)); }
+  async fasr(s, a, p) {
+    const [d, gh, ir, jd, us, athar] = await Promise.all([fasrData(s), gharibOf(s), getJSON(`${ROOT}data/irab/${s}.json`), getJSON(`${ROOT}data/jadwal/${s}.json`), p ? getJSON(`${ROOT}data/uslub/${p}.json`) : null, getJSON(`${site.fasr.home}data/athar/${s}/${a}.json`)]);
+    const ids = d?.ayat?.[a - 1] || [], out = [];
+    const g = ids.filter((id) => gh?.w?.[id]?.length);
+    if (g.length) { const id = pick(g), x = pick(gh.w[id]); out.push(line('الغريب', `<span class="q">${esc(d.words[id]?.t)}</span>: ${esc(short(x[3], 110))} <span class="muted">(${esc(x[0])})</span>`)); }
+    const sh = ids.filter((id) => d.words[id]?.shawahid?.length);
+    if (sh.length) { const id = pick(sh), x = pick(d.words[id].shawahid); out.push(line('شواهد الغريب', `يُستشهد على <span class="q">${esc(d.words[id].t)}</span> بقول الشاعر: «${esc(short(x.v, 90))}»`)); }
     const t = ir?.a?.[a]?.[0];
     if (t) out.push(line('الإعراب', esc(short(t, 120))));
+    const grp = (jd?.g || []).find((x) => x.a?.[0] <= a && a <= x.a?.[1]);
+    const by = firstLine(grp?.bayan); if (by) out.push(line('البلاغة', esc(short(by, 120))));
+    const fw = firstLine(grp?.fawaid); if (fw) out.push(line('فوائد', esc(short(fw, 120))));
+    const ue = (us?.e || []).filter((x) => x.r === `${s}:${a}`);
+    if (ue.length) { const c = us.c?.[pick(ue).c]; if (c?.title) out.push(line('أسلوب القرآن', `تدخل في باب «${esc(short(c.title, 80))}» من دراسات عضيمة`)); }
     const n = athar ? athar.sections.reduce((m, x) => m + x.items.length, 0) : 0;
-    if (n) out.push(line('التفسير بالمأثور', `${n === 1 ? 'أثر واحد' : plural(n, 'أثر', 'آثار', 'أثرًا', 'أثران')} عن السلف في تفسيرها`));
+    if (n) out.push(line('التفسير بالمأثور', `${one(n, 'أثر', 'آثار', 'أثرًا', 'أثران')} عن السلف في تفسيرها`));
     return LIST(out);
   },
   async maknaz(s, a) {
-    const d = await getJSON(`${site.maknaz.home}data/khilaf/${s}.json`);
-    const spans = (d?.spans || []).filter((sp) => sp.keys.some((k) => k.startsWith(`${s}:${a}:`)));
-    if (!spans.length) return '';
-    return LIST([line('القراءات', `${spans.length === 1 ? 'موضع خلاف واحد' : plural(spans.length, 'موضع خلاف', 'مواضع خلاف', 'موضع خلاف', 'موضعا خلاف')}، ${spans.length === 1 ? 'هو' : 'منها'}: ${spans[0].wujuh.map((w) => `<span class="q">${esc(w.text)}</span>`).join(' / ')}`)]);
+    const [kh, sd] = await Promise.all([getJSON(`${site.maknaz.home}data/khilaf/${s}.json`), getJSON(`${site.maknaz.home}data/shadh/${s}.json`)]);
+    const has = (keys) => keys?.some((k) => k.startsWith(`${s}:${a}:`));
+    const spans = (kh?.spans || []).filter((sp) => has(sp.keys)), out = [];
+    if (spans.length) out.push(line('القراءات المتواترة', `${one(spans.length, 'موضع خلاف', 'مواضع خلاف', 'موضع خلاف', 'موضعا خلاف')}، ${spans.length === 1 ? 'هو' : 'منها'}: ${pick(spans).wujuh.map((w) => `<span class="q">${esc(w.text)}</span>`).join(' / ')}`));
+    const sh = (sd?.items || []).filter((x) => x.class === 'shadh' && has(x.keys));
+    if (sh.length) { const x = pick(sh); out.push(line('القراءات الشاذة', `قُرئ <span class="q">${esc(x.text)}</span>${x.desc ? ` <span class="muted">${esc(short(x.desc, 80))}</span>` : ''}${sh.length > 1 ? ` <span class="muted">و${one(sh.length - 1, 'قراءة أخرى', 'قراءات أخرى', 'قراءة أخرى', 'قراءتان أخريان')}</span>` : ''}`)); }
+    return LIST(out);
   },
   async afnan(s, a) {
     const d = await getJSON(`${site.afnan.home}data/a/${s}.json`);
-    const list = d?.ayat?.[a] || [];
-    if (!list.length) return '';
-    const by = new Map(); for (const e of list) by.set(e.k, [...(by.get(e.k) || []), e.title]);
-    return LIST([...by].slice(0, 4).map(([k, ts]) => line(esc(k), esc(short(ts[0], 90)) + (ts.length > 1 ? ` <span class="muted">و${plural(ts.length - 1, 'مدخل آخر', 'مداخل أخرى', 'مدخلًا آخر', 'مدخلان آخران')}</span>` : ''))));
+    const by = new Map(); for (const e of d?.ayat?.[a] || []) by.set(e.k, [...(by.get(e.k) || []), e]);
+    return LIST([...by].map(([k, es]) => { const e = pick(es); return line(esc(k), esc(short(e.title, 90)) + (es.length > 1 ? ` <span class="muted">و${one(es.length - 1, 'مدخل آخر', 'مداخل أخرى', 'مدخلًا آخر', 'مدخلان آخران')}</span>` : '')); }));
   },
 };
 

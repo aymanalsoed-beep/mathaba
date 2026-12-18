@@ -3,6 +3,9 @@
 // ولم يُتمّ وِرده في تعاهد، ظهر شريط صغير يذكّره، ويُخفى إلى الغد إن أغلقه.
 // وإن أذن بالإشعارات وكانت مثابة مفتوحة عند الوقت، جاءه إشعار. والتذكير خارج الموقع بملف تقويم من الإعدادات.
 import { url } from '../lib/data';
+import { SITES } from '../lib/sites';
+// ومجالس ختمات مكنز على الشيوخ (maknaz.khatamat، sites/maknaz/web/tahdir.js): يوم المجلس يظهر شريط بموعده يفتح تحضيره،
+// ويُخفى إن سُجّل مجلس اليوم أو أغلقه القارئ، ويأتي إشعار قبل الموعد بما اختاره القارئ للختمة (rem: دقائق أو off) إن أذن بالإشعارات.
 // وخطط الختمة والورد («خططي»، lib/plans.js): لكل خطة وقت تذكير، فإن مضى ولم يُتمّ وردها اليوم ظهر شريط يفتح الورد،
 // وإذا بلغ القارئ في المصحف آخر صفحة من ورده سُئل: «أتممت وردك؟» فيُعلَّم بضغطة.
 ---
@@ -10,6 +13,11 @@ import { url } from '../lib/data';
   <span>لم تُتمّ وِرد تعاهد اليوم.</span>
   <a id="remind-go">افتح وردك</a>
   <button type="button" id="remind-x" aria-label="إخفاء إلى الغد">✕</button>
+</div>
+<div class="remind" id="remind-kh" hidden data-base={SITES.find((x) => x.id === 'maknaz')!.home}>
+  <span id="remind-kh-t"></span>
+  <a id="remind-kh-go">حضّر المجلس</a>
+  <button type="button" id="remind-kh-x" aria-label="إخفاء">✕</button>
 </div>
 <div class="remind" id="remind-pl" hidden data-base={url.home()}>
   <span id="remind-pl-t"></span>
@@ -104,6 +112,36 @@ import { url } from '../lib/data';
   }
   tick(); setInterval(tick, 60000);
 </script>
+<script>
+  {
+    const box = document.getElementById('remind-kh')!, OFF = 'mathaba-kh-off';
+    const ymd = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    let told = '';
+    function tick() {
+      let L: any[] = [];
+      try { L = JSON.parse(localStorage.getItem('maknaz.khatamat') || '[]'); } catch { /* */ }
+      const today = ymd(), now = new Date(), wd = now.getDay(), off = localStorage.getItem(OFF) || '';
+      // مجلس اليوم، أو مجلس الغد لمن اختار التذكير قبله بيوم
+      let x = L.find((k) => !k.done && k.rem !== 'off' && (k.days || []).includes(wd) && !(k.sessions || []).some((m: any) => m.d === today) && off !== k.id + today);
+      const tmr = !x && L.find((k) => !k.done && +k.rem === 1440 && (k.days || []).includes((wd + 1) % 7) && off !== k.id + today);
+      if (tmr) x = tmr;
+      box.hidden = !x;
+      if (!x) return;
+      document.getElementById('remind-kh-t')!.textContent = `مجلس ختمة «${x.name}»${x.sheikh ? ' على ' + x.sheikh : ''} ${tmr ? 'غدًا' : 'اليوم'}${x.time ? ' الساعة ' + x.time : ''}.`;
+      (document.getElementById('remind-kh-go') as HTMLAnchorElement).href = `${box.dataset.base}#t/x/${x.id}`;
+      document.getElementById('remind-kh-x')!.onclick = () => { localStorage.setItem(OFF, x.id + today); box.hidden = true; };
+      if (x.time && told !== x.id + today && 'Notification' in window && Notification.permission === 'granted') {
+        const [h, m] = x.time.split(':').map(Number), left = h * 60 + m - (now.getHours() * 60 + now.getMinutes()) + (tmr ? 1440 : 0);
+        const before = +(x.rem ?? 30);
+        if (left <= before && left > -60) {
+          told = x.id + today;
+          navigator.serviceWorker?.ready.then((r) => r.showNotification('مثابة | مكنز', { body: `مجلس ختمة «${x.name}» الساعة ${x.time}.`, icon: '/icons/icon-192.png', tag: 'kh-' + x.id + today })).catch(() => {});
+        }
+      }
+    }
+    tick(); setInterval(tick, 60000);
+  }
+</script>
 <style>
   .remind { position: fixed; inset-inline: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 60; max-width: 520px; margin-inline: auto; display: flex; align-items: center; gap: 10px;
     background: #0F766E; color: #fff; border-radius: 12px; padding: 8px 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, .25); font-weight: 700; }
@@ -111,6 +149,7 @@ import { url } from '../lib/data';
   .remind span { flex: 1; }
   .remind a { color: #fff; text-decoration: underline; }
   .remind button#remind-pl-ok { font-size: 14px; font-weight: 700; opacity: 1; border: 1px solid #fff; border-radius: 8px; padding: 2px 8px; }
+  #remind:not([hidden]) ~ #remind-kh:not([hidden]) { bottom: calc(130px + env(safe-area-inset-bottom)); }
   #remind:not([hidden]) ~ #remind-pl:not([hidden]) { bottom: calc(130px + env(safe-area-inset-bottom)); }
   .remind button { background: none; border: 0; color: #fff; cursor: pointer; font-size: 16px; opacity: .8; }
 </style>

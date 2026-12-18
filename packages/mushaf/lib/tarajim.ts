@@ -10,6 +10,8 @@ export type Tarjama = {
   base?: string;
   sources: Record<string, Source>;
   sections: { h: string; p: { t: string; c: Cite[] }[] }[];
+  // مواضع الخلاف بين المترجمين: لكل مسألة (الكنية، الولاء، سنة الوفاة…) أقوالها، ومع كل قول من قاله.
+  khilaf?: { h: string; rows: { q: string; n?: string; c: Cite[] }[] }[];
 };
 export const fromBase = (t: Tarjama, x: { c: Cite[] }) => !!t.base && x.c[0]?.[0] === t.base;
 /** المصادر: الأصل أولًا، ثم البقية بترتيب وفاة مؤلفيها. */

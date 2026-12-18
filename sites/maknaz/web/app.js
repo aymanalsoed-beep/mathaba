@@ -404,12 +404,12 @@ async function raddHTML(k) {
   const side = (t, xs, sum, more) => `<div class="rdh">${t}: ${esc(xs.map(x => x.who).join('، '))}</div>
       ${sum ? `<div class="rds">${esc(sum)}</div>` : ''}
       <details class="rdx"><summary>${more} (${arS(xs.length)})</summary>${xs.map(raddQ).join('')}</details>`;
-  let h = `<div class="lay rdl"><h3>رد الاعتراض على القراءة <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>`;
+  let h = `<div class="lay rdl"><h3>رد الاعتراض على القراءة وتوجيه مشكلها <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>`;
   for (const it of its) {
     const s = d.sources[it.src]?.source || {};
     h += `<div class="rd"><div><b class="sht">${esc(it.text)}</b> <span class="muted">قراءة ${esc(it.readers)}</span></div>
-      ${side('اعترض عليها', it.objections, it.obj_sum, 'نصوص الاعتراض')}
-      ${side('وردّ عليهم', it.replies, it.rep_sum, 'نصوص الرد')}
+      ${it.kind === 'ishkal' ? side('استشكلها', it.objections, it.obj_sum, 'نصوص الإشكال') : side('اعترض عليها', it.objections, it.obj_sum, 'نصوص الاعتراض')}
+      ${it.kind === 'ishkal' ? side('ورفع الإشكال', it.replies, it.rep_sum, 'نصوص التوجيه') : side('وردّ عليهم', it.replies, it.rep_sum, 'نصوص الرد')}
       <div class="src">من «${esc(s.title || '')}» لـ${esc(s.author || '')}، ${it.vol ? 'ج' + arS(it.vol) + ' ' : ''}ص ${arS(it.page)}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">المصدر</a>` : ''}</div></div>`;
   }
   return h + '</div>';

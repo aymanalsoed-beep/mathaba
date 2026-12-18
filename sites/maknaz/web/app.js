@@ -345,11 +345,14 @@ async function babNus(sp) {
 const lam = n => n.startsWith('ال') ? 'ل' + n.slice(1) : 'ل' + n.replace(/^أبو /, 'أبي ').replace(/^ابن /, 'ابن ');
 // تحت قراءة الفرش: ما فيها من الأصول لمن يقرأ بها، مثل «(وفيها للسوسي: الهمز المفرد، انظر الأصول)»
 function usulPtr(w, usul, d) {
-  const R = new Set(w.attrs.flatMap(a => [a.who, a.qari].filter(Boolean)));
+  // يُطابَق القارئ بقارئ والراوي براويه، فلا يلتبس «خلف» الراوي عن حمزة بـ«خلف» العاشر
+  const id = a => a.level === 'rawi' ? `r:${a.who}|${a.qari}` : `q:${a.who}`;
+  const R = new Set(w.attrs.map(id)), Q = new Set(w.attrs.filter(a => a.level !== 'rawi').map(a => a.who));
   const out = [];
   for (const sp of usul) {
     const L = lensSpan(sp, LENS());
-    const who = [...new Set(L.wujuh.filter(x => !x.hafs).flatMap(x => x.attrs).filter(a => R.has(a.who) || (a.qari && R.has(a.qari) && !w.attrs.some(b => b.level === 'rawi' && b.qari === a.qari && b.who !== a.who))).map(a => a.who))];
+    const who = [...new Set(L.wujuh.filter(x => !x.hafs).flatMap(x => x.attrs).flatMap(a => R.has(id(a)) || (a.level === 'rawi' && Q.has(a.qari)) ? [a.who === 'خلف' && a.qari ? `${a.who} عن ${a.qari}` : a.who]
+      : a.level !== 'rawi' ? w.attrs.filter(b => b.level === 'rawi' && b.qari === a.who).map(b => b.who) : []))];
     const name = (sp.rule != null && d?.rules?.[sp.rule]?.title) || sp.wujuh.find(x => !x.hafs)?.bab || 'أصل';
     if (who.length) out.push(`${who.map(lam).join(' و')}: ${name}`);
   }
@@ -361,7 +364,7 @@ function spanHTML(sp0, d, o = {}) {
   const sel = SEL(), multi = new Set(sel.map(r => r.m)).size > 1;
   // يُعرض من الأوجه ما قرأ به المختارون، ومن النسب نسبتهم وحدهم (كلٌّ من مصدر متنه)، إلا مع «إظهار الكل»
   // وبلا اختيار: نسب المرجع المختار وحده (الشاطبية أو الطيبة...)، فلا تختلط نسبة السوسي على الشاطبية بنسبته على الطيبة
-  const shown = S.all ? sp0.wujuh : !sel.length ? lensSpan(sp0, LENS()).wujuh : sp0.wujuh.map(w => ({...w, attrs: w.attrs.filter(a => sel.some(r => okFor(a, r, sp0)))})).filter(w => w.attrs.length);
+  const shown = S.all || !sel.length ? lensSpan(sp0, LENS()).wujuh : sp0.wujuh.map(w => ({...w, attrs: w.attrs.filter(a => sel.some(r => okFor(a, r, sp0)))})).filter(w => w.attrs.length);
   let h = o.bare ? '<div class="lay sp">' : `<div class="lay"><h3>المتواتر <button class="lnk" data-all>${S.all ? 'المختارون فقط' : 'إظهار كل القراء'}</button></h3>`;
   const lacking = [...new Set(sel.map(r => r.m))].filter(m => lensSpan(sp0, m).other);
   if (lacking.length) h += `<p class="note">لم يُدخل هذا الموضع من «${[...new Set(lacking.map(m => MATN_SRC[m][0]))].join('» ولا «')}» بعد، والمعروض لمختاري ${lacking.map(m => MATN[m]).join(' و')} من مصدر آخر.</p>`;
@@ -454,7 +457,7 @@ function shItem(it, d) {
     <div><b class="sht">${esc(it.text)}</b> ${it.desc ? `<span class="muted">${esc(it.desc)}</span>` : ''}${multi ? ` <small class="muted">(في «${esc(multi)}»)</small>` : ''}</div>
     ${who ? `<div>قرأ بها: ${who}</div>` : ''}
     ${it.ten?.length ? `<div>ومن العشرة: ${esc(it.ten.join('، '))}</div>` : ''}
-    ${it.shadh_who?.length ? `<div>ونُسبت من غير طرق النشر إلى: ${esc(it.shadh_who.join('، '))}</div>` : ''}
+    ${it.shadh_who?.length ? `<div>ونُسبت من غير طرق النشر إلى: ${esc(it.shadh_who.map(x => typeof x === 'string' ? x : [x.p, x.khulf && 'بخلف', x.via && 'من طريق ' + x.via].filter(Boolean).join(' ')).join('، '))}</div>` : ''}
     ${it.tawjih ? `<div class="shtj"><b>التوجيه:</b> ${esc(it.tawjih)}</div>` : ''}
     ${it.tawjih_ithaf ? `<div class="shtj"><b>التوجيه في الإتحاف:</b> ${esc(it.tawjih_ithaf)}</div>` : ''}
     ${it.note ? `<div class="muted">${esc(it.note)}</div>` : ''}

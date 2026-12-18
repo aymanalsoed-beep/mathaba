@@ -1,6 +1,6 @@
 // ما يُعرض عن الكلمة وعن الآية كاملة من الأقسام كلها، فوق ما في lenses.js:
 // - لوح فسر في لوحة الآية: نص التفسير (يختار القارئ كتابه) وكلمات الآية بغريبها وجذرها.
-// - لوح «الكل»: ما في الأقسام كلها عن الآية بعضه تحت بعض.
+// - لوح «الكل»: لمحات قصيرة من الأقسام كلها عن الآية بعضها تحت بعض، والتفصيل في لوح كل قسم.
 // - بطاقة الكلمة ومعلومتها المختصرة عند المرور (public/mushaf-tap.js).
 // يستورده لوح الآية في مثابة، ويُحزم مع lenses.js لمصاحف الأقسام (src/pages/mushaf-lenses.js.ts).
 import { sites, site, fill, getJSON, esc, ar, plural, marqumWords } from './lenses.js';
@@ -79,9 +79,73 @@ fill.fasr = async function (s, a, p) {
 
 // ---------- «الكل»: ما في الأقسام كلها عن الآية ----------
 export const ALL = { id: 'all', name: 'الكل', about: 'ما في الأقسام كلها عن الآية', color: '#0F172A' };
+// خلاصة أحكام كتب الوقف والابتداء على كلمات الآية (من بيانات جدول المقارنة في مرقوم)
+const waqfData = (s) => [getJSON(`${site.marqum.home}data/waqf.json`), getJSON(`${site.marqum.home}data/waqf/${s}.json`)];
+function waqfLamha(s, a, W, wq) {
+  if (!wq) return '';
+  const books = Object.fromEntries((W?.books || []).map((b) => [b.key, b.short]));
+  const es = Object.keys(wq.k || {}).filter((k) => k.startsWith(`${s}:${a}:`)).flatMap((k) => (wq.w?.[wq.k[k]] || []).map((e) => ({ ...e, t: wq.ctx?.[wq.k[k]]?.[3] })));
+  if (!es.length) return '';
+  const nb = new Set(es.map((e) => e.b)).size, e = es.find((x) => /تام|كاف|حسن/.test(x.g)) || es[0];
+  return `${es.length === 1 ? 'حكم واحد' : plural(es.length, 'حكم', 'أحكام', 'حكمًا', 'حكمان')} من ${nb === 1 ? 'كتاب واحد' : plural(nb, 'كتاب', 'كتب', 'كتابًا', 'كتابين')}، ${es.length === 1 ? 'هو' : 'منها'}: الوقف على <span class="q">${esc(e.t)}</span> ${esc(e.g)} عند ${esc(books[e.b] || e.b)}`;
+}
+// لوح مرقوم في مثابة: العدّ والرسم (lenses.js) وتحتهما لمحة الوقف والابتداء
+const baseMarqum = fill.marqum;
+fill.marqum = async function (s, a, p) {
+  const [h, W, wq] = await Promise.all([baseMarqum(s, a, p), ...waqfData(s)]);
+  const w = waqfLamha(s, a, W, wq);
+  return h + (w ? `<p><b>الوقف والابتداء:</b> ${w}</p>` : '');
+};
+
+// لمحات قصيرة من كل قسم عن الآية، تشوّق إلى ما فيه: سطر لكل علم يبدأ باسمه، والتفصيل في القسم نفسه
+const line = (name, h) => (h ? `<li><b>${name}:</b> ${h}</li>` : '');
+const LIST = (xs) => { const h = xs.filter(Boolean).join(''); return h ? `<ul class="lamha">${h}</ul>` : ''; };
+const firstOf = (xs, n, more) => xs.slice(0, n).join('، ') + (xs.length > n ? ` ${more(xs.length - n)}` : '');
+export const teaser = {
+  async marqum(s, a, p) {
+    const [ws, W, wq] = await Promise.all([marqumWords(p).then((x) => x?.filter((w) => w.ayah === `${s}:${a}`)), ...waqfData(s)]);
+    const out = [];
+    const nums = ws?.find((w) => w.nums)?.nums;
+    if (nums) {
+      if (nums.every(([, v]) => v === a)) out.push(line('العدّ', `رقمها ${ar(a)} في الأعداد الستة`));
+      else { const g = new Map(); for (const [n, v] of nums) g.set(v, [...(g.get(v) || []), n]); out.push(line('العدّ', `يختلف رقمها: ${[...g].map(([v, ns]) => `${v == null ? 'غير معدودة' : ar(v)} في ${ns.map(esc).join(' و')}`).join('، و')}`)); }
+    }
+    if (ws?.length) {
+      const d = ws.filter((w) => w.diff.length);
+      out.push(line('الرسم', d.length ? `يختلف رسم ${firstOf(d.map((w) => `<span class="q">${esc(w.h)}</span>`), 2, (n) => `و${plural(n, 'كلمة أخرى', 'كلمات أخرى', 'كلمة أخرى', 'كلمتين أخريين')}`)} في مصاحف الروايات` : 'لا يختلف رسم كلماتها في مصاحف الروايات السبع'));
+    }
+    out.push(line('الوقف والابتداء', waqfLamha(s, a, W, wq)));
+    return LIST(out);
+  },
+  async fasr(s, a) {
+    const [d, gh, ir, athar] = await Promise.all([fasrData(s), gharibOf(s), getJSON(`${ROOT}data/irab/${s}.json`), getJSON(`${site.fasr.home}data/athar/${s}/${a}.json`)]);
+    const ids = d?.ayat?.[a - 1] || [], g = ids.filter((id) => gh?.w?.[id]?.length);
+    const out = [];
+    if (g.length) { const x = gh.w[g[0]][0]; out.push(line('الغريب', `<span class="q">${esc(d.words[g[0]]?.t)}</span>: ${esc(short(x[3], 110))}${g.length > 1 ? ` <span class="muted">ومعاني ${plural(g.length - 1, 'كلمة أخرى', 'كلمات أخرى', 'كلمة أخرى', 'كلمتين أخريين')}</span>` : ''}`)); }
+    const t = ir?.a?.[a]?.[0];
+    if (t) out.push(line('الإعراب', esc(short(t, 120))));
+    const n = athar ? athar.sections.reduce((m, x) => m + x.items.length, 0) : 0;
+    if (n) out.push(line('التفسير بالمأثور', `${n === 1 ? 'أثر واحد' : plural(n, 'أثر', 'آثار', 'أثرًا', 'أثران')} عن السلف في تفسيرها`));
+    return LIST(out);
+  },
+  async maknaz(s, a) {
+    const d = await getJSON(`${site.maknaz.home}data/khilaf/${s}.json`);
+    const spans = (d?.spans || []).filter((sp) => sp.keys.some((k) => k.startsWith(`${s}:${a}:`)));
+    if (!spans.length) return '';
+    return LIST([line('القراءات', `${spans.length === 1 ? 'موضع خلاف واحد' : plural(spans.length, 'موضع خلاف', 'مواضع خلاف', 'موضع خلاف', 'موضعا خلاف')}، ${spans.length === 1 ? 'هو' : 'منها'}: ${spans[0].wujuh.map((w) => `<span class="q">${esc(w.text)}</span>`).join(' / ')}`)]);
+  },
+  async afnan(s, a) {
+    const d = await getJSON(`${site.afnan.home}data/a/${s}.json`);
+    const list = d?.ayat?.[a] || [];
+    if (!list.length) return '';
+    const by = new Map(); for (const e of list) by.set(e.k, [...(by.get(e.k) || []), e.title]);
+    return LIST([...by].slice(0, 4).map(([k, ts]) => line(esc(k), esc(short(ts[0], 90)) + (ts.length > 1 ? ` <span class="muted">و${plural(ts.length - 1, 'مدخل آخر', 'مداخل أخرى', 'مدخلًا آخر', 'مدخلان آخران')}</span>` : ''))));
+  },
+};
+
 fill.all = async function (s, a, p, order) {
   const ids = (order || sites.map((x) => x.id)).filter((id) => fill[id] && site[id]);
-  const hs = await Promise.all(ids.map((id) => fill[id](s, a, p).catch(() => '')));
+  const hs = await Promise.all(ids.map((id) => (teaser[id] || fill[id])(s, a, p).catch(() => '')));
   const more = (id) => site[id].link.replace('{s}', s).replace('{a}', a).replace('{p}', p);
   return ids.map((id, i) => `<section class="all-sec" style="--c:${site[id].color}"><h3>${site[id].name} <small>${esc(site[id].about)}</small></h3>
     <div class="body">${hs[i] || '<p class="muted">لا بيانات في هذا القسم لهذه الآية بعد.</p>'}</div><a class="more" href="${more(id)}">المزيد في ${site[id].name} ←</a></section>`).join('');

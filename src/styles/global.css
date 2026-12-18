@@ -354,3 +354,7 @@ kbd { font-family: "IBM Plex Sans Arabic", Zain, sans-serif; font-size: 14px; bo
 .clamp { overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent); mask-image: linear-gradient(to bottom, #000 65%, transparent); }
 .cl-more { display: block; margin: 0 0 8px; padding: 0; border: 0; background: none; color: var(--c, var(--ink)); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .site .more.others { display: block; margin-top: 6px; color: var(--ink-muted); }
+/* لمحات الأقسام في لوح «الكل» (packages/mushaf/lib/words.js teaser) */
+ul.lamha { list-style: none; padding: 0; margin: 4px 0; }
+ul.lamha li { padding: 3px 0; line-height: 1.8; }
+ul.lamha li > b:first-child { color: var(--c, inherit); }

@@ -152,7 +152,7 @@ async function tajweedHTML(k, spans = [], d = null, sel = []) {
   let h = `<div class="lay tjl"><h3>التجويد <small class="muted">${sel.length ? 'للرواة المختارين' : 'رواية حفص'}</small></h3>`;
   for (const {sp, r} of items) {
     if (!sp) {
-      h += `<div class="tjr"><div><b>${esc(r.title)}</b>${sel.length ? ' <span class="muted">للجميع</span>' : ''}</div><p>${esc(r.rule)}</p>
+      h += `<div class="tjr"><div><a href="#j/${r.id}"><b>${esc(r.title)}</b></a>${sel.length ? ' <span class="muted">للجميع</span>' : ''}</div><p>${esc(r.rule)}</p>
         <div class="tjsh">${r.verses.map(b => baytHTML(b)).join('')}</div></div>`;
       continue;
     }

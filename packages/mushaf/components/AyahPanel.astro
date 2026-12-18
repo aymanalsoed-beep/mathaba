@@ -202,6 +202,7 @@ const base = url.home();
     if (want && (site[want] || want === ALL.id)) { lens = want; level = 'ayah'; }
     if (lv && panel.querySelector(`[data-level="${lv}"]`)) level = lv;
     cur = { s, a, p, w: w || `${s}:${a}:1` };
+    panel.dataset.ayah = `${s}:${a}`; // لبطاقة «شارك» (public/share.js)
     { const tb = document.getElementById('tool-box'); if (tb) { tb.hidden = true; boxKind = ''; } }
     document.querySelectorAll('.on').forEach((w) => w.classList.remove('on'));
     document.querySelectorAll(`[data-a="${s}:${a}"]`).forEach((w) => w.classList.add('on'));

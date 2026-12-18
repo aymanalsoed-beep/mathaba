@@ -123,8 +123,9 @@ def build_groups(d, names):
             if m:
                 ns, a = names.get(norm_name(m.group(1))), int(m.group(2))
                 # المقطع التالي في السورة نفسها، أو أول السورة التالية
-                if (ns == g['s'] and a > g['to']) or (ns == g['s'] + 1 and a == 1):
-                    nxt = (a, int(m.group(3) or a), ns)
+                b = int(m.group(3) or a)
+                if (ns == g['s'] and a > g['from'] and b > g['to']) or (ns == g['s'] + 1 and a == 1):
+                    nxt = (a, b, ns)
                     txt = txt[:m.start()].strip()
             if txt and not re.fullmatch(r'سورة \S+( \S+)?', txt):  # رأس السورة التالية في آخر الملف
                 # أنماط الملفات تختلف بين الدفعات، فالعنوان: سطر من النوع 2 أو 3 ينتهي بنقطتين
@@ -156,6 +157,12 @@ def build_groups(d, names):
     return out
 
 
+# مقاطع رقّمها الموقع خطأً، صُحّحت على المطبوع (خزانة المعارف)
+RANGE_FIX = {
+    (55, 40, 44): (41, 45),  # ج59/ص49: [الرحمن: 41 - 45]
+}
+
+
 def build(dl, suras):
     raw = os.path.join(dl, 'raw')
     names = surah_names(raw)
@@ -171,14 +178,26 @@ def build(dl, suras):
             if g['to'] > counts.get(s, 999) and g['to'] <= counts.get(s + 1, 0):
                 s += 1  # s010_a117 في الموقع هو هود 117
             by.setdefault(s, []).append(g)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from khizana_parse import all_groups
+    khizana = all_groups()
     os.makedirs(OUT, exist_ok=True)
     for s in sorted(suras):
         # مقطع مكرر (في ملفه وفي ملف آخر جمعه مع غيره): يبقى الأول
         seen, groups = set(), []
+        for g in by.get(s, []):
+            if (s, g['from'], g['to']) in RANGE_FIX:
+                g['from'], g['to'] = RANGE_FIX[(s, g['from'], g['to'])]
         for g in sorted(by.get(s, []), key=lambda g: (g['from'], g['to'])):
             if (g['from'], g['to']) not in seen:
                 seen.add((g['from'], g['to']))
                 groups.append(g)
+        # ما ليس في ملفات الموقع: من نسخة خزانة المعارف (scripts/balagha/khizana/)
+        have = {a for g in groups for a in range(g['from'], g['to'] + 1)}
+        for g in khizana.get(s, []):
+            if any(a not in have for a in range(g['from'], g['to'] + 1)):
+                groups.append(g)
+        groups.sort(key=lambda g: (g['from'], g['to']))
         if not groups:
             continue
         out = {

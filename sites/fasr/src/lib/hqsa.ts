@@ -1,0 +1,38 @@
+// «موسوعة التفسير البلاغي» (مجمع القرآن الكريم بالشارقة): مقاطعها وأبوابها لكل آية.
+// المصدر في مثابة: data/balagha/hqsa/<سورة>.json (يولّده scripts/balagha/hqsa_extract.py).
+import fs from 'node:fs';
+import path from 'node:path';
+
+export type HqsaItem = { h?: string; sum?: string; p: string[] };
+export type HqsaSection = { k: 'munasaba' | 'mufradat' | 'ijmali' | 'idah' | 'furuq' | 'tarif'; t: string; items: HqsaItem[] };
+export type HqsaGroup = { from: number; to: number; sections: HqsaSection[]; notes: string[] };
+type HqsaFile = { source: { book: string; by: string; link: string; khizana: number }; status: string; surah: number; groups: HqsaGroup[] };
+
+const DIR = path.resolve(process.cwd(), '../../data/balagha/hqsa');
+const cache = new Map<number, HqsaFile | null>();
+function file(s: number): HqsaFile | null {
+  if (!cache.has(s)) {
+    const f = path.join(DIR, `${s}.json`);
+    cache.set(s, fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null);
+  }
+  return cache.get(s)!;
+}
+/** المقطع الذي يشمل الآية. */
+export function hqsaFor(s: number, a: number): { group: HqsaGroup; source: HqsaFile['source'] } | null {
+  const f = file(s);
+  const g = f?.groups.find((x) => a >= x.from && a <= x.to);
+  return f && g ? { group: g, source: f.source } : null;
+}
+export const hqsaOrder: [HqsaSection['k'], string][] = [
+  ['ijmali', 'المعنى الإجمالي'], ['idah', 'الإيضاح اللغوي والبلاغي'], ['mufradat', 'شرح المفردات'],
+  ['furuq', 'الفروق المعجمية'], ['munasaba', 'المناسبة'], ['tarif', 'التعريف العام بالسورة'],
+];
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** نص الموسوعة إلى HTML: ﴿…﴾ بخط المصحف، و[[n]] رقم حاشية. */
+export const hqsaHtml = (t: string) => esc(t)
+  .replace(/﴿[^﴾]*﴾/g, (m) => `<span class="hq-ayah">${m}</span>`)
+  .replace(/\[\[(\d+)\]\]/g, (_, n) => `<sup class="hq-fn">${Number(n).toLocaleString('ar-EG')}</sup>`)
+  .replace(/\n/g, '<br>');
+/** أرقام الحواشي الواردة في نصوص. */
+export const hqsaNotesIn = (texts: string[]) =>
+  [...new Set(texts.flatMap((t) => [...t.matchAll(/\[\[(\d+)\]\]/g)].map((m) => Number(m[1]))))].sort((a, b) => a - b);

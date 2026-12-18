@@ -34,3 +34,15 @@
 .ms-ay-t mark { background: color-mix(in srgb, #E9B44C 45%, transparent); color: inherit; border-radius: 4px; padding: 0 2px; }
 .ms-all { display: block; text-align: center; padding: 10px; margin: 6px 0 12px; border-radius: 10px; color: var(--ms-ink); text-decoration: none; background: var(--ms-mark); font-weight: 700; }
 @media print { .ms-strip { display: none !important; } }
+
+/* بحث المصحف: طريقة البحث (اللفظ، الجذر، يبدأ بها) فوق النتائج */
+.ms-sm { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
+.ms-sm button { border: 1px solid var(--ms-line); background: var(--ms-bg); color: inherit; border-radius: 999px; padding: 2px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.ms-sm button[aria-pressed="true"] { background: var(--ms-ink); color: var(--ms-bg); border-color: var(--ms-ink); }
+/* تلوين نتائج البحث في المصحف، يبقى حتى يُمسح، وشريطه أعلى الصفحة */
+:is(.frame, .pf, #spread, #mushaf) .w.ms-hit { background: rgba(250, 204, 21, .45); border-radius: 4px; box-shadow: 0 0 0 1px rgba(202, 138, 4, .35); }
+.ms-find { position: fixed; z-index: 31; top: 64px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; background: var(--ms-ink, #0f172a); color: var(--ms-bg, #fff); border-radius: 999px; padding: 3px 6px 3px 4px; font: 13px Zain, 'IBM Plex Sans Arabic', system-ui, sans-serif; box-shadow: 0 4px 14px rgba(15, 23, 42, .25); }
+.ms-find[hidden] { display: none; }
+.ms-find-t { padding: 0 8px; white-space: nowrap; }
+.ms-find button { border: 0; background: none; color: inherit; font: inherit; font-size: 16px; width: 28px; height: 26px; border-radius: 999px; cursor: pointer; }
+.ms-find button:hover { background: rgba(255, 255, 255, .15); }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """يفحص ملفات رد الاعتراضات على القراءات المتواترة data/radd/*.json:
-المعرّفات موجودة في data/core/words.tsv، ولكل مسألة قراءتها وقرّاؤها وصفحتها،
+المعرّفات موجودة في data/core/words.tsv، ولكل مسألة قراءتها وقرّاؤها وصفحتها وخلاصة الاعتراض والرد،
 واعتراض واحد على الأقل ورد واحد على الأقل، ولكل اعتراض ورد قائله ونصه.
   python3 -I scripts/check_radd.py"""
 import json, pathlib, sys
@@ -13,7 +13,7 @@ for f in sorted((here / 'data' / 'radd').glob('*.json')):
     if not d.get('id') or not d.get('source', {}).get('title'): err.append(f'{f.name}: لا معرّف أو لا مصدر')
     for n, it in enumerate(d['items'], 1):
         at = f'{f.name}#{n}'
-        for k in ('keys', 'text', 'readers', 'page', 'objections', 'replies'):
+        for k in ('keys', 'text', 'readers', 'page', 'objections', 'replies', 'obj_sum', 'rep_sum'):
             if not it.get(k): err.append(f'{at}: لا {k}')
         for k in it.get('keys', []):
             if words and k not in words: err.append(f'{at}: معرّف غير موجود {k}')

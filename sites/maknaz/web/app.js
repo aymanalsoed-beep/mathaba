@@ -400,13 +400,16 @@ async function raddHTML(k) {
   const d = await raddOf(surahOfKey(k));
   const its = d?.items.filter(it => it.keys.includes(k)) || [];
   if (!its.length) return '';
+  // لكل جهة: أسماء القائلين، ثم الخلاصة، ثم النصوص مطوية
+  const side = (t, xs, sum, more) => `<div class="rdh">${t}: ${esc(xs.map(x => x.who).join('، '))}</div>
+      ${sum ? `<div class="rds">${esc(sum)}</div>` : ''}
+      <details class="rdx"><summary>${more} (${arS(xs.length)})</summary>${xs.map(raddQ).join('')}</details>`;
   let h = `<div class="lay rdl"><h3>رد الاعتراض على القراءة <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>`;
   for (const it of its) {
     const s = d.sources[it.src]?.source || {};
-    h += `<div class="rd"><div><b class="sht">${esc(it.text)}</b> <span class="muted">${esc(it.desc || '')}</span></div>
-      <div>قراءة: ${esc(it.readers)}</div>
-      <div class="rdh">الاعتراض</div>${it.objections.map(raddQ).join('')}
-      <div class="rdh">الرد</div>${it.replies.map(raddQ).join('')}
+    h += `<div class="rd"><div><b class="sht">${esc(it.text)}</b> <span class="muted">قراءة ${esc(it.readers)}</span></div>
+      ${side('اعترض عليها', it.objections, it.obj_sum, 'نصوص الاعتراض')}
+      ${side('وردّ عليهم', it.replies, it.rep_sum, 'نصوص الرد')}
       <div class="src">من «${esc(s.title || '')}» لـ${esc(s.author || '')}، ص ${arS(it.page)}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">المصدر</a>` : ''}</div></div>`;
   }
   return h + '</div>';

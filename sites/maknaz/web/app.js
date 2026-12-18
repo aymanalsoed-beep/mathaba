@@ -393,6 +393,24 @@ function waqfHTML(keys, d) {
   }
   return h + '</div>';
 }
+// رد الاعتراضات على القراءات المتواترة: ملف لكل سورة data/radd/{s}.json يجمع مسائل كل المصادر
+const raddOf = s => (META.radd_surahs || []).includes(s) ? getJSON(`data/radd/${s}.json`) : Promise.resolve(null);
+const raddQ = x => `<div class="rq"><b>${esc(x.who)}</b>${x.reported ? ' <small class="muted">(حكاية المؤلف)</small>' : ''}: «${esc(x.quote)}»${x.ref ? ` <small class="muted">(${esc(x.ref)})</small>` : ''}</div>`;
+async function raddHTML(k) {
+  const d = await raddOf(surahOfKey(k));
+  const its = d?.items.filter(it => it.keys.includes(k)) || [];
+  if (!its.length) return '';
+  let h = `<div class="lay rdl"><h3>رد الاعتراض على القراءة <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>`;
+  for (const it of its) {
+    const s = d.sources[it.src]?.source || {};
+    h += `<div class="rd"><div><b class="sht">${esc(it.text)}</b> <span class="muted">${esc(it.desc || '')}</span></div>
+      <div>قراءة: ${esc(it.readers)}</div>
+      <div class="rdh">الاعتراض</div>${it.objections.map(raddQ).join('')}
+      <div class="rdh">الرد</div>${it.replies.map(raddQ).join('')}
+      <div class="src">من «${esc(s.title || '')}» لـ${esc(s.author || '')}، ص ${arS(it.page)}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">المصدر</a>` : ''}</div></div>`;
+  }
+  return h + '</div>';
+}
 // القراءات الشاذة وما وافق المتواتر من غير العشرة (من «معجم القراءات» للخطيب): ملف لكل سورة data/shadh/{s}.json
 const shadhOf = s => (META.shadh_surahs || []).includes(s) ? getJSON(`data/shadh/${s}.json`) : Promise.resolve(null);
 const shWho = w => esc(w.qari ? `${w.p} عن ${w.qari}` : w.p) + (w.via ? ` <small class="muted">من رواية ${esc(w.via)}</small>` : '') + (w.khulf ? ' بخلف' : '') + (w.mode ? ` (${esc(w.mode)})` : '') + (w.note ? ` <small class="muted">(${esc(w.note)})</small>` : '');
@@ -442,6 +460,7 @@ async function openWord(k) {
   if (spans.length) h += wordSummary(spans, d) + spans.map(sp => spanHTML(sp, d)).join('');
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
   if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
+  h += await raddHTML(k);
   h += await shadhHTML(k);
   const tjh = await tajweedHTML(k);
   h = S.tajweed && tjh ? h.replace(/<div class="muted">سورة [^<]*<\/div>/, m => m + tjh) : h + tjh;

@@ -18,6 +18,7 @@ INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT 
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'شرح النويري على الطيبة'), '2', '491', 'وعلى سؤقه بسورة الفتح [٢٩] بهمزة ساكنة بعد السين ... وعن قنبل أيضا إثبات واو بعد الهمزة فى بالسئوق [ص: ٣٣] وعلى سئوقه. قال الهذلى: [وهى طريق] ابن بكار عن ابن مجاهد، [والسامرى عن ابن شنبوذ', '249_tayyiba_nuwayri_gaps:suq');
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'شرح النويري على الطيبة'), '1', '309-310', 'المصيطرون (ض) ر ... (ق) الخلف مع مصيطر والسّين (ل) ى ... وفيهما الخلف (ز) كى (ع) ن (م) لى ... أى: قرأ ذو ضاد (ضر) خلف فى البيت المتلو بلا خلاف عنه: الْمُصَيْطِرُونَ [الطور: ٣٧]، وبِمُصَيْطِرٍ بالغاشية [٢٢] بالإشمام. واختلف عن ذى قاف (ق) خلاد ... وقرأهما بالسين ذو لام (لى) هشام، واختلف فيهما عن ذى زاى (زكى) وعين (عن) وميم (ملى) قنبل وحفص وابن ذكوان', '249_tayyiba_nuwayri_gaps:musaytir');
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'شرح النويري على الطيبة'), '2', '627', 'والنافثات عن رويس الخلف تم ... واختلف عن رويس فى النّفثت فى العقد [٤]: فروى النخاس عن التمار عنه من طريق الكارزينى، والجوهرى عن التمار النافثات ... وروى باقى أصحاب التمار عنه عن رويس النّفّثت، وبه قرأ الباقون.', '249_tayyiba_nuwayri_gaps:naffathat');
+INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'شرح النويري على الطيبة'), '2', '528', 'بزينة نوّن (ف) دا (ن) ل بعد (ص) ف ... فانصب ... أى: قرأ ذو فاء (فدا) حمزة ونون (نل) عاصم: [بزينة [الصافات: ٦] بالتنوين] وغيرهما بغيره. وذو صاد (صف) شعبة: الكواكب [الصافات: ٦] بالنصب، وغيره بالجر', '249_tayyiba_nuwayri_gaps:zina');
 
 
 -- 22:62:8
@@ -642,6 +643,80 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('113:4:3') AND text = 'ٱل
        SELECT w.id, v.p, v.r, v.t, 'mutawatir', v.k, (SELECT id FROM sources WHERE short_title = 'شرح النويري على الطيبة'), (SELECT id FROM source_texts WHERE notes = '249_tayyiba_nuwayri_gaps:naffathat'), '2', '627', v.n
        FROM w CROSS JOIN (VALUES
          (person('رويس'), riwaya('يعقوب', 'رويس'), NULL::int, true, 'لرويس من رواية النخاس عن التمار من طريق الكارزيني، والجوهري عن التمار'::text)
+       ) v(p, r, t, k, n))
+SELECT 1 FROM w;
+
+-- 37:6:5
+WITH f AS (SELECT id FROM wujuh WHERE span_id = span('37:6:5') AND text = hafs_text('37:6:5') AND is_hafs = true ORDER BY id LIMIT 1),
+     i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('37:6:5'), hafs_text('37:6:5'), 'farsh', NULL, true, 'بتنوين زينة وجر الكواكب' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
+     w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
+     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
+       SELECT w.id, v.p, v.r, v.t, 'mutawatir', v.k, (SELECT id FROM sources WHERE short_title = 'شرح النويري على الطيبة'), (SELECT id FROM source_texts WHERE notes = '249_tayyiba_nuwayri_gaps:zina'), '2', '528', v.n
+       FROM w CROSS JOIN (VALUES
+         (person('حفص'), riwaya('عاصم', 'حفص'), NULL::int, false, NULL::text),
+         (person('حمزة'), NULL::int, NULL::int, false, NULL::text)
+       ) v(p, r, t, k, n))
+SELECT 1 FROM w;
+WITH f AS (SELECT id FROM wujuh WHERE span_id = span('37:6:5') AND text = 'بِزِينَةٍ ٱلۡكَوَاكِبَ' AND is_hafs = false ORDER BY id LIMIT 1),
+     i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('37:6:5'), 'بِزِينَةٍ ٱلۡكَوَاكِبَ', 'farsh', NULL, false, 'بتنوين زينة ونصب الكواكب' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
+     w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
+     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
+       SELECT w.id, v.p, v.r, v.t, 'mutawatir', v.k, (SELECT id FROM sources WHERE short_title = 'شرح النويري على الطيبة'), (SELECT id FROM source_texts WHERE notes = '249_tayyiba_nuwayri_gaps:zina'), '2', '528', v.n
+       FROM w CROSS JOIN (VALUES
+         (person('شعبة'), riwaya('عاصم', 'شعبة'), NULL::int, false, NULL::text)
+       ) v(p, r, t, k, n))
+SELECT 1 FROM w;
+WITH f AS (SELECT id FROM wujuh WHERE span_id = span('37:6:5') AND text = 'بِزِينَةِ ٱلۡكَوَاكِبِ' AND is_hafs = false ORDER BY id LIMIT 1),
+     i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('37:6:5'), 'بِزِينَةِ ٱلۡكَوَاكِبِ', 'farsh', NULL, false, 'بترك التنوين وجر الكواكب' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
+     w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
+     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
+       SELECT w.id, v.p, v.r, v.t, 'mutawatir', v.k, (SELECT id FROM sources WHERE short_title = 'شرح النويري على الطيبة'), (SELECT id FROM source_texts WHERE notes = '249_tayyiba_nuwayri_gaps:zina'), '2', '528', v.n
+       FROM w CROSS JOIN (VALUES
+         (person('نافع'), NULL::int, NULL::int, false, NULL::text),
+         (person('ابن كثير'), NULL::int, NULL::int, false, NULL::text),
+         (person('أبو عمرو'), NULL::int, NULL::int, false, NULL::text),
+         (person('ابن عامر'), NULL::int, NULL::int, false, NULL::text),
+         (person('الكسائي'), NULL::int, NULL::int, false, NULL::text),
+         (person('أبو جعفر'), NULL::int, NULL::int, false, NULL::text),
+         (person('يعقوب'), NULL::int, NULL::int, false, NULL::text),
+         (person('خلف'), NULL::int, NULL::int, false, NULL::text)
+       ) v(p, r, t, k, n))
+SELECT 1 FROM w;
+
+-- 37:6:6
+WITH f AS (SELECT id FROM wujuh WHERE span_id = span('37:6:6') AND text = hafs_text('37:6:6') AND is_hafs = true ORDER BY id LIMIT 1),
+     i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('37:6:6'), hafs_text('37:6:6'), 'farsh', NULL, true, 'بتنوين زينة وجر الكواكب' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
+     w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
+     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
+       SELECT w.id, v.p, v.r, v.t, 'mutawatir', v.k, (SELECT id FROM sources WHERE short_title = 'شرح النويري على الطيبة'), (SELECT id FROM source_texts WHERE notes = '249_tayyiba_nuwayri_gaps:zina'), '2', '528', v.n
+       FROM w CROSS JOIN (VALUES
+         (person('حفص'), riwaya('عاصم', 'حفص'), NULL::int, false, NULL::text),
+         (person('حمزة'), NULL::int, NULL::int, false, NULL::text)
+       ) v(p, r, t, k, n))
+SELECT 1 FROM w;
+WITH f AS (SELECT id FROM wujuh WHERE span_id = span('37:6:6') AND text = 'بِزِينَةٍ ٱلۡكَوَاكِبَ' AND is_hafs = false ORDER BY id LIMIT 1),
+     i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('37:6:6'), 'بِزِينَةٍ ٱلۡكَوَاكِبَ', 'farsh', NULL, false, 'بتنوين زينة ونصب الكواكب' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
+     w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
+     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
+       SELECT w.id, v.p, v.r, v.t, 'mutawatir', v.k, (SELECT id FROM sources WHERE short_title = 'شرح النويري على الطيبة'), (SELECT id FROM source_texts WHERE notes = '249_tayyiba_nuwayri_gaps:zina'), '2', '528', v.n
+       FROM w CROSS JOIN (VALUES
+         (person('شعبة'), riwaya('عاصم', 'شعبة'), NULL::int, false, NULL::text)
+       ) v(p, r, t, k, n))
+SELECT 1 FROM w;
+WITH f AS (SELECT id FROM wujuh WHERE span_id = span('37:6:6') AND text = 'بِزِينَةِ ٱلۡكَوَاكِبِ' AND is_hafs = false ORDER BY id LIMIT 1),
+     i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('37:6:6'), 'بِزِينَةِ ٱلۡكَوَاكِبِ', 'farsh', NULL, false, 'بترك التنوين وجر الكواكب' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
+     w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
+     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
+       SELECT w.id, v.p, v.r, v.t, 'mutawatir', v.k, (SELECT id FROM sources WHERE short_title = 'شرح النويري على الطيبة'), (SELECT id FROM source_texts WHERE notes = '249_tayyiba_nuwayri_gaps:zina'), '2', '528', v.n
+       FROM w CROSS JOIN (VALUES
+         (person('نافع'), NULL::int, NULL::int, false, NULL::text),
+         (person('ابن كثير'), NULL::int, NULL::int, false, NULL::text),
+         (person('أبو عمرو'), NULL::int, NULL::int, false, NULL::text),
+         (person('ابن عامر'), NULL::int, NULL::int, false, NULL::text),
+         (person('الكسائي'), NULL::int, NULL::int, false, NULL::text),
+         (person('أبو جعفر'), NULL::int, NULL::int, false, NULL::text),
+         (person('يعقوب'), NULL::int, NULL::int, false, NULL::text),
+         (person('خلف'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
 SELECT 1 FROM w;
 

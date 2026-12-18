@@ -74,65 +74,113 @@ def fetch(dl, suras):
     print(len(blobs), 'مقطعًا')
 
 
-def build_group(d):
-    fmap, cites = {}, {}
+def norm_name(n):
+    return STRIP.sub('', n).replace('إ', 'ا').replace('أ', 'ا').replace('ة', 'ه').replace(' ', '')
+
+
+def surah_names(raw):
+    names = {}
+    q = os.path.join(ROOT, 'sites', 'fasr', 'src', 'data', 'quran.json')
+    if os.path.exists(q):
+        for x in json.load(open(q, encoding='utf-8'))['surahs']:
+            names[norm_name(x['name'])] = x['n']
+    for f in os.listdir(raw):  # بإملاء الموقع
+        d = json.load(open(os.path.join(raw, f), encoding='utf-8'))
+        names[norm_name(d.get('surah_name') or '')] = d['surah_num']
+    return names
+
+
+def build_groups(d, names):
+    """مقاطع الملف. بعض ملفات الموقع تجمع مقاطع متتالية في ملف واحد، ورأس المقطع التالي
+    (نص آياته و[السورة: من - إلى]) ملتصق بآخر فقرة قبله، فيُقسم الملف عنده."""
+    cites = {}
     for c in d.get('citations') or []:
         cites[c['idx']] = c['content']
-    sections = []
+    # رأس المقطع: نص الآيات بأرقامها ثم [السورة: من - إلى]، ولا تُحمل عليه آية مستشهد بها (لا رقم فيها)
+    head = re.compile(r'﴿[^﴾]*[٠-٩]+\s*﴾\s*\[\s*([^\]:]+?)\s*:\s*(\d+)(?:\s*[-–]?\s*(\d+))?\s*\]\s*$')
+    groups = []
+
+    def new_group(a, b, sura=None):
+        g = {'s': sura or d['surah_num'], 'from': a, 'to': b, 'sections': [], 'fmap': {}}
+        groups.append(g)
+        return g
+
+    g = new_group(d['ayah_start'], d['ayah_end'])
     for sec in d['sections']:
         title = clean(sec['title'], {}).rstrip(':： ').strip()
         k = kind_of(title)
         if not k:
             continue  # مثل «مجلس إدارة المشروع»
         items, cur = [], None
+        g['sections'].append({'k': k, 't': title, 'items': items})
         for c in sec['content']:
             t = (c.get('type') or [1])[0]
             for x in c.get('citations') or []:
                 cites[x['idx']] = x['content']
-            txt = clean(c['content'], fmap)
-            if not txt:
-                continue
-            if re.fullmatch(r'سورة \S+( \S+)?', txt):
-                continue  # رأس السورة التالية في آخر الملف
-            # أنماط الملفات تختلف بين الدفعات، فالعنوان: سطر من النوع 2 أو 3 ينتهي بنقطتين
-            if t in (2, 3) and txt.endswith(':') and len(txt) < 200:
-                cur = {'h': txt.rstrip(':').strip(), 'p': []}
-                items.append(cur)
-            elif t in (2, 3) and cur is not None and 'h' in cur and 'sum' not in cur and not cur['p']:
-                cur['sum'] = txt  # سطر الخلاصة تحت العنوان
-            elif t in (2, 3) and cur is None and len(txt) < 200:
-                cur = {'sum': txt, 'p': []}  # خلاصة الباب (المناسبة، المعنى الإجمالي)
-                items.append(cur)
-            else:
-                if cur is None:
-                    cur = {'p': []}
+            txt = clean(c['content'], g['fmap'])
+            nxt = None
+            m = head.search(txt)
+            if m:
+                ns, a = names.get(norm_name(m.group(1))), int(m.group(2))
+                # المقطع التالي في السورة نفسها، أو أول السورة التالية
+                if (ns == g['s'] and a > g['to']) or (ns == g['s'] + 1 and a == 1):
+                    nxt = (a, int(m.group(3) or a), ns)
+                    txt = txt[:m.start()].strip()
+            if txt and not re.fullmatch(r'سورة \S+( \S+)?', txt):  # رأس السورة التالية في آخر الملف
+                # أنماط الملفات تختلف بين الدفعات، فالعنوان: سطر من النوع 2 أو 3 ينتهي بنقطتين
+                if t in (2, 3) and txt.endswith(':') and len(txt) < 200:
+                    cur = {'h': txt.rstrip(':').strip(), 'p': []}
                     items.append(cur)
-                cur['p'].extend(x.strip() for x in re.split(r'\n\s*\n', txt) if x.strip())
-        sections.append({'k': k, 't': title, 'items': items})
-    notes = [None] * len(fmap)
-    for idx, n in fmap.items():
-        notes[n - 1] = cites.get(idx, '')
-    return {'from': d['ayah_start'], 'to': d['ayah_end'], 'sections': sections, 'notes': notes}
+                elif t in (2, 3) and cur is not None and 'h' in cur and 'sum' not in cur and not cur['p']:
+                    cur['sum'] = txt  # سطر الخلاصة تحت العنوان
+                elif t in (2, 3) and cur is None and len(txt) < 200:
+                    cur = {'sum': txt, 'p': []}  # خلاصة الباب (المناسبة، المعنى الإجمالي)
+                    items.append(cur)
+                else:
+                    if cur is None:
+                        cur = {'p': []}
+                        items.append(cur)
+                    cur['p'].extend(x.strip() for x in re.split(r'\n\s*\n', txt) if x.strip())
+            if nxt:
+                g = new_group(*nxt)
+                items, cur = [], None  # بقية الباب (إن بقي منه شيء) لا تُنسب إلى المقطع الجديد
+    out = []
+    for g in groups:
+        notes = [''] * len(g['fmap'])
+        for idx, n in g.pop('fmap').items():
+            notes[n - 1] = cites.get(idx, '')
+        g['notes'] = notes
+        g['sections'] = [x for x in g['sections'] if x['items']]
+        if g['sections']:
+            out.append(g)
+    return out
 
 
 def build(dl, suras):
     raw = os.path.join(dl, 'raw')
-    idx = load_index(dl)
+    names = surah_names(raw)
+    q = json.load(open(os.path.join(ROOT, 'sites', 'fasr', 'src', 'data', 'quran.json'), encoding='utf-8'))
+    counts = {x['n']: x['ayat'] for x in q['surahs']}
+    blob_sura = {os.path.basename(x['blob']): x['surah'] for x in load_index(dl)}
+    by = {}
+    for f in sorted(os.listdir(raw)):
+        d = json.load(open(os.path.join(raw, f), encoding='utf-8'))
+        d['surah_num'] = blob_sura.get(f, d['surah_num'])  # الفهرس أصح من الملف (s011_a117 مثلًا)
+        for g in build_groups(d, names):
+            s = g.pop('s')
+            if g['to'] > counts.get(s, 999) and g['to'] <= counts.get(s + 1, 0):
+                s += 1  # s010_a117 في الموقع هو هود 117
+            by.setdefault(s, []).append(g)
     os.makedirs(OUT, exist_ok=True)
     for s in sorted(suras):
-        blobs = sorted({f['blob'] for f in idx if f['surah'] == s})
-        groups = []
-        for b in blobs:
-            p = os.path.join(raw, os.path.basename(b))
-            if not os.path.exists(p):
-                print('ناقص', b, file=sys.stderr)
-                continue
-            g = build_group(json.load(open(p, encoding='utf-8')))
-            if g['sections']:
+        # مقطع مكرر (في ملفه وفي ملف آخر جمعه مع غيره): يبقى الأول
+        seen, groups = set(), []
+        for g in sorted(by.get(s, []), key=lambda g: (g['from'], g['to'])):
+            if (g['from'], g['to']) not in seen:
+                seen.add((g['from'], g['to']))
                 groups.append(g)
         if not groups:
             continue
-        groups.sort(key=lambda g: g['from'])
         out = {
             'source': {
                 'book': 'موسوعة التفسير البلاغي', 'by': 'مجمع القرآن الكريم بالشارقة',

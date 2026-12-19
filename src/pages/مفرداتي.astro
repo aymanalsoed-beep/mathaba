@@ -113,7 +113,7 @@ const D = { base: url.home(), names: Object.fromEntries(surahs.map((s) => [s.n, 
         `<article class="card"><p>اختر جزءًا، فتُضاف معاني كلماته إلى مراجعتك كل يوم بالعدد الذي تختاره، بترتيب المصحف.</p>
         <p class="vc-g"><label>الجزء <select id="vc-pj">${opts}</select></label> <label>كل يوم <select id="vc-pn">${[3, 5, 10, 15, 20].map((n) => `<option value="${n}" ${n === 5 ? 'selected' : ''}>${ar(n)}</option>`).join('')}</select></label>
         <button type="button" class="btn" data-pgo>${p ? 'ابدأ مسارًا جديدًا' : 'ابدأ'}</button></p>
-        <p class="muted">المعاني من كتب الغريب في فسر، منقولة آليًّا ولم تُراجع بعد.</p></article>`;
+        <p class="muted">المعاني من كتب الغريب في فسر.</p></article>`;
     }
     function draw() {
       document.querySelectorAll('#vc .lens').forEach((b: any) => b.setAttribute('aria-selected', String(b.dataset.v === view)));

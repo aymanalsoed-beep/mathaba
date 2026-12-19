@@ -1,6 +1,5 @@
 ---
 import '../styles/global.css';
-import Logo from '../components/Logo.astro';
 import { url } from '../lib/data';
 
 interface Props { title?: string; description?: string; section?: string; wide?: boolean }
@@ -14,7 +13,7 @@ const nav = [
   ['library', 'المكتبة', url.page('المكتبة')],
   // «لقط» صفحة في مثابة نفسها (فوائد أصحاب الحسابات)، فرابطها خارج مسار فسر
   ['laqt', 'لقط', url.home() + '../لقط/'],
-  ['about', 'عن فسر', url.page('عن')],
+  ['about', 'عن مثابة', url.home() + '../عن/#فسر'],
 ];
 ---
 <!doctype html>
@@ -42,7 +41,7 @@ const nav = [
 <body>
   <header class="hdr">
     <div class="hdr-in">
-      <a class="brand" href={url.home()} aria-label="فسر: الصفحة الرئيسة"><Logo size={40} /></a>
+      <span class="mth-crumb"><a href="/" aria-label="مثابة"><img src="/brand/mathaba.svg" alt="" width="40" height="40"><span>مثابة</span></a><span class="sep" aria-hidden="true">›</span><a href={url.home()} aria-label="فسر: الصفحة الأولى">فسر</a></span>
       <nav class="nav" aria-label="أقسام الموقع">
         {nav.map(([id, label, href]) => <a href={href} aria-current={section === id ? 'page' : undefined}>{label}</a>)}
       </nav>
@@ -63,7 +62,7 @@ const nav = [
   <footer class="ftr">
     <div class="ftr-in">
       <span>فسر وقفٌ لوجه الله، مجاني بلا إعلانات.</span>
-      <span>نص القرآن وخطه من مجمع الملك فهد · التحليل الصرفي من <a href="https://corpus.quran.com">Quranic Arabic Corpus</a> · <a href={url.page('عن')}>المصادر والتراخيص</a></span>
+      <span>نص القرآن وخطه من مجمع الملك فهد · التحليل الصرفي من <a href="https://corpus.quran.com">Quranic Arabic Corpus</a> · <a href={url.home() + '../عن/#المصادر'}>المصادر</a></span>
     </div>
   </footer>
   <script is:inline>

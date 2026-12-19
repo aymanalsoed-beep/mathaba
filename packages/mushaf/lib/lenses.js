@@ -7,7 +7,7 @@ export const AR = '٠١٢٣٤٥٦٧٨٩';
 export const ar = (n) => String(n).replace(/\d/g, (d) => AR[+d]);
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // وسم حالة مدخل أفنان: «النقل موثّق» لمسودة نقولها كلها مطابقة لمصادرها، و«مسودة» لما سواها (shown من data/a)
-const tag = (e) => { const st = e.shown || (e.status === 'draft' ? 'draft' : 'reviewed'); return st === 'reviewed' ? '' : ` <small class="muted">(${st === 'naql' ? 'النقل موثّق' : 'مسودة'})</small>`; };
+const tag = (e) => ''; // وسوم الحالة لا تظهر للقارئ
 export const site = Object.fromEntries(sites.map((x) => [x.id, x]));
 export const byName = Object.fromEntries(sites.map((x) => [x.name, x.id]));
 const cache = {};

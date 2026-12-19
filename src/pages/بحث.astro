@@ -96,7 +96,7 @@ const PARTS = [
     const pnorm = (s: string) => s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
       .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/(^|\s)([وفبك])(ال)/g, '$1$2 $3');
     // رابط الموضع: الإعراب إلى صفحة الآية في فسر، وما سواه برابط السجل ومعرّف موضعه
-    const where = (u: string) => { const m = u.match(/#a-(\d+)-(\d+)$/); return m ? `${base}فسر/آية/${m[1]}/${m[2]}/` : u; };
+    const where = (u: string) => { const m = u.match(/#a-(\d+)-(\d+)$/); if (m) return `${base}فسر/آية/${m[1]}/${m[2]}/`; const w = u.match(/#(w\/[\d:]+)$/); return w ? `${u.replace(/#.*$/, '')}#${w[1]}` : u; };
     async function nusus(q: string): Promise<Hit[]> {
       pf ||= import(/* @vite-ignore */ `${NUSUS}pagefind.js`).then(async (m) => { await m.options({ excerptLength: 24 }); return m; })
         .catch((e) => { pf = null; throw e; });

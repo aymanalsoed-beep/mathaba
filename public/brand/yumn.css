@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap");
 /* شريطا يُمن أعلى مثابة وأقسامها وأسفلها (القوالب في packages/mushaf/brand/).
    لون الشريطين يتبع طراز ألوان القارئ (--ymn-bg و--ymn-ink من theme.js، وفي الأقسام من read-font.js)،
    وشعار يُمن وحده يبقى على هويته: ذهبي على مربع عنابي. */
@@ -10,7 +11,12 @@
 .ymn-id { display: flex; align-items: center; gap: 10px; }
 .ymn-lg { display: inline-flex; align-items: center; gap: 8px; }
 .ymn-lg img { display: block; height: 30px; width: auto; background: var(--ymn-m); border-radius: 7px; padding: 3px; box-sizing: border-box; }
-.ymn-home { display: inline-flex; border-radius: 8px; }
+.ymn-home { display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; color: var(--ymn-t); text-decoration: none; }
+/* هوية مثابة الواحدة: شعار رأس الآية (شعار مرقوم المعتمد كما هو) واسم «مثابة» وأسماء الأقسام بخط الرقعة، بلا شعارات للأقسام ولا ألوان */
+.ymn-wm, .ymn-s a span { font-family: "Aref Ruqaa", "Amiri", serif; font-weight: 700; }
+.ymn-wm { font-size: 24px; line-height: 1; }
+.ymn-foot .ymn-wm { font-size: 40px; }
+.ymn-s a span { font-size: 18px; line-height: 1.2; }
 .ymn-home img { width: 30px; height: 30px; }
 .ymn-lg span { color: var(--ymn-t); }
 .ymn-s { margin-inline-start: auto; display: flex; gap: 4px 12px; flex-wrap: wrap; }
@@ -18,7 +24,6 @@
 .ymn-s a:hover, .ymn-s a:focus-visible { opacity: 1; background: var(--ymn-hi); outline: none; }
 .ymn-s a[aria-current] { opacity: 1; background: var(--ymn-hi); font-weight: 700; }
 .ymn-home img { display: block; border-radius: 7px; flex: none; }
-.ymn-s img { display: block; width: 22px; height: 22px; border-radius: 6px; flex: none; }
 .ymn-foot.ymn-foot { margin-top: 24px; border-top: 3px solid var(--ymn-hi); }
 .ymn-foot .ymn-in { max-width: 1320px; padding: 18px clamp(12px, 3vw, 32px); gap: 14px 24px; justify-content: flex-start; }
 .ymn-foot .ymn-lg img { height: 56px; border-radius: 13px; padding: 6px; }
@@ -69,17 +74,17 @@
   .ymn-q select { width: 5.5em; }
   .ymn-tools .icon-btn.inst span { display: none; }
   .ymn-tools .icon-btn.inst { width: 32px; padding: 0; }
-  .ymn-top .ymn-s span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .ymn-top .ymn-s { gap: 2px; }
-  .ymn-top .ymn-s a { padding: 3px; }
+  .ymn-top .ymn-s { gap: 0 2px; }
+  .ymn-top .ymn-s a span { font-size: 16px; }
   .ymn-top .ymn-lg span { font-size: 13px; }
 }
 @media print { .ymn-top, .ymn-foot { display: none !important; } }
 
 /* ===== طريقة القوائم والتبويبات في مثابة وأقسامها كلها (أصلها قائمة مرقوم «المصحف · المتون · الوقف والابتداء · الأبحاث»):
-   نص بلا إطار ولا خلفية، وغير المختار باهت قليلًا، والمختار عريض تحته خط ذهبي مستدير الطرفين.
-   تُطبَّق هنا لأن هذا الملف يُحمَّل في مثابة وكل الأقسام. اللون الذهبي --tab-line. */
-:root { --tab-line: #E9B44C; }
+   نص بلا إطار ولا خلفية، وغير المختار باهت قليلًا، والمختار عريض تحته خط مستدير الطرفين.
+   تُطبَّق هنا لأن هذا الملف يُحمَّل في مثابة وكل الأقسام. لون الخط --tab-line من لون القارئ (--accent)، وفي الشريط العلوي بلون كتابته. */
+:root { --tab-line: var(--accent, #E9B44C); }
+.ymn-top { --tab-line: var(--ymn-t); }
 :is(.vbar .seg, .lenses, .levels, .subtabs, .srch-tabs, .ms-tabs, .mp-tabs, .ts-tabs) {
   background: none !important; border-color: transparent !important; box-shadow: none !important; border-radius: 0 !important;
   display: flex; flex-wrap: wrap; gap: 2px 6px; padding: 0 !important; overflow: visible !important; }
@@ -95,7 +100,7 @@
 :is(.hdr .nav a, .sn a, .ymn-top .ymn-s a, .tops .tah-b)[aria-current] {
   opacity: 1; font-weight: 700; color: inherit !important; }
 :is(.vbar .seg button, .levels .level, .srch-tabs button, .ms-tabs button, .mp-tabs button, .ts-tabs .ts-tab):is([aria-selected="true"], [aria-pressed="true"]) { color: var(--ink, inherit) !important; }
-.lenses .lens[aria-selected="true"], .subtabs .lens[aria-selected="true"] { color: var(--c, inherit) !important; }
+.lenses .lens[aria-selected="true"], .subtabs .lens[aria-selected="true"] { color: var(--ink, inherit) !important; }
 /* الخط الذهبي تحت المختار: مستدير الطرفين كالقوس */
 :is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .ms-tabs button, .mp-tabs button,
     .ts-tabs .ts-tab):is([aria-selected="true"], [aria-pressed="true"])::after,
@@ -104,3 +109,11 @@
   border: 2.5px solid var(--tab-line); border-top: 0; border-radius: 0 0 14px 14px; }
 .ymn-top .ymn-s a { padding: 3px 8px 9px !important; }
 .ymn-top .ymn-s a[aria-current] { background: none !important; }
+
+/* رأس كل قسم: «مثابة › القسم» (هوية مثابة الواحدة؛ لا شعارات للأقسام). الشعار ملف واحد ثابت public/brand/mathaba.svg
+   (شعار رأس الآية المعتمد لمرقوم كما هو)، والأسماء بخط الرقعة، واللون من الحبر لا لون للقسم. */
+.mth-crumb { display: inline-flex; align-items: center; gap: 8px; font-family: "Aref Ruqaa", "Amiri", serif; font-weight: 700; font-size: 28px; line-height: 1.15; white-space: nowrap; }
+.mth-crumb a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.mth-crumb img { width: 40px; height: 40px; border-radius: 8px; display: block; flex: none; }
+.mth-crumb .sep { font-family: system-ui, sans-serif; font-weight: 400; font-size: .7em; opacity: .5; }
+@media (max-width: 520px) { .mth-crumb { font-size: 23px; gap: 6px; } .mth-crumb img { width: 34px; height: 34px; } }

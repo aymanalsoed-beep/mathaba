@@ -270,3 +270,16 @@ table.rev { border-collapse: collapse; margin-top: var(--space-4); min-width: 56
 table.rev th, table.rev td { border-bottom: 1px solid var(--line); padding: 8px 14px; text-align: start; }
 table.rev thead th { font-size: 14px; color: var(--ink-muted); font-weight: 700; }
 table.rev tfoot th, table.rev tfoot td { font-weight: 700; border-bottom: 0; }
+
+/* الخريطة الموضوعية */
+.mw-sec { border-inline-start: 3px solid var(--line); padding: 2px 12px; margin: 6px 0; }
+.mw-sec.l1 { margin-inline-start: 18px; }
+.mw-sec.l2 { margin-inline-start: 36px; font-size: 15px; }
+.mw-sec > summary { cursor: pointer; }
+.mw-sec[open] { border-color: var(--accent-text); }
+.mw-refs { list-style: none; margin: 6px 0; padding: 0; }
+.mw-refs li { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.mw-refs .q { font-family: 'Amiri Quran', serif; font-size: 19px; line-height: 2; }
+.tag.inc { opacity: .7; border-style: dashed; }
+.mw-ay .tags { margin-top: 6px; }
+.mw-ay small { opacity: .7; }

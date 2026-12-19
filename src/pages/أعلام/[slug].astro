@@ -35,7 +35,6 @@ const others = p.all.filter((n) => n !== p.name && n !== (t?.full_name ?? p.full
   <div class="page-w tr">
     <p class="meta"><a href={`${B}أعلام/`}>أعلام</a></p>
     <h1>{p.name}</h1>
-    {t?.status === 'draft' && <p class="meta">مسودة تحت المراجعة.</p>}
     <dl class="card tr-card">
       <dt>الاسم</dt><dd>{t?.full_name ?? p.full_name ?? p.name}</dd>
       {others.length > 0 && <><dt>ويُعرف بـ</dt><dd>{others.join('، ')}</dd></>}

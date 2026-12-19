@@ -5,6 +5,7 @@
 - مكنز: sites/maknaz/db/seed/001_reference.sql (جدول persons: القراء والرواة والطرق)
 - فسر:  sites/fasr/public/data/athar/*/*.json (قائلو الآثار المصنّفون بطبقة أو وفاة)
 - الكتب: data/core/books.json (مؤلفو كتب الأقسام الأربعة، ويولَّد قبله بـ build_books.py)
+- أعلام: data/alam/persons.json (أعلام تُكتب تراجمهم وليسوا في الأقسام، كشيوخ أسانيد القراء)
 
 العَلَم الواحد في مصدرين يُعرف بتطابق أحد أسمائه (الاسم، الاسم الكامل، الألقاب) بعد
 التطبيع، ولا يُدمج شيء بالتخمين. ما يُحتمل أنه العَلَم نفسه (وفاة واحدة واسم يحوي الآخر)
@@ -74,6 +75,12 @@ def load():
     for b in json.load(open(P('data', 'core', 'books.json'), encoding='utf-8'))['books']:
         if b.get('author'):
             out.append(('books', b['author'], {'name': b['author'], 'death': b.get('death'), 'book': b['id']}))
+    extra = P('data', 'alam', 'persons.json')
+    if os.path.exists(extra):
+        for r in json.load(open(extra, encoding='utf-8'))['persons']:
+            out.append(('alam', r['name'], {'name': r['name'], 'full_name': r.get('full_name'),
+                                            'aliases': r.get('aliases', []), 'death': r.get('death'),
+                                            'roles': r.get('roles', [])}))
     return out
 
 
@@ -82,7 +89,7 @@ def main():
     if os.path.exists(OUT):
         for p in json.load(open(OUT, encoding='utf-8'))['persons']:
             for n in p['names']:
-                old.setdefault(norm(n), p['id'])
+                old.setdefault(norm(n), []).append((p['id'], p.get('death')))
     same = {norm(n): i for i, g in enumerate(SAME) for n in g}
 
     persons, by_name, report = [], {}, []
@@ -127,10 +134,12 @@ def main():
                 if na in norm(' '.join(b['names'])) or nb in norm(' '.join(a['names'])):
                     report.append(f'يُحتمل أنهما واحد: «{a["name"]}» و«{b["name"]}» (ت {a["death"]})')
 
-    used = {v for v in old.values()}
+    used = {i for v in old.values() for i, _ in v}
     nxt = max([int(i[1:]) for i in used] + [0]) + 1
     for p in persons:
-        p['id'] = next((old[norm(n)] for n in p['names'] if norm(n) in old), None)
+        # الاسم المشترك («شعبة»، «ابن كثير») يُفرَّق بالوفاة حتى لا تتبدّل المعرّفات
+        cands = [c for n in p['names'] for c in old.get(norm(n), [])]
+        p['id'] = next((i for i, d in cands if d == p['death']), None) or next((i for i, d in cands if not d or not p['death']), None)
         if p['id'] is None or p['id'] in {q['id'] for q in persons if q is not p}:
             p['id'] = f'p{nxt:04d}'
             nxt += 1

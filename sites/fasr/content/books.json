@@ -167,5 +167,14 @@
   "kind": "irab",
   "arrangement": "surah",
   "source": "https://app.turath.io/book/23584"
+ },
+ "hqsa_balagha": {
+  "title": "موسوعة التفسير البلاغي",
+  "author": "مجمع القرآن الكريم بالشارقة",
+  "death": null,
+  "kind": "gharib",
+  "arrangement": "surah",
+  "core": false,
+  "edition": "باب «شرح المفردات»؛ النص من الموقع الرقمي للموسوعة hqsa-quran-tafseer.web.app"
  }
 }

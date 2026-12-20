@@ -15,8 +15,14 @@ INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT 
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'الوافي'), NULL, '53', 'وصريح النظم يفيد أن الإدغام لأبي عمرو من الروايتين، ولكن المقروء به المعول عليه المأخوذ به من طريق الشاطبية والتيسير: أن الإدغام خاص برواية السوسي عن أبي عمرو. وأما الدوري: فليس له من طريق النظم، وأصله: إلّا الإظهار.', '692_idgham_mutaqaribayn:w_sus');
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), NULL, '10-11', 'أى إن خالف واحد من هؤلاء الثلاثة أصله فى الحروف المختلف فيها ذكره مع ترجمته ورمزه أو صريحه، وإن لم يخالفه بأن اتفق معه فى الترجمة أهمل ذكره وأحال إلى ما ذكر لأصله فى الشاطبية مثلاً إن خالف أبو جعفر نافعاً ذكره، وإن اتفق معه أهمل ذكره.', '692_idgham_mutaqaribayn:bahja_asl');
 INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الشاطبية'), 132, 'وَإِنْ كِلْمَةٌ حَرْفَانِ فِيهَا تَقَارَبَا', 'فإِدْغَامُهُ لِلْقَافِ في الْكافِ مُجْتَلَا', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
+INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الطيبة'), 135, 'وَالكَافُ فِى الْقَافِ وَهِي فِيهَا وَإِنْ', 'بِكِلْمَةٍ فَمِيمُ جَمْعٍ وَاشْرُطَنْ', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
+INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الطيبة'), 136, 'فِيهِنَّ عَنْ مُحَرَّكٍ وَالْخُلْفُ فِي', 'طَلَّقَكُنَّ وَلِحَا زُحْزِحَ فِي', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
 INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الشاطبية'), 136, 'وَمَهْماَ يَكُونَا كِلْمَتَيْنِ فَمُدْغِمٌ', 'أَوَائِلَ كِلْمِ الْبَيْتِ بَعْدُ عَلَى الْوِلَا', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
+INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الطيبة'), 122, 'إِذَا الْتَقَى خَطًّا مُحَرَّكَانِ', 'مِثْلاَنِ جِنْسَانِ مُقَارِبَانِ', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
+INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الطيبة'), 123, 'أَدْغِمْ بِخُلْفِ الدُّورِ وَالسُّوسِي مَعَا', 'لَكِنْ بِوَجْهِ الْهَمْزِ وَالمَدِّ امْنَعَا', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
+INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الطيبة'), 129, 'تُدْغَمُ فِى جِنْسٍ وَقُرْبٍ فُصِّلاَ', 'فَالرَّاءُ فِى اللاَّمِ وَهِي فى الرَّاءِ لاَ', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
 INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الشاطبية'), 152, 'وَتَسْكُنُ عَنْهُ الْمِيمُ مِنْ قَبْلِ بَائِهَا', 'عَلَى إِثْرِ تَحْرِيكٍ فَتَخْفَى تَنَزُّلَا', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
+INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الطيبة'), 139, 'وَالمْيِمُ عِنْدَ الْبَاءِ عَنْ مُحَرَّكِ', 'تَخْفَى وَأَشْمِمَنْ وَرُمْ أَوِ اتْرُكِ', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
 
 -- إدغام القاف في الكاف في كلمة: 39 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'الإدغام الكبير'), 'إدغام القاف في الكاف في كلمة', 'يدغم السوسي القاف في الكاف في كلمة إذا تحرك ما قبل القاف وكان بعد الكاف ميم جمع (خلقكم، يرزقكم، واثقكم)، ويظهر نحو «ميثاقكم» و«نرزقك». وله في «طلقكن» (التحريم) الإدغام والإظهار.', '{"fn": "qaf_kaf", "args": {"extra": ["66:5:4"]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '692_idgham_mutaqaribayn:w_kalima'));
@@ -89,7 +95,7 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
          (person('السوسي'), riwaya('أبو عمرو', 'السوسي'), true, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '692_idgham_mutaqaribayn:w_talaq'), NULL::text, '60'::text, NULL::text, ARRAY['66:5:4']::text[], NULL::text[])
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
-INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 132);
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 132) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 135) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 136);
 INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام القاف في الكاف في كلمة'), sid FROM occ;
 
 -- إدغام المتقاربين والمتجانسين في كلمتين: 468 موضعًا
@@ -601,7 +607,7 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
          (person('السوسي'), riwaya('أبو عمرو', 'السوسي'), false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '692_idgham_mutaqaribayn:w_salat'), NULL::text, '63'::text, NULL::text, ARRAY['11:114:2']::text[], NULL::text[])
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
-INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 136);
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 136) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 122) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 123) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 129);
 INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام المتقاربين والمتجانسين في كلمتين'), sid FROM occ;
 
 -- إخفاء الميم المتحركة عند الباء: 82 موضعًا
@@ -715,7 +721,7 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
          (person('السوسي'), riwaya('أبو عمرو', 'السوسي'), false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '692_idgham_mutaqaribayn:w_mim'), NULL::text, '64'::text, NULL::text, NULL::text[], NULL::text[])
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
-INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 152);
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 152) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 139);
 INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إخفاء الميم المتحركة عند الباء'), sid FROM occ;
 
 UPDATE source_texts SET notes = NULL WHERE notes LIKE '692_idgham_mutaqaribayn:%';

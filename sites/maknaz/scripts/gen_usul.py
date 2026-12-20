@@ -515,7 +515,7 @@ for k, t in spec['texts'].items():
                f"({src(t['source'])}, {q(t.get('volume'))}, {q(t['page'])}, {q(text)}, {q(tag + ':' + k)});")
 # أبيات الشواهد: تُحمَّل ملفات المتون (9xx) بعد ملفات الأصول، فيُدرج هنا كل بيت مستشهد به لم يُذكر في "verses"
 # بنصه من ملف المتن في data/mutun/src، وإلا سقط ربط الشاهد بصمت (ON CONFLICT لا يمس ما أدخله الفرش من رموز)
-MATN_SRC = {'الشاطبية': 'data/mutun/src/shatibiyya_7754.txt', 'الدرة': 'data/mutun/src/durra_7749.txt'}
+MATN_SRC = {'الشاطبية': 'data/mutun/src/shatibiyya_7754.txt', 'الدرة': 'data/mutun/src/durra_7749.txt', 'الطيبة': 'data/mutun/src/tayyiba_7795.txt'}
 _matn = {}
 def matn_verse(short, no):
     if short not in _matn:

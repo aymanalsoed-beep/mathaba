@@ -7,7 +7,10 @@
   في الموقع يأتي تعريف السورة أحيانًا في آخر مقطع من السورة التي قبلها، فتُعرف سورته من فقرة «اسم السورة».
 - «مناسبة الآية/الآيات لما قبلها» (k = munasaba) في كل مقطع ← tanasub (مدخل أول آية في المقطع)،
   ومناسبة المقطع الأول من السورة ← munasabat (مناسبة السورة لما قبلها).
-النقول بلا أرقام صفحات، وأرقام الحواشي [[n]] تُحذف. إعادة التشغيل تستبدل نقول الكتاب السابقة.
+النقول بلا أرقام صفحات، وأرقام الحواشي [[n]] تُحذف.
+السور التي لا تعريف لها في الموقع تُنسخ مقدماتها يدويًا من المطبوع (الخزانة، الكتاب 1100001) في khizana/NNN.txt:
+  «@page ج/ص» الصفحة، «@to علم» يوجّه ما بعده (makan|asma|maqasid|munasabat)، «> ملخص» ملاحظة للفقرة التالية،
+  وكل سطر فقرة، والسطر المبدوء بـ«+ » تتمة الفقرة السابقة بعد فاصل الصفحة. وتأخذ النقول رقم الصفحة (loc). إعادة التشغيل تستبدل نقول الكتاب السابقة.
 التشغيل: python3 scripts/hqsa/merge.py  (من sites/afnan)
 """
 import json, os, re
@@ -94,7 +97,7 @@ def surah_entry(sci, s):
         for q in sorted(os.listdir(os.path.join(C, 'entries'))):  # مداخل مراجَعة قديمة (entries/) أولى
             pq = os.path.join(C, 'entries', q)
             if pq not in files:
-                raw = open(pq, encoding='utf-8').read(); files[pq] = [json.loads(raw), raw.endswith('\n'), False]
+                raw = open(pq, encoding='utf-8').read(); files[pq] = [json.loads(raw), raw.endswith('\n'), False]; strip_old(pq)
             for e in entries(pq):
                 if e['id'] == f'mun-{s-1}-{s}': return e
         return ensure('munasabat', s, f'mun-{s-1}-{s}', lambda: {
@@ -144,6 +147,35 @@ for s in range(1, 115):
                         'anchors': [{'s': s, 'a': a, 'role': 'main'}] + ([{'s': s, 'a': a, 'to': g['to'], 'role': 'main'}][:0]),
                         'evidence': []})
                     ev(e, body, note); count('tanasub')
+
+def khizana(s, path):
+    paras, page, sci, note = [], None, None, None
+    for ln in open(path, encoding='utf-8').read().split('\n'):
+        ln = ln.strip()
+        if not ln: continue
+        if ln.startswith('@page '): page = ln[6:].strip(); continue
+        if ln.startswith('@to '): sci = ln[4:].strip(); continue
+        if ln.startswith('> '): note = ln[2:].strip(); continue
+        if ln.startswith('+ ') and paras:
+            q = paras[-1]; q['t'] += ' ' + ln[2:].strip()
+            if page != q['p'][-1]: q['p'].append(page)
+            continue
+        paras.append({'t': ln, 'p': [page], 'sci': sci, 'note': note}); note = None
+    for q in paras:
+        e = surah_entry(q['sci'], s)
+        if not e: count('no_entry'); continue
+        a, b = q['p'][0], q['p'][-1]
+        loc = a if a == b else a + '–' + b.split('/')[-1].replace('ص', '')
+        ev(e, clean(q['t']), q['note'])
+        e['evidence'][-1]['loc'] = loc
+        count(q['sci'] + '_khizana')
+
+KZ = os.path.join(HERE, 'khizana')
+for f in sorted(os.listdir(KZ)) if os.path.isdir(KZ) else []:
+    s = int(f[:3])
+    if s in done_intro: continue
+    done_intro.add(s)
+    khizana(s, os.path.join(KZ, f))
 
 def key(e):
     a = e['anchors'][0]

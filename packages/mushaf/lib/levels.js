@@ -11,6 +11,7 @@ const irabOf = (s) => getJSON(`${ROOT}data/irab/${s}.json`);
 const uslubOf = (s) => getJSON(`${ROOT}data/uslub/${s}.json`);
 const jadwalOf = (s) => getJSON(`${ROOT}data/jadwal/${s}.json`);
 const jadwalIrabOf = (s) => getJSON(`${ROOT}data/jadwal-irab/${s}.json`);
+const kutubOf = (b, part, s) => getJSON(`${ROOT}data/kutub/${b}-${part}/${s}.json`);
 const khilafOf = (s) => getJSON(`${site.maknaz.home}data/khilaf/${s}.json`);
 // القراءات الشاذة من «معجم القراءات» (مكنز: data/shadh/{s}.json)
 const shadhOf = (s) => getJSON(`${site.maknaz.home}data/shadh/${s}.json`);
@@ -50,15 +51,22 @@ export const STATS_METHOD = `<details class="method"><summary>منهج الإح�
 </ol><p class="muted">هذه الأرقام تُحسب آليًّا، وقد تختلف عن إحصاءات أخرى بحسب منهج العدّ.</p></details>`;
 
 // ---------- «الجدول» ----------
-async function jadwalAt(s, a) {
-  const jd = await jadwalOf(s);
-  return { jd, g: jd?.g?.find((x) => x.a[0] <= a && a <= x.a[1]) };
-}
 function jadwalCite(jd, g) {
   const pg = g.p.length ? `، ج${ar(g.p[0][0])} ص${ar(g.p[0][1])}${g.p.length > 1 ? `–${ar(g.p[g.p.length - 1][1])}` : ''}` : '';
   const span = g.a[0] === g.a[1] ? '' : ` (الكلام على الآيات ${ar(g.a[0])}–${ar(g.a[1])} معًا)`;
   return `<p class="muted">${esc(jd.book.title)}، ${esc(jd.book.author)}${pg}${span}. <a href="${jd.book.source}" target="_blank" rel="noopener">المصدر</a>.</p>`;
 }
+
+// ---------- كتب الإعراب والصرف: خيارات للقارئ ----------
+const groupAt = (d, a) => d?.g?.find((x) => x.a[0] <= a && a <= x.a[1]);
+const bookItem = (x) => `<p>${x[0] ? `<b>(${esc(x[0])})</b> ` : ''}${esc(x[1]).replace(/\n/g, '<br>')}</p>`;
+// بنود مربوطة بالكلمات: بند الكلمة أولًا، ثم كلام الآية كله مطويًّا، ثم العزو
+function itemsPane(d, g, list, key, what) {
+  const mine = list.filter((x) => x[2].includes(key));
+  return (mine.length ? mine.map(bookItem).join('') : muted(`لم يُربط بهذه الكلمة بندٌ من ${what} في «${d.book.title}»، فانظر كلامه على ${g.a[0] === g.a[1] ? 'الآية' : 'الآيات'}.`)) +
+    `<details${mine.length ? '' : ' open'}><summary>${what} في ${g.a[0] === g.a[1] ? 'الآية' : 'الآيات'} كله</summary>${list.map(bookItem).join('')}</details>` + jadwalCite(d, g);
+}
+const parasOf = (t) => t.split('\n').map((x) => `<p>${esc(x)}</p>`).join('');
 
 // ---------- الكلمة ----------
 export const WORD_TABS = [['mana', 'المعنى'], ['qiraat', 'القراءات'], ['sarf', 'التصريف'], ['bayan', 'البيان'], ['irab', 'الإعراب'], ['uslub', 'الأسلوب'], ['waqf', 'الوقف والابتداء'], ['rasm', 'الرسم'], ['stats', 'الإحصاءات']];
@@ -96,38 +104,38 @@ const WORD = {
     if (!farsh.length && !usul.length) return muted(kh ? 'لا يوجد خلاف بين القراء العشرة في هذه الكلمة.' : 'تعذّر جلب بيانات مكنز.') + shadh + `<a class="more" href="${site.maknaz.home}#w/${key}">الكلمة في مكنز ←</a>`;
     return farsh.join('') + usul.join('') + shadh + `<a class="more" href="${site.maknaz.home}#w/${key}">الخلاف فيها في مكنز ←</a>`;
   },
-  // المعتمد في الصرف والبيان «الجدول» لمحمود صافي؛ وبيانات المدونة القرآنية الآلية بعده
+  // الصرف والبيان والإعراب من أكثر من كتاب بأزرار المصادر؛ المعتمد أولًا («الجدول»)، ثم الدرويش والدعاس، ثم «التفصيل»
   async sarf(key, s, a, p, w) {
-    const { jd, g } = await jadwalAt(s, a);
-    if (!w.t && !g?.sarf) return '';
-    const mine = (g?.sarf || []).filter((x) => x[2].includes(key));
-    const rest = (g?.sarf || []).filter((x) => !x[2].includes(key));
-    const item = (x) => `<p>${x[0] ? `<b>(${esc(x[0])})</b> ` : ''}${esc(x[1]).replace(/\n/g, '<br>')}</p>`;
-    let html = mine.length ? mine.map(item).join('') : muted(g?.sarf ? 'لم يُفرد «الجدول» هذه الكلمة بكلام في الصرف.' : 'لا صرف لهذه الآية في «الجدول».');
-    if (rest.length) html += `<details><summary>صرف ${g.a[0] === g.a[1] ? 'الآية' : 'الآيات'} كله في «الجدول»</summary>${rest.map(item).join('')}</details>`;
-    if (g?.sarf) html += jadwalCite(jd, g);
+    const [jd, dw] = await Promise.all([jadwalOf(s), kutubOf('darwish', 'sarf', s)]);
+    const list = [];
+    const g = groupAt(jd, a);
+    if (g?.sarf) list.push({ name: 'الجدول', html: itemsPane(jd, g, g.sarf, key, 'الصرف') });
+    const gd = groupAt(dw, a);
+    if (gd?.lugha) list.push({ name: 'الدرويش', html: itemsPane(dw, gd, gd.lugha, key, 'اللغة والصرف') });
+    if (!w.t && !list.length) return '';
     const corpus = table([w.root && row('الجذر', esc(w.root)), w.lemma && row('الأصل', esc(w.lemma)), w.wazn && row('الباب', esc(w.wazn)),
       w.prefix && row('السابقة', esc(w.prefix)), w.suffix && row('اللاحقة', esc(w.suffix)), w.sarf && row('الصرف', esc(w.sarf))]);
-    return html + (w.t ? `<details><summary>بيانات آلية من المدونة القرآنية</summary>${corpus}</details>` : '') +
+    return (list.length ? srcs(list) : muted('لا صرف لهذه الآية في كتب الصرف المدخلة.')) +
+      (w.t ? `<details><summary>بيانات آلية من المدونة القرآنية</summary>${corpus}</details>` : '') +
       `<a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a>`;
   },
   async bayan(key, s, a) {
-    const { jd, g } = await jadwalAt(s, a);
-    if (!g?.bayan && !g?.fawaid) return muted('لا بلاغة لهذه الآية في «الجدول».');
-    const paras = (t) => t.split('\n').map((x) => `<p>${esc(x)}</p>`).join('');
-    return (g.bayan ? paras(g.bayan) : muted('لا بلاغة لهذه الآية في «الجدول».')) +
-      (g.fawaid ? `<details><summary>الفوائد</summary>${paras(g.fawaid)}</details>` : '') + jadwalCite(jd, g);
-  },
-  // الإعراب من أكثر من كتاب، بأزرار المصادر: «الجدول» (مربوط بالكلمة) ثم «التفصيل»
-  async irab(key, s, a) {
-    const [ir, jd] = await Promise.all([irabOf(s), jadwalIrabOf(s)]);
+    const [jd, dw] = await Promise.all([jadwalOf(s), kutubOf('darwish', 'bayan', s)]);
+    const pane = (d, g) => (g.bayan ? parasOf(g.bayan) : muted('لا بلاغة لهذه الآية فيه.')) +
+      (g.fawaid ? `<details><summary>الفوائد</summary>${parasOf(g.fawaid)}</details>` : '') + jadwalCite(d, g);
     const list = [];
-    const g = jd?.g?.find((x) => x.a[0] <= a && a <= x.a[1]);
-    if (g) {
-      const item = (x) => `<p>${x[0] ? `<b>(${esc(x[0])})</b> ` : ''}${esc(x[1]).replace(/\n/g, '<br>')}</p>`;
-      const mine = g.irab.filter((x) => x[2].includes(key));
-      list.push({ name: 'الجدول', html: (mine.length ? mine.map(item).join('') : muted('لم يُربط بهذه الكلمة بندٌ من إعراب «الجدول»، فانظر إعراب الآية كله.')) +
-        `<details${mine.length ? '' : ' open'}><summary>إعراب ${g.a[0] === g.a[1] ? 'الآية' : 'الآيات'} كله في «الجدول»</summary>${g.irab.map(item).join('')}</details>` + jadwalCite(jd, g) });
+    const g = groupAt(jd, a);
+    if (g?.bayan || g?.fawaid) list.push({ name: 'الجدول', html: pane(jd, g) });
+    const gd = groupAt(dw, a);
+    if (gd) list.push({ name: 'الدرويش', html: pane(dw, gd) });
+    return list.length ? srcs(list) : muted('لا بلاغة لهذه الآية في الكتب المدخلة.');
+  },
+  async irab(key, s, a) {
+    const [jd, dw, da, ir] = await Promise.all([jadwalIrabOf(s), kutubOf('darwish', 'irab', s), kutubOf('daas', 'irab', s), irabOf(s)]);
+    const list = [];
+    for (const [name, d] of [['الجدول', jd], ['الدرويش', dw], ['الدعاس', da]]) {
+      const g = groupAt(d, a);
+      if (g?.irab) list.push({ name, html: itemsPane(d, g, g.irab, key, 'الإعراب') });
     }
     const x = ir?.a?.[a];
     if (x) list.push({ name: 'التفصيل', html: `<p class="muted">إعراب الآية كلها، ولا يُنقل هنا إلا أوله:</p><blockquote>${esc(x[0])}</blockquote>

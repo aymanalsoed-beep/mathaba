@@ -82,8 +82,12 @@ function lensSpan(sp, m = S.matn) {
   return wujuh.length ? {...sp, wujuh, other: false} : {...sp, other: true};
 }
 // نسبة تخص المختار r (بمتنه): من مصدر متنه، إلا إن لم يُدخل الموضع منه بعد
+// أصول النشر مستقلة عن أصول الشاطبية والدرة: قاعدة الأصول تظهر مع مرجعها وحده؛ ومع «الطيبة» في باب لم يُدخل من النشر بعد
+// تظهر قاعدة الشاطبية والدرة مع تنبيه. الفرش (وما لا قاعدة له) يظهر مع المرجعين
+const usulOk = (sp, lens) => !sp.marja || (lens === 'tayyiba'
+  ? sp.marja === 'tayyiba' || !(META.usul_tayyiba || []).includes(babOf(sp)) : sp.marja === 'sd');
 const okFor = (a, r, sp) => forRiwaya(a, r) && (lensSpan(sp, r.m).other || srcIds(r.m).includes(a.src));
-const wajhOf = (sp, r) => sp.wujuh.filter(w => w.attrs.some(a => okFor(a, r, sp)));
+const wajhOf = (sp, r) => !usulOk(sp, r.m === 'tayyiba' ? 'tayyiba' : 'sd') ? [] : sp.wujuh.filter(w => w.attrs.some(a => okFor(a, r, sp)));
 // هل في الكلمة خلاف يخص المختارين: يخالف أحدهم حفصًا، أو يختلفون فيما بينهم
 const differs = k => (spansOf.get(k) || []).some(spanDiffers);
 function spanDiffers(sp) {
@@ -115,7 +119,7 @@ const ayatOf = s => getJSON(`data/ayat/${s}.json`);
 const KH = {};
 const khilafOf = s => !META.khilaf_surahs.includes(s) ? Promise.resolve(null) : KH[s] ||= getJSON(`data/khilaf/${s}.json`).then(d => {
   if (d?.occ) {
-    const us = d.occ.map(([id, r, keys, ids, texts]) => ({id, keys, notes: null, rule: r,
+    const us = d.occ.map(([id, r, keys, ids, texts]) => ({id, keys, notes: null, rule: r, marja: d.rules[r].m === 't' ? 'tayyiba' : 'sd',
       wujuh: d.rules[r].wujuh.map((w, i) => ({...w, id: ids[i], text: texts[i]}))}));
     d.spans = [...us, ...d.spans]; delete d.occ;
   }
@@ -431,7 +435,7 @@ const nashrUsul = () => META.nusus?.nashr_usul ? getJSON('data/nusus/nashr_usul.
 async function nashrNus(sp, d) {
   const N = await nashrUsul(), t = sp.rule != null && d?.rules?.[sp.rule]?.title;
   const ps = ((t && N?.rules[t]) || []).map(k => N.passages[k]);
-  return '<p class="note">النسبة في هذا الأصل على الشاطبية والدرة؛ والشاهد بيت الطيبة ثم نص النشر.</p>' + ps.map(x =>
+  return (sp.marja === 'tayyiba' ? '' : '<p class="note">لم تُدخل نسبة هذا الباب من النشر بعد، فالنسبة فيه على الشاطبية والدرة؛ والشاهد بيت الطيبة ثم نص النشر.</p>') + ps.map(x =>
     `<div class="nas"><b>النشر</b> ${longTxt(x.t)}<div class="src">النشر في القراءات العشر لابن الجزري، ج${arS(x.v)} ص${arS(x.p)}</div></div>`).join('');
 }
 // «للسوسي»، «لأبي جعفر»، «لحمزة»
@@ -459,7 +463,8 @@ function spanHTML(sp0, d, o = {}) {
   // وبلا اختيار: نسب المرجع المختار وحده (الشاطبية أو الطيبة...)، فلا تختلط نسبة السوسي على الشاطبية بنسبته على الطيبة
   const shown = S.all || !sel.length ? lensSpan(sp0, LENS()).wujuh : sp0.wujuh.map(w => ({...w, attrs: w.attrs.filter(a => sel.some(r => okFor(a, r, sp0)))})).filter(w => w.attrs.length);
   let h = o.bare ? '<div class="lay sp">' : '<div class="lay"><h3>المتواتر</h3>';
-  const lacking = [...new Set(sel.map(r => r.m))].filter(m => lensSpan(sp0, m).other);
+  // قاعدة الأصول لمرجعها وحده: لا تنبيه لمختاري المرجع الآخر
+  const lacking = [...new Set(sel.map(r => r.m))].filter(m => usulOk(sp0, m === 'tayyiba' ? 'tayyiba' : 'sd') && lensSpan(sp0, m).other);
   if (lacking.length) h += `<p class="note">لم يُدخل هذا الموضع من «${[...new Set(lacking.map(m => MATN_SRC[m][0]))].join('» ولا «')}» بعد، والمعروض لمختاري ${lacking.map(m => MATN[m]).join(' و')} من مصدر آخر.</p>`;
   if (!shown.length && sel.length) h += `<p class="note">لم يُدخل بعد وجه ${sel.map(r => esc(r.rawi)).join(' ولا ')} في هذا الموضع.</p>`;
   else if (sel.length && !S.all && !spanDiffers(sp0)) h += `<p class="note">لا يخالف المختارون حفصًا هنا.</p>`;
@@ -606,13 +611,13 @@ async function openWord(k) {
   if (!words.has(k)) { const ay = await ayatOf(s); const w = ay?.a.find(x => x.n === a)?.w.find(x => x[0] === k); if (w) words.set(k, {h: w[1], x: w[2], t: w[3]}); }
   const w = words.get(k) || {};
   const {d, spans: own} = await spansFor([k]);
-  let spans = own;
+  let spans = own.filter(sp => usulOk(sp, LENS()));
   // القراءة الممتدة على أكثر من كلمة تُعرض كاملة، وتُعلَّم كلماتها كلها في المصحف
   if (own.some(isFarsh)) {
     const ak = (await ayatOf(s))?.a.find(v => v.n === a)?.w.map(x => x[0]) || [k];
     await loadAyahWords(ak);
     const linked = linkFarsh((await spansFor(ak)).spans).filter(sp => sp.keys.includes(k));
-    spans = [...linked, ...own.filter(sp => !isFarsh(sp))];
+    spans = [...linked, ...own.filter(sp => !isFarsh(sp) && usulOk(sp, LENS()))];
     for (const sp of linked) for (const x of sp.keys) document.querySelectorAll(`.w[data-k="${x}"]`).forEach(e => e.classList.add('on'));
   }
   let h = `<div class="wh"><span class="big">${esc(w.h || '')}</span><span class="key">${k}</span></div>
@@ -683,7 +688,7 @@ async function khilafReport(keys, d, spans) {
     h += `<div class="mawdi"><h3><a href="#w/${sp.keys[0]}" style="color:inherit;text-decoration:none">${esc(t)}</a> <small class="muted" style="font-family:var(--ui);font-size:14px">${esc(surahName(+sp.keys[0].split(':')[0]))} ${ar(sp.keys[0].split(':')[1])}</small></h3>${spanHTML(sp, d, {bare: true, nus: await farshNus(sp)})}</div>`;
   }
   // الأصول: القاعدة الواحدة في مواضعها كلها مرة واحدة
-  const usul = spans.filter(sp => !isFarsh(sp) && mine(sp)), rules = new Map();
+  const usul = spans.filter(sp => !isFarsh(sp) && mine(sp) && usulOk(sp, LENS())), rules = new Map();
   for (const sp of usul) { const id = sp.rule != null ? 'r' + sp.rule : 's' + sp.id; if (!rules.has(id)) rules.set(id, []); rules.get(id).push(sp); }
   const abwab = [...new Set([...rules.values()].map(g => babOf(g[0])))];
   h += '</section><section><h2>الأصول</h2>';

@@ -101,6 +101,8 @@ def khilaf(db):
     occ_rule = {int(sp): int(r) for r, sp in q(db, "SELECT o.rule_id, o.span_id FROM maknaz.rule_occurrences o "
                                                    "JOIN maknaz.usul_rules r ON r.id = o.rule_id WHERE NOT r.conditions ? 'tajweed'")}
     rule_title = {int(i): t for i, t in q(db, 'SELECT id, title FROM maknaz.usul_rules')}
+    # قواعد النشر (الطيبة) مستقلة عن قواعد الشاطبية والدرة: "m": "t" في قالبها، وأبوابها في META.usul_tayyiba
+    rule_t = {int(i) for i, in q(db, "SELECT id FROM maknaz.usul_rules WHERE conditions->>'marja' = 'tayyiba'")}
     by_surah = defaultdict(lambda: {'spans': [], 'texts': {}, 'verses': {}})
     for sid, sp in sorted(spans.items()):
         if not sp['wujuh'] or not sp['keys']: continue
@@ -115,7 +117,7 @@ def khilaf(db):
             if tk is None:
                 n = sum(1 for x in d['_tk'] if x[0] == r)
                 tk = d['_tk'][(r, sig)] = str(r) if not n else f'{r}.{n}'
-                rules[tk] = {'title': rule_title[r], 'wujuh': tpl}
+                rules[tk] = {'title': rule_title[r], 'wujuh': tpl, **({'m': 't'} if r in rule_t else {})}
             d.setdefault('occ', []).append([sid, tk, sp['keys'], [w['id'] for w in sp['wujuh']], [w['text'] for w in sp['wujuh']]])
         else:
             d['spans'].append({'id': sid, 'keys': sp['keys'], 'notes': sp['notes'], 'wujuh': sp['wujuh']})
@@ -521,6 +523,9 @@ def main(db, marqum, out):
         'tajweed': tajweed(db, marqum, out),
         'matn': {k: next((i for i, x in sources.items() if x['title'].startswith(v)), None) for k, v in MATN_SOURCE.items()},
         'waqf_surahs': sorted(s for s, d in by_surah.items() if d.get('waqf')),
+        # أبواب الأصول المدخلة على النشر: فيها تُعرض قواعد النشر وحدها مع «الطيبة»، وفي غيرها قواعد الشاطبية والدرة مع تنبيه
+        'usul_tayyiba': [b for b, in q(db, "SELECT DISTINCT b.name FROM maknaz.usul_rules r JOIN maknaz.abwab b ON b.id = r.bab_id "
+                                           "WHERE r.conditions->>'marja' = 'tayyiba' ORDER BY 1")],
         'counts': {'waqf': sum(len(d.get('waqf', [])) for d in by_surah.values()),
                    'usul': sum(len(d.get('occ', [])) for d in by_surah.values()),
                    'spans': sum(len(d['spans']) for d in by_surah.values()),

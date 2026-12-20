@@ -2,7 +2,7 @@
 // لكل مستوى تبويبات ثابتة، وكل تبويب يقرأ ما ينشره قسمه من بيانات، وما لم يُدخل بعد يقال إنه لم يُدخل،
 // لا إنه غير موجود. حيث يكون للعلم أكثر من مصدر تظهر أزرار المصادر فيختار القارئ (srcs أدناه).
 import { site, getJSON, esc, ar, plural, marqumWords } from './lenses.js';
-import { ROOT } from './words.js';
+import { ROOT, balaghaFor, balaghaLink } from './words.js';
 
 const fasrData = (s) => getJSON(`${site.fasr.home}data/s/${s}.json`);
 const gharibOf = (s) => getJSON(`${ROOT}data/gharib/${s}.json`);
@@ -110,12 +110,21 @@ const WORD = {
     return html + (w.t ? `<details><summary>بيانات آلية من المدونة القرآنية</summary>${corpus}</details>` : '') +
       `<a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a>`;
   },
+  // البيان: نكت «موسوعة التفسير البلاغي» المربوطة بالكلمة، و«الجدول» للآية
   async bayan(key, s, a) {
-    const { jd, g } = await jadwalAt(s, a);
-    if (!g?.bayan && !g?.fawaid) return muted('لا بلاغة لهذه الآية في «الجدول».');
+    const [{ jd, g }, bl] = await Promise.all([jadwalAt(s, a), getJSON(`${ROOT}data/balagha/${s}.json`)]);
     const paras = (t) => t.split('\n').map((x) => `<p>${esc(x)}</p>`).join('');
-    return (g.bayan ? paras(g.bayan) : muted('لا بلاغة لهذه الآية في «الجدول».')) +
+    const q = (t) => esc(t).replace(/﴿[^﴾]*﴾/g, (x) => `<span class="q">${x}</span>`);
+    const nk = balaghaFor(bl, key);
+    const ayahUrl = `${site.fasr.home}آية/${s}/${a}/#hqsa`;
+    const hq = (nk.length ? nk.map((n) => `<p><a href="${balaghaLink(key, n)}"><b>${q(n[0])}</b></a>${n[1] ? `<br><span class="muted">${q(n[1])}</span>` : ''}</p>`).join('')
+      : muted('لا نكتة مربوطة بهذه الكلمة بعينها في «موسوعة التفسير البلاغي».')) +
+      `<a class="more" href="${ayahUrl}">التفسير البلاغي للآية في فسر ←</a>`;
+    const jdl = (!g?.bayan && !g?.fawaid) ? muted('لا بلاغة لهذه الآية في «الجدول».') :
+      (g.bayan ? paras(g.bayan) : muted('لا بلاغة لهذه الآية في «الجدول».')) +
       (g.fawaid ? `<details><summary>الفوائد</summary>${paras(g.fawaid)}</details>` : '') + jadwalCite(jd, g);
+    const list = [{ name: 'موسوعة التفسير البلاغي', html: hq }, { name: 'الجدول', html: jdl }];
+    return srcs(nk.length || !g?.bayan ? list : list.reverse());
   },
   async irab(key, s, a) {
     const ir = await irabOf(s);

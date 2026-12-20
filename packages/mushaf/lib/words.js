@@ -9,6 +9,12 @@ import { sites, site, fill, getJSON, esc, ar, plural, marqumWords } from './lens
 export const ROOT = site.fasr.home.slice(0, -'فسر/'.length);
 const fasrData = (s) => getJSON(`${site.fasr.home}data/s/${s}.json`);
 const gharibOf = (s) => getJSON(`${ROOT}data/gharib/${s}.json`);
+// نكت «موسوعة التفسير البلاغي» المربوطة بالكلمات (src/pages/data/balagha/[s].json.ts)
+const balaghaOf = (s) => getJSON(`${ROOT}data/balagha/${s}.json`);
+export const balaghaFor = (b, key) => (b?.w?.[key] || []).map((i) => b.n[i]);
+export const balaghaLink = (key, n) => { const [s, a] = key.split(':'); return `${site.fasr.home}آية/${s}/${a}/#hq-${n[3]}-${n[4]}`; };
+const nkMore = (n) => (n === 1 ? 'نكتة أخرى' : n === 2 ? 'نكتتان أخريان' : plural(n, 'نكتة أخرى', 'نكت أخرى', 'نكتة أخرى', 'نكتتان أخريان'));
+const qHtml = (t) => esc(t).replace(/﴿[^﴾]*﴾/g, (x) => `<span class="q">${x}</span>`);
 const short = (t, n) => { t = String(t ?? ''); return t.length > n ? t.slice(0, n) + '…' : t; };
 const naql = (g) => `${esc(g[3])} <span class="muted cite">(${esc(g[0])}${g[2] ? `، ${esc(g[2])}` : ''})</span>`;
 
@@ -182,12 +188,14 @@ fill.all = async function (s, a, p, order) {
 // بطاقة الكلمة (س:آ:ك) في صفحة المصحف p: صرفها وغريبها من فسر، وخلافها من مكنز، ورسمها في الروايات من مرقوم
 export async function wordCard(key, p) {
   const [s, a] = key.split(':').map(Number);
-  const [d, gh, kh, mq] = await Promise.all([fasrData(s), gharibOf(s), getJSON(`${site.maknaz.home}data/khilaf/${s}.json`), p ? marqumWords(p).catch(() => null) : null]);
+  const [d, gh, kh, mq, bl] = await Promise.all([fasrData(s), gharibOf(s), getJSON(`${site.maknaz.home}data/khilaf/${s}.json`), p ? marqumWords(p).catch(() => null) : null, balaghaOf(s)]);
   const w = d?.words?.[key] || {};
   const out = [];
   const morph = [w.root && `الجذر: ${esc(w.root)}`, w.lemma && `الأصل: ${esc(w.lemma)}`, w.wazn && `الوزن: ${esc(w.wazn)}`, w.sarf && esc(w.sarf)].filter(Boolean);
   const g = gh?.w?.[key] || [];
-  if (morph.length || g.length) out.push(`<section style="--c:${site.fasr.color}"><h4>فسر</h4>${morph.length ? `<p>${morph.join(' · ')}</p>` : ''}${g.map((x) => `<p>${naql(x)}</p>`).join('')}<a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a></section>`);
+  const nk = balaghaFor(bl, key);
+  const nkH = nk.length ? `<p><b>البلاغة:</b></p><ul class="lamha">${nk.slice(0, 3).map((n) => `<li><a href="${balaghaLink(key, n)}">${qHtml(n[0])}</a>${n[1] ? ` <span class="muted">${qHtml(short(n[1], 120))}</span>` : ''}</li>`).join('')}</ul>${nk.length > 3 ? `<p class="muted">و${nkMore(nk.length - 3)} في صفحة الآية</p>` : ''}` : '';
+  if (morph.length || g.length || nk.length) out.push(`<section style="--c:${site.fasr.color}"><h4>فسر</h4>${morph.length ? `<p>${morph.join(' · ')}</p>` : ''}${g.map((x) => `<p>${naql(x)}</p>`).join('')}${nkH}<a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a></section>`);
   const sp = (kh?.spans || []).filter((x) => x.keys.includes(key));
   if (sp.length) out.push(`<section style="--c:${site.maknaz.color}"><h4>مكنز</h4><p>${sp.map((x) => x.wujuh.map((v) => `<span class="q">${esc(v.text)}</span>`).join(' / ')).join('، ')}</p><a class="more" href="${site.maknaz.home}#w/${key}">الخلاف فيها في مكنز ←</a></section>`);
   const mw = mq?.find((x) => x.key === key);
@@ -202,10 +210,11 @@ export async function wordBrief(key, sec = 'hub', p = 0) {
   const s = +key.split(':')[0];
   const want = (id) => sec === 'hub' || sec === id;
   if (!['hub', 'fasr', 'maknaz', 'marqum'].includes(sec)) return '';
-  const [d, gh, kh, mq] = await Promise.all([
+  const [d, gh, kh, mq, bl] = await Promise.all([
     fasrData(s), want('fasr') ? gharibOf(s) : null,
     want('maknaz') ? getJSON(`${site.maknaz.home}data/khilaf/${s}.json`) : null,
-    want('marqum') && p ? marqumWords(p).catch(() => null) : null]);
+    want('marqum') && p ? marqumWords(p).catch(() => null) : null,
+    want('fasr') ? balaghaOf(s) : null]);
   const w = d?.words?.[key];
   if (!w) return '';
   const rows = [];
@@ -214,6 +223,8 @@ export async function wordBrief(key, sec = 'hub', p = 0) {
     const g = gh?.w?.[key]?.[0];
     const t = g ? `${esc(short(g[3], 140))} <span class="muted">(${esc(g[0])})</span>` : w.sarf ? `<span class="muted">${esc(w.sarf)}</span>` : '';
     if (t || w.root) rows.push(`${tag('fasr')}${w.root ? `<span class="muted">${esc(w.root)}</span>${t ? ' · ' : ''}` : ''}${t}`);
+    const nk = balaghaFor(bl, key);
+    if (nk.length) rows.push(`${tag('fasr')}<span class="muted">بلاغة:</span> ${qHtml(short(nk[0][0], 90))}${nk.length > 1 ? ` <span class="muted">و${nkMore(nk.length - 1)}</span>` : ''}`);
   }
   if (want('maknaz')) {
     const sp = (kh?.spans || []).filter((x) => x.keys.includes(key));

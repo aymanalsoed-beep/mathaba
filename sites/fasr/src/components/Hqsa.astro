@@ -6,7 +6,7 @@ interface Props { s: number; a: number }
 const { s, a } = Astro.props;
 const hq = hqsaFor(s, a);
 const g = hq?.group;
-const secs = g ? hqsaOrder.flatMap(([k, name]) => g.sections.filter((x) => x.k === k).map((x) => ({ ...x, name }))) : [];
+const secs = g ? hqsaOrder.flatMap(([k, name]) => g.sections.map((x, si) => ({ ...x, name, si })).filter((x) => x.k === k)) : [];
 const idah = secs.filter((x) => x.k === 'idah').reduce((n, x) => n + x.items.filter((i) => i.h).length, 0);
 ---
 {g && hq && (
@@ -18,13 +18,13 @@ const idah = secs.filter((x) => x.k === 'idah').reduce((n, x) => n + x.items.fil
       return (
         <details class="hq-sec" open={sec.k === 'ijmali' || sec.k === 'idah'}>
           <summary><b>{sec.name}</b>{sec.k === 'idah' && idah > 0 && <span class="meta"> ({ar(idah)})</span>}</summary>
-          {sec.items.map((i) => i.h && i.p.length ? (
-            <details class="hq-item">
+          {sec.items.map((i, ii) => i.h && i.p.length ? (
+            <details class="hq-item" id={`hq-${sec.si}-${ii}`}>
               <summary><span class="hq-h" set:html={hqsaHtml(i.h)} />{i.sum && <span class="hq-sum" set:html={hqsaHtml(i.sum)} />}</summary>
               {i.p.map((t) => <p set:html={hqsaHtml(t)} />)}
             </details>
           ) : (
-            <div class="hq-plain">
+            <div class="hq-plain" id={`hq-${sec.si}-${ii}`}>
               {i.h && <p class="hq-h" set:html={hqsaHtml(i.h)} />}
               {i.sum && <p class="hq-sum" set:html={hqsaHtml(i.sum)} />}
               {i.p.map((t) => <p set:html={hqsaHtml(t)} />)}
@@ -46,6 +46,7 @@ const idah = secs.filter((x) => x.k === 'idah').reduce((n, x) => n + x.items.fil
   .hq-item, .hq-plain { margin: var(--space-2, .5rem) 0; padding-inline-start: var(--space-3, .75rem); }
   .hq-item p, .hq-plain p { margin: .3em 0; line-height: 1.9; }
   .hq-h { font-weight: 700; }
+  .hq-target { background: color-mix(in srgb, var(--accent, #b45309) 10%, transparent); border-radius: 6px; }
   .hq-sum { color: var(--muted, #6b7280); }
   summary .hq-sum { display: block; font-size: .92em; }
   .hq-item > summary { cursor: pointer; line-height: 1.8; }
@@ -53,4 +54,10 @@ const idah = secs.filter((x) => x.k === 'idah').reduce((n, x) => n + x.items.fil
   :global(.hq-ayah) { font-family: var(--font-quran, inherit); }
   :global(.hq-fn) { font-size: .7em; color: var(--muted, #6b7280); }
 </style>
-<script is:inline>if (location.hash === '#hqsa') document.getElementById('hqsa')?.setAttribute('open', '');</script>
+<script is:inline>(() => {
+  // #hqsa يفتح البطاقة، و#hq-<باب>-<نكتة> يفتح النكتة نفسها وما فوقها (من تلميحات المصحف وصفحة الكلمة)
+  const h = decodeURIComponent(location.hash.slice(1));
+  const el = h === 'hqsa' || h.startsWith('hq-') ? document.getElementById(h) : null;
+  for (let e = el; e; e = e.parentElement?.closest('details')) e.setAttribute('open', '');
+  if (el && h !== 'hqsa') { el.classList.add('hq-target'); el.scrollIntoView({ block: 'center' }); }
+})();</script>

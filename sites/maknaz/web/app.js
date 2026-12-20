@@ -385,7 +385,7 @@ function baytHTML(b, coll) {
 // (مع المختارين: هم وحدهم؛ وبلا اختيار: كل من نُسب إليه من مصدر المرجع)
 function wordSummary(spans, d) {
   const sel = SEL();
-  const rows = spans.map(sp => {
+  const rows = [...spans].sort((x, y) => isFarsh(y) - isFarsh(x)).map(sp => {
     const w0 = sp.wujuh.find(w => !w.hafs) || sp.wujuh[0];
     const name = w0.kind === 'farsh' ? 'فرش' : (sp.rule != null && d?.rules?.[sp.rule]?.title) || w0.bab || 'أصول';
     let who;
@@ -664,8 +664,8 @@ function toast(t) {
 }
 
 // ——— صفحة الآية ———
-// تقرير القراءات لمجموعة كلمات (آية أو صفحة): الأصول أولًا، مجموعةً بقاعدتها مع كلماتها وشاهدها مرة واحدة،
-// ويختار القارئ أبوابها المعروضة؛ ثم الفرش موضعًا موضعًا (والقراءة الممتدة على أكثر من كلمة موضعٌ واحد) مع الشواهد
+// تقرير القراءات لمجموعة كلمات (آية أو صفحة): الفرش أولًا موضعًا موضعًا (والقراءة الممتدة على أكثر من كلمة موضعٌ واحد) مع الشواهد،
+// ثم الأصول مجموعةً بقاعدتها مع كلماتها وشاهدها مرة واحدة، ويختار القارئ أبوابها المعروضة
 const UB_HIDE = () => { try { return new Set(JSON.parse(localStorage.getItem('maknaz.ub') || '[]')); } catch (e) { return new Set(); } };
 const babOf = sp => (sp.wujuh.find(w => !w.hafs) || sp.wujuh[0])?.bab || 'أصول';
 async function khilafReport(keys, d, spans) {
@@ -674,11 +674,19 @@ async function khilafReport(keys, d, spans) {
   let h = `<div class="pmseg" role="radiogroup">${[['sd', 'الشاطبية والدرة'], ['tayyiba', 'الطيبة']].map(([m, t]) =>
     `<button type="button" data-pm="${m}" class="${LENS() === m ? 'on' : ''}" role="radio" aria-checked="${LENS() === m}">${t}</button>`).join('')}</div>
     ${sel.length ? `<p class="muted">المختارون: ${esc(sel.map(r => r.rawi).join('، '))}.</p>` : ''}`;
+  // الفرش أولًا ثم الأصول، في الشاطبية والدرة والطيبة
+  h += '<section><h2>الفرش</h2>';
+  const farsh = linkFarsh(spans).filter(mine).sort((x, y) => keys.indexOf(x.keys[0]) - keys.indexOf(y.keys[0]));
+  if (!farsh.length) h += '<div class="none">لا خلاف في الفرش هنا.</div>';
+  for (const sp of farsh) {
+    const t = sp.keys.length > 1 && sp.linked ? sp.wujuh.find(w => w.hafs)?.text || sp.keys.map(k => words.get(k)?.h).join(' ') : sp.keys.map(k => words.get(k)?.h || k).join(' ');
+    h += `<div class="mawdi"><h3><a href="#w/${sp.keys[0]}" style="color:inherit;text-decoration:none">${esc(t)}</a> <small class="muted" style="font-family:var(--ui);font-size:14px">${esc(surahName(+sp.keys[0].split(':')[0]))} ${ar(sp.keys[0].split(':')[1])}</small></h3>${spanHTML(sp, d, {bare: true, nus: await farshNus(sp)})}</div>`;
+  }
   // الأصول: القاعدة الواحدة في مواضعها كلها مرة واحدة
   const usul = spans.filter(sp => !isFarsh(sp) && mine(sp)), rules = new Map();
   for (const sp of usul) { const id = sp.rule != null ? 'r' + sp.rule : 's' + sp.id; if (!rules.has(id)) rules.set(id, []); rules.get(id).push(sp); }
   const abwab = [...new Set([...rules.values()].map(g => babOf(g[0])))];
-  h += '<section><h2>الأصول</h2>';
+  h += '</section><section><h2>الأصول</h2>';
   if (!abwab.length) h += '<div class="none">لا خلاف في الأصول هنا.</div>';
   else {
     h += `<div class="ubab" aria-label="الأبواب المعروضة">${abwab.map(b => `<button type="button" data-ub="${esc(b)}" aria-pressed="${!hide.has(b)}">${esc(b)} (${ar([...rules.values()].filter(g => babOf(g[0]) === b).reduce((n, g) => n + g.length, 0))})</button>`).join('')}</div>`;
@@ -692,13 +700,6 @@ async function khilafReport(keys, d, spans) {
       h += `<div class="mawdi"><h3 style="font-family:var(--ui);font-size:18px">${esc(title)} <small class="muted">${esc(babOf(sp))}</small></h3>
         <div class="uwords">${ws}</div>${spanHTML(gen, d, {bare: true, nus})}</div>`;
     }
-  }
-  h += '</section><section><h2>الفرش</h2>';
-  const farsh = linkFarsh(spans).filter(mine).sort((x, y) => keys.indexOf(x.keys[0]) - keys.indexOf(y.keys[0]));
-  if (!farsh.length) h += '<div class="none">لا خلاف في الفرش هنا.</div>';
-  for (const sp of farsh) {
-    const t = sp.keys.length > 1 && sp.linked ? sp.wujuh.find(w => w.hafs)?.text || sp.keys.map(k => words.get(k)?.h).join(' ') : sp.keys.map(k => words.get(k)?.h || k).join(' ');
-    h += `<div class="mawdi"><h3><a href="#w/${sp.keys[0]}" style="color:inherit;text-decoration:none">${esc(t)}</a> <small class="muted" style="font-family:var(--ui);font-size:14px">${esc(surahName(+sp.keys[0].split(':')[0]))} ${ar(sp.keys[0].split(':')[1])}</small></h3>${spanHTML(sp, d, {bare: true, nus: await farshNus(sp)})}</div>`;
   }
   return h + '</section>';
 }

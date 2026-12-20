@@ -283,3 +283,8 @@ table.rev tfoot th, table.rev tfoot td { font-weight: 700; border-bottom: 0; }
 .tag.inc { opacity: .7; border-style: dashed; }
 .mw-ay .tags { margin-top: 6px; }
 .mw-ay small { opacity: .7; }
+
+.mw-btn { cursor: pointer; background: none; font: inherit; font-size: 14px; }
+.mw-btn[aria-pressed="true"] { background: var(--action); color: var(--on-action); border-color: var(--action); }
+.mw-row { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.mw-row .q { display: block; font-family: 'Amiri Quran', serif; font-size: 21px; line-height: 2.1; color: inherit; text-decoration: none; }

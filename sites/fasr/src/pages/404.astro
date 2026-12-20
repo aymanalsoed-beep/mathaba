@@ -36,8 +36,12 @@ import { url } from '../lib/data';
           <summary><h3>الصرف</h3><span class="meta">من المدونة القرآنية، قبل المراجعة</span></summary>
           <dl class="kv" id="w-sarf"></dl>
         </details>
+        <details class="card" open>
+          <summary><h3>إعراب الكلمة</h3><span class="meta">(من التفصيل في إعراب آيات التنزيل)</span></summary>
+          <div class="tafseel" id="w-irabw"><p class="card-empty">جارٍ التحميل…</p></div>
+        </details>
         <details class="card">
-          <summary><h3>الإعراب</h3><span class="meta">في صفحة الآية</span></summary>
+          <summary><h3>إعراب الآية</h3><span class="meta">في صفحة الآية</span></summary>
           <p><a id="w-irab">إعراب الآية ونص التفصيل</a></p>
         </details>
         <details class="card">
@@ -89,6 +93,18 @@ import { url } from '../lib/data';
       const kv = [['النوع', w.sarf], ['الباب', w.wazn], ['اللفظ المجرد', w.lemma, 1], ['السابقة', w.prefix, 1], ['اللاحقة', w.suffix, 1]];
       document.getElementById('w-sarf').innerHTML = kv.filter((x) => x[1]).map((x) => `<dt>${x[0]}</dt><dd${x[2] ? ' class="alt-q" style="font-size:20px;line-height:1.7"' : ''}>${esc(x[1])}</dd>`).join('');
       document.getElementById('w-irab').href = `${ayahBase}${s}/${a}/`;
+      // إعراب الكلمة وحدها: فقرات التفصيل التي عنوانها الكلمة أو عبارة فيها (data/irabw/<س>.json)
+      fetch(`${base}data/irabw/${s}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((ir) => {
+        const box = document.getElementById('w-irabw'), x = ir?.a?.[a];
+        const segs = x?.w?.[k]?.map((i) => x.t[i]) ?? [];
+        const line = (ln) => esc(ln.replace(/\[[0-9٠-٩]{1,3}\]/g, '')).replace(/\*\*([^*]+?)\*\*/g, '<b class="tf-q alt-q">$1</b>');
+        box.innerHTML = segs.length
+          ? (() => { let last = ''; return segs.join('\n').split('\n').map((ln) => ln.trim()).filter(Boolean).map((ln) => {
+              if (!ln.startsWith('## ')) return `<p>${line(ln)}</p>`;
+              if (ln === last) return ''; last = ln; return `<h4 class="tf-h">${line(ln.slice(3))}</h4>`;
+            }).join(''); })()
+          : `<p class="card-empty">${x ? 'لم يُفرد التفصيل لهذه الكلمة إعرابًا مستقلًّا؛ انظر إعراب الآية.' : 'لم يُدخل إعراب هذه الآية بعد.'}</p>`;
+      });
       document.getElementById('w-uslub').href = `${ayahBase}${s}/${a}/#uslub`;
       document.getElementById('w-gharib').href = `${base}غريب/${s}/`;
       if (w.gharib?.length) {

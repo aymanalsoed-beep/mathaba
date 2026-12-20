@@ -346,6 +346,12 @@ def nusus(out):
     from extract import skel, WORDS
     words = [l.rstrip('\n').split('\t') for l in open(WORDS, encoding='utf-8')][1:]
     sk = {w[0]: skel(w[3]) for w in words}
+    # أصل الرسم بلا سوابق (و، ف، ال): «لبيوت» و«بيوت»، «وبرهيم» و«برهيم»
+    def base(x):
+        x = re.sub('^[وف]', '', x) if len(x) > 3 else x
+        x = x[1:] if x.startswith('ل') and len(x) > 3 else x
+        c = re.sub('[ايو]', '', x)    # وبلا حروف المد: «إبرهيم» في البقرة و«إبرهم» بعدها
+        return c if len(c) > 2 else x
     per = defaultdict(lambda: {'items': [], 'keys': defaultdict(list)})
     sources = {}
     # مواضع الفرش بترتيب المصحف: (سورة، [(الكلمات، قيود الأوجه)])
@@ -357,7 +363,8 @@ def nusus(out):
         sps = []
         for sp in json.load(open(f, encoding='utf-8'))['spans']:
             if sp.get('rule') is None and sp['wujuh'] and all(w['kind'] == 'farsh' for w in sp['wujuh']):
-                sps.append((sp['keys'], tuple(sorted(w['desc'] or '' for w in sp['wujuh']))))
+                sps.append((sp['keys'], tuple(sorted(w['desc'] or '' for w in sp['wujuh'])),
+                            frozenset(a['who'] for w in sp['wujuh'] if not w['hafs'] for a in w['attrs'])))
         sps.sort(key=lambda x: tuple(int(n) for n in x[0][0].split(':')))
         farsh.append((s, sps))
     for key in ('taysir', 'tahbir'):
@@ -388,18 +395,21 @@ def nusus(out):
         for (s, i), ks in targets.items():
             for k in ks:
                 linked[k].add(i)
-        prev_s, prev_sk = {}, {}
+        prev_s, prev_sk, prev_b = {}, {}, {}
         for s, sps in farsh:
-            for keys, sig in sps:
+            for keys, sig, rd in sps:
                 have = set().union(*(linked.get(k, set()) for k in keys))
                 w0 = sk.get(keys[0], '')
                 if not have:
                     have = prev_s.get((s, w0[:2], sig)) or (len(w0) > 2 and prev_sk.get((w0, sig))) or set()
+                    if not have and len(base(w0)) > 2:    # الأصل نفسه في سورة قبلها، يشترك معه في قيد وجه وفي قارئ واحد على الأقل
+                        have = next((h for sg, r, h in reversed(prev_b.get(base(w0), [])) if set(sg) & set(sig) and r & rd), set())
                     for i in have:
                         targets[(s, i)].update(keys)
                 if have:
                     prev_s[(s, w0[:2], sig)] = have
                     prev_sk[(w0, sig)] = have
+                    prev_b.setdefault(base(w0), []).append((sig, rd, have))
         for (s, i), ks in targets.items():
             it = byid[i]
             S = per[s]

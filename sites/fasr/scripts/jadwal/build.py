@@ -22,7 +22,8 @@ OUT = os.path.join(FASR, 'content', 'jadwal')
 DIG = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 TITLE = re.compile(r'<span[^>]*data-type="title"[^>]*data-level="(\d)"[^>]*>(.*?)</span>', re.S)
 HEAD2 = re.compile(r'\((\d+)\)\s*:\s*(?:آية|الآية|الآيات|الايات|آيه)\s*(\d+)(?:\s*(?:الي|إلى|الى|إلي|-)\s*(\d+))?')
-KIND = {'الصرف': 'sarf', 'البلاغة': 'bayan', 'لبلاغة': 'bayan', 'الفوائد': 'fawaid', 'فوائد': 'fawaid'}
+KIND = {'الإعراب': 'irab', 'الاعراب': 'irab', 'الأعراب': 'irab', 'لإعراب': 'irab', 'إعراب': 'irab', 'الصرف': 'sarf', 'البلاغة': 'bayan', 'لبلاغة': 'bayan', 'الفوائد': 'fawaid', 'فوائد': 'fawaid'}
+PLAIN_HEAD = re.compile(r'((?:^|\n)\s*(?:<p>)?\s*(?:الإعراب|الاعراب|الصرف|البلاغة|الفوائد)\s*:\s*(?:</p>)?\s*(?=\n|$))')
 HARAKAT = re.compile(r'[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]')
 
 
@@ -56,15 +57,39 @@ IRAB_WORDS = ('متعلّق', 'متعلق', 'منصوب', 'مجرور', 'مرف�
 SARF_CUE = re.compile(r'وزن|مصدر|جمع|مفرد|اسم فاعل|اسم مفعول|صفة مشبّهة|صفة مشبهة|مبالغة|إعلال|إبدال|أصله|الثلاثيّ|الثلاثي|الرباعيّ|المزيد|باب |جامد|مشتقّ|مشتق|تصغير|مؤنّث|مؤنث')
 
 
-def drop_irab(text):
-    """في مقاطع الآيات المتعددة يتخلل إعرابُ الآيات التالية بابَ الصرف بلا عنوان؛ تُحذف أسطره."""
-    out = []
+def split_irab(text):
+    """في مقاطع الآيات المتعددة يتخلل إعرابُ الآيات التالية بابَ الصرف بلا عنوان؛ تُفصل أسطره عنه.
+    يعيد (الصرف، الإعراب المتخلل)."""
+    out, irab = [], []
     for line in text.split('\n'):
         hits = sum(line.count(w) for w in IRAB_WORDS)
         if (IRAB_START.match(line) or hits >= 3) and not SARF_CUE.search(line[:120]):
+            irab.append(line)
             continue
         out.append(line)
-    return '\n'.join(out)
+    return '\n'.join(out), '\n'.join(irab)
+
+
+PARTICLE = {'الواو': 'و', 'الفاء': 'ف', 'اللام': 'ل', 'الباء': 'ب', 'الكاف': 'ك', 'السين': 'س', 'الهمزة': 'ا'}
+REF_BEFORE = re.compile(r'(?:\sب|\sل|على|عن|في|من|إلى|الى|بعد|جملة|أي|مثل|نحو|كـ|ك|الموصول|الحرفيّ|الحرفي|المضمر|تقديره|الفعل)\s*$')
+
+
+def irab_items(text):
+    """إعراب الكلمات: «(بسم) جار ومجرور… (الله) لفظ الجلالة…»؛ كل قوس يفتح بندًا، إلا ما وقع إحالةً
+    («متعلّق ب (تجري)»)، وأسطر الجمل («وجملة:…») تبقى مع ما قبلها."""
+    parts = re.split(r'\(([^()\n]{1,40})\)', text)
+    items = [[None, parts[0].strip()]] if parts[0].strip() else []
+    for i in range(1, len(parts), 2):
+        w, rest = parts[i].strip(), parts[i + 1]
+        prev = items[-1][1] if items else ''
+        # إحالة لا بند: بعد «متعلّق ب» ونحوها، أو ملتصقة بما قبلها «و(الواو)»، أو بلا كلام بعدها «(شاهدين).»
+        if items and (REF_BEFORE.search(prev) or re.search(r'[\u0621-\u064A]$', prev) or not re.sub(r'[\s.،,:؛]', '', rest.split('(')[0])):
+            items[-1][1] += f' ({w}){rest}'
+        else:
+            items.append([w, rest.lstrip(' ،,')])
+    for it in items:
+        it[1] = it[1].strip(' ،,')
+    return items
 
 
 def sarf_items(text):
@@ -121,7 +146,7 @@ def main(src, meta_src):
                 hit = next((r for r in reversed(seen[-6:]) if r[1] <= nums[0] <= r[2]), seen[-1] if seen else None)
                 if not hit:
                     continue
-                cur = {'s': hit[0], 'a': [nums[0], nums[-1]], 'p': [], 'sarf': [], 'bayan': [], 'fawaid': []}
+                cur = {'s': hit[0], 'a': [nums[0], nums[-1]], 'p': [], 'irab': [], 'sarf': [], 'bayan': [], 'fawaid': []}
                 blocks.append(cur)
                 kind = None
                 continue
@@ -130,10 +155,16 @@ def main(src, meta_src):
                 lv, v = int(m.group(1)), clean(m.group(2))
                 kind = KIND.get(v.rstrip(':.: ').strip()) if lv == 3 else None
                 continue
-            if cur and kind and t.strip():
-                cur[kind].append(t)
-                if vp not in cur['p']:
-                    cur['p'].append(vp)
+            # بعض العناوين أسطر عادية بلا وسم: «الإعراب:»
+            for seg in PLAIN_HEAD.split(t):
+                k2 = KIND.get(seg.strip().rstrip(':.: ').strip()) if len(seg.strip()) < 12 else None
+                if k2 and PLAIN_HEAD.fullmatch(seg):
+                    kind = k2
+                    continue
+                if cur and kind and seg.strip():
+                    cur[kind].append(seg)
+                    if vp not in cur['p']:
+                        cur['p'].append(vp)
     # دمج كتل الآيات في مقاطع الفهرس (الصرف والبلاغة يأتيان بعد آخر آية في المقطع)
     rng = {}
     for s, a1, a2, _p in ranges:
@@ -142,9 +173,9 @@ def main(src, meta_src):
     merged = {}
     for b in blocks:
         r = rng.get((b['s'], b['a'][0]), tuple(b['a']))
-        g = merged.setdefault((b['s'], r), {'s': b['s'], 'a': list(r), 'p': [], 'sarf': [], 'bayan': [], 'fawaid': []})
+        g = merged.setdefault((b['s'], r), {'s': b['s'], 'a': list(r), 'p': [], 'irab': [], 'sarf': [], 'bayan': [], 'fawaid': []})
         g['a'] = [min(g['a'][0], b['a'][0]), max(g['a'][1], b['a'][1])]
-        for f in ('sarf', 'bayan', 'fawaid'):
+        for f in ('irab', 'sarf', 'bayan', 'fawaid'):
             g[f] += b[f]
         g['p'] += [x for x in b['p'] if x not in g['p']]
     groups = list(merged.values())
@@ -154,16 +185,44 @@ def main(src, meta_src):
         s, (a1, a2) = g['s'], g['a']
         keys = [k for a in range(a1, a2 + 1) for k in ayat.get(f'{s}:{a}', {}).get('words', [])]
         forms = {k: strip_pre(norm(words[k].get('plain', ''))) | {norm(words[k].get('lemma', ''))} for k in keys}
-        sarf = []
-        for word, txt in sarf_items(drop_irab(clean('\n'.join(g['sarf'])))):
-            hit = []
-            if word:
-                total += 1
-                wn = {norm(x) for x in re.split(r'[،,]| و', word) if x.strip()}
-                hit = [k for k in keys if wn & forms[k]] or [k for k in keys if any(len(x) >= 3 and x in norm(words[k].get('plain', '')) for x in wn)]
-                unmatched += not hit
-            sarf.append([word, txt, hit])
+        def link(items):
+            """يربط البنود بالكلمات على ترتيبها: يُطلب لفظ البند فيما بعد آخر كلمة رُبطت، ثم فيما قبلها."""
+            nonlocal total, unmatched
+            out, cur = [], 0
+            plain = [norm(words[k].get('plain', '')) for k in keys]
+            def ok(i, tok):
+                return tok in forms[keys[i]] or (len(tok) >= 3 and tok in plain[i])
+            for word, txt in items:
+                hit = []
+                if word in PARTICLE:  # «(الواو) عاطفة»: سابقة الكلمة التالية
+                    if cur < len(keys) and plain[cur].startswith(PARTICLE[word]):
+                        hit = [keys[cur]]
+                elif word:
+                    total += 1
+                    toks = [norm(x) for x in re.split(r'[\s،,\-]+| و', word) if x.strip()]
+                    toks = [t for t in toks if t]
+                    if toks:
+                        order = list(range(cur, len(keys))) + list(range(0, cur))
+                        i = next((i for i in order if ok(i, toks[0])), None)
+                        if i is not None:
+                            hit = [keys[i]]
+                            j = i
+                            for t in toks[1:]:  # «(من الشياطين)»: الكلمات المتتالية
+                                if j + 1 < len(keys) and ok(j + 1, t):
+                                    j += 1
+                                    hit.append(keys[j])
+                            if i >= cur:
+                                cur = j + 1
+                    unmatched += not hit
+                out.append([word, txt, hit])
+            return out
+        sarf_text, leaked = split_irab(clean('\n'.join(g['sarf'])))
+        sarf = link(sarf_items(sarf_text))
+        irab_text = '\n'.join(x for x in (clean('\n'.join(g['irab'])), leaked) if x)
+        irab = link(irab_items(irab_text)) if irab_text else []
         e = {'a': g['a'], 'p': g['p']}
+        if irab_text:
+            e['irab'] = irab
         if sarf:
             e['sarf'] = sarf
         for f in ('bayan', 'fawaid'):
@@ -178,7 +237,7 @@ def main(src, meta_src):
     for s, g in sorted(by_s.items()):
         with open(os.path.join(OUT, f'{s}.json'), 'w', encoding='utf-8') as f:
             json.dump({'book': meta, 'status': 'draft', 'g': g}, f, ensure_ascii=False, separators=(',', ':'))
-    print(f'{len(groups)} مقطعًا، {len(by_s)} سورة؛ بنود الصرف {total}، لم يُربط منها {unmatched}', file=sys.stderr)
+    print(f'{len(groups)} مقطعًا، {len(by_s)} سورة؛ بنود الإعراب والصرف {total}، لم يُربط منها {unmatched}', file=sys.stderr)
 
 
 if __name__ == '__main__':

@@ -12,6 +12,9 @@ export function getStaticPaths() {
 }
 export function GET({ params }: { params: { s: string } }) {
   const f = path.join(DIR, `${params.s}.json`);
-  const body = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : JSON.stringify({ book: null, g: [] });
+  // الإعراب في ملف مستقل (/data/jadwal-irab/) لأنه أكبر الأبواب، فلا يُحمَّل مع الصرف والبيان
+  const d = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { book: null, g: [] };
+  for (const g of d.g) delete g.irab;
+  const body = JSON.stringify(d);
   return new Response(body, { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 }

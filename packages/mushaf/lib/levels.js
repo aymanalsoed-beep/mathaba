@@ -10,6 +10,7 @@ const statsOf = (s) => getJSON(`${ROOT}data/stats/${s}.json`);
 const irabOf = (s) => getJSON(`${ROOT}data/irab/${s}.json`);
 const uslubOf = (s) => getJSON(`${ROOT}data/uslub/${s}.json`);
 const jadwalOf = (s) => getJSON(`${ROOT}data/jadwal/${s}.json`);
+const jadwalIrabOf = (s) => getJSON(`${ROOT}data/jadwal-irab/${s}.json`);
 const khilafOf = (s) => getJSON(`${site.maknaz.home}data/khilaf/${s}.json`);
 // القراءات الشاذة من «معجم القراءات» (مكنز: data/shadh/{s}.json)
 const shadhOf = (s) => getJSON(`${site.maknaz.home}data/shadh/${s}.json`);
@@ -117,13 +118,22 @@ const WORD = {
     return (g.bayan ? paras(g.bayan) : muted('لا بلاغة لهذه الآية في «الجدول».')) +
       (g.fawaid ? `<details><summary>الفوائد</summary>${paras(g.fawaid)}</details>` : '') + jadwalCite(jd, g);
   },
+  // الإعراب من أكثر من كتاب، بأزرار المصادر: «الجدول» (مربوط بالكلمة) ثم «التفصيل»
   async irab(key, s, a) {
-    const ir = await irabOf(s);
+    const [ir, jd] = await Promise.all([irabOf(s), jadwalIrabOf(s)]);
+    const list = [];
+    const g = jd?.g?.find((x) => x.a[0] <= a && a <= x.a[1]);
+    if (g) {
+      const item = (x) => `<p>${x[0] ? `<b>(${esc(x[0])})</b> ` : ''}${esc(x[1]).replace(/\n/g, '<br>')}</p>`;
+      const mine = g.irab.filter((x) => x[2].includes(key));
+      list.push({ name: 'الجدول', html: (mine.length ? mine.map(item).join('') : muted('لم يُربط بهذه الكلمة بندٌ من إعراب «الجدول»، فانظر إعراب الآية كله.')) +
+        `<details${mine.length ? '' : ' open'}><summary>إعراب ${g.a[0] === g.a[1] ? 'الآية' : 'الآيات'} كله في «الجدول»</summary>${g.irab.map(item).join('')}</details>` + jadwalCite(jd, g) });
+    }
     const x = ir?.a?.[a];
-    if (!x) return muted('لم يُدخل إعراب هذه الآية في فسر.');
-    return `<p class="muted">إعراب الآية كلها، والكتاب محفوظ الحقوق فلا يُنقل منه إلا أوله:</p><blockquote>${esc(x[0])}</blockquote>
-      <p class="muted">${esc(ir.book?.title || '')}${ir.book?.author ? `، ${esc(ir.book.author)}` : ''}${x[1] ? `، ${esc(x[1])}` : ''}</p>
-      <a class="more" href="${site.fasr.home}آية/${s}/${a}/">الإعراب في فسر ←</a>`;
+    if (x) list.push({ name: 'التفصيل', html: `<p class="muted">إعراب الآية كلها، ولا يُنقل هنا إلا أوله:</p><blockquote>${esc(x[0])}</blockquote>
+      <p class="muted">${esc(ir.book?.title || '')}${ir.book?.author ? `، ${esc(ir.book.author)}` : ''}${x[1] ? `، ${esc(x[1])}` : ''}</p>` });
+    if (!list.length) return muted('لم يُدخل إعراب هذه الآية بعد.');
+    return srcs(list) + `<a class="more" href="${site.fasr.home}آية/${s}/${a}/">الإعراب في فسر ←</a>`;
   },
   // اختيارات أصحاب كتب الوقف والابتداء في الكلمة، بلفظهم ومعزوّة، مرتبين بوفاة المؤلف (من مرقوم)
   async waqf(key, s) {

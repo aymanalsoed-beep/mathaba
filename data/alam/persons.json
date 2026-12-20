@@ -27,6 +27,28 @@
    "roles": [
     "shaykh_isnad"
    ]
+  },
+  {
+   "name": "عبد الله بن السائب",
+   "full_name": "عبد الله بن السائب بن أبي السائب صيفي المخزومي",
+   "aliases": [
+    "أبو السائب المخزومي"
+   ],
+   "death": 70,
+   "roles": [
+    "shaykh_isnad"
+   ]
+  },
+  {
+   "name": "درباس المكي",
+   "full_name": "درباس المكي مولى ابن عباس",
+   "aliases": [
+    "درباس"
+   ],
+   "death": null,
+   "roles": [
+    "shaykh_isnad"
+   ]
   }
  ]
 }

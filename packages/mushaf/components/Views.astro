@@ -53,6 +53,7 @@ const ayahNo = (a: number) => `۝${ar(a)}`;
 </section>
 <script>
   import { sites, summary, moreLink } from '../lib/lenses.js';
+  import { loader } from '../lib/rosette.js';
   const bar = document.querySelector('.vbar');
   // الصفحات والسور الظاهرة: يحدّثها القارئ عند كل تقليب (mathaba:spread)
   const surahs = () => [...new Set([...document.querySelectorAll('.spread .frame [data-a]')].map((w) => +w.dataset.a.split(':')[0]))];
@@ -90,7 +91,7 @@ const ayahNo = (a: number) => `۝${ar(a)}`;
       if (!e.isIntersecting) return; io.unobserve(e.target);
       const art = e.target, [s, a] = art.dataset.k.split(':').map(Number), p = +art.dataset.pp;
       const box = art.querySelector('.nn');
-      box.innerHTML = '<p class="muted">…</p>';
+      box.innerHTML = loader();
       Promise.all(sites.map((x) => summary[x.id](s, a, p).catch(() => ''))).then((hs) => {
         const rows = sites.map((x, i) => hs[i] ? `<div class="nr"><b>${x.name}</b><div>${hs[i]}</div><a href="${moreLink(x.id, s, a, p)}">المزيد ←</a></div>` : '').join('');
         box.innerHTML = rows || '<p class="muted">لا بيانات لهذه الآية في الأقسام بعد.</p>';

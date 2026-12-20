@@ -2,11 +2,12 @@
 // «خططي»: خطط الختمة والورد اليومي، والختمة الجماعية برابط. المنطق في packages/mushaf/lib/plans.js،
 // والتذكير اليومي وسؤال «أتممت وردك؟» عند بلوغ آخر الورد في المصحف في components/Remind.astro.
 import Base from '../layouts/Base.astro';
-import { surahs, surahStart, juzStart, url } from '../../packages/mushaf/lib/data';
+import { surahs, surahStart, juzStart, hizbStart, url } from '../../packages/mushaf/lib/data';
 const D = {
   base: url.home(),
   s: surahs.map((s) => [s.n, s.name, surahStart[s.n]]),
   j: Array.from({ length: 30 }, (_, i) => juzStart[i + 1]),
+  h: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [i + 1, hizbStart[i + 1]])),
 };
 const AR = (n: number) => n.toLocaleString('ar-EG', { useGrouping: false });
 ---
@@ -36,6 +37,7 @@ const AR = (n: number) => n.toLocaleString('ar-EG', { useGrouping: false });
   <script is:inline type="application/json" id="pl-data" set:html={JSON.stringify(D)}></script>
   <script>
     import * as P from '../../packages/mushaf/lib/plans.js';
+    import { hizbRing, hizbsRead } from '../../packages/mushaf/lib/rosette.js';
     const D = JSON.parse(document.getElementById('pl-data')!.textContent!);
     const $ = (id: string) => document.getElementById(id) as any;
     const esc = (s: any) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as any)[c]);
@@ -49,6 +51,11 @@ const AR = (n: number) => n.toLocaleString('ar-EG', { useGrouping: false });
     function card(p: any) {
       const st = P.status(p), cur = st.list[st.cur];
       const head = `<header><strong>${esc(p.name)}</strong><span class="badge">${P.KINDS[p.kind as 'tilawa'] || ''}${p.group ? ` · جماعية (نصيبك ${ar(p.group.i + 1)} من ${ar(p.group.n)})` : ''}</span></header>`;
+      // الأحزاب المضيئة: أسنان شعار مثابة الستون على عدد الأحزاب، يضيء منها ما قُرئ كاملًا في هذه الخطة
+      const read = new Set<number>();
+      st.list.forEach((r: number[], k: number) => { if (p.done?.[k]) for (let x = r[0]; x <= r[1]; x++) read.add(x); });
+      const hz = hizbsRead(read, D.h);
+      const ring = `<div class="pl-ring">${hizbRing((h: number) => hz.has(h), { size: 88, label: `الأحزاب المقروءة: ${ar(hz.size)} من ٦٠` })}<p class="meta">أحزاب مقروءة كاملة: ${ar(hz.size)} من ٦٠</p></div>`;
       const bar = `<div class="pl-bar" role="progressbar" aria-valuenow="${st.pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${st.pct}%"></span></div>
         <p class="meta">${ar(st.pct)}٪ · أتممت ${ar(st.count)} من ${ar(st.total)}${p.khatmat ? ` · ختمات تامة: ${ar(p.khatmat)}` : ''}${st.streak ? ` · متتابعة منذ ${P.cnt(st.streak, ['يوم', 'يومان', 'أيام', 'يومًا'])}` : ''}</p>`;
       let today = '';
@@ -58,7 +65,7 @@ const AR = (n: number) => n.toLocaleString('ar-EG', { useGrouping: false });
         <p class="pl-act"><a class="btn" href="${pageUrl(cur[0])}">افتح الورد</a> <button class="btn ghost" data-done="${p.id}" data-k="${st.cur}">أتممته ✓</button></p>
         <p class="meta">${st.late ? `فاتك ${P.cnt(st.late, ['ورد', 'وردان', 'أوراد', 'وردًا'])}. ` : 'على الموعد. '}بقي في الخطة ${P.cnt(st.left, ['يوم', 'يومان', 'أيام', 'يومًا'])}.${p.time ? ` التذكير ${ar(p.time)}.` : ''}</p>`;
       const rows = st.list.map((r: number[], k: number) => `<li><label><input type="checkbox" data-tick="${p.id}" data-k="${k}" ${p.done?.[k] ? 'checked' : ''}/> ${ar(k + 1)}. ${range(r)}</label>${p.done?.[k] ? ` <small class="muted">${esc(p.done[k])}</small>` : ''}</li>`).join('');
-      return `<article class="card pl">${head}${bar}${today}
+      return `<article class="card pl">${head}${ring}${bar}${today}
         <details><summary>الأوراد كلها</summary><ol class="pl-rows">${rows}</ol></details>
         <p class="pl-act"><button class="btn ghost" data-invite="${p.id}">${p.group ? 'انسخ رابط الختمة الجماعية' : 'شارك الخطة'}</button>
           <label class="meta">وقت التذكير <input type="time" data-time="${p.id}" value="${esc(p.time)}" /></label>
@@ -131,13 +138,15 @@ const AR = (n: number) => n.toLocaleString('ar-EG', { useGrouping: false });
     addEventListener('hashchange', join);
     join(); draw();
   </script>
-  <style>
+  <style is:global>
     .pl-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 16px; margin-top: 10px; }
     .pl-form label { display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--ink-muted); }
     .pl-form input, .pl-form select, .pl input[type="time"] { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
     .pl-form .meta, .pl-form .btn { grid-column: 1 / -1; }
     .pl-bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 8px; }
-    .pl-bar span { display: block; height: 100%; background: #0F766E; }
+    .pl-bar span { display: block; height: 100%; background: var(--accent); }
+    .pl-ring { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+    .pl-ring .meta { margin: 0; }
     .pl-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .pl-rows { max-height: 320px; overflow: auto; padding-inline-start: 0; list-style: none; font-size: 15px; }
     .pl-rows li { padding: 2px 0; }

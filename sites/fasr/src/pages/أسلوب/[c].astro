@@ -1,0 +1,49 @@
+---
+// باب من «دراسات لأسلوب القرآن الكريم»: مواضعه بترتيب الكتاب، مجموعة على عناوينه الفرعية.
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import { uslubChapters, uslubByChapter, uslubHeadOnly, uslubPage, uslubBookPage, uslubSource } from '../../lib/uslub';
+import { surahByNum, url, ar } from '../../lib/data';
+export function getStaticPaths() {
+  return uslubChapters.filter((c) => uslubByChapter.has(c.i)).map((c) => ({ params: { c: String(c.i) } }));
+}
+const ch = uslubChapters[Number(Astro.params.c)];
+const es = uslubByChapter.get(ch.i)!;
+// المجموعات: العنوان الفرعي ثم عنوان الموضع، بترتيب ورودها
+const groups: { head: string; items: typeof es }[] = [];
+for (const e of es) {
+  const head = [uslubHeadOnly(e), e.l].filter(Boolean).join(' › ');
+  if (groups.at(-1)?.head !== head) groups.push({ head, items: [] });
+  groups.at(-1)!.items.push(e);
+}
+const start = uslubBookPage(ch.pid);
+const refName = (r: string) => { const [s, a] = r.split(':').map(Number); return `${surahByNum.get(s)?.name ?? s} ${ar(a)}`; };
+const refUrl = (r: string) => { const [s, a] = r.split(':').map(Number); return `${url.ayah(s, a)}#uslub`; };
+const ayat = new Set(es.map((e) => e.r)).size;
+---
+<Base title={ch.title} section="uslub" description={`${ch.title}: مواضعه في القرآن من «دراسات لأسلوب القرآن الكريم» لعضيمة.`}>
+  <Crumbs items={[['الأسلوب', url.page('أسلوب')], [ch.title]]} />
+  <h1>{ch.title}</h1>
+  <p class="meta">{ch.sec} · {ar(es.length)} موضعًا في {ar(ayat)} آية · أول الباب في الكتاب: <a href={start.href} target="_blank" rel="noopener">{ar(start.vol ?? '')}/{ar(start.page ?? '')}</a> · {uslubSource?.author}، {uslubSource?.book}</p>
+  {groups.map((g) => (
+    <section class="card" style="margin-top:var(--space-4)">
+      {g.head && <h3>{g.head}</h3>}
+      {g.items.every((e) => e.k === 'list') ? (
+        <p class="refs">{g.items.map((e, i) => <>{i ? '، ' : ''}<a href={refUrl(e.r)}>{refName(e.r)}</a></>)} <span class="meta">({ar(g.items.length)})</span></p>
+      ) : g.items.map((e) => { const pg = uslubPage(e); return (
+        <div class="us">
+          <p><a href={refUrl(e.r)}>{refName(e.r)}</a>{e.q && <span class="ayah" style="font-size:20px;line-height:1.8"> ﴿{e.q}﴾</span>}</p>
+          {e.n?.length ? (
+            <details><summary class="meta">كلامه فيها ({ar(e.n.length)})</summary>{e.n.map((t) => <p>{t}</p>)}</details>
+          ) : null}
+          <p class="meta"><a href={pg.href} target="_blank" rel="noopener">{ar(pg.vol ?? '')}/{ar(pg.page ?? '')}</a>{e.fix && `، ورقمها في المطبوع ${ar(e.fix.replace(':', ': '))}`}</p>
+        </div>
+      ); })}
+    </section>
+  ))}
+</Base>
+<style>
+  .us { border-top: 1px solid var(--line, #e5e7eb); padding: var(--space-2, .5rem) 0; }
+  .us p { margin: .2em 0; }
+  .refs { line-height: 2; }
+</style>

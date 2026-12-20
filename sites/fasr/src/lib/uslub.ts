@@ -29,5 +29,15 @@ export function uslubGroups(list: UslubEntry[]) {
     if (!by.has(e.c)) by.set(e.c, []);
     by.get(e.c)!.push(e);
   }
-  return [...by].sort((a, b) => a[0] - b[0]).map(([c, es]) => ({ chapter: D!.chapters[c], entries: es }));
+  return [...by].sort((a, b) => a[0] - b[0]).map(([c, es]) => ({ c, chapter: D!.chapters[c], entries: es }));
 }
+
+// صفحات الأبواب: /فسر/أسلوب/ و/فسر/أسلوب/<رقم الباب>/
+export const uslubChapters = (D?.chapters ?? []).map((c, i) => ({ ...c, i }));
+export const uslubByChapter = new Map<number, UslubEntry[]>();
+for (const e of D?.entries ?? []) {
+  if (!uslubByChapter.has(e.c)) uslubByChapter.set(e.c, []);
+  uslubByChapter.get(e.c)!.push(e);
+}
+export const uslubHeadOnly = (e: UslubEntry) => D!.heads[e.h];
+export const uslubBookPage = (pid: number) => ({ href: `${D!.source.link}${pid}`, vol: D!.pages[pid]?.[0], page: D!.pages[pid]?.[1] });

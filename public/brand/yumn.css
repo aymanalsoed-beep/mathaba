@@ -117,3 +117,44 @@
 .mth-crumb img { width: 40px; height: 40px; border-radius: 8px; display: block; flex: none; }
 .mth-crumb .sep { font-family: system-ui, sans-serif; font-weight: 400; font-size: .7em; opacity: .5; }
 @media (max-width: 520px) { .mth-crumb { font-size: 23px; gap: 6px; } .mth-crumb img { width: 34px; height: 34px; } }
+
+/* ===== هوية واحدة لكل الأقسام (طلب صاحب المستودع، 2026-12-20): رأس كل قسم ومصحفه بألوان مثابة نفسها.
+   المتغيرات --mth-* من طراز القارئ: في مثابة من متغيراتها، وفي الأقسام يكتبها read-font.js على <html>.
+   ألوان البيانات تبقى (أرقام الآي الملونة بخلاف العدّ في مرقوم .kh، وعلامات القراءات والضبط). */
+:root { --mth-bg: var(--surface); --mth-raised: var(--surface-raised); --mth-ink: var(--ink); --mth-line: var(--line);
+  --mth-frame: var(--frame); --mth-num: var(--num, var(--accent)); --mth-sn: var(--sn, var(--ink)); }
+/* رأس القسم: أرضية فاتحة كرأس مثابة، لا شريط ملوّن خاص بالقسم */
+:is(.site-h, header.top[data-ms-top], header.hdr) { background: var(--mth-bg) !important; color: var(--mth-ink) !important;
+  border-bottom: 1px solid var(--mth-line); box-shadow: none !important; }
+:is(.site-h, header.top[data-ms-top], header.hdr) :is(a, label, .fld, .fld span, .brand) { color: var(--mth-ink) !important; }
+:is(.site-h, header.top[data-ms-top], header.hdr) :is(select, input, button, .ib, .nb, .pickb, .about-b, .icon-btn) {
+  background: var(--mth-raised) !important; color: var(--mth-ink) !important; border-color: var(--mth-line) !important; }
+:is(.site-h, header.top[data-ms-top], header.hdr) select option { color: var(--mth-ink); background: var(--mth-raised); }
+/* المصحف: الإطار واسم السورة وزخرفتها وأرقام الآي بلون الطراز في كل الأقسام */
+.frame { border-color: var(--mth-frame) !important; outline-color: var(--mth-frame) !important; }
+.pg-h { border-bottom-color: var(--mth-frame) !important; }
+.frame .hdr .fr { color: var(--mth-frame) !important; }
+.frame .hdr .nm { color: var(--mth-sn) !important; }
+.frame .mk:not(.kh) { color: var(--mth-num) !important; }
+
+/* ===== شعار مثابة في استعمالاته الحية (packages/mushaf/lib/rosette.js) ===== */
+/* الأحزاب المضيئة في الختمة */
+.mth-ring { display: inline-block; line-height: 0; flex: none; }
+.mth-ring svg { width: var(--s, 96px); height: var(--s, 96px); border-radius: 18%; display: block; }
+/* مؤشر التحميل: الأسنان الستون تضيء واحدًا بعد واحد */
+.mth-load { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-muted, inherit); font-size: 14px; }
+.mth-load svg { width: 44px; height: 44px; border-radius: 18%; display: block; flex: none; }
+.mth-load line { opacity: .25; animation: mth-tick 1.8s linear infinite; animation-delay: calc(var(--i) * 30ms); }
+@keyframes mth-tick { 0%, 6% { opacity: 1; stroke: #E9B44C; } 30%, 100% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .mth-load line { animation: none; opacity: 1; } }
+/* الفاصل الزخرفي: رأس آية صغير بين خطين، كما يفصل بين الآيات في المصحف */
+.mth-sep { display: flex; align-items: center; gap: 12px; margin: 18px 0; }
+.mth-sep::before, .mth-sep::after { content: ""; flex: 1; height: 1px; background: var(--mth-line, var(--line, #ddd)); }
+.mth-sep i { width: 22px; height: 22px; flex: none; border-radius: 5px; background: url("/brand/mathaba.svg") center / cover; }
+.site.all > .body > .all-sec + .all-sec { position: relative; margin-top: 44px !important; }
+.site.all > .body > .all-sec + .all-sec::before { content: ""; position: absolute; top: -32px; inset-inline: 0; height: 22px;
+  background: url("/brand/mathaba.svg") center / 22px 22px no-repeat, linear-gradient(var(--mth-line, var(--line)), var(--mth-line, var(--line))) center / 100% 1px no-repeat;
+  -webkit-mask: none; }
+.notes .na + .na { position: relative; margin-top: 40px; }
+.notes .na + .na::before { content: ""; position: absolute; top: -30px; inset-inline: 0; height: 22px;
+  background: url("/brand/mathaba.svg") center / 22px 22px no-repeat, linear-gradient(var(--mth-line, var(--line)), var(--mth-line, var(--line))) center / 100% 1px no-repeat; }

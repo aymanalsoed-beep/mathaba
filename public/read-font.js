@@ -34,11 +34,14 @@
         fasr: { surface: c.s, 'surface-raised': c.r, 'surface-sunk': sunk, ink: c.i, 'ink-muted': c.m, line: c.l, navy: c.i,
           'accent-text': c.a, action: c.a, 'on-action': c.oa, focus: c.a, mark: c.k, coral: c.f },
         afnan: { surface: c.s, 'surface-raised': c.r, 'surface-sunk': sunk, ink: c.i, 'ink-muted': c.m, line: c.l, deep: c.a,
-          'accent-text': c.a, action: c.a, 'on-action': c.oa, focus: c.a, mark: c.k, 'mark-strong': c.k },
+          'accent-text': c.a, action: c.a, 'on-action': c.oa, focus: c.a, mark: c.k, 'mark-strong': c.k, ivory: c.oa, leaf: c.f },
         marqum: { paper: c.s, surface: c.r, page: c.p, ink: c.i, muted: c.m, line: c.l, brand: c.b, onbrand: c.bi, gold: c.a, goldb: c.f, hl: c.k, sel: c.k },
         maknaz: { paper: c.s, page: c.p, card: c.r, ink: c.i, muted: c.m, line: c.l, nili: c.a, nili2: c.a, 'on-nili': c.oa },
       }[sec];
       MAP.accent = c.a; MAP['on-accent'] = c.oa;
+      // هوية واحدة: رأس القسم ومصحفه بألوان مثابة (public/brand/yumn.css يقرأ --mth-*)
+      MAP['mth-bg'] = c.s; MAP['mth-raised'] = c.r; MAP['mth-ink'] = c.i; MAP['mth-line'] = c.l;
+      MAP['mth-frame'] = c.f; MAP['mth-num'] = c.n || c.a; MAP['mth-sn'] = c.h || c.i;
       for (var n in MAP) H.style.setProperty('--' + n, MAP[n]);
       H.dataset.theme = SK.d ? 'dark' : 'light'; H.style.colorScheme = SK.d ? 'dark' : 'light';
       var mt = document.querySelector('meta[name=theme-color]'); if (mt && /^#/.test(c.b)) mt.content = c.b;

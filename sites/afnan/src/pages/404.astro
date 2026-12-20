@@ -9,5 +9,5 @@ import { url } from '../lib/data';
     var m = decodeURIComponent(location.pathname).match(/\/كتاب\/([^/]+)\/ج([^/]+)\/ص([^/]+)\/?$/);
     if (m) location.replace(lib + m[1] + '/#ج' + m[2] + '/ص' + m[3]);
   </script>
-  <div class="empty" style="padding:80px 16px"><h1>هذه الصفحة غير موجودة</h1><p><a href={url.home()}>العودة إلى الرئيسة</a></p></div>
+  <div class="empty" style="padding:60px 16px;text-align:center"><img src="/brand/mathaba.svg" alt="" width="140" height="140" style="border-radius:22%;display:block;margin:0 auto 16px" /><h1>هذه الصفحة غير موجودة</h1><p><a href="/" style="font-family:'Aref Ruqaa',serif;font-weight:700;font-size:28px;text-decoration:none">عُد إلى المثابة</a> · <a href={url.home()}>أفنان</a></p></div>
 </Base>

@@ -5,9 +5,11 @@ import Base from '../layouts/Base.astro';
 import { url } from '../lib/data';
 ---
 <Base title="الصفحة">
-  <div id="nf">
+  <div id="nf" style="text-align:center;padding-block:40px">
+    <img src="/brand/mathaba.svg" alt="" width="140" height="140" style="border-radius:22%;display:block;margin:0 auto 16px" />
     <h1>الصفحة غير موجودة</h1>
-    <p>لعل الرابط تغيّر. <a href={url.home()}>العودة إلى المصحف</a> أو <a href={url.page('بحث')}>البحث</a>.</p>
+    <p><a href="/" style="font-family:'Aref Ruqaa',serif;font-weight:700;font-size:28px;text-decoration:none">عُد إلى المثابة</a></p>
+    <p>لعل الرابط تغيّر. <a href={url.home()}>مصحف فسر</a> أو <a href={url.page('بحث')}>البحث</a>.</p>
   </div>
   <div id="word" hidden>
     <nav class="crumbs" aria-label="مسار الصفحة" id="crumbs"></nav>

@@ -1,12 +1,21 @@
 ---
 // صفحة 404 لمثابة. لكل قسم منقول صفحة 404 خاصة به في مجلده (/فسر/404.html)،
 // ويعرضها Cloudflare لما فُقد تحته، وفيها ما يبنيه القسم في المتصفح (مثل صفحات كلمات فسر).
+// فيها شعار مثابة و«عُد إلى المثابة»: المثابة الموضع الذي يُرجع إليه.
 import Base from '../layouts/Base.astro';
 import { url } from '../../packages/mushaf/lib/data';
 ---
 <Base title="الصفحة غير موجودة">
-  <div class="ayah-page">
-    <h1 class="ayah-h">الصفحة غير موجودة</h1>
-    <p style="text-align:center"><a href={url.home()}>العودة إلى المصحف</a></p>
+  <div class="ayah-page nf">
+    <img src={url.asset('brand/mathaba.svg')} alt="" width="160" height="160" />
+    <h1 class="ayah-h">لم نجد هذه الصفحة</h1>
+    <p><a class="nf-back" href={url.home()}>عُد إلى المثابة</a></p>
+    <p class="muted">المثابة: الموضع الذي يُرجع إليه مرة بعد مرة.</p>
   </div>
 </Base>
+<style>
+  .nf { text-align: center; padding-block: 40px; }
+  .nf img { border-radius: 22%; display: block; margin: 0 auto 18px; }
+  .nf-back { font-family: "Aref Ruqaa", serif; font-weight: 700; font-size: 30px; color: var(--accent); text-decoration: none;
+    border-bottom: 2px solid var(--accent); padding-bottom: 2px; }
+</style>

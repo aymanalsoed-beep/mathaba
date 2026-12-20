@@ -3,145 +3,180 @@
  "marja": "tayyiba",
  "out": "db/seed/808_nusul_hamz_mufrad.sql",
  "texts": {
+  "h3": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "397",
+   "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
+   "line": 1
+  },
+  "jammaz": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "397",
+   "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
+   "line": 2
+  },
+  "h4": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "397",
+   "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
+   "line": 3
+  },
+  "h5": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "397",
+   "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
+   "line": 4
+  },
+  "mutaka": {
+   "source": "النشر",
+   "volume": "1",
+   "page": "399",
+   "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
+   "line": 5
+  },
   "sakin": {
    "source": "النشر",
    "volume": "1",
    "page": "390",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 1
+   "line": 6
   },
   "nabbi": {
    "source": "النشر",
    "volume": "1",
    "page": "390-391",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 2
+   "line": 7
   },
   "ruya": {
    "source": "النشر",
    "volume": "1",
    "page": "391",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 3
+   "line": 8
   },
   "asb": {
    "source": "النشر",
    "volume": "1",
    "page": "391",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 4
+   "line": 9
   },
   "azraq": {
    "source": "النشر",
    "volume": "1",
    "page": "391",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 5
+   "line": 10
   },
   "aa": {
    "source": "النشر",
    "volume": "1",
    "page": "391",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 6
+   "line": 11
   },
   "aa_ex": {
    "source": "النشر",
    "volume": "1",
    "page": "392",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 7
+   "line": 12
   },
   "dhib": {
    "source": "النشر",
    "volume": "1",
    "page": "394",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 8
+   "line": 13
   },
   "mutafik": {
    "source": "النشر",
    "volume": "1",
    "page": "394",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 9
+   "line": 14
   },
   "fa": {
    "source": "النشر",
    "volume": "1",
    "page": "395",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 10
+   "line": 15
   },
   "muadhin": {
    "source": "النشر",
    "volume": "1",
    "page": "395",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 11
+   "line": 16
   },
   "fuad": {
    "source": "النشر",
    "volume": "1",
    "page": "395",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 12
+   "line": 17
   },
   "aj5": {
    "source": "النشر",
    "volume": "1",
    "page": "396",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 13
+   "line": 18
   },
   "mawtia": {
    "source": "النشر",
    "volume": "1",
    "page": "396",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 14
+   "line": 19
   },
   "asb5": {
    "source": "النشر",
    "volume": "1",
    "page": "396",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 15
+   "line": 20
   },
   "biay": {
    "source": "النشر",
    "volume": "1",
    "page": "396",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 16
+   "line": 21
   },
   "lialla": {
    "source": "النشر",
    "volume": "1",
    "page": "397",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 17
+   "line": 22
   },
   "tas": {
    "source": "النشر",
    "volume": "1",
    "page": "398-399",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 18
+   "line": 23
   },
   "tadhan": {
    "source": "النشر",
    "volume": "1",
    "page": "399",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 19
+   "line": 24
   },
   "nasi": {
    "source": "النشر",
    "volume": "1",
    "page": "405",
    "file": "data/usul/nashr/808_nashr_hamz_mufrad.txt",
-   "line": 20
+   "line": 25
   }
  },
  "rules": [
@@ -2411,6 +2446,235 @@
        "text": "tadhan",
        "only": [
         "14:7:2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "حذف أبي جعفر الهمزة («مستهزءون»، «متكئين»، «يطئون»، «متكأ»)",
+   "bab": "الهمز المفرد",
+   "text": "h3",
+   "rule": "يحذف أبو جعفر الهمزة المضمومة بعد كسر وبعدها واو ويضم ما قبلها («مستهزءون»، «يستهزءون»، «متكئون»، «فمالئون»، «ليواطئوا»، «ليطفئوا»، «أنبئوني»)، واختُلف عن ابن وردان في «المنشئون»، ويحذف المكسورة بعد كسر وبعدها ياء («متكئين»، «المستهزئين»، «خاطئين»)، والمضمومة بعد فتح في «يطئون» و«تطئوها» و«تطئوهم»، والمفتوحة في «متكأ» في يوسف. والباقون بالهمز. («الصابئون» و«الصابئين» في الفرش.)",
+   "match": {
+    "fn": "ha_words",
+    "args": {
+     "keys": [
+      "2:14:16",
+      "2:31:10",
+      "6:5:12",
+      "6:10:13",
+      "6:143:19",
+      "9:32:3",
+      "9:37:14",
+      "9:64:12",
+      "9:65:13",
+      "10:18:16",
+      "10:53:1",
+      "11:8:22",
+      "13:33:15",
+      "15:11:8",
+      "16:34:10",
+      "21:41:13",
+      "26:6:8",
+      "30:10:13",
+      "36:30:11",
+      "36:56:7",
+      "37:66:4",
+      "39:48:11",
+      "40:83:15",
+      "43:7:8",
+      "43:34:5",
+      "45:33:11",
+      "46:26:32",
+      "56:53:1",
+      "56:72:6",
+      "61:8:2",
+      "69:37:4",
+      "9:120:32",
+      "33:27:7",
+      "48:25:21",
+      "12:29:10",
+      "12:91:9",
+      "12:97:8",
+      "15:95:3",
+      "18:31:21",
+      "28:8:13",
+      "38:51:1",
+      "52:20:1",
+      "55:54:1",
+      "55:76:1",
+      "56:16:1",
+      "76:13:1",
+      "12:31:8"
+     ]
+    }
+   },
+   "wujuh": [
+    {
+     "hafs": true,
+     "desc": "بتحقيق الهمزة",
+     "shahid": [
+      [
+       "الطيبة",
+       220
+      ],
+      [
+       "الطيبة",
+       221
+      ]
+     ],
+     "who": [
+      {
+       "p": "نافع",
+       "text": "h3"
+      },
+      {
+       "p": "ابن كثير",
+       "text": "h3"
+      },
+      {
+       "p": "أبو عمرو",
+       "text": "h3"
+      },
+      {
+       "p": "ابن كثير",
+       "text": "h3"
+      },
+      {
+       "p": "ابن عامر",
+       "text": "h3"
+      },
+      {
+       "p": "عاصم",
+       "text": "h3"
+      },
+      {
+       "p": "حمزة",
+       "text": "h3"
+      },
+      {
+       "p": "الكسائي",
+       "text": "h3"
+      },
+      {
+       "p": "يعقوب",
+       "text": "h3"
+      },
+      {
+       "p": "خلف",
+       "text": "h3"
+      },
+      {
+       "p": "ابن وردان",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "h3",
+       "only": [
+        "56:72:6"
+       ]
+      }
+     ]
+    },
+    {
+     "desc": "بحذف الهمزة",
+     "shahid": [
+      [
+       "الطيبة",
+       220
+      ],
+      [
+       "الطيبة",
+       221
+      ]
+     ],
+     "who": [
+      {
+       "p": "أبو جعفر",
+       "text": "h3",
+       "only": [
+        "2:14:16",
+        "2:31:10",
+        "6:5:12",
+        "6:10:13",
+        "6:143:19",
+        "9:32:3",
+        "9:37:14",
+        "9:64:12",
+        "9:65:13",
+        "10:18:16",
+        "10:53:1",
+        "11:8:22",
+        "13:33:15",
+        "15:11:8",
+        "16:34:10",
+        "21:41:13",
+        "26:6:8",
+        "30:10:13",
+        "36:30:11",
+        "36:56:7",
+        "37:66:4",
+        "39:48:11",
+        "40:83:15",
+        "43:7:8",
+        "43:34:5",
+        "45:33:11",
+        "46:26:32",
+        "56:53:1",
+        "61:8:2",
+        "69:37:4"
+       ]
+      },
+      {
+       "p": "ابن وردان",
+       "qari": "أبو جعفر",
+       "khulf": true,
+       "text": "h3",
+       "only": [
+        "56:72:6"
+       ]
+      },
+      {
+       "p": "ابن جماز",
+       "qari": "أبو جعفر",
+       "text": "jammaz",
+       "only": [
+        "56:72:6"
+       ]
+      },
+      {
+       "p": "أبو جعفر",
+       "text": "h4",
+       "only": [
+        "9:120:32",
+        "33:27:7",
+        "48:25:21"
+       ]
+      },
+      {
+       "p": "أبو جعفر",
+       "text": "h5",
+       "only": [
+        "12:29:10",
+        "12:91:9",
+        "12:97:8",
+        "15:95:3",
+        "18:31:21",
+        "28:8:13",
+        "38:51:1",
+        "52:20:1",
+        "55:54:1",
+        "55:76:1",
+        "56:16:1",
+        "76:13:1"
+       ]
+      },
+      {
+       "p": "أبو جعفر",
+       "text": "mutaka",
+       "only": [
+        "12:31:8"
        ]
       }
      ]

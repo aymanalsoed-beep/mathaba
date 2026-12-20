@@ -1,12 +1,13 @@
 ---
 // «التفسير البلاغي» في صفحة الآية: أبواب «موسوعة التفسير البلاغي» للمقطع الذي فيه الآية.
-import { hqsaFor, hqsaOrder, hqsaHtml, hqsaNotesIn } from '../lib/hqsa';
+import { hqsaFor, hqsaOrder, hqsaHtml, hqsaNotesIn, hqsaVolume } from '../lib/hqsa';
 import { ar } from '../lib/data';
 interface Props { s: number; a: number }
 const { s, a } = Astro.props;
 const hq = hqsaFor(s, a);
 const g = hq?.group;
 const secs = g ? hqsaOrder.flatMap(([k, name]) => g.sections.map((x, si) => ({ ...x, name, si })).filter((x) => x.k === k)) : [];
+const vol = hqsaVolume(s, a);
 const idah = secs.filter((x) => x.k === 'idah').reduce((n, x) => n + x.items.filter((i) => i.h).length, 0);
 ---
 {g && hq && (
@@ -38,7 +39,7 @@ const idah = secs.filter((x) => x.k === 'idah').reduce((n, x) => n + x.items.fil
         </details>
       );
     })}
-    <p class="meta">{hq.source.book}، {hq.source.by}. <a href={hq.source.link} target="_blank" rel="noopener">الموقع الرقمي للموسوعة</a></p>
+    <p class="meta">{hq.source.book}، {hq.source.by}{vol && <>، ج{ar(vol.vol)} ص{ar(vol.from)}–{ar(vol.to)} <span title="نطاق صفحات السورة في هذا المجلد، من جدول المواضع في آخر الموسوعة">(الآيات {ar(vol.a1)}–{ar(vol.a2)} في هذا المجلد)</span></>}. <a href={hq.source.link} target="_blank" rel="noopener">الموقع الرقمي للموسوعة</a></p>
   </details>
 )}
 <style>

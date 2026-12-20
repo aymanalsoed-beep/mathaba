@@ -12,6 +12,7 @@ INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT 
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), NULL, '30', 'فإن مرموز طاء طب وهو رويس قرأه بنقل حركة همزة ﴿استبرق﴾ إلى نون ﴿من﴾ كورش', '698_naql_sakt:y2');
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), NULL, '30', 'يعنى أنه قرأ بتحقيق الهمز الوقف كيف وقع وحيث جاء، وقرأ أيضاً بترك السكت على الساكن قبل الهمز مطلقاً', '698_naql_sakt:y3');
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), NULL, '29', 'فإن مرموز باء بدا وهو ابن وردان قرأه بالنقل فهو فيه موافق لنافع فى موضعى يونس فقط، فالمخالفة فيهما من رواية ابن جماز، وفى الباقى من رواية ابن وردان', '698_naql_sakt:y4');
+INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'الوافي'), NULL, '107', 'أن كلمة آلْآنَ*، في الموضعين من سورة يونس نقل عن نافع من روايتي قالون وورش عنه قراءتها بنقل حركة الهمزة الثانية إلى اللام مع حذف الهمزة فورش على أصله في النقل. أما قالون: فهو الذي خالف أصله في النقل في هذه الكلمة', '698_naql_sakt:x6');
 INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الشاطبية'), 226, 'وَحَرِّكْ لِوَرْشٍ كُلَّ سَاكِنٍ آخِرٍ', 'صَحِيحٍ بِشَكْلِ الْهَمْزِ واحْذِفْهُ مُسْهِلَا', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
 INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الدرة'), 37, 'مِنِ اسْتَبْرَقٍ طِيْبٌ وَسَلْ مَعْ فَسَلْ فَشَا', 'وَحَقَّقَ هَمْزَ الْوَقْفِ وَالسَّكْتَ أَهْمَلَا', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
 INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الشاطبية'), 227, 'وَعَنْ حَمْزَةٍ في الْوَقْفِ خُلْفٌ وَعِنْدَهُ', 'رَوَى خَلَفٌ في الْوَصْلِ سَكْتًا مُقَلَّلَا', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
@@ -3318,6 +3319,53 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 227) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 228) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 229);
 INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'النقل والسكت: «الآن» (في غير يونس)'), sid FROM occ;
+
+-- النقل والسكت: «ءآلآن» (يونس): 2 موضعًا
+INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'نقل حركة الهمزة إلى الساكن قبلها'), 'النقل والسكت: «ءآلآن» (يونس)', 'ينقل نافع (قالون وورش) وابن وردان حركة الهمزة إلى اللام في «ءآلآن» موضعي يونس؛ ويسكت خلف عن حمزة، وخلاد بخلف عنه؛ ويحقق الباقون ومنهم ابن جماز.', '{"fn": "fixed", "args": {"occ": [["10:51:7", "10:51:7", "ءَآلَٰنَ"], ["10:91:1", "10:91:1", "ءَآلَٰنَ"]]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:x6'));
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'النقل والسكت: «ءآلآن» (يونس)'), person('قالون'), riwaya('نافع', 'قالون'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'النقل والسكت: «ءآلآن» (يونس)'), person('ورش'), riwaya('نافع', 'ورش'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'النقل والسكت: «ءآلآن» (يونس)'), person('ابن وردان'), riwaya('أبو جعفر', 'ابن وردان'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'النقل والسكت: «ءآلآن» (يونس)'), person('خلف'), riwaya('حمزة', 'خلف'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'النقل والسكت: «ءآلآن» (يونس)'), person('خلاد'), riwaya('حمزة', 'خلاد'), true) ON CONFLICT DO NOTHING;
+DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
+INSERT INTO occ (k1, k2, t) VALUES
+  ('10:51:7', '10:51:7', 'ءَآلَٰنَ'),
+  ('10:91:1', '10:91:1', 'ءَآلَٰنَ');
+UPDATE occ SET sid = span_for_bab(k1, k2, 'نقل حركة الهمزة إلى الساكن قبلها');
+DELETE FROM occ WHERE sid IS NULL;
+WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'نقل حركة الهمزة إلى الساكن قبلها'), true, 'بالتحقيق بلا نقل ولا سكت' FROM occ o ORDER BY o.sid RETURNING id, span_id),
+     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
+       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
+         (person('ابن كثير'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:x1'), NULL::text, '104'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('أبو عمرو'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:x1'), NULL::text, '104'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ابن عامر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:x1'), NULL::text, '104'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('عاصم'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:x1'), NULL::text, '104'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('الكسائي'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:x1'), NULL::text, '104'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('خلاد'), riwaya('حمزة', 'خلاد'), true, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:x5'), NULL::text, '106'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ابن جماز'), riwaya('أبو جعفر', 'ابن جماز'), false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:y4'), NULL::text, '29'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('يعقوب'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:y1'), NULL::text, '29'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('خلف'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:y3'), NULL::text, '30'::text, NULL::text, NULL::text[], NULL::text[])
+       ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
+       WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 226) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 228) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 37);
+WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, o.t, 'usul', (SELECT id FROM abwab WHERE name = 'نقل حركة الهمزة إلى الساكن قبلها'), false, 'بنقل حركة الهمزة إلى اللام وحذفها' FROM occ o ORDER BY o.sid RETURNING id, span_id),
+     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
+       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
+         (person('قالون'), riwaya('نافع', 'قالون'), false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:x6'), NULL::text, '107'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ورش'), riwaya('نافع', 'ورش'), false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:x6'), NULL::text, '107'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ابن وردان'), riwaya('أبو جعفر', 'ابن وردان'), false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:y4'), NULL::text, '29'::text, NULL::text, NULL::text[], NULL::text[])
+       ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
+       WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 229) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 36);
+WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, COALESCE((SELECT x.f FROM (VALUES ('10:51:7', 'ءَآلۡۜـَٰٔنَ'), ('10:91:1', 'ءَآلۡۜـَٰٔنَ')) x(k, f) WHERE x.k = o.k1), o.t), 'usul', (SELECT id FROM abwab WHERE name = 'نقل حركة الهمزة إلى الساكن قبلها'), false, 'بالسكت على لام التعريف' FROM occ o ORDER BY o.sid RETURNING id, span_id),
+     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
+       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
+         (person('خلف'), riwaya('حمزة', 'خلف'), false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:x4'), NULL::text, '106'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('خلاد'), riwaya('حمزة', 'خلاد'), true, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:x5'), NULL::text, '106'::text, NULL::text, NULL::text[], NULL::text[])
+       ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
+       WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 227) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 228) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 229);
+INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'النقل والسكت: «ءآلآن» (يونس)'), sid FROM occ;
 
 -- السكت على «شيء» و«شيئا»: 273 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'نقل حركة الهمزة إلى الساكن قبلها'), 'السكت على «شيء» و«شيئا»', 'يسكت خلف عن حمزة على ياء «شيء» و«شيئا» وصلًا، وخلاد بخلف عنه؛ ولا سكت للباقين.', '{"fn": "naql", "args": {"kind": "shay"}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '698_naql_sakt:x4'));

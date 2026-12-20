@@ -144,6 +144,43 @@ def tool_forms(title):
 def tool_keys(forms, ref):
     return [k for k, _, pl in AY.get(ref, []) if pl in forms]
 
+# ---------- الصرف (القسم الثاني): ربط الموضع بكلمته ----------
+# الفعل المذكور عنوانًا للموضع («أورث») يُطابَق بجذر الكلمة في بيانات الصرف في فسر، وإلا فصيغة الباب
+# («صيغة (أفعل)») بوزن الفعل. لا يُربط إلا ما وقع في كلمة واحدة من الآية.
+QW = json.loads((ROOT / 'sites/fasr/src/data/quran.json').read_text(encoding='utf8'))['words']
+WAZN = {'أفعل': 'أَفْعَلَ', 'افتعل': 'افْتَعَلَ', 'انفعل': 'انْفَعَلَ', 'تفعل': 'تَفَعَّلَ', 'تفاعل': 'تَفاعَلَ',
+        'استفعل': 'اسْتَفْعَلَ', 'فاعل': 'فاعَلَ', 'فعل': None}
+AUG = set('أاتسنموي')
+
+def root_fits(label, root):
+    rl = [c for c in root.split('-') if c not in 'اويءأ']
+    lab = [c for c in plain(label) if '\u0621' <= c <= '\u064a']
+    i = 0
+    rest = []
+    for c in lab:
+        if i < len(rl) and c == rl[i]:
+            i += 1
+        else:
+            rest.append(c)
+    return len(rl) >= 2 and i == len(rl) and all(c in AUG or c in 'ءؤئإآى' for c in rest)
+
+def sarf_keys(e, title, head):
+    ws = [k for k, _, _ in AY.get(e['r'], [])]
+    for lab in [e.get('l', ''), head.split(' › ')[-1] if head else '']:
+        lab = re.sub(r'[()«»]', '', lab).strip()
+        if not lab or len(lab.split()) != 1 or not 3 <= len(plain(lab)) <= 7:
+            continue
+        hit = [k for k in ws if QW.get(k, {}).get('root') and root_fits(lab, QW[k]['root'])]
+        if len(hit) == 1:
+            return hit
+    # الصيغة من عنوان الباب وحده (عناوين الفروع في النص الرقمي قد تبقى بعد انتهاء فرعها)
+    m = re.search(r'صيغة \((أفعل|افتعل|انفعل|تفعل|تفاعل|استفعل|فاعل)\)', title)
+    if m and not e.get('l'):
+        hit = [k for k in ws if QW.get(k, {}).get('wazn') == WAZN[m.group(1)]]
+        if len(hit) == 1:
+            return hit
+    return []
+
 # ---------- القراءة ----------
 def refs_in(seq):
     """«٣: ١٠، ٩٠، ٥: ٢٢ - ٢٤» -> ['3:10','3:90','5:22','5:23','5:24']"""
@@ -299,7 +336,11 @@ def main(pages_dir, book_json):
                     if ks:
                         cur['w'] = sorted(set(cur['w']) | set(ks), key=lambda k: int(k.split(':')[2]))
 
+    heads_list = list(HIDX)
     for e in entries:
+        if not e['w'] and chapters[e['c']]['sec'] == 'القسم الثاني':
+            e['w'] = sarf_keys(e, chapters[e['c']]['title'], heads_list[e['h']])
+            stat['sarf:linked'] += bool(e['w'])
         if e.get('n') == []:
             del e['n']
         if not e['w']:

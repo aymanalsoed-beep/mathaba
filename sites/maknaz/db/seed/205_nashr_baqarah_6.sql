@@ -236,7 +236,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('2:144:34') AND text = 'ت�
          (person('الكسائي'), NULL::int, NULL::int, false, NULL::text),
          (person('روح'), riwaya('يعقوب', 'روح'), NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
-SELECT 1 FROM w;
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 477);
 
 -- 2:148:4
 WITH f AS (SELECT id FROM wujuh WHERE span_id = span('2:148:4') AND text = hafs_text('2:148:4') AND is_hafs = true ORDER BY id LIMIT 1),

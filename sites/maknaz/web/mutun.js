@@ -54,7 +54,7 @@ const Mutun = (() => {
     let h = `<div class="mt-wrap"><div class="crumb"><a href="#m">المتون</a><span>·</span><span>${SCI[m.science] || ''}</span>${sec ? `<span>·</span><a href="#m/${id}">${esc(m.short)}</a>` : ''}</div>`;
     if (!sec) {
       h += `<h1 class="mt-h">${esc(m.title)}</h1><div class="muted">${who(m)}${m.notes ? ` — ${esc(m.notes)}` : ''}</div>
-        <p><a class="btn o" href="../تعاهد/#متون/mk${m.id}">احفظه في تعاهد</a></p>`;
+        <p><a class="btn" href="../تعاهد/#متون/mk${m.id}">احفظ هذا المتن في تعاهد</a></p>`;
       const cat = m.shuruh.filter(s => !s.segs);
       if (cat.length) h += `<details class="mt-cat"><summary>شروح وحواش في الفهرس لم يُدخل نصها (${ar(cat.length)})</summary><ul>${cat.map(s =>
         `<li><b>${esc(s.title)}</b>${s.author ? ' — ' + who(s) : ''} <span class="tag">${KIND[s.kind] || ''}${s.parent && src[s.parent] ? ' على ' + esc(src[s.parent].short) : ''}</span>${s.url ? ` <a href="${esc(s.url)}" target="_blank" rel="noopener">المصوّرة</a>` : ''}${s.notes ? `<div class="muted">${esc(s.notes)}</div>` : ''}</li>`).join('')}</ul></details>`;

@@ -23,9 +23,11 @@ _PL = lambda t: _re.sub(r'[^\u0621-\u064a]', '', t)
 MAWSUL = [k for k, v in _W.items() if k != 'key' and k not in YUNUS and _mawsul(v)
           and not _re.search(r'شي|شاي', _PL(v)) and not _PL(v).startswith('لـ')]
 MAWSUL = [k for k in MAWSUL if not _PL(_W[k]).startswith(('ل\u0640', 'لـ'))]
+MAWSUL = [k for k in MAWSUL if k not in ('16:78:13', '23:78:7', '32:9:11', '67:23:9', '104:7:4')]   # «الأفئدة» في قاعدتها
 IBNDH_X = ['17:31:12', '48:29:34', '73:6:6']     # «خطئا» «شطأه» «وطئا»: لابن ذكوان بفتح الطاء أو بالمد، فلا ساكن قبل الهمز
 m0 = json.loads(json.dumps(B[0]['match']))
-m2 = json.loads(json.dumps(B[2]['match'])); m2['args']['exclude'] += YUNUS
+AFIDA = ['16:78:13', '23:78:7', '32:9:11', '67:23:9', '104:7:4']   # «الأفئدة»: لام التعريف + سكت موصول
+m2 = json.loads(json.dumps(B[2]['match'])); m2['args']['exclude'] += YUNUS + AFIDA
 def three(nq, extra_naql='', oth=OTH, desc_note=None):
     return [{'bw': 0, 'tay': TAY, 'who': f'{oth} {TAHQ}' + (f' ورش~:kit@{J(KIT)}' if nq == 'kit' else '')},
             {'bw': 1, 'tay': TAY, 'who': ('ورش' + (f'-{J(KIT)} ورش~:kit@{J(KIT)}' if nq == 'kit' else '')) + extra_naql},
@@ -78,4 +80,11 @@ SPEC = {'out': '809_nashr_naql_sakt', 'title': 'أصول النشر (١١): نق
               'who': f'{OTH} ورش خلف/حمزة~:nosakt خلاد/حمزة~:khallad ابن_ذكوان~:ibndh-{J(IBNDH_X)} ابن_ذكوان:ibndh@{J(IBNDH_X)} حفص~:hafs إدريس~:idris'},
              {'desc': 'بالسكت على الساكن قبل الهمز', 'tay': [236, 237, 238],
               'who': f'خلف/حمزة~:mutlaq خلاد/حمزة~:mutlaq ابن_ذكوان~:ibndh_s-{J(IBNDH_X)} حفص~:hafs_s إدريس~:idris'}]},
+   {'title': 'النقل والسكت: «الأفئدة»', 'bab': B[0]['bab'], 'text': 'mutlaq', 'match': {'fn': 'ha_words', 'args': {'keys': AFIDA}},
+   'rule': '«الأفئدة» فيها ساكنان قبل همز: لام التعريف، والفاء قبل الهمزة في الكلمة. ينقل ورش حركة الهمزة إلى اللام. ويسكت حمزة من روايتيه وابن ذكوان وحفص وإدريس بخلف عنهم: على اللام وحدها عند من خص السكت بالمنفصل ولام التعريف، وعلى اللام والفاء جميعًا عند من أطلق السكت. والباقون بالتحقيق بلا نقل ولا سكت.',
+   'wujuh': [{'hafs': True, 'desc': 'بالتحقيق بلا نقل ولا سكت', 'tay': TAY,
+              'who': f'{OTH} خلف/حمزة~:nosakt خلاد/حمزة~:khallad ابن_ذكوان~:ibndh حفص~:hafs إدريس~:idris'},
+             {'desc': 'بنقل حركة الهمزة إلى اللام وحذفها', 'tay': TAY, 'who': 'ورش:naql'},
+             {'desc': 'بالسكت على لام التعريف وحدها', 'tay': [235, 237, 238], 'who': 'خلف/حمزة~:lam_shay خلاد/حمزة~:lam_shay ابن_ذكوان~:ibndh_s حفص~:hafs_s إدريس~:idris'},
+             {'desc': 'بالسكت على اللام وعلى الفاء قبل الهمزة', 'tay': [236, 237, 238], 'who': 'خلف/حمزة~:mutlaq خلاد/حمزة~:mutlaq ابن_ذكوان~:ibndh_s حفص~:hafs_s إدريس~:idris'}]},
  ]}

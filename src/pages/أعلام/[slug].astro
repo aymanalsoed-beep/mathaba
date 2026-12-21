@@ -54,7 +54,7 @@ const others = p.all.filter((n) => n !== p.name && n !== (t?.full_name ?? p.full
       {p.sites?.fasr?.athar ? <><dt>آثاره في فسر</dt><dd>{ar(p.sites.fasr.athar)} أثرًا</dd></> : null}
     </dl>
     {inTree.map((h) => (
-      <p class="meta">في <a href={`${B}مكنز/#isnad/${h.q}/${h.node.i}`}>شجرة أسانيد {h.name}</a> من «النشر» لابن الجزري{h.node.c ? `، وله فيها ${ar(h.node.c)} طريقًا` : ''}.</p>
+      <p class="meta">في <a href={`${B}مكنز/#isnad/${h.q}/${h.node.i}`}>شجرة أسانيد {h.name.replace(/^أبو /, "أبي ")}</a> من «النشر» لابن الجزري{h.node.c ? `، وله فيها ${ar(h.node.c)} طريقًا` : ''}.</p>
     ))}
     {!t && <p class="meta">ترجمته الموسعة قيد الإعداد: تُسبك من كتب التراجم، وكل جملة فيها معزوة إلى موضعها.</p>}
     {t?.base && <p class="meta">الأصل في هذه الترجمة «{t.sources[t.base].title}» لـ{t.sources[t.base].author}، وتحت كل قسم زيادات من كتب التراجم الأخرى مرتبة بوفاة مؤلفيها.</p>}

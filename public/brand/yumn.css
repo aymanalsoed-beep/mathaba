@@ -79,6 +79,12 @@
   .ymn-top .ymn-lg span { font-size: 13px; }
 }
 @media print { .ymn-top, .ymn-foot { display: none !important; } }
+/* مثابة مفتوحةً تطبيقًا (من الشاشة الرئيسية): على آيفون تمتد الصفحة تحت شريط الحالة والنتوء (read-font.js يضيف viewport-fit=cover)،
+   فيأخذ الشريط العلوي هامش شريط الحالة بلونه، وتبتعد الصفحة عن النتوء في الوضع الأفقي. على غير ذلك القيم صفر. */
+@media (display-mode: standalone) {
+  .ymn-top.ymn-top { padding-top: env(safe-area-inset-top, 0px); }
+  body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+}
 
 /* ===== طريقة القوائم والتبويبات في مثابة وأقسامها كلها (أصلها قائمة مرقوم «المصحف · المتون · الوقف والابتداء · الأبحاث»):
    نص بلا إطار ولا خلفية، وغير المختار باهت قليلًا، والمختار عريض تحته خط مستدير الطرفين.

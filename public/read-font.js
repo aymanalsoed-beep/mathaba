@@ -15,6 +15,23 @@
   try { var me2 = document.currentScript; if (me2 && me2.src && !document.querySelector('script[data-mth-share]')) {
     var sh = document.createElement('script'); sh.src = me2.src.replace(/read-font\.js(\?.*)?$/, 'share.js'); sh.defer = true; sh.setAttribute('data-mth-share', '');
     (document.head || document.documentElement).appendChild(sh); } } catch (e) {}
+  // مثابة تطبيقًا يُثبَّت على الشاشة الرئيسية، من أي صفحة فيها أو في أقسامها: ملف التطبيق الواحد (manifest.webmanifest)
+  // وأيقونة الآيفون ووسومه، وعامل مثابة (sw.js) للقراءة بلا إنترنت. يحلّ محلّ ملفات التطبيق القديمة في الأقسام (مثل «مرقوم»)
+  // حتى يُثبَّت التطبيق باسم مثابة وشعارها حيثما كان القارئ. لون شريط الحالة يتبع لون القارئ (meta theme-color أدناه وفي theme.js).
+  try { var me3 = document.currentScript, B = me3 && me3.src ? me3.src.replace(/read-font\.js(\?.*)?$/, '') : '/', hd = document.head || document.documentElement;
+    var tag = function (sel, make) { var x = hd.querySelector(sel); if (!x) { x = document.createElement(make[0]); hd.appendChild(x); } for (var k in make[1]) x.setAttribute(k, make[1][k]); };
+    tag('link[rel=manifest]', ['link', { rel: 'manifest', href: B + 'manifest.webmanifest' }]);
+    tag('link[rel=apple-touch-icon]', ['link', { rel: 'apple-touch-icon', href: B + 'icons/apple-touch-icon.png' }]);
+    tag('meta[name=apple-mobile-web-app-capable]', ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }]);
+    tag('meta[name=mobile-web-app-capable]', ['meta', { name: 'mobile-web-app-capable', content: 'yes' }]);
+    tag('meta[name=apple-mobile-web-app-title]', ['meta', { name: 'apple-mobile-web-app-title', content: 'مثابة' }]);
+    tag('meta[name=apple-mobile-web-app-status-bar-style]', ['meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' }]);
+    if (!hd.querySelector('meta[name=theme-color]')) tag('meta[name=theme-color]', ['meta', { name: 'theme-color', content: '#14213D' }]);
+    // مفتوحةً تطبيقًا على آيفون: الصفحة تمتد تحت شريط الحالة، فيُترك لها هامشه (yumn.css: .ymn-top في وضع standalone)
+    if (navigator.standalone) { var vp = hd.querySelector('meta[name=viewport]'); if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover'; }
+    if ('serviceWorker' in navigator && !navigator.serviceWorker.controller)
+      addEventListener('load', function () { navigator.serviceWorker.register(B + 'sw.js').catch(function () {}); });
+  } catch (e) {}
   // شريطا يُمن بلون طراز القارئ في صفحات الأقسام (theme.js يحفظه في mathaba-bar)
   try { var yb = (localStorage.getItem('mathaba-bar') || '').split('|'), rs = document.documentElement.style;
     if (yb[1] && !rs.getPropertyValue('--ymn-bg')) { rs.setProperty('--ymn-bg', yb[0]); rs.setProperty('--ymn-ink', yb[1]); } } catch (e) {}

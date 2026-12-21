@@ -336,6 +336,29 @@ def radd(out):
     return sorted(by)
 
 
+def tawjih(out):
+    """توجيه القراءات الشاذة (data/tawjih/*.json، ملف لكل مصدر، من scripts/tawjih):
+    تُفرَّق مواضعه على السور data/tawjih/{s}.json، ولكل موضع مصدره، و«items» فيه مواقع
+    قراءاته في data/shadh/{s}.json. ويكتب فهرسًا data/tawjih/index.json لقائمة التوجيه."""
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'tawjih')
+    by, idx = {}, {}
+    for f in sorted(os.listdir(src)) if os.path.isdir(src) else []:
+        if not f.endswith('.json'): continue
+        d = json.load(open(os.path.join(src, f), encoding='utf-8'))
+        sid = f[:-5]
+        meta = {k: d[k] for k in ('source', 'status') if k in d}
+        for e in d['entries']:
+            b = by.setdefault(e['s'], {'surah': e['s'], 'sources': {}, 'entries': []})
+            b['sources'][sid] = meta
+            b['entries'].append({k: v for k, v in e.items() if k not in ('win_score', 's')} | {'src': sid})
+            idx.setdefault(e['s'], {}).setdefault(sid, 0)
+            idx[e['s']][sid] += 1
+    for s, b in by.items():
+        dump(os.path.join(out, 'data', 'tawjih', f'{s}.json'), b)
+    dump(os.path.join(out, 'data', 'tawjih', 'index.json'), {'surahs': {str(s): idx[s] for s in sorted(idx)}})
+    return sorted(by)
+
+
 def nusus(out):
     """نصوص «التيسير» و«تحبير التيسير» (data/nusus، من scripts/nusus): ملف لكل سورة data/nusus/{s}.json
     فيه البنود وخريطة الكلمة ← أرقام بنودها. البند العام («حيث وقع»، «وشبهه») يُربط بكل كلمة لها الرسم نفسه،
@@ -534,6 +557,7 @@ def main(db, marqum, out):
     meta['mutun'] = mutun(db, out)
     meta['shadh_surahs'] = shawadh(out)
     meta['radd_surahs'] = radd(out)
+    meta['tawjih_surahs'] = tawjih(out)
     meta['nusus'] = nusus(out)
     dump(os.path.join(out, 'data', 'meta.json'), meta)
 

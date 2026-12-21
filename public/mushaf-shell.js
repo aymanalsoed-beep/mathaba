@@ -372,7 +372,9 @@
   // الفهرس المثبّت يبدأ تحت رأس الموقع ما دام ظاهرًا (والرأس الملتصق يبقى فوقه)،
   // وتحت شريط القسم الملتصق إن كان للقسم شريط (data-ms-top، كشريط مكنز)
   let raf = 0;
-  const hdrH = () => { raf = 0; const b = [...D.querySelectorAll('.hdr, [data-ms-top]')].map(h => h.getBoundingClientRect().bottom); H.style.setProperty('--ms-top', `${Math.max(0, ...b)}px`); };
+  // header.hdr لا .hdr وحدها: سطر رأس الصفحة في المصحف (div.ln.hdr) يحمل الصنف نفسه، فكان الفهرس يبدأ تحته
+  // في أول الصفحة (فيظهر قصيرًا قرب الأسفل) وتحت رأس الموقع بعد التمرير.
+  const hdrH = () => { raf = 0; const b = [...D.querySelectorAll('header.hdr, [data-ms-top]')].map(h => h.getBoundingClientRect().bottom); H.style.setProperty('--ms-top', `${Math.max(0, ...b)}px`); };
   hdrH(); addEventListener('resize', hdrH); addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(hdrH); }, { passive: true });
   function openFx() {
     fx.classList.add('open'); fx.setAttribute('aria-hidden', 'false'); lbl.setAttribute('aria-expanded', 'true');
@@ -391,6 +393,10 @@
   $('.ms-close').onclick = () => userToggle(false);
   back.onclick = () => closeFx(true);
   DOCK.addEventListener('change', () => (docked() ? openFx() : closeFx(true)));
+  // على الجوال الفهرس لوحة سفلية (mushaf-shell.css): سحبها من رأسها إلى الأسفل يغلقها
+  let fy = null;
+  $('.ms-fx-h').addEventListener('touchstart', (e) => { fy = e.touches[0].clientY; }, { passive: true });
+  $('.ms-fx-h').addEventListener('touchend', (e) => { if (fy != null && e.changedTouches[0].clientY - fy > 60 && !DOCK.matches) closeFx(true); fy = null; });
   if (docked()) openFx();
 
   // «قبل ٤٦ ثانية»، «قبل ٣ أيام»…

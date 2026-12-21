@@ -44,7 +44,7 @@
   });
   S.bar.querySelector('[data-t="read"]')?.addEventListener('click', () => openSheet());
   // ارتفاع رأس الموقع الملتصق (إن بقي ظاهرًا) ليقع الشريط العلوي تحته
-  const headH = () => Math.max(0, ...[...D.querySelectorAll('.hdr, .mth-bar, [data-ms-top]')].map((h) => h.getBoundingClientRect())
+  const headH = () => Math.max(0, ...[...D.querySelectorAll('header.hdr, .mth-bar, [data-ms-top]')].map((h) => h.getBoundingClientRect())
     .filter((r) => r.top <= 4 && r.bottom > 0 && r.bottom < innerHeight / 3).map((r) => r.bottom));
   const S0 = S.bar.querySelector('.ms-label span');
   new MutationObserver(topLabel).observe(S0, { childList: true, characterData: true, subtree: true });

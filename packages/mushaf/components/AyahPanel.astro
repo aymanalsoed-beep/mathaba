@@ -31,6 +31,7 @@ const base = url.home();
   <div class="ayah-tools" id="ayah-tools" hidden>
     <button type="button" class="tool" data-tool="listen" hidden>▶ استمع من هنا</button>
     <button type="button" class="tool" data-tool="repeat" hidden>🔁 كرّر الآية</button>
+    <a class="tool" data-tool="murattal" href={`${SITES.find((x) => x.id === 'maknaz')?.home}#a/`}>افتح في المصاحف المرتلة</a>
     <a class="tool" data-tool="taahud" href={`${base}تعاهد/#قرآن`}>احفظ في تعاهد</a>
     <button type="button" class="tool" data-tool="note">✎ ملاحظة</button>
     <button type="button" class="tool" data-tool="hl">ظلّل</button>
@@ -186,6 +187,7 @@ const base = url.home();
     const tools = document.getElementById('ayah-tools'), L = window.mathabaListen;
     tools.hidden = level !== 'ayah';
     tools.querySelectorAll('[data-tool="listen"], [data-tool="repeat"]').forEach((b) => { b.hidden = !L; });
+    { const mr = tools.querySelector('[data-tool="murattal"]'); if (mr) mr.href = mr.href.replace(/#a\/.*$/, `#a/${cur.s}/${cur.a}`); }
     subtabs(); lit();
     if (level !== 'ayah') { renderLevel(); return; }
     document.getElementById('panel-t').textContent = `${names[cur.s]} · الآية ${ar(cur.a)}`;

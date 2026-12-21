@@ -487,38 +487,59 @@ const Player = (() => {
     if (!t[n0] || !t[n1]) return null;
     return [n0 ? t[n0][0] : 0, t[n1][1]];
   }
+  // نوعان: «بين الروايات» (مصحف واحد لكل رواية) و«بين القراء» (قرّاء الرواية الواحدة)، يُحفظ آخرهما (maknaz.cmp)
   async function compare(s, a, el) {
     if (!P.ok || !el) return;
+    const timed = P.items.filter(it => !it.jam && it.timing && it.rid && hasSurah(it, s));
     // مصحف واحد لكل رواية فيها توقيت: المصحف المختار إن كان منها، وإلا الأول
     const by = new Map();
-    for (const it of P.items) {
-      if (it.jam || !it.timing || !it.rid || !hasSurah(it, s)) continue;
+    for (const it of timed) {
       const cur = by.get(it.rid);
       if (!cur || (it.id === P.cur) || (cur.reciter !== item(P.cur)?.reciter && it.reciter === item(P.cur)?.reciter)) by.set(it.rid, it);
     }
     const list = META.riwayat.filter(r => by.has(r.id)).map(r => ({r, it: by.get(r.id)}));
     if (!list.length) { el.innerHTML = '<div class="none">لا تلاوات بتوقيت للآيات في هذه السورة بعد.</div>'; return; }
     const mine = new Set(RIDS());
-    el.innerHTML = `<p class="muted">اختر الروايات ثم «استمع متتابعًا»، أو استمع لكل رواية وحدها. المختار في العدسة مؤشَّر عليه.</p>
-      <div class="cmp">${list.map(({r, it}) => `<div class="cmp-r"><label><input type="checkbox" data-cr="${r.id}"${mine.has(r.id) || (!mine.size && list.length <= 3) ? ' checked' : ''}> ${esc(r.rawi)} عن ${esc(r.qari)}</label>
-        <span class="muted">${esc(it.reciter)}</span><button type="button" class="btn o" data-c1="${r.id}">استمع</button></div>`).join('')}</div>
-      <div class="acts"><button type="button" class="btn" id="cmpGo">استمع متتابعًا</button><button type="button" class="btn o" id="cmpStop">إيقاف</button></div>`;
+    // الروايات التي لها أكثر من قارئ بتوقيت في هذه السورة
+    const many = META.riwayat.filter(r => timed.filter(it => it.rid === r.id).length > 1);
+    let mode = localStorage.getItem('maknaz.cmp') === 'q' && many.length ? 'q' : 'r';
+    let rq = [item(P.cur)?.rid, ...RIDS()].find(id => many.some(r => r.id === id)) || many.find(r => r.rawi === 'حفص')?.id || many[0]?.id;
     let run = 0;
-    const one = async (rid, my) => {
-      const it = by.get(rid), sp = await ayahSpan(it, s, a);
+    const one = async (it, my) => {
+      const sp = await ayahSpan(it, s, a);
       if (my !== run) return;
-      el.querySelectorAll('.cmp-r').forEach(e => e.classList.toggle('on', e.querySelector(`[data-c1="${rid}"]`) !== null));
+      el.querySelectorAll('.cmp-r').forEach(e => e.classList.toggle('on', e.dataset.it === String(it.id)));
       if (!sp) { toast('لم يطابق التوقيت عدّ الآي'); return; }
       await clip(`${it.server}${sss(s)}.mp3`, sp[0], sp[1]);
     };
-    el.querySelectorAll('[data-c1]').forEach(b => b.onclick = () => one(+b.dataset.c1, ++run));
-    $('#cmpStop').onclick = () => { run++; wa.pause(); waEnd = null; el.querySelectorAll('.cmp-r.on').forEach(e => e.classList.remove('on')); };
-    $('#cmpGo').onclick = async () => {
-      const my = ++run;
-      for (const c of el.querySelectorAll('[data-cr]:checked')) { if (my !== run) return; await one(+c.dataset.cr, my); }
-      el.querySelectorAll('.cmp-r.on').forEach(e => e.classList.remove('on'));
-    };
+    const row = (it, name, sub, on) => `<div class="cmp-r" data-it="${it.id}"><label><input type="checkbox" data-ci="${it.id}"${on ? ' checked' : ''}> ${esc(name)}</label>
+        <span class="muted">${esc(sub)}</span><button type="button" class="btn o" data-c1="${it.id}">استمع</button></div>`;
+    function draw() {
+      run++;
+      const rows = mode === 'r'
+        ? list.map(({r, it}) => row(it, `${r.rawi} عن ${r.qari}`, it.reciter, mine.has(r.id) || (!mine.size && list.length <= 3))).join('')
+        : timed.filter(it => it.rid === rq).map((it, i) => row(it, it.reciter, it.style || '', i < 3)).join('');
+      el.innerHTML = `<div class="cmp-m" role="tablist"><button type="button" class="chip" data-cm="r" aria-pressed="${mode === 'r'}">بين الروايات</button>` +
+        (many.length ? `<button type="button" class="chip" data-cm="q" aria-pressed="${mode === 'q'}">بين القراء</button>` : '') +
+        (mode === 'q' ? `<select id="cmpR" aria-label="الرواية">${many.map(r => `<option value="${r.id}"${r.id === rq ? ' selected' : ''}>${esc(r.rawi)} عن ${esc(r.qari)}</option>`).join('')}</select>` : '') + '</div>' +
+        `<p class="muted">${mode === 'r' ? 'اختر الروايات ثم «استمع متتابعًا»، أو استمع لكل رواية وحدها. المختار في العدسة مؤشَّر عليه.'
+          : 'الآية نفسها بأصوات قرّاء الرواية الواحدة: اختر القراء ثم «استمع متتابعًا»، أو استمع لكل قارئ وحده.'}</p>
+        <div class="cmp">${rows}</div>
+        <div class="acts"><button type="button" class="btn" id="cmpGo">استمع متتابعًا</button><button type="button" class="btn o" id="cmpStop">إيقاف</button></div>`;
+      el.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => { mode = b.dataset.cm; localStorage.setItem('maknaz.cmp', mode); stop(); draw(); });
+      const sel = el.querySelector('#cmpR'); if (sel) sel.onchange = () => { rq = +sel.value; stop(); draw(); };
+      el.querySelectorAll('[data-c1]').forEach(b => b.onclick = () => one(item(+b.dataset.c1), ++run));
+      $('#cmpStop').onclick = stop;
+      $('#cmpGo').onclick = async () => {
+        const my = ++run;
+        for (const c of el.querySelectorAll('[data-ci]:checked')) { if (my !== run) return; await one(item(+c.dataset.ci), my); }
+        el.querySelectorAll('.cmp-r.on').forEach(e => e.classList.remove('on'));
+      };
+    }
+    function stop() { run++; wa.pause(); waEnd = null; el.querySelectorAll('.cmp-r.on').forEach(e => e.classList.remove('on')); }
+    draw();
   }
+
 
   async function init() {
     const d = await getJSON('data/recitations.json');

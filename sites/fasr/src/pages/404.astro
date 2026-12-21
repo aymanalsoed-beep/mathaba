@@ -56,9 +56,9 @@ import { url } from '../lib/data';
           <summary><h3>القراءات</h3><span class="meta">لم تُدخل بعد</span></summary>
           <p class="card-empty">تُعرض هنا القراءات المتواترة والشاذة وأثرها في المعنى.</p>
         </details>
-        <details class="card">
-          <summary><h3>البلاغة</h3><span class="meta">لم تُدخل بعد</span></summary>
-          <p class="card-empty">النكتة البلاغية في الموضع إن وُجدت.</p>
+        <details class="card" id="w-bl-card">
+          <summary><h3>البلاغة</h3><span class="meta" id="w-bl-meta">لا نكتة مربوطة بهذه الكلمة بعينها</span></summary>
+          <div id="w-bl"><p class="card-empty"><a id="w-bl-ayah">ما في الآية من نكت «موسوعة التفسير البلاغي»</a></p></div>
         </details>
       </div>
       <aside class="side">
@@ -106,6 +106,16 @@ import { url } from '../lib/data';
           : `<p class="card-empty">${x ? 'لم يُفرد التفصيل لهذه الكلمة إعرابًا مستقلًّا؛ انظر إعراب الآية.' : 'لم يُدخل إعراب هذه الآية بعد.'}</p>`;
       });
       document.getElementById('w-uslub').href = `${ayahBase}${s}/${a}/#uslub`;
+      document.getElementById('w-bl-ayah').href = `${ayahBase}${s}/${a}/#hqsa`;
+      // نكت «موسوعة التفسير البلاغي» المربوطة بالكلمة (/data/balagha/<سورة>.json في مثابة)
+      fetch(`${base.replace(/فسر\/$/, '')}data/balagha/${s}.json`).then((r) => (r.ok ? r.json() : null)).then((b) => {
+        const ns = (b?.w?.[id] || []).map((i) => b.n[i]);
+        if (!ns.length) return;
+        const q = (t) => esc(t).replace(/﴿[^﴾]*﴾/g, (x) => `<span class="hq-ayah">${x}</span>`);
+        document.getElementById('w-bl-card').open = true;
+        document.getElementById('w-bl-meta').textContent = `${ar(ns.length)} من «موسوعة التفسير البلاغي»`;
+        document.getElementById('w-bl').innerHTML = ns.map(([h, sum, , si, ii]) => `<p><a href="${ayahBase}${s}/${a}/#hq-${si}-${ii}"><b>${q(h)}</b></a>${sum ? `<br><span class="meta">${q(sum)}</span>` : ''}</p>`).join('');
+      }).catch(() => {});
       document.getElementById('w-gharib').href = `${base}غريب/${s}/`;
       if (w.gharib?.length) {
         document.getElementById('w-gh-card').open = true;

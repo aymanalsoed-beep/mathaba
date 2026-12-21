@@ -7,6 +7,7 @@ import Tafseel from '../../components/Tafseel.astro';
 import Balagha from '../../components/Balagha.astro';
 import Uslub from '../../components/Uslub.astro';
 import { uslubByAyah } from '../../lib/uslub';
+import { hqsaForWord, hqsaHtml, hqsaNotesIn } from '../../lib/hqsa';
 import {
   words, wordById, ayahById, surahByNum, wordsByRoot, gharibByWord, lexiconByRoot, irabByAyah, tafseelForWord, workVisible,
   deathOf, balaghaForWord, shawahidFor, bookLabel, books, hasStaticPage, url, ar, rootDisplay, counted, TIMES,
@@ -33,6 +34,8 @@ const tafseel = workVisible('tafseel') ? irabByAyah.get(`${s}:${a}`)?.tafseel ??
 // إعراب الكلمة وحدها: فقرات التفصيل التي عنوانها الكلمة أو عبارة فيها
 const tfWord = tafseel ? tafseelForWord(id) : null;
 const balagha = balaghaForWord(id);
+// نكت «موسوعة التفسير البلاغي» التي يذكر عنوانها هذه الكلمة
+const hqsa = hqsaForWord(id);
 // الأسلوب: ما رُبط بهذه الكلمة من أبواب عضيمة، وسائر الآية في صفحتها
 const uslub = (uslubByAyah.get(`${s}:${a}`) ?? []).filter((e) => e.w?.includes(id));
 const idx = ayah.words.indexOf(id);
@@ -130,9 +133,21 @@ const POS: Record<string, string> = { N: 'اسم', V: 'فعل', P: 'حرف' };
         <p class="card-empty">تُعرض هنا القراءات المتواترة والشاذة وأثرها في المعنى.</p>
       </details>
 
-      <details class="card" open={balagha.length > 0}>
-        <summary><h3>البلاغة</h3>{!balagha.length && <span class="meta">لم تُدخل بعد</span>}</summary>
-        {balagha.length ? <Balagha notes={balagha} /> : <p class="card-empty">النكتة البلاغية في الموضع إن وُجدت.</p>}
+      <details class="card" open={balagha.length > 0 || hqsa.length > 0}>
+        <summary><h3>البلاغة</h3>{hqsa.length > 0 ? <span class="meta">{ar(hqsa.length)} من «موسوعة التفسير البلاغي»</span> : !balagha.length && <span class="meta">لا نكتة مربوطة بهذه الكلمة بعينها</span>}</summary>
+        {hqsa.map((n) => {
+          const ns = hqsaNotesIn([n.item.h ?? '', n.item.sum ?? '', ...n.item.p]);
+          return (
+            <details class="hq-w">
+              <summary><b set:html={hqsaHtml(n.item.h ?? '')} />{n.item.sum && <span class="meta" style="display:block" set:html={hqsaHtml(n.item.sum)} />}</summary>
+              {n.item.p.map((t) => <p set:html={hqsaHtml(t)} />)}
+              {ns.length > 0 && <ol class="meta" style="font-size:.9em">{ns.map((x) => <li value={x}>{n.notes[x - 1]}</li>)}</ol>}
+              <p class="meta"><a href={`${url.ayah(s, a)}#${n.anchor}`}>النكتة في صفحة الآية{n.from !== n.to ? ` (المقطع ${ar(n.from)}–${ar(n.to)})` : ''}</a></p>
+            </details>
+          );
+        })}
+        {balagha.length > 0 && <Balagha notes={balagha} />}
+        {!balagha.length && !hqsa.length && <p class="card-empty">ما في الآية من نكت في <a href={`${url.ayah(s, a)}#hqsa`}>صفحتها</a>.</p>}
       </details>
     </div>
 

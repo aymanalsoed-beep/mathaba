@@ -2,7 +2,7 @@
 // لكل مستوى تبويبات ثابتة، وكل تبويب يقرأ ما ينشره قسمه من بيانات، وما لم يُدخل بعد يقال إنه لم يُدخل،
 // لا إنه غير موجود. حيث يكون للعلم أكثر من مصدر تظهر أزرار المصادر فيختار القارئ (srcs أدناه).
 import { site, getJSON, esc, ar, plural, marqumWords } from './lenses.js';
-import { ROOT } from './words.js';
+import { ROOT, balaghaFor, balaghaLink } from './words.js';
 
 const fasrData = (s) => getJSON(`${site.fasr.home}data/s/${s}.json`);
 const gharibOf = (s) => getJSON(`${ROOT}data/gharib/${s}.json`);
@@ -120,8 +120,14 @@ const WORD = {
       (w.t ? `<details><summary>بيانات آلية من المدونة القرآنية</summary>${corpus}</details>` : '') +
       `<a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a>`;
   },
+  // البيان: نكت «موسوعة التفسير البلاغي» المربوطة بالكلمة، و«الجدول» للآية
   async bayan(key, s, a) {
-    const [jd, dw] = await Promise.all([jadwalOf(s), kutubOf('darwish', 'bayan', s)]);
+    const [jd, dw, bl] = await Promise.all([jadwalOf(s), kutubOf('darwish', 'bayan', s), getJSON(`${ROOT}data/balagha/${s}.json`)]);
+    const q = (t) => esc(t).replace(/﴿[^﴾]*﴾/g, (x) => `<span class="q">${x}</span>`);
+    const nk = balaghaFor(bl, key);
+    const hq = (nk.length ? nk.map((n) => `<p><a href="${balaghaLink(key, n)}"><b>${q(n[0])}</b></a>${n[1] ? `<br><span class="muted">${q(n[1])}</span>` : ''}</p>`).join('')
+      : muted('لا نكتة مربوطة بهذه الكلمة بعينها في «موسوعة التفسير البلاغي».')) +
+      `<a class="more" href="${site.fasr.home}آية/${s}/${a}/#hqsa">التفسير البلاغي للآية في فسر ←</a>`;
     const pane = (d, g) => (g.bayan ? parasOf(g.bayan) : muted('لا بلاغة لهذه الآية فيه.')) +
       (g.fawaid ? `<details><summary>الفوائد</summary>${parasOf(g.fawaid)}</details>` : '') + jadwalCite(d, g);
     const list = [];
@@ -129,7 +135,8 @@ const WORD = {
     if (g?.bayan || g?.fawaid) list.push({ name: 'الجدول', html: pane(jd, g) });
     const gd = groupAt(dw, a);
     if (gd) list.push({ name: 'الدرويش', html: pane(dw, gd) });
-    return list.length ? srcs(list) : muted('لا بلاغة لهذه الآية في الكتب المدخلة.');
+    list[nk.length || !list.length ? 'unshift' : 'push']({ name: 'موسوعة التفسير البلاغي', html: hq });
+    return srcs(list);
   },
   async irab(key, s, a) {
     const [jd, dw, da, ir] = await Promise.all([jadwalIrabOf(s), kutubOf('darwish', 'irab', s), kutubOf('daas', 'irab', s), irabOf(s)]);

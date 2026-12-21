@@ -36,3 +36,20 @@ export const hqsaHtml = (t: string) => esc(t)
 /** أرقام الحواشي الواردة في نصوص. */
 export const hqsaNotesIn = (texts: string[]) =>
   [...new Set(texts.flatMap((t) => [...t.matchAll(/\[\[(\d+)\]\]/g)].map((m) => Number(m[1]))))].sort((a, b) => a - b);
+
+// النكت المربوطة بكلمة (data/balagha/links/<سورة>.json، يولّده scripts/balagha/link_words.py)
+const LINKS = path.resolve(process.cwd(), '../../data/balagha/links');
+const linkCache = new Map<number, Record<string, number[][]>>();
+export type HqsaWordNote = { item: HqsaItem; from: number; to: number; anchor: string; notes: string[] };
+export function hqsaForWord(id: string): HqsaWordNote[] {
+  const s = Number(id.split(':')[0]);
+  if (!linkCache.has(s)) {
+    const f = path.join(LINKS, `${s}.json`);
+    linkCache.set(s, fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).w : {});
+  }
+  const f = file(s);
+  return (linkCache.get(s)![id] ?? []).flatMap(([gi, si, ii]) => {
+    const g = f?.groups[gi], item = g?.sections[si]?.items[ii];
+    return g && item ? [{ item, from: g.from, to: g.to, anchor: `hq-${si}-${ii}`, notes: g.notes }] : [];
+  });
+}

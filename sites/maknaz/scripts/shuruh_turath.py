@@ -60,7 +60,12 @@ def page_at(i):
 
 def locate(n, cur):
     """أقرب موضع للبيت n بعد cur: بأول أربع كلمات من الصدر، أو أول ثلاث، أو بأول العجز مرجوعًا إلى أول الصدر."""
-    cands = [x for x in (N.find(key(V[n][1]), cur), N.find(key(V[n][1], 3), cur)) if x >= 0]
+    cands = [x for x in (N.find(key(V[n][1]), cur),) if x >= 0]
+    k3 = N.find(key(V[n][1], 3), cur)  # ثلاث كلمات تكثر في الكلام («إذا لم يكن»): تُقبل إن تلاها أول العجز
+    ls3 = len(normalize(V[n][1])[0])
+    while k3 >= 0 and N.find(key(V[n][2], 2), k3, k3 + ls3 + 60) < 0:
+        k3 = N.find(key(V[n][1], 3), k3 + 1)
+    if k3 >= 0: cands.append(k3)
     ka = N.find(key(V[n][2], 3), cur)
     if ka >= 0:  # العجز وُجد: ابدأ من أول كلمة من الصدر قبله
         ls = len(normalize(V[n][1])[0])

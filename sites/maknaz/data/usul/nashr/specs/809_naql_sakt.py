@@ -8,6 +8,22 @@ SAKT = 'خلف/حمزة~:hamza خلاد/حمزة~:khallad ابن_ذكوان~:ibn
 TAHQ = 'خلف/حمزة~:nosakt خلاد/حمزة~:khallad ابن_ذكوان~:ibndh حفص~:hafs إدريس~:idris'
 OTH = 'قالون ابن_كثير أبو_عمرو هشام شعبة الكسائي أبو_جعفر يعقوب إسحاق'
 TAY = [229, 235, 236, 237, 238]
+import re as _re
+_W = json.load(open('/tmp/W.json'))
+_RX = _re.compile('([\u0621-\u064a])\u06e1\u0640?[\u064b-\u0652\u0670]*[\u0621\u0623\u0625\u0624\u0626\u0654\u0655]')
+def _mawsul(v):
+    for m in _RX.finditer(v):
+        i = m.start()
+        pre = _re.sub('[\u064b-\u0652\u0670]', '', v[:i])
+        if m.group(1) == 'ل' and (pre == '' or pre[-1] in 'ٱل'):
+            continue                                   # لام التعريف: لها قاعدتها
+        return True
+    return False
+_PL = lambda t: _re.sub(r'[^\u0621-\u064a]', '', t)
+MAWSUL = [k for k, v in _W.items() if k != 'key' and k not in YUNUS and _mawsul(v)
+          and not _re.search(r'شي|شاي', _PL(v)) and not _PL(v).startswith('لـ')]
+MAWSUL = [k for k in MAWSUL if not _PL(_W[k]).startswith(('ل\u0640', 'لـ'))]
+IBNDH_X = ['17:31:12', '48:29:34', '73:6:6']     # «خطئا» «شطأه» «وطئا»: لابن ذكوان بفتح الطاء أو بالمد، فلا ساكن قبل الهمز
 m0 = json.loads(json.dumps(B[0]['match']))
 m2 = json.loads(json.dumps(B[2]['match'])); m2['args']['exclude'] += YUNUS
 def three(nq, extra_naql='', oth=OTH, desc_note=None):
@@ -29,6 +45,7 @@ SPEC = {'out': '809_nashr_naql_sakt', 'title': 'أصول النشر (١١): نق
        'ibndh': (431, 'والجمهور عن ابن ذكوان من سائر الطرق على عدم السكت', 'وعليه العمل'),
        'hafs_s': (431, 'فروى ابو علي المالكي البغدادي', 'غير المد'),
        'hafs': (432, 'فظهر ووضح ان الادراج', 'وعليه الجمهور'),
+       'mutlaq': (429, 'وروى اخرون عن حمزه من الروايتين السكت مطلقا', 'ما لم يكن حرف مد'),
        'idris': (432, 'واما ادريس عن خلف فاختلف عنه', 'وكلهم عنه بغير سكت في الممدود')},
  'rules': [
   {'base': ('698_naql_sakt', 0), 'text': 'naql', 'match': m0,
@@ -55,4 +72,10 @@ SPEC = {'out': '809_nashr_naql_sakt', 'title': 'أصول النشر (١١): نق
    'rule': '«شيء» و«شيئًا»: يسكت على الياء بخلف حمزة من روايتيه، وابن ذكوان وحفص وإدريس. والباقون بلا سكت.',
    'wujuh': [{'bw': 0, 'tay': [235, 236, 237, 238], 'who': f'{OTH} ورش {TAHQ}'},
              {'bw': 1, 'tay': [235, 236, 237, 238], 'who': SAKT.replace(':hamza', ':lam_shay').replace(':khallad', ':lam_shay')}]},
+   {'title': 'السكت الموصول: الساكن قبل الهمز في كلمة واحدة', 'bab': B[0]['bab'], 'text': 'mutlaq', 'match': {'fn': 'ha_words', 'args': {'keys': MAWSUL}},
+   'rule': 'الساكن غير حرف المد قبل الهمز في كلمة واحدة (القرآن، الظمآن، مسئولا، المرء، دفء، الأفئدة، يسألون): يسكت عليه بخلف حمزة من روايتيه (وهو مذهب من أطلق السكت عنه، ومنه اختيار ابن الجزري)، وابن ذكوان وحفص وإدريس عن خلف بخلف عنهم. والباقون بلا سكت.',
+   'wujuh': [{'hafs': True, 'desc': 'بلا سكت', 'tay': [236, 237, 238],
+              'who': f'{OTH} ورش خلف/حمزة~:nosakt خلاد/حمزة~:khallad ابن_ذكوان~:ibndh-{J(IBNDH_X)} ابن_ذكوان:ibndh@{J(IBNDH_X)} حفص~:hafs إدريس~:idris'},
+             {'desc': 'بالسكت على الساكن قبل الهمز', 'tay': [236, 237, 238],
+              'who': f'خلف/حمزة~:mutlaq خلاد/حمزة~:mutlaq ابن_ذكوان~:ibndh_s-{J(IBNDH_X)} حفص~:hafs_s إدريس~:idris'}]},
  ]}

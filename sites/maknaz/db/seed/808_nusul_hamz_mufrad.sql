@@ -3,6 +3,11 @@
 -- كل السجلات «مسودة» حتى تُراجع.
 SET search_path = maknaz, quran, public;
 
+INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'النشر'), '1', '397', 'أَنْ تَكُونَ مَضْمُومَةً بَعْدَ كَسْرٍ وَبَعْدَهَا وَاوٌ، فَإِنَّ أَبَا جَعْفَرٍ يَحْذِفُ الْهَمْزَةَ وَيَضُمُّ مَا قَبْلَهَا مِنْ أَجْلِ الْوَاوِ نَحْوُ (مُسْتَهْزُونَ، وَالصَّابُونَ، وَمُتَّكُونَ، وَمَالُونَ، وَلِيُوَاطُوا، وَيُطْفُوا، وَقُلِ اسْتَهْزُوا) وَمَا أَتَى مِنْ ذَلِكَ، وَوَافَقَهُ نَافِعٌ عَلَى (الصَّابُونَ)، وَهُوَ فِي الْمَائِدَةِ، وَاخْتُلِفَ عَنِ ابْنِ وَرْدَانَ فِي حَرْفٍ وَاحِدٍ وَهُوَ (الْمُنْشِئُونَ) فَرَوَاهُ عَنْهُ بِالْهَمْزِ ابْنُ الْعَلَّافِ، عَنْ أَصْحَابِهِ، وَالنَّهْرَوَانِيُّ مِنْ طَرِيقَيِ الْإِرْشَادِ وَغَايَةِ أَبِي الْعَلَاءِ وَالْحَنْبَلِيُّ مِنْ طَرِيقِ الْكِفَايَةِ، وَبِهِ قَطَعَ لَهُ الْأَهْوَازِيُّ، وَبِذَلِكَ قَطَعَ أَبُو الْعِزِّ فِي " الْإِرْشَادِ " مِنْ غَيْرِ طَرِيقِ هِبَةِ اللَّهِ، وَهُوَ بِخِلَافِ مَا قَالَ فِي " الْكِفَايَةِ "، وَبِالْحَذْفِ قَطَعَ ابْنُ مِهْرَانَ وَالْهُذَلِيُّ وَغَيْرُهُمَا، وَنَصَّ لَهُ عَلَى الْخِلَافِ أَبُو طَاهِرِ بْنُ سَوَّارٍ، وَالْوَجْهَانِ عَنْهُ صَحِيحَانِ', '808_nashr_hamz_mufrad:h3');
+INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'النشر'), '1', '397', 'وَلَمْ يُخْتَلَفْ عَنِ ابْنِ جَمَّازٍ فِي حَذْفِهِ', '808_nashr_hamz_mufrad:jammaz');
+INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'النشر'), '1', '397', 'أَنْ تَكُونَ مَضْمُومَةً بَعْدَ فَتْحٍ، فَإِنَّ أَبَا جَعْفَرٍ يَحْذِفُهَا فِي (وَلَا يَطُونَ، وَلَمْ تَطُوهَا، وَأَنْ تَطُوهُمْ', '808_nashr_hamz_mufrad:h4');
+INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'النشر'), '1', '397', 'أَنْ تَكُونَ مَكْسُورَةً بَعْدَ كَسْرٍ بَعْدَهَا، فَإِنَّ أَبَا جَعْفَرٍ يَحْذِفُ الْهَمْزَةَ فِي (مُتَّكِئِينَ، وَالصَّابِئِينَ وَالْخَاطِئِينَ وَخَاطِئِينَ وَالْمُسْتَهْزِئِينَ) حَيْثُ وَقَعَتْ', '808_nashr_hamz_mufrad:h5');
+INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'النشر'), '1', '399', 'وَاخْتَصَّ أَبُو جَعْفَرٍ بِحَذْفِ الْهَمْزَةِ فِي (مُتَّكَأً) فِي يُوسُفَ، فَيَصِيرُ مِثْلُ: مُتَّقَى', '808_nashr_hamz_mufrad:mutaka');
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'النشر'), '1', '390', 'فَقَرَأَ أَبُو جَعْفَرٍ جَمِيعَ ذَلِكَ بِإِبْدَالِ الْهَمْزَةِ فِيهِ حَرْفَ مَدٍّ بِحَسَبِ حَرَكَةِ مَا قَبْلَهُ إِنْ كَانَتْ ضَمَّةً فَوَاوٌ، أَوْ كَسْرَةً فَيَاءٌ، أَوْ فَتْحَةً فَأَلِفٌ، وَاسْتَثْنَى مِنْ ذَلِكَ كَلِمَتَيْنِ، وَهُمَا أَنْبِئْهُمْ فِي الْبَقَرَةِ وَنَبِّئْهُمْ فِي الْحِجْرِ وَالْقَمَرِ، وَاخْتُلِفَ عَنْهُ فِي كَلِمَةٍ وَاحِدَةٍ، وَهِيَ نَبِّئْنَا فِي يُوسُفَ', '808_nashr_hamz_mufrad:sakin');
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'النشر'), '1', '390-391', 'فَرَوَى عَنْهُ تَحْقِيقَهَا أَبُو طَاهِرِ بْنُ سَوَّارٍ مِنْ رِوَايَتَيِ ابْنِ وَرْدَانَ وَابْنِ جَمَّازٍ جَمِيعًا. وَرَوَى الْهُذَلِيُّ إِبْدَالَهَا مِنْ طَرِيقِ الْهَاشِمِيِّ عَنِ ابْنِ جَمَّازٍ، وَرَوَى تَحْقِيقَهَا مِنْ طَرِيقِ ابْنِ شَبِيبٍ، عَنِ ابْنِ وَرْدَانَ، وَكَذَا أَبُو الْعِزِّ مِنْ طَرِيقِ النَّهْرَوَانِيِّ عَنْهُ، وَإِبْدَالُهَا عَنْهُ مِنْ سَائِرِ طُرُقِهِ، وَقَطَعَ لَهُ بِالتَّحْقِيقِ الْحَافِظُ أَبُو الْعَلَاءِ، وَأَطْبَقَ الْخِلَافَ عَنْهُ مِنَ الرِّوَايَتَيْنِ أَبُو بَكْرِ بْنُ مِهْرَانَ', '808_nashr_hamz_mufrad:nabbi');
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'النشر'), '1', '391', 'وَأَجْمَعَ الرُّوَاةُ عَنْهُ عَلَى أَنَّهُ إِذَا أَبْدَلَ الْهَمْزَةَ وَاوًا فِي (رُؤْيَا، وَالرُّؤْيَا) وَمَا جَاءَ مِنْهُ يَقْلِبُ الْوَاوَ يَاءً، وَيُدْغِمُ الْيَاءَ فِي الْيَاءِ الَّتِي بَعْدَهَا مُعَامَلَةً لِلْعَارِضِ مُعَامَلَةَ الْأَصْلِيِّ', '808_nashr_hamz_mufrad:ruya');
@@ -39,6 +44,8 @@ INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT
 INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الطيبة'), 216, 'وَعَنْهُ سَهِّلِ اطْمَأَنَّ وَكَأَنْ', 'أُخْرَى فَأَنْتَ فَأَمِنْ لأَمْلأَنْ', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
 INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الطيبة'), 217, 'أَصْفَا رَأَيْتَهُمْ رَآهَا بِالْقَصَصْ', 'لمَاَّ رَأَتْهُ وَرَآهُ النَّمْلَ خُصْ', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
 INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الطيبة'), 218, 'رَأَيْتَهُمْ تُعْجِبْ رَأَيْتَ يُوسُفَا', 'تَأَذَّنَ اْلأَعْراَفَ بَعْدُ اخْتَلَفَا', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
+INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الطيبة'), 220, 'كَمُتَّكُونَ اسْتَهْزِءُوا يُطْفُوا ثَمَدْ', 'صَابُونَ صَابِينَ مَدًا مُنْشُونَ خَدْ', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
+INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الطيبة'), 221, 'خُلْفًا وَمُتَكِينَ مُسْتَهْزِينَ ثَلْ', 'وَمُتَّكًا تَطَوْ يَطَوْ خَاطِينَ وَلْ', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
 
 -- الهمز الساكن: 1141 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'الهمز المفرد'), 'الهمز الساكن', 'الهمز الساكن: يبدله حرف مد من جنس حركة ما قبله أبو جعفر (إلا «أنبئهم» و«نبئهم»، وبخلف في «نبئنا»)، والأصبهاني عن ورش في الجميع إلا كلمات مستثناة (البأس، اللؤلؤ، الرأس، الكأس، تؤوي، ومشتقات جئت ونبأ وقرأ وهيأ)، والأزرق فيما كان فاء الكلمة (إلا باب الإيواء) وفي بئس والبئر والذئب، وأبو عمرو من روايتيه بخلف إلا خمسة وثلاثين موضعًا. ووافق في الذئب الكسائي وخلف، وفي اللؤلؤ شعبة، وفي المؤتفكة قالون بخلف. والباقون بالتحقيق.', '{"fn": "hamz_sakin", "args": {"exclude": ["12:5:5", "12:43:20", "12:43:23", "12:100:12", "17:60:10", "37:105:3", "48:27:5", "19:74:9", "2:33:3", "15:51:1", "54:28:1", "90:20:3", "104:8:3"], "forms": {"2:283:16": "ٱيتُمِنَ", "6:71:29": "ٱاتِنَاۗ", "7:77:9": "ٱوتِنَا", "8:32:17": "ٱيتِنَا", "9:49:4": "ٱوذَن", "10:15:11": "ٱاتِ", "10:79:3": "ٱوتُونِي", "12:50:3": "ٱوتُونِي", "12:54:3": "ٱوتُونِي", "12:59:5": "ٱاتُونِي", "20:64:4": "ٱاتُواْ", "26:10:6": "ٱيتِ", "29:29:17": "ٱوتِنَا", "41:11:10": "ٱيتِيَا", "45:25:12": "ٱوتُواْ", "46:4:18": "ٱيتُونِي"}}, "marja": "tayyiba"}', (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:sakin'));
@@ -1747,5 +1754,95 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 216) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 217) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 218);
 INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'ما سهّله الأصبهاني من الهمز المتحرك' AND COALESCE(conditions->>'marja', 'sd') = 'tayyiba'), sid FROM occ;
+
+-- حذف أبي جعفر الهمزة («مستهزءون»، «متكئين»، «يطئون»، «متكأ»): 47 موضعًا
+INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'الهمز المفرد'), 'حذف أبي جعفر الهمزة («مستهزءون»، «متكئين»، «يطئون»، «متكأ»)', 'يحذف أبو جعفر الهمزة المضمومة بعد كسر وبعدها واو ويضم ما قبلها («مستهزءون»، «يستهزءون»، «متكئون»، «فمالئون»، «ليواطئوا»، «ليطفئوا»، «أنبئوني»)، واختُلف عن ابن وردان في «المنشئون»، ويحذف المكسورة بعد كسر وبعدها ياء («متكئين»، «المستهزئين»، «خاطئين»)، والمضمومة بعد فتح في «يطئون» و«تطئوها» و«تطئوهم»، والمفتوحة في «متكأ» في يوسف. والباقون بالهمز. («الصابئون» و«الصابئين» في الفرش.)', '{"fn": "ha_words", "args": {"keys": ["2:14:16", "2:31:10", "6:5:12", "6:10:13", "6:143:19", "9:32:3", "9:37:14", "9:64:12", "9:65:13", "10:18:16", "10:53:1", "11:8:22", "13:33:15", "15:11:8", "16:34:10", "21:41:13", "26:6:8", "30:10:13", "36:30:11", "36:56:7", "37:66:4", "39:48:11", "40:83:15", "43:7:8", "43:34:5", "45:33:11", "46:26:32", "56:53:1", "56:72:6", "61:8:2", "69:37:4", "9:120:32", "33:27:7", "48:25:21", "12:29:10", "12:91:9", "12:97:8", "15:95:3", "18:31:21", "28:8:13", "38:51:1", "52:20:1", "55:54:1", "55:76:1", "56:16:1", "76:13:1", "12:31:8"]}, "marja": "tayyiba"}', (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h3'));
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'حذف أبي جعفر الهمزة («مستهزءون»، «متكئين»، «يطئون»، «متكأ»)' AND COALESCE(conditions->>'marja', 'sd') = 'tayyiba'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'حذف أبي جعفر الهمزة («مستهزءون»، «متكئين»، «يطئون»، «متكأ»)' AND COALESCE(conditions->>'marja', 'sd') = 'tayyiba'), person('ابن وردان'), riwaya('أبو جعفر', 'ابن وردان'), true) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'حذف أبي جعفر الهمزة («مستهزءون»، «متكئين»، «يطئون»، «متكأ»)' AND COALESCE(conditions->>'marja', 'sd') = 'tayyiba'), person('ابن جماز'), riwaya('أبو جعفر', 'ابن جماز'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'حذف أبي جعفر الهمزة («مستهزءون»، «متكئين»، «يطئون»، «متكأ»)' AND COALESCE(conditions->>'marja', 'sd') = 'tayyiba'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'حذف أبي جعفر الهمزة («مستهزءون»، «متكئين»، «يطئون»، «متكأ»)' AND COALESCE(conditions->>'marja', 'sd') = 'tayyiba'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'حذف أبي جعفر الهمزة («مستهزءون»، «متكئين»، «يطئون»، «متكأ»)' AND COALESCE(conditions->>'marja', 'sd') = 'tayyiba'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
+DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
+INSERT INTO occ (k1, k2, t) VALUES
+  ('2:14:16', '2:14:16', 'مُسۡتَهۡزِءُونَ'),
+  ('2:31:10', '2:31:10', 'أَنۢبِـُٔونِي'),
+  ('6:5:12', '6:5:12', 'يَسۡتَهۡزِءُونَ'),
+  ('6:10:13', '6:10:13', 'يَسۡتَهۡزِءُونَ'),
+  ('6:143:19', '6:143:19', 'نَبِّـُٔونِي'),
+  ('9:32:3', '9:32:3', 'يُطۡفِـُٔواْ'),
+  ('9:37:14', '9:37:14', 'لِّيُوَاطِـُٔواْ'),
+  ('9:64:12', '9:64:12', 'ٱسۡتَهۡزِءُوٓاْ'),
+  ('9:65:13', '9:65:13', 'تَسۡتَهۡزِءُونَ'),
+  ('9:120:32', '9:120:32', 'يَطَـُٔونَ'),
+  ('10:18:16', '10:18:16', 'أَتُنَبِّـُٔونَ'),
+  ('10:53:1', '10:53:1', 'وَيَسۡتَنۢبِـُٔونَكَ'),
+  ('11:8:22', '11:8:22', 'يَسۡتَهۡزِءُونَ'),
+  ('12:29:10', '12:29:10', 'ٱلۡخَاطِـِٔينَ'),
+  ('12:31:8', '12:31:8', 'مُتَّكَـࣰٔا'),
+  ('12:91:9', '12:91:9', 'لَخَٰطِـِٔينَ'),
+  ('12:97:8', '12:97:8', 'خَٰطِـِٔينَ'),
+  ('13:33:15', '13:33:15', 'تُنَبِّـُٔونَهُۥ'),
+  ('15:11:8', '15:11:8', 'يَسۡتَهۡزِءُونَ'),
+  ('15:95:3', '15:95:3', 'ٱلۡمُسۡتَهۡزِءِينَ'),
+  ('16:34:10', '16:34:10', 'يَسۡتَهۡزِءُونَ'),
+  ('18:31:21', '18:31:21', 'مُّتَّكِـِٔينَ'),
+  ('21:41:13', '21:41:13', 'يَسۡتَهۡزِءُونَ'),
+  ('26:6:8', '26:6:8', 'يَسۡتَهۡزِءُونَ'),
+  ('28:8:13', '28:8:13', 'خَٰطِـِٔينَ'),
+  ('30:10:13', '30:10:13', 'يَسۡتَهۡزِءُونَ'),
+  ('33:27:7', '33:27:7', 'تَطَـُٔوهَاۚ'),
+  ('36:30:11', '36:30:11', 'يَسۡتَهۡزِءُونَ'),
+  ('36:56:7', '36:56:7', 'مُتَّكِـُٔونَ'),
+  ('37:66:4', '37:66:4', 'فَمَالِـُٔونَ'),
+  ('38:51:1', '38:51:1', 'مُتَّكِـِٔينَ'),
+  ('39:48:11', '39:48:11', 'يَسۡتَهۡزِءُونَ'),
+  ('40:83:15', '40:83:15', 'يَسۡتَهۡزِءُونَ'),
+  ('43:7:8', '43:7:8', 'يَسۡتَهۡزِءُونَ'),
+  ('43:34:5', '43:34:5', 'يَتَّكِـُٔونَ'),
+  ('45:33:11', '45:33:11', 'يَسۡتَهۡزِءُونَ'),
+  ('46:26:32', '46:26:32', 'يَسۡتَهۡزِءُونَ'),
+  ('48:25:21', '48:25:21', 'تَطَـُٔوهُمۡ'),
+  ('52:20:1', '52:20:1', 'مُتَّكِـِٔينَ'),
+  ('55:54:1', '55:54:1', 'مُتَّكِـِٔينَ'),
+  ('55:76:1', '55:76:1', 'مُتَّكِـِٔينَ'),
+  ('56:16:1', '56:16:1', 'مُّتَّكِـِٔينَ'),
+  ('56:53:1', '56:53:1', 'فَمَالِـُٔونَ'),
+  ('56:72:6', '56:72:6', 'ٱلۡمُنشِـُٔونَ'),
+  ('61:8:2', '61:8:2', 'لِيُطۡفِـُٔواْ'),
+  ('69:37:4', '69:37:4', 'ٱلۡخَٰطِـُٔونَ'),
+  ('76:13:1', '76:13:1', 'مُّتَّكِـِٔينَ');
+UPDATE occ SET sid = span_for_bab(k1, k2, 'الهمز المفرد', 'tayyiba');
+DELETE FROM occ WHERE sid IS NULL;
+WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'الهمز المفرد'), true, 'بتحقيق الهمزة' FROM occ o ORDER BY o.sid RETURNING id, span_id),
+     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
+       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
+         (person('نافع'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h3'), '1'::text, '397'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ابن كثير'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h3'), '1'::text, '397'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('أبو عمرو'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h3'), '1'::text, '397'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ابن كثير'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h3'), '1'::text, '397'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ابن عامر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h3'), '1'::text, '397'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('عاصم'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h3'), '1'::text, '397'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('حمزة'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h3'), '1'::text, '397'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('الكسائي'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h3'), '1'::text, '397'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('يعقوب'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h3'), '1'::text, '397'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('خلف'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h3'), '1'::text, '397'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ابن وردان'), riwaya('أبو جعفر', 'ابن وردان'), true, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h3'), '1'::text, '397'::text, NULL::text, ARRAY['56:72:6']::text[], NULL::text[])
+       ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
+       WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 220) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 221);
+WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, o.t, 'usul', (SELECT id FROM abwab WHERE name = 'الهمز المفرد'), false, 'بحذف الهمزة' FROM occ o ORDER BY o.sid RETURNING id, span_id),
+     a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
+       SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
+         (person('أبو جعفر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h3'), '1'::text, '397'::text, NULL::text, ARRAY['2:14:16', '2:31:10', '6:5:12', '6:10:13', '6:143:19', '9:32:3', '9:37:14', '9:64:12', '9:65:13', '10:18:16', '10:53:1', '11:8:22', '13:33:15', '15:11:8', '16:34:10', '21:41:13', '26:6:8', '30:10:13', '36:30:11', '36:56:7', '37:66:4', '39:48:11', '40:83:15', '43:7:8', '43:34:5', '45:33:11', '46:26:32', '56:53:1', '61:8:2', '69:37:4']::text[], NULL::text[]),
+         (person('ابن وردان'), riwaya('أبو جعفر', 'ابن وردان'), true, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h3'), '1'::text, '397'::text, NULL::text, ARRAY['56:72:6']::text[], NULL::text[]),
+         (person('ابن جماز'), riwaya('أبو جعفر', 'ابن جماز'), false, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:jammaz'), '1'::text, '397'::text, NULL::text, ARRAY['56:72:6']::text[], NULL::text[]),
+         (person('أبو جعفر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h4'), '1'::text, '397'::text, NULL::text, ARRAY['9:120:32', '33:27:7', '48:25:21']::text[], NULL::text[]),
+         (person('أبو جعفر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:h5'), '1'::text, '397'::text, NULL::text, ARRAY['12:29:10', '12:91:9', '12:97:8', '15:95:3', '18:31:21', '28:8:13', '38:51:1', '52:20:1', '55:54:1', '55:76:1', '56:16:1', '76:13:1']::text[], NULL::text[]),
+         (person('أبو جعفر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '808_nashr_hamz_mufrad:mutaka'), '1'::text, '399'::text, NULL::text, ARRAY['12:31:8']::text[], NULL::text[])
+       ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
+       WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 220) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 221);
+INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'حذف أبي جعفر الهمزة («مستهزءون»، «متكئين»، «يطئون»، «متكأ»)' AND COALESCE(conditions->>'marja', 'sd') = 'tayyiba'), sid FROM occ;
 
 UPDATE source_texts SET notes = NULL WHERE notes LIKE '808_nashr_hamz_mufrad:%';

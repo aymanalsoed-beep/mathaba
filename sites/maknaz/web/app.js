@@ -568,7 +568,17 @@ function raddItem(it, d) {
 // القراءات الشاذة وما وافق المتواتر من غير العشرة (من «معجم القراءات» للخطيب): ملف لكل سورة data/shadh/{s}.json
 const shadhOf = s => (META.shadh_surahs || []).includes(s) ? getJSON(`data/shadh/${s}.json`) : Promise.resolve(null);
 const shWho = w => esc(w.qari ? `${w.p} عن ${w.qari}` : w.p) + (w.via ? ` <small class="muted">من رواية ${esc(w.via)}</small>` : '') + (w.khulf ? ' بخلف' : '') + (w.mode ? ` (${esc(w.mode)})` : '') + (w.note ? ` <small class="muted">(${esc(w.note)})</small>` : '');
-function shItem(it, d) {
+// توجيه القراءات الشاذة (المحتسب لابن جني…): ملف لكل سورة data/tawjih/{s}.json، و«items» مواقع القراءات في ملف الشواذ
+const tawjihOf = s => (META.tawjih_surahs || []).includes(s) ? getJSON(`data/tawjih/${s}.json`) : Promise.resolve(null);
+const tjText = t => esc(t).replace(/\n/g, '<br>');
+function tjEntry(e, d, withReport) {
+  const s = d.sources[e.src]?.source || {};
+  return `<details class="shtjx"><summary>توجيه ${esc(s.author || '')} في «${esc((s.title || '').split(' ')[0])}»</summary>
+    ${withReport ? `<div class="muted">${esc(e.report)}</div>` : ''}
+    <div class="shtjt">${tjText(e.tawjih)}</div>
+    <div class="src">${esc(s.title || '')} لـ${esc(s.author || '')}، ج${arS(e.vol)} ص${arS(e.page)}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">المصدر</a>` : ''}</div></details>`;
+}
+function shItem(it, d, tj) {
   const who = [...it.who.map(shWho), ...(it.anon ? [esc(it.anon)] : [])].join('، ');
   const multi = it.keys.length > 1 ? it.keys.map(k => words.get(k)?.h).filter(Boolean).join(' ') : '';
   return `<div class="sh ${it.class}">
@@ -579,18 +589,24 @@ function shItem(it, d) {
     ${it.tawjih ? `<div class="shtj"><b>التوجيه:</b> ${esc(it.tawjih)}</div>` : ''}
     ${it.tawjih_ithaf ? `<div class="shtj"><b>التوجيه في الإتحاف:</b> ${esc(it.tawjih_ithaf)}</div>` : ''}
     ${it.note ? `<div class="muted">${esc(it.note)}</div>` : ''}
-    <div class="src">«${esc(it.quote)}» — ${esc(d.source?.title || 'معجم القراءات')} ${it.vol ? arS(it.vol) + '/' : ''}${arS(it.page)}</div></div>`;
+    <div class="src">«${esc(it.quote)}» — ${esc(d.source?.title || 'معجم القراءات')} ${it.vol ? arS(it.vol) + '/' : ''}${arS(it.page)}</div>
+    ${(tj?.list || []).filter(e => e.items.includes(it.i)).map(e => tjEntry(e, tj.d, false)).join('')}</div>`;
 }
 async function shadhHTML(k) {
-  const d = await shadhOf(surahOfKey(k));
-  const its = d?.items.filter(it => it.keys.includes(k)) || [];
-  if (!its.length) return '';
+  const [d, td] = await Promise.all([shadhOf(surahOfKey(k)), tawjihOf(surahOfKey(k))]);
+  const its = d?.items.map((it, i) => ({ ...it, i })).filter(it => it.keys.includes(k)) || [];
+  const tl = td?.entries.filter(e => e.keys.includes(k)) || [];
+  if (!its.length && !tl.length) return '';
+  const tj = { d: td, list: tl };
+  // توجيه لم يُربط بقراءة من قراءات المعجم: يُعرض بعدها بنص روايته
+  const loose = tl.filter(e => !e.items.some(i => its.some(it => it.i === i)));
   const sh = its.filter(it => it.class === 'shadh'), mw = its.filter(it => it.class !== 'shadh');
   let h = `<div class="lay shl"><h3>القراءات الشاذة</h3>`;
   // القسمان مفتوحان: ما خالف المتواتر، وما وافقه من قراءة غير العشرة
   h += `<h4 class="shh">ما خالف المتواتر${sh.length ? ` (${arS(sh.length)})` : ''}</h4>`;
-  h += sh.length ? sh.map(it => shItem(it, d)).join('') : '<div class="none">لا قراءة شاذة مخالفة مذكورة في هذه الكلمة.</div>';
-  if (mw.length) h += `<h4 class="shh">ما وافق المتواتر من قراءة غير العشرة (${arS(mw.length)})</h4>${mw.map(it => shItem(it, d)).join('')}`;
+  h += sh.length ? sh.map(it => shItem(it, d, tj)).join('') : '<div class="none">لا قراءة شاذة مخالفة مذكورة في هذه الكلمة.</div>';
+  if (mw.length) h += `<h4 class="shh">ما وافق المتواتر من قراءة غير العشرة (${arS(mw.length)})</h4>${mw.map(it => shItem(it, d, tj)).join('')}`;
+  if (loose.length) h += `<h4 class="shh">ومن كتب التوجيه</h4>${loose.map(e => `<div class="sh">${tjEntry(e, td, true)}</div>`).join('')}`;
   return h + `<div class="src">من «معجم القراءات» لعبد اللطيف الخطيب. الشاذ: ما لم يرد في النشر والطيبة والشاطبية والدرة ولو نُسب إلى أحد العشرة.</div></div>`;
 }
 function citation(k, sp) {
@@ -1004,7 +1020,7 @@ async function route() {
   }
   $('#lists').hidden = true; $('#isnad').hidden = true;
   const tah = /^t(\/|$)/.test(h);
-  $('#pagek').hidden = true;
+  $('#pagek').hidden = true; $('#tawjihv').hidden = !/^tj(\/|$)/.test(h);
   $('#tahdir').hidden = !tah; $('#lens').hidden = tah || S.tajweed; $('#legend').hidden = tah; $('#tajweed').hidden = true; $('#mutun').hidden = true;
   document.body.classList.toggle('in-tahdir', tah);
   if (tah) {  // منصة التحضير (tahdir.js)
@@ -1026,6 +1042,13 @@ async function route() {
     S.view = 'tajweed'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true; $('#tilawat').hidden = true;
     document.title = 'أحكام التجويد — مكنز';
     renderTajweed(h.slice(2)); scrollTo(0, 0);
+    return;
+  }
+  const tjl = /^tj(\/|$)/.test(h);
+  if (tjl) {  // قائمة توجيه القراءات الشاذة (tawjih.js)
+    S.view = 'tawjih'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
+    $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true;
+    await Tawjih.render(h.slice(3)); scrollTo(0, 0);
     return;
   }
   if ((m = h.match(/^(sh|x)(?:\/(\d+))?$/))) {  // قائمتا القراءات الشاذة والاعتراضات على المتواتر (lists.js)
@@ -1118,7 +1141,7 @@ async function init() {
   renderBar();
   renderLegend();
   route();
-  if (!known && !/^#(t|h|m|sh|x|isnad)(\/|$)/.test(location.hash)) chooser();
+  if (!known && !/^#(t|h|m|sh|x|tj|isnad)(\/|$)/.test(location.hash)) chooser();
   if (typeof Player !== 'undefined') Player.init();
 }
 init();

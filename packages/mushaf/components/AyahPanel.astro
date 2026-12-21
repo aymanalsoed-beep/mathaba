@@ -40,9 +40,9 @@ const base = url.home();
     <div class="tool-box" id="tool-box" hidden></div>
   </div>
   <div class="lenses" role="tablist">
-    <button type="button" role="tab" class="lens" data-lens="all" style="--c:#0F172A">الكل</button>
     {sites.map((x) => <button type="button" role="tab" class="lens" data-lens={x.id} style={`--c:${x.color}`}>{x.name}</button>)}
     {laqtOn && <button type="button" role="tab" class="lens" data-lens="laqt" style="--c:#7c4a03">لقط</button>}
+    <button type="button" role="tab" class="lens" data-lens="all" style="--c:#0F172A">حصيلة مثابة</button>
   </div>
   <div class="subtabs" id="panel-sub" role="tablist" hidden></div>
   <div id="panel-b"></div>
@@ -65,6 +65,8 @@ const base = url.home();
   import * as CARD from '../lib/card.js';
   import * as VOC from '../lib/vocab.js'; // مستويات اللوحة: الكلمة والصفحة وعلوم السورة
   import { marqumFull } from '../lib/marqum-full.js'; // صفحة الآية داخل مصحف مرقوم: ما فيه كله عنها
+  import { ayahHasila, wordHasila } from '../lib/hasila.js'; // «حصيلة مثابة»: آخر لوح للآية وآخر تبويب للكلمة
+  const HASILA = ['hasila', 'حصيلة مثابة'];
   const LAQT = 'laqt';
   const panel = document.getElementById('panel');
   const base = panel.dataset.base;
@@ -75,8 +77,9 @@ const base = url.home();
   const EMB = inlineAyah && new URLSearchParams(location.search).get('embed');
   const own = EMB && site[EMB] ? EMB : null;
   const hashLens = inlineAyah && decodeURIComponent(location.hash.slice(1));
-  let lens = (hashLens === 'لقط' ? LAQT : hashLens === ALL.name ? ALL.id : hashLens && byName[hashLens]) || localStorage.getItem('mathaba-lens') || ALL.id;
-  if (!site[lens] && lens !== ALL.id && !(lens === LAQT && F.enabled)) lens = ALL.id;
+  // «الكل» اسمها القديم، فتبقى روابطها صالحة
+  let lens = (hashLens === 'لقط' ? LAQT : hashLens === ALL.name || hashLens === 'الكل' ? ALL.id : hashLens && byName[hashLens]) || localStorage.getItem('mathaba-lens') || sites[0].id;
+  if (!site[lens] && lens !== ALL.id && !(lens === LAQT && F.enabled)) lens = sites[0].id;
   if (own) lens = own;
 
   // «لقط»: خانة لذكر فائدة أو اقتباس أو تدبّر، وتحتها ما نُشر على الآية من أصحاب الحسابات
@@ -118,7 +121,7 @@ const base = url.home();
   });
 
   // ---------- المستويات: الكلمة، الآية (ألواح الأقسام)، الصفحة، علوم السورة ----------
-  const LEVELS = { word: LV.WORD_TABS, page: LV.PAGE_TABS, surah: LV.SURAH_TABS };
+  const LEVELS = { word: [...LV.WORD_TABS, HASILA], page: LV.PAGE_TABS, surah: LV.SURAH_TABS };
   const lsGet = (k, d) => localStorage.getItem(k) || d;
   let level = lsGet('mathaba-level', 'ayah');
   if (!panel.querySelector(`[data-level="${level}"]`) || own) level = 'ayah';
@@ -146,10 +149,15 @@ const base = url.home();
     sub.innerHTML = list.map(([id, n]) => `<button type="button" role="tab" class="lens sub" data-tab="${id}" aria-selected="${id === t}" style="--c:#0F172A">${n}</button>`).join('');
   }
   async function renderLevel() {
-    const { s, a, p } = cur, body = document.getElementById('panel-b'), t = tabOf(level), want = `${level}|${t}|${s}:${a}:${cur.w}`;
+    const { s, a, p } = cur, po = pickOpen, body = document.getElementById('panel-b'), t = tabOf(level), want = `${level}|${t}|${s}:${a}:${cur.w}`;
     const done = (h) => { if (want === `${level}|${tabOf(level)}|${cur.s}:${cur.a}:${cur.w}`) body.innerHTML = h; };
     body.innerHTML = loader();
-    if (level === 'word') {
+    if (level === 'word' && t === HASILA[0]) {
+      const r = await LV.wordLevel(cur.w, p, 'stats'); // لاسم الكلمة في العنوان
+      document.getElementById('panel-t').textContent = `${r.t || cur.w} · ${names[s]} ${ar(a)}`;
+      done(`<section class="site all hasila" style="--c:#0F172A"><h3>${HASILA[1]} <small>كل ما في مثابة عن الكلمة، وتختار ما يظهر لك</small></h3>
+        <div class="body">${await wordHasila(cur.w, p, po)}</div></section>`);
+    } else if (level === 'word') {
       const r = await LV.wordLevel(cur.w, p, t);
       document.getElementById('panel-t').textContent = `${r.t || cur.w} · ${names[s]} ${ar(a)}`;
       done(r.html);
@@ -179,11 +187,12 @@ const base = url.home();
     const body = document.getElementById('panel-b');
     if (lens === LAQT) { renderLaqt(body, s, a); if (inlineAyah) history.replaceState(null, '', '#لقط'); return; }
     // داخل مصحف مرقوم تُعرض بيانات مرقوم كلها عن الآية، فلا حاجة إلى «المزيد في مرقوم»
-    const whole = own === 'marqum' && lens === 'marqum' ? marqumFull : null;
+    const hasila = lens === ALL.id;
+    const whole = own === 'marqum' && lens === 'marqum' ? marqumFull : hasila ? (s, a, p) => ayahHasila(s, a, p, pickOpen) : null;
     const more = (x.link && !whole ? `<a class="more" href="${x.link.replace('{s}', s).replace('{a}', a).replace('{p}', p)}">المزيد في ${x.name} ←</a>` : '')
       + (own ? `<a class="more others" href="${base}${s}/${a}/">ما في الأقسام الأخرى عن الآية ←</a>` : '');
-    body.innerHTML = `<section class="site${lens === ALL.id ? ' all' : ''}" style="--c:${x.color}"><h3>${x.name} <small>${x.about}</small></h3>
-      <div class="body">${fill[lens] ? '…' : ''}</div>${more}</section>`;
+    body.innerHTML = `<section class="site${hasila ? ' all hasila' : ''}" style="--c:${x.color}"><h3>${x.name} <small>${x.about}</small></h3>
+      <div class="body">${whole ? loader() : fill[lens] ? '…' : ''}</div>${more}</section>`;
     if (whole) {
       const want = `${lens}|${s}:${a}`;
       whole(s, a, p).then((h) => { if (want === `${lens}|${cur.s}:${cur.a}`) body.querySelector('.body').innerHTML = h || '<p class="muted">لا بيانات في مرقوم لهذه الآية بعد.</p>'; });
@@ -198,6 +207,10 @@ const base = url.home();
     }
     if (inlineAyah) history.replaceState(null, '', `#${x.name}`);
   }
+
+  let pickOpen = false;
+  document.addEventListener('mathaba:hasila', () => { pickOpen = true; render(); });
+  document.addEventListener('toggle', (e) => { if (e.target.matches?.('#panel .hs-pick')) pickOpen = e.target.open; }, true);
 
   function open(s, a, p, want, w, lv) {
     if (want && (site[want] || want === ALL.id)) { lens = want; level = 'ayah'; }

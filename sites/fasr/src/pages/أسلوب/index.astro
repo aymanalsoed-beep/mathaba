@@ -1,0 +1,29 @@
+---
+// فهرس أبواب «دراسات لأسلوب القرآن الكريم» لعضيمة: كل باب بعدد مواضعه وآياته.
+import Base from '../../layouts/Base.astro';
+import { uslubChapters, uslubByChapter, uslubSource } from '../../lib/uslub';
+import { url, ar } from '../../lib/data';
+const SECS = ['القسم الأول', 'القسم الثاني', 'القسم الثالث'];
+const NAME: Record<string, string> = { 'القسم الأول': 'حروف المعاني والأدوات', 'القسم الثاني': 'الصرف', 'القسم الثالث': 'النحو' };
+const rows = uslubChapters.filter((c) => uslubByChapter.has(c.i)).map((c) => {
+  const es = uslubByChapter.get(c.i)!;
+  return { ...c, n: es.length, ayat: new Set(es.map((e) => e.r)).size };
+});
+---
+<Base title="الأسلوب" section="uslub" description="أبواب «دراسات لأسلوب القرآن الكريم» لمحمد عبد الخالق عضيمة: كل أداة وصيغة وباب نحوي بمواضعه في القرآن.">
+  <h1>الأسلوب</h1>
+  <p class="meta">أبواب «{uslubSource?.book}» لـ{uslubSource?.author} (ت {ar(uslubSource?.death ?? '')}هـ)، وفي كل باب المواضع التي ذكرها من القرآن بكلامه فيها، مستخرجة من الكتاب ومطابقة بالمصحف. <a href={url.page('أسلوب/بحث')}>البحث في الأساليب</a></p>
+  {SECS.map((sec) => (
+    <section class="sect" style="margin-top:var(--space-6)">
+      <h2>{sec}: {NAME[sec]}</h2>
+      <div class="grid" style="--min:240px">
+        {rows.filter((c) => c.sec === sec).map((c) => (
+          <a class="tile" href={url.page(`أسلوب/${c.i}`)}>
+            <div style="font-weight:800;font-size:18px;line-height:1.5">{c.title}</div>
+            <div class="meta">{ar(c.n)} موضعًا في {ar(c.ayat)} آية</div>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+</Base>

@@ -1,16 +1,16 @@
 ---
 // قسم «الأسلوب» في صفحتي الآية والكلمة: أبواب عضيمة التي ذكرت الآية، وكلامه فيها.
 import { uslubGroups, uslubHead, uslubPage, uslubSource, type UslubEntry } from '../lib/uslub';
-import { ar } from '../lib/data';
+import { ar, url } from '../lib/data';
 interface Props { entries: UslubEntry[]; open?: boolean; empty?: string }
 const { entries, open = false, empty = 'لم يذكر عضيمة هذه الآية في «دراسات لأسلوب القرآن الكريم».' } = Astro.props;
 const groups = uslubGroups(entries);
 ---
 <details class="card" id="uslub" open={open && entries.length > 0}>
   <summary><h3>الأسلوب</h3><span class="meta">{entries.length ? `${ar(groups.length)} ${groups.length > 2 && groups.length < 11 ? 'أبواب' : 'بابًا'} من دراسات لأسلوب القرآن الكريم` : 'لا ذكر لها'}</span></summary>
-  {entries.length ? groups.map(({ chapter, entries: es }) => (
+  {entries.length ? groups.map(({ c, chapter, entries: es }) => (
     <details class="us-ch">
-      <summary><b>{chapter.title}</b> <span class="meta">({chapter.sec}{es.length > 1 ? `، ${ar(es.length)}` : ''})</span></summary>
+      <summary><b>{chapter.title}</b> <span class="meta">({chapter.sec}{es.length > 1 ? `، ${ar(es.length)}` : ''})</span> <a class="meta" href={url.page(`أسلوب/${c}`)}>الباب كله ←</a></summary>
       {es.map((e) => { const pg = uslubPage(e); const head = uslubHead(e); return (
         <div class="us">
           {head && <p><b>{head}</b></p>}

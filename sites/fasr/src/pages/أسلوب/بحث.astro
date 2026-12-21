@@ -1,0 +1,46 @@
+---
+// البحث في الأساليب: اكتب أداة أو بابًا (حتى، جواب الشرط، الحال الموطئة…)، ويمكن الجمع بين أسلوبين
+// فتظهر الآيات التي ذكرها عضيمة في الاثنين معًا («لن» مع «حتى»). الفهرس من uslub-index.json.
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import { url } from '../../lib/data';
+---
+<Base title="البحث في الأساليب" section="uslub">
+  <Crumbs items={[['الأسلوب', url.page('أسلوب')], ['البحث']]} />
+  <h1>البحث في الأساليب</h1>
+  <p class="meta">ابحث في أبواب «دراسات لأسلوب القرآن الكريم» وعناوينها: أداة أو صيغة أو باب نحوي. وإن كتبت في الخانتين ظهرت الآيات التي ذكرها في الأسلوبين معًا، مثل «لن» و«حتى»، أو «جواب الشرط» و«الفاء».</p>
+  <form class="card" id="f" style="display:flex;gap:var(--space-3);flex-wrap:wrap;align-items:end">
+    <label style="flex:1;min-width:200px">الأسلوب الأول<input id="qa" type="search" placeholder="مثل: لن" autocomplete="off" style="width:100%"></label>
+    <label style="flex:1;min-width:200px">ومعه (اختياري)<input id="qb" type="search" placeholder="مثل: حتى" autocomplete="off" style="width:100%"></label>
+  </form>
+  <div id="out" class="card" style="margin-top:var(--space-4)"><p class="card-empty">اكتب كلمة للبحث.</p></div>
+  <script define:vars={{ idx: url.asset('uslub-index.json'), ayahBase: url.ayah(0, 0).replace(/0\/0\/$/, ''), chBase: url.page('أسلوب') }}>
+    const AR = '٠١٢٣٤٥٦٧٨٩', ar = (s) => String(s).replace(/\d/g, (d) => AR[d]);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    // تطبيع للمطابقة: بلا حركات، والألفات ألفًا، والتاء المربوطة هاءً، والياء والألف المقصورة ياءً
+    const norm = (t) => t.normalize('NFD').replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[()«»\[\]]/g, ' ');
+    let D = null;
+    const load = async () => (D ??= await fetch(idx).then((r) => r.json()).then((d) => ({ ...d, g: d.g.map((x) => [...x, norm(`${x[1]} ${x[2]}`)]) })));
+    // الكلمة القصيرة (لن، ما، لا) تُطابَق كلمةً تامة، والأطول جزءًا من الكلام
+    const match = (q) => { const ws = norm(q).split(/\s+/).filter(Boolean); return D.g.filter((x) => { const ts = x[4].split(/\s+/); return ws.every((w) => ts.includes(w) || (w.length > 2 && x[4].includes(w))); }); };
+    const refs = (gs) => { const m = new Map(); for (const x of gs) for (const r of x[3].split(' ')) { if (!m.has(r)) m.set(r, []); m.get(r).push(x); } return m; };
+    const name = (r) => { const [s, a] = r.split(':'); return `${D.s[s - 1]} ${ar(a)}`; };
+    const sortR = (rs) => rs.sort((p, q) => { const [a, b] = p.split(':').map(Number), [c, d] = q.split(':').map(Number); return a - c || b - d; });
+    async function run() {
+      const qa = document.getElementById('qa').value.trim(), qb = document.getElementById('qb').value.trim(), out = document.getElementById('out');
+      if (!qa) { out.innerHTML = '<p class="card-empty">اكتب كلمة للبحث.</p>'; return; }
+      await load();
+      const A = match(qa), B = qb ? match(qb) : null;
+      if (!A.length) { out.innerHTML = '<p class="card-empty">لا باب ولا عنوان فيه هذا.</p>'; return; }
+      if (!B) {
+        out.innerHTML = `<p class="meta">${ar(A.length)} عنوانًا</p>` + A.slice(0, 200).map((x) => `<details><summary><b>${esc(x[2] || x[1])}</b> <span class="meta">(${esc(x[2] ? x[1] : '')} ${ar(x[3].split(' ').length)})</span></summary><p style="line-height:2">${sortR(x[3].split(' ')).map((r) => `<a href="${ayahBase}${r.replace(':', '/')}/#uslub">${name(r)}</a>`).join('، ')}</p><p><a class="meta" href="${chBase}${x[0]}/">الباب كله ←</a></p></details>`).join('');
+        return;
+      }
+      const ra = refs(A), rb = refs(B), both = sortR([...ra.keys()].filter((r) => rb.has(r)));
+      const lab = (gs) => [...new Set(gs.map((x) => x[2] || x[1]))].slice(0, 3).map(esc).join('؛ ');
+      out.innerHTML = `<p class="meta">${ar(both.length)} آية ذُكرت في الأسلوبين</p>` + (both.length ? `<ul>${both.slice(0, 500).map((r) => `<li><a href="${ayahBase}${r.replace(':', '/')}/#uslub">${name(r)}</a> <span class="meta">${lab(ra.get(r))} + ${lab(rb.get(r))}</span></li>`).join('')}</ul>` : '');
+    }
+    let t; document.getElementById('f').addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 250); });
+    document.getElementById('f').addEventListener('submit', (e) => { e.preventDefault(); run(); });
+  </script>
+</Base>

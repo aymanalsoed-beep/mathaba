@@ -53,3 +53,12 @@ export function hqsaForWord(id: string): HqsaWordNote[] {
     return g && item ? [{ item, from: g.from, to: g.to, anchor: `hq-${si}-${ii}`, notes: g.notes }] : [];
   });
 }
+
+// موضع السورة في مجلدات المطبوع، من جدول الموسوعة (data/balagha/volumes.tsv): الجزء ونطاق صفحات الآية
+const VOLS = path.resolve(process.cwd(), '../../data/balagha/volumes.tsv');
+let vols: number[][] | null = null;
+export function hqsaVolume(s: number, a: number): { vol: number; from: number; to: number; a1: number; a2: number } | null {
+  vols ??= fs.existsSync(VOLS) ? fs.readFileSync(VOLS, 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split('\t').map(Number)) : [];
+  const r = vols.find((x) => x[0] === s && x[4] <= a && a <= x[5]);
+  return r ? { vol: r[1], from: r[2], to: r[3], a1: r[4], a2: r[5] } : null;
+}

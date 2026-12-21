@@ -3,7 +3,8 @@
 // فتظهر الآيات التي ذكرها عضيمة في الاثنين معًا («لن» مع «حتى»). الفهرس من uslub-index.json.
 import Base from '../../layouts/Base.astro';
 import Crumbs from '../../components/Crumbs.astro';
-import { url } from '../../lib/data';
+import { url, surahs } from '../../lib/data';
+const surahNames = surahs.map((x) => x.name);
 ---
 <Base title="البحث في الأساليب" section="uslub">
   <Crumbs items={[['الأسلوب', url.page('أسلوب')], ['البحث']]} />
@@ -42,5 +43,45 @@ import { url } from '../../lib/data';
     }
     let t; document.getElementById('f').addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 250); });
     document.getElementById('f').addEventListener('submit', (e) => { e.preventDefault(); run(); });
+  </script>
+  <h2 id="نص" style="margin-top:var(--space-6,2rem)">البحث في نص الكتاب كله</h2>
+  <p class="meta">في الكتاب كاملًا: المقدمة واللمحات وكلام النحويين والتعليقات، لا العناوين وحدها. ويمكن قصره على قسم أو على صفحات ذكرت آيات من سورة. <a href={url.page('أسلوب/كتاب')}>قراءة الكتاب</a></p>
+  <form class="card" id="ft" style="display:flex;gap:var(--space-3);flex-wrap:wrap;align-items:end" onsubmit="return false">
+    <label style="flex:2;min-width:220px">العبارة<input id="tq" type="search" placeholder="مثل: لنفي المستقبل" autocomplete="off" style="width:100%"></label>
+    <label style="flex:1;min-width:140px">القسم<select id="tsec" style="width:100%"><option value="">الكتاب كله</option></select></label>
+    <label style="flex:1;min-width:140px">السورة<select id="tsur" style="width:100%"><option value="">كل السور</option></select></label>
+  </form>
+  <div id="tout" class="card" style="margin-top:var(--space-4)"><p class="card-empty">اكتب عبارة للبحث في نص الكتاب.</p></div>
+  <script define:vars={{ pfBase: url.home(), SN: surahNames }}>
+    // فهرس Pagefind يُبنى بعد بناء الموقع (scripts/build_search.mjs): سجل لكل عشر صفحات، وفيه عنوان لكل صفحة من الكتاب
+    const ORD = ['الأول', 'الثاني', 'الثالث'];
+    const norm = (s) => s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/(^|\s)([وفبك])(ال)/g, '$1$2 $3');
+    const tq = document.getElementById('tq'), tsec = document.getElementById('tsec'), tsur = document.getElementById('tsur'), tout = document.getElementById('tout');
+    let pf, tt;
+    const init = async () => {
+      if (pf) return pf;
+      pf = await import(pfBase + 'pagefind/pagefind.js'); await pf.options({ baseUrl: '/' });
+      const f = await pf.filters();
+      const add = (sel, vals, order) => (order ?? Object.keys(vals ?? {})).filter((v) => vals?.[v]).forEach((v) => sel.add(new Option(v, v)));
+      add(tsec, f.sec, ['المقدمة', ...Object.keys(f.sec ?? {}).filter((v) => v !== 'المقدمة').sort((a, b) => ORD.indexOf(a.split(' ')[1]) - ORD.indexOf(b.split(' ')[1]))]);
+      add(tsur, f.surah, Object.keys(f.surah ?? {}).sort((a, b) => (SN.indexOf(a) - SN.indexOf(b))));
+      return pf;
+    };
+    async function trun() {
+      const q = norm(tq.value.trim());
+      try { await init(); } catch (e) { tout.innerHTML = '<p class="meta">البحث في النص غير متاح في هذه النسخة (يُبنى فهرسه مع نشر الموقع).</p>'; return; }
+      if (q.length < 2) { tout.innerHTML = '<p class="card-empty">اكتب عبارة للبحث في نص الكتاب.</p>'; return; }
+      const filters = {}; if (tsec.value) filters.sec = tsec.value; if (tsur.value) filters.surah = tsur.value;
+      const r = await pf.search(q, { filters });
+      const items = await Promise.all(r.results.slice(0, 15).map((x) => x.data()));
+      const hl = '?q=' + encodeURIComponent(tq.value.trim()) + '#';
+      const pages = items.flatMap((d) => (d.sub_results || []).filter((s) => s.url.includes('#')).slice(0, 5).map((s) => ({ url: s.url.replace(/\?r=[^#]*#/, hl), title: `${d.meta.title} · ${s.title}`, ex: s.excerpt })));
+      tout.innerHTML = pages.length
+        ? `<p class="meta">${r.results.length > 15 ? 'أول النتائج' : 'النتائج'}</p><ol>` + pages.slice(0, 40).map((d) => `<li><a href="${d.url}"><b>${d.title}</b></a><div class="meta" style="line-height:1.9">${d.ex}</div></li>`).join('') + '</ol>'
+        : '<p class="card-empty">لا نتائج.</p>';
+    }
+    tq.addEventListener('input', () => { clearTimeout(tt); tt = setTimeout(trun, 300); });
+    tsec.addEventListener('change', trun); tsur.addEventListener('change', trun);
+    tq.addEventListener('focus', () => init().catch(() => {}), { once: true });
   </script>
 </Base>

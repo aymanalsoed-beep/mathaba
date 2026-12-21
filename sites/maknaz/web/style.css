@@ -516,3 +516,17 @@ details.rwm[open]>summary{margin-bottom:8px}
 .uwords{display:flex;flex-wrap:wrap;gap:4px 12px;font-family:var(--quran);font-size:24px;margin:0 0 6px}
 .uwords a{text-decoration:none;color:var(--ink)}
 .uwords small{font-family:var(--ui);font-size:12px;color:var(--muted);margin-inline-start:3px}
+/* قائمتا القراءات الشاذة والاعتراضات (lists.js) */
+#lists{max-width:900px;margin:0 auto;padding:8px 16px 40px}
+.lst-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}.lst-tabs a{border:1px solid var(--line);border-radius:20px;padding:2px 12px;text-decoration:none;color:inherit}.lst-tabs a.on{background:var(--ink,#0F172A);color:#fff;border-color:transparent}
+.lst-surahs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}.lst-surahs a{border:1px solid var(--line);border-radius:10px;padding:1px 10px;font-size:14px;text-decoration:none;color:inherit;background:var(--paper)}.lst-surahs a.on{outline:2px solid var(--fay);font-weight:700}
+.lst-a{margin:14px 0 6px;font-size:15px}.lst-a a{color:var(--fay)}
+/* ختمات الاستماع في أعلى المصاحف المرتلة */
+.lk-hero{background:linear-gradient(135deg,var(--paper),var(--card,#fff));border:2px solid var(--fay);border-radius:16px;padding:14px 18px;margin:12px 0 22px}
+.lk-hero h2{margin:0 0 4px;font-size:22px;color:var(--fay)}
+.lk-hero>p{margin:0 0 10px}
+.lk-hero #lkGo{font-size:16px;padding:6px 18px}
+.lk-edit summary{cursor:pointer;color:var(--fay);font-size:14px}
+.lk-pos{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.lk-pos input{width:5em}
+.lk-edit textarea{width:100%;margin-top:6px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px}
+.ix-all{margin-top:8px}

@@ -64,6 +64,14 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
   .ms-fx { box-shadow: none; z-index: 9; }
   body.ms-docked main, body.ms-docked .ftr-in { padding-left: 360px; max-width: none; }
 }
+/* على الجوال والشاشات الضيقة: لوحة سفلية ثابتة الموضع فوق الشريط السفلي، لا درجًا يتبع رأس الصفحة في التمرير
+   (كان يبدأ تحت الرأس ما دام ظاهرًا، فيظهر مرة من أعلى ومرة قرب الأسفل بحسب موضع التمرير) */
+@media (max-width: 899px) {
+  .ms-fx, .ms-focus .ms-fx { inset-block: auto calc(64px + var(--ms-bottom, 0px)); inset-inline: 0; width: 100%; height: min(78vh, calc(100dvh - 76px - var(--ms-bottom, 0px)));
+    border-right: 0; border-top: 1px solid var(--ms-line); border-radius: 16px 16px 0 0; transform: translateY(110%); transition: transform .22s ease; padding-top: 18px; }
+  .ms-fx.open { transform: none; }
+  .ms-fx::before { content: ''; position: absolute; top: 6px; left: 50%; width: 42px; height: 4px; margin-left: -21px; border-radius: 4px; background: var(--ms-line); }
+}
 .ms-fx-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .ms-fx-h h2 { font-size: 20px; margin: 0; }
 .ms-close { margin-inline-start: auto; width: 34px; height: 34px; border: 1px solid var(--ms-line); border-radius: 8px; background: var(--ms-bg); color: var(--ms-ink); cursor: pointer; }

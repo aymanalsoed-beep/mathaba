@@ -50,6 +50,16 @@
    "file": "data/mutun/src/shuruh/shatibiyya_ibraz_5486.txt"
   },
   {
+   "key": "mubriz",
+   "title": "مبرز المعاني في شرح حرز الأماني",
+   "short_title": "مبرز المعاني",
+   "author": "محمد بن عمر العمادي",
+   "author_death_hijri": 762,
+   "kind": "sharh",
+   "khizana_book_id": "1300223",
+   "file": "data/mutun/src/shuruh/shatibiyya_mubriz_1300223.txt"
+  },
+  {
    "key": "siraj",
    "title": "سراج القارئ المبتدي وتذكار المقرئ المنتهي",
    "short_title": "سراج القارئ",

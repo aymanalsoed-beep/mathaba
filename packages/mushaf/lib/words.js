@@ -47,7 +47,7 @@ function tfHtml(text) {
   if (notes.length) h += `<div class="tf-n">${notes.map((n, i) => `<p>(${ar(i + 1)}) ${esc(n)}</p>`).join('')}</div>`;
   return h;
 }
-async function tafsir(s, a) {
+export async function tafsir(s, a) {
   const meta = await getJSON(`${ROOT}data/tafsir-books.json`);
   if (!meta?.books?.length) return '';
   const slugs = meta.books.map((b) => b[0]);
@@ -85,7 +85,8 @@ fill.fasr = async function (s, a, p) {
 };
 
 // ---------- «الكل»: ما في الأقسام كلها عن الآية ----------
-export const ALL = { id: 'all', name: 'الكل', about: 'ما في الأقسام كلها عن الآية', color: '#0F172A' };
+// «حصيلة مثابة» (كان اسمها «الكل»): آخر الألواح، وتعرض ما في الأقسام كلها كاملًا من lib/hasila.js
+export const ALL = { id: 'all', name: 'حصيلة مثابة', about: 'كل ما في مثابة عن الآية، كاملًا، وتختار ما يظهر لك', color: '#0F172A' };
 // خلاصة أحكام كتب الوقف والابتداء على كلمات الآية (من بيانات جدول المقارنة في مرقوم)
 const waqfData = (s) => [getJSON(`${site.marqum.home}data/waqf.json`), getJSON(`${site.marqum.home}data/waqf/${s}.json`)];
 function waqfLamha(s, a, W, wq) {

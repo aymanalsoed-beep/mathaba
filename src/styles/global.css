@@ -315,6 +315,7 @@ kbd { font-family: "IBM Plex Sans Arabic", Zain, sans-serif; font-size: 14px; bo
 .lsn label { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-muted); }
 .lsn select { font: inherit; padding: 2px 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); max-width: 11em; }
 .lsn-t { font-weight: 600; }
+.lsn-mk { font-weight: 700; font-size: 13px; color: var(--accent); white-space: nowrap; }
 .lsn-msg { color: #b91c1c; flex-basis: 100%; text-align: center; }
 .lsn-msg:empty { display: none; }
 .pg .say { background: color-mix(in srgb, #0F766E 22%, transparent); border-radius: 4px; }

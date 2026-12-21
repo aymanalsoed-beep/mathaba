@@ -448,6 +448,8 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .pl-note{flex-basis:100%;font-size:12px;color:var(--fay-l)}
 #mushaf .mk{cursor:pointer}
 .cmp{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.cmp-m .chip[aria-pressed="true"]{background:var(--nili);border-color:var(--nili);color:#fff}
+.cmp-m{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}.cmp-m select{font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);color:inherit}
 .cmp-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--card,#fff);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 .cmp-r label{font-weight:700;color:var(--nili);display:flex;gap:6px;align-items:center;min-width:180px}
 .cmp-r .btn{margin-inline-start:auto;padding:3px 12px}

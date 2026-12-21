@@ -2,7 +2,8 @@
  * يُحمَّل في كل صفحة (يحمّله read-font.js، وهو في <head> مثابة والأقسام).
  * الفكرة: إذا كانت تلاوة تعمل في الصفحة (مصحف مكنز المرتل، أو شريط تعاهد…) وضغط القارئ رابطًا إلى صفحة أخرى
  * في الموقع، لم تُغادَر الصفحة، بل تُفتح الصفحة الجديدة في إطار يغطي الشاشة فوقها، ويبقى الصوت يعمل تحته،
- * ويظهر شريط صغير في الأسفل: تشغيل وإيقاف، والآية الجارية، و«ارجع إلى التلاوة»، و«أوقف».
+ * ويظهر شريط صغير في الأسفل بألوان مثابة: تشغيل وإيقاف، والآية الجارية، و«افتح في المصاحف المرتلة»، و«ارجع إلى التلاوة»، و«أوقف»،
+ * وزر يطويه إلى زر عائم صغير أو يظهره (mathaba-player-min، يبقى على حاله بين الصفحات).
  * التنقل بعدها كله داخل الإطار، ورابط المتصفح وعنوان الصفحة يتبعانه، وزر الرجوع يعمل كالمعتاد؛
  * والرجوع إلى صفحة التلاوة نفسها يغلق الإطار. إعادة تحميل الصفحة تنهي التلاوة (حدّ المتصفح).
  * صفحة التلاوة تعرّف window.MSH_CTL = {info: () => ({t, s}), step: (d) => …} إن أرادت عنوانًا وأزرار الآية في الشريط. */
@@ -43,17 +44,25 @@
   var isHost = function (u) { var h = new URL(host.url); return u.pathname === h.pathname && u.search === h.search; };
   function css() {
     var s = D.createElement('style');
-    s.textContent = '#msh{position:fixed;inset:0 0 calc(56px + env(safe-area-inset-bottom)) 0;z-index:2147483000;background:#fff}' +
+    // بألوان مثابة التي اختارها القارئ (--bar و--bar-ink و--accent من theme.js وread-font.js)، والأصل الكحلي
+    s.textContent = '#msh{position:fixed;inset:0 0 calc(56px + env(safe-area-inset-bottom)) 0;z-index:2147483000;background:var(--surface,#fff)}' +
       '#msh iframe{width:100%;height:100%;border:0;display:block}' +
       '#msh-bar{position:fixed;inset-inline:0;bottom:0;z-index:2147483001;height:calc(56px + env(safe-area-inset-bottom));padding:0 12px env(safe-area-inset-bottom);' +
-      'display:flex;align-items:center;gap:8px;background:#0F172A;color:#fff;font-family:Zain,system-ui,sans-serif;direction:rtl;box-shadow:0 -6px 20px rgba(0,0,0,.25)}' +
-      '#msh-bar button{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;height:36px;min-width:36px;padding:0 10px;font:inherit;cursor:pointer}' +
-      '#msh-bar .p{background:#3FB8AB;border-color:#3FB8AB;color:#0F172A;font-weight:800}' +
+      'display:flex;align-items:center;gap:8px;background:var(--bar,#0F172A);color:var(--bar-ink,#F8F7F4);font-family:Zain,system-ui,sans-serif;direction:rtl;box-shadow:0 -6px 20px rgba(0,0,0,.25)}' +
+      '#msh-bar button,#msh-bar a{background:none;border:1px solid color-mix(in srgb,currentColor 35%,transparent);color:inherit;border-radius:8px;height:36px;min-width:36px;padding:0 10px;font:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}' +
+      '#msh-bar .p{background:var(--bar-ink,#F8F7F4);border-color:transparent;color:var(--bar,#0F172A);font-weight:800}' +
       '#msh-bar .t{flex:1;min-width:0;line-height:1.25;overflow:hidden}' +
       '#msh-bar .t b,#msh-bar .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#msh-bar .t small{opacity:.8}' +
-      '@media (max-width:560px){#msh-bar .st,#msh-bar .sp{display:none}}';
+      // مطويّ: زر صغير عائم في الزاوية، ويبقى الصوت يعمل (mathaba-player-min)
+      '#msh-bar.min{inset-inline:auto;inset-inline-start:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:48px;width:auto;padding:0 6px;border-radius:24px}' +
+      '#msh-bar.min>:not(.p):not(.mn){display:none}#msh.min{inset:0}' +
+      '@media (max-width:560px){#msh-bar .st,#msh-bar .sp,#msh-bar .mr{display:none}}';
     D.head.appendChild(s);
   }
+  // جذر الموقع من موضع هذا الملف، ومكنز تحته
+  var SELF = (D.currentScript && D.currentScript.src) || '';
+  var MK = (SELF ? SELF.replace(/player-shell\.js.*$/, '') : '/') + encodeURIComponent('مكنز') + '/';
+  var mini = function () { try { return localStorage.getItem('mathaba-player-min') === '1'; } catch (e) { return false; } };
   function ctl() { try { return host.win.MSH_CTL || null; } catch (e) { return null; } }
   function paint() {
     if (!bar) return;
@@ -63,6 +72,13 @@
     bar.querySelector('.t b').textContent = (i && i.t) || host.title;
     bar.querySelector('.t small').textContent = (i && i.s) || '';
     bar.querySelectorAll('.sp').forEach(function (b) { b.hidden = !(c && c.step); });
+    // «افتح في المصاحف المرتلة»: صفحة الآية الجارية في مكنز (المقارنة بين الروايات وبين القراء)، وإلا فهرسها
+    var mr = bar.querySelector('.mr'), k = i && i.k ? String(i.k).split(':') : null;
+    mr.href = MK + (k ? '#a/' + k[0] + '/' + k[1] : '#r');
+    var min = mini();
+    bar.classList.toggle('min', min); box.classList.toggle('min', min);
+    bar.querySelector('.mn').textContent = min ? '⌃' : '⌄';
+    bar.querySelector('.mn').setAttribute('aria-label', min ? 'أظهر شريط التلاوة' : 'أخفِ شريط التلاوة');
   }
   function open(url) {
     if (!box) {
@@ -74,12 +90,16 @@
       bar = D.createElement('div'); bar.id = 'msh-bar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'التلاوة الجارية');
       bar.innerHTML = '<button type="button" class="p"></button><button type="button" class="sp" data-d="-1" aria-label="الآية السابقة">›</button>' +
         '<button type="button" class="sp" data-d="1" aria-label="الآية التالية">‹</button><div class="t"><b></b><small></small></div>' +
-        '<button type="button" class="bk">ارجع إلى التلاوة</button><button type="button" class="st" aria-label="أوقف التلاوة وابقَ هنا">أوقف ✕</button>';
+        '<a class="mr">افتح في المصاحف المرتلة</a>' +
+        '<button type="button" class="bk">ارجع إلى التلاوة</button><button type="button" class="st" aria-label="أوقف التلاوة وابقَ هنا">أوقف ✕</button>' +
+        '<button type="button" class="mn"></button>';
       D.body.appendChild(box); D.body.appendChild(bar);
       D.documentElement.style.overflow = 'hidden';
       bar.querySelector('.p').onclick = function () { var m = MSH.media; if (m) { if (m.paused) m.play(); else m.pause(); } paint(); };
       bar.querySelectorAll('.sp').forEach(function (b) { b.onclick = function () { var c = ctl(); if (c && c.step) c.step(+b.dataset.d); }; });
       bar.querySelector('.bk').onclick = function () { close(); };
+      bar.querySelector('.mn').onclick = function () { try { localStorage.setItem('mathaba-player-min', mini() ? '0' : '1'); } catch (e) { /* */ } paint(); };
+      bar.querySelector('.mr').onclick = function (e) { e.preventDefault(); open(bar.querySelector('.mr').href); };
       bar.querySelector('.st').onclick = function () { var u = frame.contentWindow.location.href; if (MSH.media) MSH.media.pause(); location.href = u; };
       frame.addEventListener('load', function () {
         // رجع القارئ إلى صفحة التلاوة نفسها: يُغلق الإطار وتبقى الصفحة كما هي

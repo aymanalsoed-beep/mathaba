@@ -5,7 +5,9 @@
 // الصوت ومحرّكه من تعاهد (packages/taahud/player.js): تلاوات حفص بتوقيت الآيات من mp3quran.
 // يفتحه شريط أدوات الآية في اللوحة: window.mathabaListen.start(s، a، {rep، range}).
 import { surahs, url } from '../lib/data';
-const D = { base: url.home(), names: Object.fromEntries(surahs.map((s) => [s.n, s.name])), ayat: Object.fromEntries(surahs.map((s) => [s.n, s.ayat])) };
+import { SITES } from '../lib/sites';
+// «افتح في المصاحف المرتلة»: صفحة الآية في مكنز، وفيها المقارنة بين الروايات وبين القراء، ومنها مصحفه المرتل المتابِع
+const D = { mk: SITES.find((x) => x.id === 'maknaz')?.home || '/', base: url.home(), names: Object.fromEntries(surahs.map((s) => [s.n, s.name])), ayat: Object.fromEntries(surahs.map((s) => [s.n, s.ayat])) };
 ---
 <div class="lsn" id="lsn" hidden dir="rtl">
   <button type="button" class="icon-btn" id="lsn-pp" aria-label="إيقاف مؤقت">⏸</button>
@@ -15,6 +17,7 @@ const D = { base: url.home(), names: Object.fromEntries(surahs.map((s) => [s.n, 
   <label>تكرار الآية <select id="lsn-rep">{[1, 2, 3, 5, 7, 10, 20, 0].map((n) => <option value={n}>{n ? n.toLocaleString('ar-EG') : 'بلا حد'}</option>)}</select></label>
   <label>إلى <select id="lsn-rng"><option value="ayah">آخر الآية</option><option value="page">آخر الصفحة</option><option value="surah">آخر السورة</option><option value="end">آخر المصحف</option></select></label>
   <label>السرعة <select id="lsn-spd">{[0.75, 1, 1.25, 1.5].map((n) => <option value={n}>{n.toLocaleString('ar-EG')}×</option>)}</select></label>
+  <a class="lsn-mk" id="lsn-mk" href="#">افتح في المصاحف المرتلة</a>
   <span class="lsn-msg" id="lsn-msg" role="status"></span>
 </div>
 <script is:inline type="application/json" id="lsn-data" set:html={JSON.stringify(D)}></script>
@@ -68,6 +71,7 @@ const D = { base: url.home(), names: Object.fromEntries(surahs.map((s) => [s.n, 
     pp.textContent = playing ? '⏸' : '▶'; pp.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
     title.textContent = cur ? `${D.names[cur[0]]} ${ar(cur[1])}${cfg.rep !== 1 ? ` · ${ar(n + 1)}${cfg.rep ? `/${ar(cfg.rep)}` : ''}` : ''}` : '';
     document.body.classList.toggle('lsn-on', !!cur);
+    if (cur) $('lsn-mk').href = `${D.mk}#a/${cur[0]}/${cur[1]}`;
   }
   async function run() {
     while (playing && cur) {
@@ -101,4 +105,9 @@ const D = { base: url.home(), names: Object.fromEntries(surahs.map((s) => [s.n, 
   rng.addEventListener('change', () => { cfg.range = rng.value; pageEnd = null; keep(); });
   spd.addEventListener('change', () => { cfg.speed = +spd.value; keep(); });
   (window as any).mathabaListen = { start, stop, cfg: () => ({ ...cfg }) };
+  // للمشغّل الثابت (public/player-shell.js): إذا انتقل القارئ إلى صفحة أخرى والتلاوة تعمل بقي شريطه يعرضها
+  (window as any).MSH_CTL = {
+    info: () => ({ t: cur ? `سورة ${D.names[cur[0]]}` : 'الاستماع', s: cur ? `الآية ${ar(cur[1])}` : '', k: cur ? `${cur[0]}:${cur[1]}` : '' }),
+    step: (d: number) => { if (!cur) return; const nx: any = d > 0 ? next(cur) : cur[1] > 1 ? [cur[0], cur[1] - 1] : null; if (!nx) return; E.stop(); cur = nx; n = 0; playing = true; run(); },
+  };
 </script>

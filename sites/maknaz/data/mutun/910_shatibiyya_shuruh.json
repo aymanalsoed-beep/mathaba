@@ -60,6 +60,16 @@
    "file": "data/mutun/src/shuruh/shatibiyya_faraid_1300237.txt"
   },
   {
+   "key": "jabari",
+   "title": "كنز المعاني في شرح حرز الأماني",
+   "short_title": "كنز المعاني للجعبري",
+   "author": "برهان الدين إبراهيم بن عمر الجعبري",
+   "author_death_hijri": 732,
+   "kind": "sharh",
+   "khizana_book_id": "1300068",
+   "file": "data/mutun/src/shuruh/shatibiyya_jabari_1300068.txt"
+  },
+  {
    "key": "mubriz",
    "title": "مبرز المعاني في شرح حرز الأماني",
    "short_title": "مبرز المعاني",

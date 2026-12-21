@@ -22,6 +22,7 @@ const files = [
   ...fs.readdirSync('content/tanasub').filter((f) => f.endsWith('.json')).map((f) => `tanasub/${f}`),
   ...fs.readdirSync('content/maqati').filter((f) => f.endsWith('.json')).map((f) => `maqati/${f}`),
   ...fs.readdirSync('content/links').filter((f) => f.endsWith('.json')).map((f) => `links/${f}`),
+  ...(fs.existsSync('content/sharjah') ? fs.readdirSync('content/sharjah').filter((f) => f.endsWith('.json')).map((f) => `sharjah/${f}`) : []),
 ];
 const LEVELS = ['sahih', 'hasan', 'mukhtalaf', 'daif', 'daif_jiddan', 'mawdu', 'mawquf', 'mursal', 'nohukm'];
 // درجة تثبتها عبارة المصدر نفسه (كقول السيوطي «موقوفًا» أو «من مرسل فلان» أو «فإنه موضوع»)

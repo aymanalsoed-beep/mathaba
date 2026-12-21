@@ -193,8 +193,11 @@ export function linksOf(id: string): Link[] {
   const out: Link[] = [];
   for (const e of entriesByAyah.get(id) ?? []) {
     const mine = e.anchors.find((x) => !isSurahAnchor(x) && anchorAyat(x).includes(id));
+    // الآية المفسِّرة أو المبيِّنة تتصل بالآية التي فسّرتها وحدها، لا بأخواتها المستشهد بها معها
+    const leaf = mine?.role === 'mufassir' || mine?.role === 'mubayyin';
     for (const x of e.anchors) {
       if (x === mine || isSurahAnchor(x)) continue;
+      if (leaf && (x.role === 'mufassir' || x.role === 'mubayyin')) continue;
       const to = `${x.s}:${x.a}${x.to ? '-' + x.to : ''}`;
       if (to === id || out.some((l) => l.to === to && l.entry === e)) continue;
       out.push({ to, kind: e.kind, entry: e, role: x.role, note: x.note });

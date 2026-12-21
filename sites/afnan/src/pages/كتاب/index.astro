@@ -6,9 +6,9 @@ import { books, url, ar } from '../../lib/data';
 import { libByKey, libUrl } from '../../lib/library';
 
 // رفوف المكتبة: كل رف علم، وكتبه مرتبة على وفيات مؤلفيها. الرف يجمع أنواع الكتب (kind في books.json)،
-// فالكتاب الجديد يقع على رفه بنوعه، وما لم يُذكر نوعه في الرفوف يقع على الرف الأخير.
+// فالكتاب الجديد يقع على رفه بنوعه، وما لم يُذكر نوعه في الرفوف يقع على رف «كتب أخرى».
 const SHELVES: { name: string; kinds: string[]; note?: string }[] = [
-  { name: 'التفسير', kinds: ['تفسير'] },
+  { name: 'التفسير', kinds: ['تفسير', 'تفسير بلاغي', 'تفسير موضوعي'] },
   { name: 'أسباب النزول', kinds: ['أسباب النزول'] },
   { name: 'الناسخ والمنسوخ', kinds: ['ناسخ ومنسوخ'] },
   { name: 'المناسبات والمقاصد', kinds: ['مناسبات', 'مقاصد'] },
@@ -17,6 +17,7 @@ const SHELVES: { name: string; kinds: string[]; note?: string }[] = [
   { name: 'إعجاز القرآن', kinds: ['إعجاز القرآن'] },
   { name: 'علوم القرآن', kinds: ['علوم القرآن'] },
   { name: 'الحديث', kinds: ['حديث'], note: 'يُنقل عنها بأرقام الأحاديث، فلا يُدخل نصها في المكتبة.' },
+  { name: 'كتب أخرى', kinds: [] },
 ];
 const known = new Set(SHELVES.flatMap((s) => s.kinds));
 const all = Object.entries(books).sort((a, b) => (a[1].death ?? 9999) - (b[1].death ?? 9999));

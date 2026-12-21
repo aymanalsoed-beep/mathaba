@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """فحص بيانات توجيه القراءات الشاذة (data/tawjih/*.json):
 كل موضع له سورة وآية وكلمات موجودة في data/core/words.tsv داخل تلك الآية، ونص توجيه،
-ومواقع «items» صحيحة في data/shawadh وتشترك معه في كلمة.
+ومواقع «items» صحيحة في data/shawadh ومن الآية نفسها.
   python3 -I scripts/check_tawjih.py"""
 import json, os, sys
 
@@ -27,7 +27,7 @@ for f in sorted(os.listdir(src)):
         if not e.get('tawjih', '').startswith('قال أبو الفتح'): err.append('tawjih')
         for i in e.get('items', []):
             it = shadh.get(e['s'], [])
-            if i >= len(it) or not set(it[i]['keys']) & set(e['keys']): err.append(f'item {i}')
+            if i >= len(it) or not all(k.startswith(f"{e['s']}:{e['a']}:") for k in it[i]['keys']): err.append(f'item {i}')
         if err:
             bad += 1
             print(f, e.get('id'), e.get('s'), e.get('a'), '; '.join(err))

@@ -155,6 +155,11 @@ def entries(pages, names, toc):
     return res
 
 
+def kun(t):
+    """الكنية بحالة واحدة: أبي/أبا ← أبو."""
+    return re.sub(r'(?<![^ ])اب[يا](?= )', 'ابو', t)
+
+
 def short(n):
     """أول اسم القارئ (والكنية بجزأيها): «الحسن البصري» ← الحسن، «ابن أبي عبلة» ← ابن ابي."""
     t = n.split()
@@ -234,25 +239,34 @@ def main():
             if e.get('ref_ayah') and e['ref_ayah'] != e['a']: e['note'] = f"الحاشية: آية {e['ref_ayah']}"
             if sc < 0.6: skipped.append({**e, 'why': 'ayah-not-found'}); continue
         keys = [k for k, _ in win]
-        rep = norm(e['report'])
-        items = []
+        rep = kun(' '.join(w[1:] if w.startswith('و') and len(w) > 3 else w for w in norm(e['report']).split()))
+        # قراءات المعجم في الآية: يُقدَّم ما وافق قرّاءَه أسماءُ من ذكرهم ابن جني (ولو خالف مفتاحُه النافذة،
+        # فبعض مفاتيح المعجم على أول الآية)، وإلا ما طابق لفظُه المقتبسَ في كلمات النافذة
+        qn = norm(e['quote'])
+        strong, weak_m = [], []
         for idx, it in enumerate(shadh.get(e['s'], [])):
-            if not set(it['keys']) & set(keys): continue
             if not all(k.startswith(f"{e['s']}:{e['a']}:") for k in it['keys']): continue
-            tsim = max((difflib.SequenceMatcher(None, norm(it['text']), norm(e['quote'])[j:j + len(norm(it['text'])) + 2]).ratio()
-                        for j in range(0, max(1, len(norm(e['quote'])) - 1))), default=0)
-            who = [short(norm(w.get('p', ''))) for w in it.get('who', [])]
+            t = norm(it['text'])
+            n, qs = len(t.split()), qn.split()
+            tsim = max((difflib.SequenceMatcher(None, t, ' '.join(qs[j:j + n])).ratio()
+                        for j in range(0, max(1, len(qs) - n + 1))), default=0)
+            inwin = bool(set(it['keys']) & set(keys))
+            who = [kun(short(norm(w.get('p', '')))) for w in it.get('who', [])]
             nm = any(w and re.search(r'(?<![^ ])' + re.escape(w) + r'(?![^ ])', rep) for w in who)
-            if tsim >= 0.9 or (nm and tsim >= 0.6):
-                items.append(idx)
-        # كلمات الموضع: كلمات القراءات المرتبطة، وإلا ما اختلف من النافذة عن رسم الآية
-        if items:
-            ks = sorted({k for i in items for k in shadh[e['s']][i]['keys']}, key=lambda k: int(k.split(':')[2]))
-        else:
-            weak += 1
-            # ما خالف رسمُه رسمَ الآية من النافذة، وإلا النافذة كلها (خلاف في الحركات وحدها)
-            qw = norm(e['quote']).split()
-            ks = [k for (k, t), q in zip(win, qw) if t != q] or keys
+            if nm and tsim >= 0.6 and (inwin or tsim >= 0.9): strong.append(idx)
+            elif inwin and tsim >= 0.9: weak_m.append(idx)
+        items = strong or weak_m
+        # كلمات الموضع: ما خالف رسمُه رسمَ الآية من النافذة، وإلا النافذة كلها (خلاف في الحركات وحدها)؛
+        # ومع قراءات مرتبطة: كلماتها التي في النافذة
+        qw = qn.split()
+        diff = [k for (k, t), q in zip(win, qw) if t != q] or keys
+        ik = {k for i in items for k in shadh[e['s']][i]['keys']} & set(keys)
+        if not ik and items:
+            # مفتاح القراءة في المعجم خارج النافذة: كلمات النافذة التي يطابق رسمُها كلماتِ القراءة
+            iw = {w for i in items for w in norm(shadh[e['s']][i]['text']).split()}
+            ik = {k for k, t in win if t in iw}
+        ks = sorted(ik or diff, key=lambda k: int(k.split(':')[2]))
+        if not items: weak += 1
         out.append({'s': e['s'], 'a': e['a'], 'keys': ks, 'items': items, 'quote': e['quote'],
                     'report': e['report'], 'tawjih': e['tawjih'], 'vol': e['vol'], 'page': e['page'],
                     'win_score': round(sc, 2), **({'ayah_guessed': True} if e.get('guessed') else {}),

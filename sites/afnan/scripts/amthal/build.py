@@ -57,11 +57,15 @@ def locate(q, quote):
     for off in range(0, 6):                       # أول كلمات تطابق المصحف (قد يُصحَّف أول المنقول)
         for n in (5, 4, 3):
             k = rasm(skel(' '.join(head[off:off + n])))
-            if len(k) < 9:
+            if len(k) < (9 if n < len(head) else 6):
                 continue
             hits = [m.start() for m in re.finditer(re.escape(k), q.text)]
             if len(hits) == 1:
                 start = hits[0]
+                # وُجد بعد كلمات مصحَّفة في أوله: يُرجع إليها إن كانت قبله في المصحف
+                k0 = rasm(skel(' '.join(head[:off])))
+                if k0 and q.text[start - len(k0):start] == k0:
+                    start -= len(k0)
                 break
             if hits and many is None:
                 many = hits

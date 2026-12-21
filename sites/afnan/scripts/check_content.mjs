@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const Q = JSON.parse(fs.readFileSync('src/data/quran.json', 'utf8'));
 const ayatCount = Object.fromEntries(Q.surahs.map((s) => [s.n, s.ayat]));
 const books = JSON.parse(fs.readFileSync('content/books.json', 'utf8'));
-const KINDS = ['sabab', 'makan', 'naskh', 'munasaba', 'mutashabih', 'mushkil', 'hukm', 'ijaz', 'mubham', 'mathal', 'qasam', 'fadl', 'asma', 'maqati', 'maqsad', 'link'];
+const KINDS = ['sabab', 'makan', 'naskh', 'munasaba', 'mutashabih', 'mushkil', 'hukm', 'ijaz', 'mubham', 'mathal', 'qasam', 'fatiha', 'fadl', 'asma', 'maqati', 'maqsad', 'link'];
 const ROLES = ['main', 'nasikh', 'mansukh', 'from', 'to', 'member', 'dalil', 'mushkil', 'muarid', 'mujmal', 'mubayyin', 'mufassir'];
 const errs = [], ids = new Set();
 let n = 0;
@@ -23,6 +23,7 @@ const files = [
   ...fs.readdirSync('content/maqati').filter((f) => f.endsWith('.json')).map((f) => `maqati/${f}`),
   'amthal/amthal.json',
   'aqsam/aqsam.json',
+  'fawatih/fawatih.json',
   ...fs.readdirSync('content/mubhamat').filter((f) => f.endsWith('.json')).map((f) => `mubhamat/${f}`),
   ...fs.readdirSync('content/links').filter((f) => f.endsWith('.json')).map((f) => `links/${f}`),
 ];

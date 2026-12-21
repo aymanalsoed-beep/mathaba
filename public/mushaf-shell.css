@@ -173,3 +173,14 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 /* إطار السورة يُضغط فتظهر علومها (mushaf-tap.js) */
 .ms-on .ln.hdr { cursor: pointer; }
 .ms-on .ln.hdr:hover .nm { opacity: .8; }
+/* لوحة الآية عمودًا ثابتًا على اليسار (mathaba-panel = dock، mushaf-tap.js): في مثابة .panel وفي الأقسام .mt-sheet */
+@media (min-width: 1100px) {
+  .mt-dock :is(.panel[data-base]:not(.inline), .mt-sheet) { inset-inline-start: auto; inset-inline-end: 0; top: var(--ms-top, 0px); bottom: calc(64px + var(--ms-bottom, 0px)); height: auto;
+    width: 420px; box-shadow: none; border-inline-end: 0; border-inline-start: 1px solid var(--ms-line, #e2e0da); z-index: 9; transform: translateX(-105%); }
+  .mt-dock :is(.panel[data-base]:not(.inline), .mt-sheet).open { transform: none; }
+  .ms-strip-on.mt-dock :is(.panel[data-base]:not(.inline), .mt-sheet) { bottom: calc(110px + var(--ms-bottom, 0px)); }
+  .mt-dock .panel[data-base]:not(.inline) .panel-h { top: -16px; }
+  .mt-dock body:has(:is(.panel[data-base]:not(.inline), .mt-sheet).open) :is(main, .ftr-in) { padding-left: 440px; max-width: none; }
+  /* والفهرس معها درج فوقها لا عمود ثانٍ، فيبقى للوجه متسعه */
+  .mt-dock body:has(:is(.panel[data-base]:not(.inline), .mt-sheet).open) .ms-fx { z-index: 19; box-shadow: 0 0 40px rgba(15, 23, 42, .18); }
+}

@@ -368,7 +368,8 @@
 
   // ---------- الفهرس ----------
   const DOCK = matchMedia('(min-width: 1400px)');
-  const docked = () => DOCK.matches && localStorage.getItem('mathaba-fihris') !== '0';
+  // مع لوحة الآية عمودًا ثابتًا (mathaba-panel = dock) لا يُثبَّت الفهرس عمودًا ثانيًا
+  const docked = () => DOCK.matches && localStorage.getItem('mathaba-fihris') !== '0' && localStorage.getItem('mathaba-panel') !== 'dock';
   // الفهرس المثبّت يبدأ تحت رأس الموقع ما دام ظاهرًا (والرأس الملتصق يبقى فوقه)،
   // وتحت شريط القسم الملتصق إن كان للقسم شريط (data-ms-top، كشريط مكنز)
   let raf = 0;
@@ -378,12 +379,12 @@
   hdrH(); addEventListener('resize', hdrH); addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(hdrH); }, { passive: true });
   function openFx() {
     fx.classList.add('open'); fx.setAttribute('aria-hidden', 'false'); lbl.setAttribute('aria-expanded', 'true');
-    D.body.classList.toggle('ms-docked', DOCK.matches); back.hidden = DOCK.matches;
+    D.body.classList.toggle('ms-docked', docked()); back.hidden = docked();
     dataP.then(renderFx).catch(() => { list.innerHTML = '<p class="ms-muted">تعذّر تحميل الفهرس.</p>'; });
     setTimeout(fitAll, 60);
   }
   function closeFx(force) {
-    if (!force && DOCK.matches && docked()) return; // المثبّت بجانب المصحف يبقى
+    if (!force && docked()) return; // المثبّت بجانب المصحف يبقى
     fx.classList.remove('open'); fx.setAttribute('aria-hidden', 'true'); lbl.setAttribute('aria-expanded', 'false');
     D.body.classList.remove('ms-docked'); back.hidden = true;
     setTimeout(fitAll, 60);
@@ -630,7 +631,7 @@
   if (X) X.hook(() => {
     H.classList.toggle('ms-off', !X.active());
     const n = X.page();
-    if (n !== p) { p = n; moved = true; remember(); }
+    if (n !== p) { p = n; moved = true; remember(); changed(); } // changed: لمن يتبع الصفحة (لوحة الآية الثابتة، الشريط العلوي)
     label(); marksAll();
   });
   D.fonts.ready.then(fitAll);

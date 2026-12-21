@@ -323,6 +323,34 @@ D.addEventListener('mouseover', (e) => {
 });
 addEventListener('scroll', () => { tip.hidden = true; }, { passive: true, capture: true });
 
+// ---------- طريقة عرض لوحة الآية (mathaba-panel) ----------
+// tap (الأصل): تُفتح اللوحة بالضغط على آية، درجًا. dock: على طريقة أفنان، الوجه على اليمين ولوحة الآية عمودًا ثابتًا
+// على اليسار، تتبع الصفحة (أول آية فيها) حتى يضغط القارئ آية أخرى. على الشاشات العريضة وحدها (1100px فأكثر).
+const DOCKQ = matchMedia('(min-width: 1100px)');
+const dockOn = () => localStorage.getItem('mathaba-panel') === 'dock' && DOCKQ.matches;
+let dockP = 0;
+async function follow() {
+  const n = window.mathabaShell?.page?.(); if (!n || n === dockP) return;
+  dockP = n;
+  const k = (await pageFirst())[n - 1]; if (!k || !dockOn()) return;
+  const [s, a, w] = k.split(':').map(Number);
+  await openAyah({ s, a, p: n, w: `${s}:${a}:${w}` });
+  if (first) { first = false; setTimeout(() => window.mathabaShell?.fit?.(), 80); }
+}
+let first = true;
+function dockSync() {
+  const on = dockOn();
+  D.documentElement.classList.toggle('mt-dock', on);
+  setTimeout(() => window.mathabaShell?.fit?.(), 80); // الوجه يُقاس على ما بقي له من العرض
+  if (on) { dockP = 0; follow(); }
+  else if (SEC !== 'hub') closeSheet();
+}
+addEventListener('mathaba:spread', () => { if (dockOn()) follow(); });
+addEventListener('mathaba:panel-mode', dockSync);
+addEventListener('storage', (e) => { if (e.key === 'mathaba-panel') dockSync(); });
+DOCKQ.addEventListener('change', dockSync);
+setTimeout(dockSync, 0); // بعد أن يُعرِّف المصحف لوحته (window.mathabaPanel) وإطاره (window.mathabaShell)
+
 // صفحة جديدة (تقليب فوري): يعاد الإبراز
 const again = () => { if (sel) paintSel(); if (shown) lit('mt-on', shown.s, shown.a); };
 addEventListener('mathaba:spread', again);

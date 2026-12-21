@@ -1,0 +1,99 @@
+---
+// «المكتبة»: الكتب والأبحاث والرسائل والمنظومات، مقسّمة على العلوم. البيانات في data/library (packages/mushaf/lib/library.ts).
+import Base from '../layouts/Base.astro';
+import { library, KINDS, fileUrl, type LibItem } from '../../packages/mushaf/lib/library';
+import { ar } from '../../packages/mushaf/lib/data';
+const all = library.flatMap((s) => s.items);
+const kinds = (Object.keys(KINDS) as (keyof typeof KINDS)[]).filter((k) => all.some((i) => i.kind === k));
+const size = (b: number) => (b >= 1048576 ? `${ar(Math.round(b / 1048576))} م.ب` : `${ar(Math.max(1, Math.round(b / 1024)))} ك.ب`);
+const sorted = (l: LibItem[]) => [...l].sort((a, b) => a.title.replace(/[«»]/g, '').localeCompare(b.title.replace(/[«»]/g, ''), 'ar'));
+---
+<Base title="المكتبة" description="مكتبة مثابة: كتب علوم القرآن وأبحاثها ورسائلها الجامعية ومنظوماتها، مقسّمة على العلوم.">
+  <div class="page-w lib">
+    <h1>المكتبة</h1>
+    <p class="meta">كتب علوم القرآن وأبحاثها ورسائلها الجامعية ومنظوماتها، مقسّمة على العلوم.</p>
+    <input class="lib-q" id="lib-q" type="search" placeholder="ابحث بالعنوان أو المؤلف" aria-label="ابحث في المكتبة" />
+    <div class="lib-f" role="group" aria-label="النوع">
+      <button type="button" class="chip" data-kind="" aria-pressed="true">الكل</button>
+      {kinds.map((k) => <button type="button" class="chip" data-kind={k} aria-pressed="false">{KINDS[k]}</button>)}
+    </div>
+    <p class="meta" id="lib-n" aria-live="polite">{ar(all.length)} عنوانًا</p>
+    {library.map((s) => (
+      <section class="lib-s" id={s.id}>
+        <h2>{s.name}</h2>
+        <nav class="lib-t" aria-label={`أبواب ${s.name}`}>
+          {s.topics.map((t) => <a href={`#${s.id}-${t.id}`}>{t.name}</a>)}
+        </nav>
+        {s.topics.map((t) => {
+          const items = sorted(s.items.filter((i) => i.topic === t.id));
+          return (
+            <section class="lib-g" id={`${s.id}-${t.id}`}>
+              <h3>{t.name} <span class="meta lib-c">{ar(items.length)}</span></h3>
+              <ul>
+                {items.map((i) => (
+                  <li id={i.id} data-k={i.kind}>
+                    <div class="lib-h"><strong>{i.title}</strong><span class="meta">{KINDS[i.kind]}</span></div>
+                    {i.author && <div class="meta">{i.author}</div>}
+                    {fileUrl(s, i, i.files[0]) && (
+                      <div class="lib-d">
+                        {i.files.map((f) => <a href={fileUrl(s, i, f)} target="_blank" rel="noopener">{f.label ?? 'افتح الملف'} <span class="meta">{size(f.size)}</span></a>)}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </section>
+    ))}
+    <p id="lib-0" hidden>لا نتائج لهذا البحث.</p>
+  </div>
+  <style>
+    .lib-q { width: 100%; font: inherit; font-size: 16px; padding: 8px 12px; margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-raised); color: var(--ink); }
+    .lib-f, .lib-t, .lib-d { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lib-f .chip { --c: var(--ink); }
+    .lib-f .chip[aria-pressed="true"] { color: var(--surface); }
+    .lib-t { gap: 4px 16px; margin: 4px 0 8px; }
+    .lib-s h2 { margin: 20px 0 4px; }
+    .lib-g h3 { margin: 24px 0 4px; }
+    .lib-g, .lib-g li { scroll-margin-top: 80px; }
+    .lib-g ul { list-style: none; padding: 0; margin: 0; }
+    .lib-g li { padding: 10px 0; border-top: 1px solid var(--line); }
+    .lib-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .lib-h .meta { white-space: nowrap; }
+    .lib-d { margin-top: 6px; }
+    .lib-d a { border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px; text-decoration: none; color: var(--ink); }
+  </style>
+  <script>
+    const ar = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+    const norm = (s: string) => s.replace(/[\u064B-\u0652\u0640«»]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+    const q = document.getElementById('lib-q') as HTMLInputElement;
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('.lib-f .chip')];
+    const rows = [...document.querySelectorAll<HTMLElement>('.lib-g li')].map((el) => ({ el, k: el.dataset.k, t: ' ' + norm([...el.children].slice(0, 2).map((c) => c.textContent).join(' ')) }));
+    // «عد الآي» يجد «عد آي القرآن» أيضًا
+    const has = (t: string, w: string) => t.includes(w) || (/^ال../.test(w) && t.includes(' ' + w.slice(2)));
+    let kind = '';
+    // «٣ عناوين» و«١٢ عنوانًا» و«١٠٠ عنوان»
+    const count = (n: number) => {
+      const r = n % 100;
+      return n === 1 ? 'عنوان واحد' : n === 2 ? 'عنوانان' : `${ar(n)} ${r >= 3 && r <= 10 ? 'عناوين' : r >= 11 ? 'عنوانًا' : 'عنوان'}`;
+    };
+    function apply() {
+      const words = norm(q.value).split(/\s+/).filter(Boolean);
+      let n = 0;
+      for (const r of rows) { const ok = (!kind || r.k === kind) && words.every((w) => has(r.t, w)); r.el.hidden = !ok; if (ok) n++; }
+      document.querySelectorAll<HTMLElement>('.lib-g').forEach((g) => {
+        const c = g.querySelectorAll('li:not([hidden])').length;
+        g.hidden = !c; g.querySelector('.lib-c')!.textContent = ar(c);
+      });
+      document.querySelectorAll<HTMLElement>('.lib-s').forEach((s) => { s.hidden = !s.querySelector('li:not([hidden])'); });
+      document.querySelectorAll<HTMLElement>('.lib-t a').forEach((a) => { a.hidden = !!document.getElementById(decodeURIComponent(a.getAttribute('href')!.slice(1)))?.hidden; });
+      document.getElementById('lib-n')!.textContent = n ? count(n) : '';
+      document.getElementById('lib-0')!.hidden = n > 0;
+    }
+    q.addEventListener('input', apply);
+    chips.forEach((c) => c.addEventListener('click', () => { kind = c.dataset.kind!; chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c))); apply(); }));
+    if (q.value) apply();
+  </script>
+</Base>

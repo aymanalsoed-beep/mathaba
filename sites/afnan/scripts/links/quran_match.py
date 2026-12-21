@@ -33,10 +33,13 @@ class Quran:
             self.ids.append(k); self.starts.append(n); parts.append(s); n += len(s)
         self.text = ''.join(parts)
 
+    def pos(self, aid):
+        return self.starts[self.ids.index(aid)]
+
     def where(self, pos):
         return self.ids[bisect.bisect_right(self.starts, pos) - 1]
 
-    def find(self, quote, prefer_surah=None, min_len=8, from_ayah=1):
+    def find(self, quote, prefer_surah=None, min_len=8, from_ayah=1, from_pos=None):
         """مواضع المنقول: قائمة [(من، إلى)] بمعرّفات s:a. يُقطع المنقول عند «إلى قوله» ونحوها."""
         quote = re.sub(r'\([٠-٩0-9]+\)', ' ', quote)
         pieces = [p for p in re.split(r'-?\s*إلى قوله\s*-?|…|\.\.\.', quote) if p.strip()]
@@ -48,6 +51,10 @@ class Quran:
             hits = [m.start() for m in re.finditer(re.escape(k), self.text)]
             if not hits:
                 return None
+            if after < 0 and from_pos is not None:
+                hits = [h for h in hits if h >= from_pos]
+                if not hits:
+                    return None
             if after >= 0:
                 hits = [h for h in hits if h > after][:1] or hits
             elif len(hits) > 1 and prefer_surah:
@@ -58,3 +65,16 @@ class Quran:
             after = h + len(k)
             out.append((self.where(h), self.where(h + len(k) - 1), len(hits)))
         return out or None
+
+    def candidates(self, quote, min_len=4):
+        """كل مواضع المنقول في المصحف: [(موضع البدء في الهيكل، [(من، إلى، عدد)])]."""
+        quote2 = re.sub(r'\([٠-٩0-9]+\)', ' ', quote)
+        first = next((skel(p) for p in re.split(r'-?\s*إلى قوله\s*-?|…|\.\.\.', quote2) if len(skel(p)) >= min_len), None)
+        if not first:
+            return []
+        out = []
+        for m in re.finditer(re.escape(first), self.text):
+            f = self.find(quote, min_len=min_len, from_pos=m.start())
+            if f:
+                out.append((m.start(), f))
+        return out

@@ -35,6 +35,7 @@ export const KINDS = {
   qasam: { name: 'أقسام القرآن', color: '#8C6A2F' },
   fatiha: { name: 'فواتح السور وخواتيمها', color: '#3E6E8C' },
   nuzul: { name: 'أحوال النزول', color: '#7A4E8C' },
+  usul: { name: 'مباحث الأصول في القرآن', color: '#4E6B5C' },
   fadl: { name: 'الفضائل', color: '#2F8F83' },
   asma: { name: 'أسماء السور', color: '#3F7F6B' },
   maqati: { name: 'مقاطع السورة', color: '#5B7F3F' },
@@ -132,6 +133,8 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
   .concat(readJson('fawatih/fawatih.json') as Entry[])
   // أحوال النزول (السفري والليلي وأول ما نزل وآخره…): content/nuzul/nuzul.json من «الإتقان» (scripts/nuzul/build.py)
   .concat(readJson('nuzul/nuzul.json') as Entry[])
+  // مباحث الأصول (العام والخاص، المطلق والمقيد، المنطوق والمفهوم، المقدم والمؤخر): content/usul/usul.json من «الإتقان»
+  .concat(readJson('usul/usul.json') as Entry[])
   // أسماء السور: ملف لكل سورة (content/asma/NNN.json) فيه أسماؤها ومن سمّاها بها، بنقول مصادرها
   .concat(fs.readdirSync(path.join(CONTENT, 'asma')).filter((f) => f.endsWith('.json')).sort()
     .map((f) => readJson(`asma/${f}`) as Entry))

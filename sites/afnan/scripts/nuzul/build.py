@@ -44,8 +44,8 @@ DIAC = re.compile('[\u064b-\u065f\u0670]')
 ITEM = re.compile(r'^(?:و?منها|ومنه|ومن أمثلته|ومن ذلك)\b')
 
 
-def lines(p1, p2):
-    for x in json.load(open(LIB, encoding='utf-8')):
+def lines(p1, p2, lib=LIB):
+    for x in json.load(open(lib, encoding='utf-8')):
         if x['p'].isdigit() and p1 <= int(x['p']) <= p2:
             for l in x['t'].split('\n'):
                 l = l.strip()
@@ -53,12 +53,13 @@ def lines(p1, p2):
                     yield int(x['p']), l
 
 
-def main():
+def extract(anwa, kind, prefix, lib=LIB, vol='1'):
+    """أمثلة أنواع من «الإتقان»: كل فقرة تذكر آية بلفظها مدخلٌ عنوانه اسم النوع. يُرجع (المداخل، عدد ما لم يُعيَّن)."""
     q = Quran()
     out, seen, miss = [], {}, 0
-    for p1, p2, title in ANWA:
+    for p1, p2, title in anwa:
         items = []
-        for p, l in lines(p1, p2):
+        for p, l in lines(p1, p2, lib):
             # مثال جديد: «ومنها…» أو فقرة تذكر آية بلفظها؛ وما سواهما تتمة المثال السابق (رواية أخرى فيه)
             m = AYAH.search(l[:300])
             h = locate(q, m.group(1)) if m else None
@@ -73,17 +74,22 @@ def main():
                 continue
             s, a, b = it['h']
             text = ' '.join(it['text'])
-            eid = f'nuzul-{s}-{a}'
+            eid = f'{prefix}-{s}-{a}'
             seen[eid] = seen.get(eid, 0) + 1
             out.append({
                 'id': eid + (f'-{seen[eid]}' if seen[eid] > 1 else ''),
-                'kind': 'nuzul',
+                'kind': kind,
                 'title': title,
                 'status': 'draft',
                 'anchors': [{'s': s, 'a': x, 'role': 'main'} for x in range(a, min(b, a + 10) + 1)],
-                'evidence': [{'book': 'itqan', 'loc': f"ج1/ص{it['p']}" + (f"–{it['p2']}" if it['p2'] != it['p'] else ''),
+                'evidence': [{'book': 'itqan', 'loc': f"ج{vol}/ص{it['p']}" + (f"–{it['p2']}" if it['p2'] != it['p'] else ''),
                               'text': excerpt(text), 'verified': False}],
             })
+    return out, miss
+
+
+def main():
+    out, miss = extract(ANWA, 'nuzul', 'nuzul')
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, 'nuzul.json'), 'w', encoding='utf-8') as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)

@@ -544,6 +544,33 @@ function waqfHTML(keys, d) {
   }
   return h + '</div>';
 }
+// تحريرات الأوجه: ملف لكل سورة data/tahrirat/{s}.json، ولكل كتاب مرجعه (marja)، فلا تختلط تحريرات الطيبة بالشاطبية
+const tahriratOf = s => (META.tahrirat_surahs || []).includes(s) ? getJSON(`data/tahrirat/${s}.json`) : Promise.resolve(null);
+const TH_KIND = {mana: 'يمتنع', khass: 'مقيَّد', sahih: 'يصح', adad: 'العدد'};
+function tahrirItem(it, d, open) {
+  const s = d.sources[it.src].source, r = x => `${ar(x[1])}`;
+  const same = it.from[0] === it.to[0], at = same ? (it.from[1] === it.to[1] ? `الآية ${r(it.from)}` : `الآيات ${r(it.from)}–${r(it.to)}`)
+    : `${esc(surahName(it.from[0]))} ${r(it.from)} – ${esc(surahName(it.to[0]))} ${r(it.to)}`;
+  return `<details class="th"${open ? ' open' : ''}><summary><b>${esc(it.title)}</b> <small class="muted">${at}</small></summary>
+    ${it.rules ? `<ul class="thr">${it.rules.map(x => `<li><b>${esc(x.who.join('، '))}</b> (${TH_KIND[x.kind]}): ${esc(x.text)}</li>`).join('')}</ul>` : ''}
+    ${it.notes ? `<div class="thn"><b>تعقيب المحقق، لا كلام المؤلف:</b>${it.notes.map(x => `<div>(${ar(x.n)}) ${esc(x.text)}</div>`).join('')}</div>` : ''}
+    ${it.remarks ? `<div class="muted">${it.remarks.map(x => `<div>ملحوظة على المطبوع: ${esc(x)}</div>`).join('')}</div>` : ''}
+    <details class="rdx"><summary>نص الكتاب</summary><div class="rq">«${esc(it.text)}»</div></details>
+    <div class="src">«${esc(s.title)}» لـ${esc(s.author)} (ت ${ar(s.death)}هـ)، سورة ${esc(surahName(it.from[0]))}، عند هذا الموضع</div></details>`;
+}
+// تحريرات آيات بعينها [[سورة، آية]…] على المرجع المختار
+async function tahriratHTML(refs, open) {
+  const out = [], seen = new Set();
+  for (const s of new Set(refs.map(x => x[0]))) {
+    const d = await tahriratOf(s), n = x => x[0] * 1000 + x[1];
+    for (const it of d?.items || []) {
+      const id = it.src + it.from + it.to + it.title;
+      if (seen.has(id) || d.sources[it.src].marja !== LENS() || !refs.some(x => n(x) >= n(it.from) && n(x) <= n(it.to))) continue;
+      seen.add(id); out.push(tahrirItem(it, d, open));
+    }
+  }
+  return out.join('');
+}
 // رد الاعتراضات على القراءات المتواترة: ملف لكل سورة data/radd/{s}.json يجمع مسائل كل المصادر
 const raddOf = s => (META.radd_surahs || []).includes(s) ? getJSON(`data/radd/${s}.json`) : Promise.resolve(null);
 const raddQ = x => `<div class="rq"><b>${esc(x.who)}</b>${x.reported ? ' <small class="muted">(حكاية المؤلف)</small>' : ''}: «${esc(x.quote)}»${x.ref ? ` <small class="muted">(${esc(x.ref)})</small>` : ''}</div>`;
@@ -661,6 +688,8 @@ async function openWord(k) {
   }
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
   if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
+  const th = await tahriratHTML([[s, a]]);
+  if (th) h += `<div class="lay"><h3>تحريرات الآية من طريق الطيبة <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>${th}</div>`;
   h += await raddHTML(k);
   h += await shadhHTML(k);
   h += wordInMushafs(w);
@@ -722,7 +751,11 @@ async function khilafReport(keys, d, spans) {
         <div class="uwords">${ws}</div>${spanHTML(gen, d, {bare: true, nus})}</div>`;
     }
   }
-  return h + '</section>';
+  h += '</section>';
+  const refs = [...new Set(keys.map(k => k.split(':').slice(0, 2).join(':')))].map(x => x.split(':').map(Number));
+  const th = await tahriratHTML(refs, refs.length === 1);
+  if (th) h += `<section><h2>التحريرات من طريق الطيبة <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>${th}</section>`;
+  return h;
 }
 function bindReport(root, again) {
   root.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { S.pm = b.dataset.pm; localStorage.setItem('maknaz.pm', S.pm); again(); });

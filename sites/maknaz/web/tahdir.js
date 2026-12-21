@@ -429,7 +429,7 @@ function tFormHTML(c, res) {
     <div class="tseg sm"><button data-th="0" class="${c.th ? '' : 'on'}">بلا تحرير</button><button data-th="1" class="${c.th ? 'on' : ''}">بالتحريرات</button></div>
     ${c.th ? `<label class="tfl">التحرير<select id="tThb"><option value="">اختر التحرير…</option>${Object.entries(TAHRIR).map(([k, v]) =>
       `<option value="${k}"${c.thb === k ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
-      <p class="note">لم تُدخل قيود التحريرات بعد؛ فتُعرض الأوجه كلها الآن، وحين تُدخل يُخفى الممتنع على التحرير المختار مع سببه ومصدره.</p>` : ''}
+      <p class="note">تُعرض الأوجه كلها الآن ولا يُخفى منها شيء. وأُدخلت تحريرات «عمدة العرفان» للفاتحة والبقرة، وتجدها في صفحة الآية ولوح الكلمة على مرجع الطيبة.</p>` : ''}
   </div>`;
   return h;
 }

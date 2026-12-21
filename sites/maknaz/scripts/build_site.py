@@ -336,6 +336,24 @@ def radd(out):
     return sorted(by)
 
 
+def tahrirat(out):
+    """تحريرات الأوجه (data/tahrirat/*.json، ملف لكل كتاب، من scripts/gen_tahrirat.py):
+    تُفرَّق مواضعها على السور data/tahrirat/{s}.json، ولكل موضع مداه «from» إلى «to» ومصدره."""
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'tahrirat')
+    by = {}
+    for f in sorted(os.listdir(src)) if os.path.isdir(src) else []:
+        if not f.endswith('.json'): continue
+        d = json.load(open(os.path.join(src, f), encoding='utf-8'))
+        for it in d['items']:
+            for s in range(it['from'][0], it['to'][0] + 1):
+                b = by.setdefault(s, {'surah': s, 'sources': {}, 'items': []})
+                b['sources'][d['id']] = {k: d[k] for k in ('id', 'marja', 'source', 'status')}
+                b['items'].append(dict(it, src=d['id']))
+    for s, b in by.items():
+        dump(os.path.join(out, 'data', 'tahrirat', f'{s}.json'), b)
+    return sorted(by)
+
+
 def tawjih(out):
     """توجيه القراءات الشاذة (data/tawjih/*.json، ملف لكل مصدر، من scripts/tawjih):
     تُفرَّق مواضعه على السور data/tawjih/{s}.json، ولكل موضع مصدره، و«items» فيه مواقع
@@ -558,6 +576,7 @@ def main(db, marqum, out):
     meta['shadh_surahs'] = shawadh(out)
     meta['radd_surahs'] = radd(out)
     meta['tawjih_surahs'] = tawjih(out)
+    meta['tahrirat_surahs'] = tahrirat(out)
     meta['nusus'] = nusus(out)
     dump(os.path.join(out, 'data', 'meta.json'), meta)
 

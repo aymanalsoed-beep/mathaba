@@ -462,6 +462,10 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .rds{margin:2px 0}
 .rdx summary{cursor:pointer;color:var(--muted);font-size:15px}
 .rq{margin-inline-start:10px}
+.th{background:var(--paper);border-radius:12px;padding:10px 14px;margin-bottom:8px;line-height:1.9}
+.th>summary{cursor:pointer}
+.thr{margin:6px 0;padding-inline-start:18px}
+.thn{margin:8px 0;padding-inline-start:10px;border-inline-start:3px solid var(--line)}
 .shm summary{cursor:pointer;color:var(--nili2);margin:6px 0}
 /* ختمات التحضير على الشيوخ (#t/k) وختمات الاستماع (#r) */
 .tkh-l{margin:0 0 10px}.tkh-l a{color:var(--nili2);font-weight:700}

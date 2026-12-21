@@ -1,0 +1,86 @@
+[
+ {
+  "id": "mubham-42-49",
+  "kind": "mubham",
+  "title": "﴿يَهَبُ لِمَن يَشاُ إِناثًا﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 42,
+    "a": 49,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص96",
+    "text": "(يَهَبُ لِمَن يَشاُ إِناثًا) \" ٤٩ \": قال البغوي: كلوط ﵇.",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "id": "mubham-42-49-2",
+  "kind": "mubham",
+  "title": "﴿وَيَهَبُ لِمَن يَشاءُ الذُّكورَ﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 42,
+    "a": 49,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص96",
+    "text": "(وَيَهَبُ لِمَن يَشاءُ الذُّكورَ) \" ٤٩ \" قال: كإبراهيم ﵇، لم تولد له أنثى.",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "id": "mubham-42-50",
+  "kind": "mubham",
+  "title": "﴿أَو يُزوِّجُهُم ذُكرانًا وَإِناثًا﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 42,
+    "a": 50,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص96",
+    "text": "(أَو يُزوِّجُهُم ذُكرانًا وَإِناثًا) \" ٥٠ \" قال كمحمد ﷺ.",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "id": "mubham-42-50-2",
+  "kind": "mubham",
+  "title": "﴿وَيَجعَلُ مَن يَشاءُ عَقيمًا﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 42,
+    "a": 50,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص96",
+    "text": "(وَيَجعَلُ مَن يَشاءُ عَقيمًا) \" ٥٠ \" قال كيحيى وعيسى عليهما الصلاة والسلام.",
+    "verified": true
+   }
+  ]
+ }
+]

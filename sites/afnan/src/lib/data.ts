@@ -30,6 +30,7 @@ export const KINDS = {
   mushkil: { name: 'مشكل القرآن', color: '#A0762A' },
   hukm: { name: 'آيات الأحكام', color: '#5B6B7A' },
   ijaz: { name: 'الإعجاز', color: '#2F6F8F' },
+  mubham: { name: 'مبهمات القرآن', color: '#9A5B8C' },
   fadl: { name: 'الفضائل', color: '#2F8F83' },
   asma: { name: 'أسماء السور', color: '#3F7F6B' },
   maqati: { name: 'مقاطع السورة', color: '#5B7F3F' },
@@ -116,6 +117,9 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
   // روابط بين الآيات: ملف لكل سورة (content/links/NNN.json) يولّده scripts/links/build.py من «أضواء البيان» للشنقيطي
   .concat(fs.existsSync(path.join(CONTENT, 'links')) ? fs.readdirSync(path.join(CONTENT, 'links')).filter((f) => f.endsWith('.json')).sort()
     .flatMap((f) => readJson(`links/${f}`) as Entry[]) : [])
+  // مبهمات القرآن: ملف لكل سورة (content/mubhamat/NNN.json) يولّده scripts/mubhamat/build.py من «مفحمات الأقران» للسيوطي
+  .concat(fs.readdirSync(path.join(CONTENT, 'mubhamat')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`mubhamat/${f}`) as Entry[]))
   // أسماء السور: ملف لكل سورة (content/asma/NNN.json) فيه أسماؤها ومن سمّاها بها، بنقول مصادرها
   .concat(fs.readdirSync(path.join(CONTENT, 'asma')).filter((f) => f.endsWith('.json')).sort()
     .map((f) => readJson(`asma/${f}`) as Entry))

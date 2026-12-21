@@ -1,0 +1,128 @@
+[
+ {
+  "id": "mubham-10-2",
+  "kind": "mubham",
+  "title": "﴿قدم صدق﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 10,
+    "a": 2,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص53",
+    "text": "(قدم صدق): قال مقاتل: هو محمد، شفيع صدق. أخرجه ابن أبي حاتم.",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "id": "mubham-10-16",
+  "kind": "mubham",
+  "title": "﴿فقد لبثت فيكم عمرا من قبله﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 10,
+    "a": 16,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص53",
+    "text": "(فقد لبثت فيكم عمرا من قبله): قال قتادة: أربعين سنة. أخرجه ابن أبي حاتم.",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "id": "mubham-10-87",
+  "kind": "mubham",
+  "title": "﴿بمصر بيوتا﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 10,
+    "a": 87,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص53",
+    "text": "(بمصر بيوتا): قال مجاهد: بمصر الأسكندرية. أخرجه ابن أبي حاتم.",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "id": "mubham-10-93",
+  "kind": "mubham",
+  "title": "﴿مبوأ صدق﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 10,
+    "a": 93,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص54",
+    "text": "(مبوأ صدق): قال قتادة: الشام. أخرجه ابن المنذر.",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "id": "mubham-10-83",
+  "kind": "mubham",
+  "title": "﴿إلا ذرية من قومه﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 10,
+    "a": 83,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص54",
+    "text": "(إلا ذرية من قومه): قيل: الضمير لفرعون، والذرية: مؤمن آل فرعون، وخازنة، وامرأة الخازن.",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "id": "mubham-10-98",
+  "kind": "mubham",
+  "title": "﴿إلا قوم يونس﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 10,
+    "a": 98,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص54",
+    "text": "(إلا قوم يونس): هم أهل قرية نينوى بشاطيء دجلة من بلاده الموصل. أخرجه ابن أبي حاتم، عن السدي وغيره.",
+    "verified": true
+   }
+  ]
+ }
+]

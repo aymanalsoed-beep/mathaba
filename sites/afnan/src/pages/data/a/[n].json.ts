@@ -1,6 +1,7 @@
 // مداخل علوم القرآن لكل آية في السورة: ملف لكل سورة (/data/a/2.json)، تقرؤه لوحة الآية في مثابة.
-// المفتاح رقم الآية، والمداخل مرتبة على ترتيب العلوم. لا تُنقل النصوص كاملة: العنوان والخلاصة ورابط المدخل.
-import { surahs, entriesByAyah, surahEntries, ayatOf, KINDS, shownStatus, url } from '../../../lib/data';
+// المفتاح رقم الآية، والمداخل مرتبة على ترتيب العلوم: العنوان والخلاصة ورابط المدخل، والأقوال والنقول
+// بنصوصها وعزوها (ev) لتعرضها «حصيلة مثابة» كاملة.
+import { surahs, entriesByAyah, surahEntries, ayatOf, KINDS, shownStatus, url, books } from '../../../lib/data';
 export function getStaticPaths() {
   return surahs.map((s) => ({ params: { n: String(s.n) } }));
 }
@@ -9,6 +10,9 @@ const brief = (e: any) => ({
   title: e.title, summary: e.summary, status: e.status,
   shown: shownStatus(e), // reviewed أو naql (النقل موثّق) أو draft
   url: url.entry(e),
+  aqwal: e.aqwal?.map((q: any) => ({ t: q.text, by: q.by, r: q.rajih || undefined })),
+  body: e.body,
+  ev: e.evidence?.map((v: any) => ({ t: v.text, b: books[v.book]?.title ?? v.book, au: books[v.book]?.author, d: books[v.book]?.death, l: v.loc, sp: v.speaker, n: v.note })),
 });
 export function GET({ params }: { params: { n: string } }) {
   const n = Number(params.n);

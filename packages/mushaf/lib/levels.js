@@ -78,7 +78,7 @@ export async function wordLevel(key, p, tab) {
   const html = await WORD[tab]?.(key, s, a, p, w).catch(() => '') ;
   return { t: w.t || '', html: html || muted('لا بيانات في هذا التبويب لهذه الكلمة بعد.') };
 }
-const WORD = {
+export const WORD = {
   async mana(key, s) {
     const gh = await gharibOf(s);
     const g = gh?.w?.[key] || [];

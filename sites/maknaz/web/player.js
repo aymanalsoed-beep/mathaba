@@ -282,11 +282,9 @@ const Player = (() => {
       LK.save(LK.raw().filter(x => x.id !== b.dataset.lkx)); again();
     });
   }
-  // خانة «ختمات الاستماع» (#r/k): ختماتك، واختيار مصحف لختمة جديدة
-  function renderKhatamat() {
-    const el = $('#tilawat');
-    document.title = 'ختمات الاستماع — مكنز';
-    if (!P.ok) { el.innerHTML = '<div class="loading">لم يُحمَّل فهرس المصاحف المرتلة.</div>'; return; }
+  // «ختمات الاستماع» في أعلى المصاحف المرتلة: ابدأ ختمتك بمصحف تختاره، ثم ختماتك بموضعها وملاحظاتها.
+  // الرابط القديم #r/k يفتح المصاحف المرتلة عند هذه الخانة.
+  function khatmaBlock() {
     const groups = new Map();
     for (const it of P.items) {
       const g = it.jam ? 'مصاحف الجمع' : it.rawi ? `${it.rawi} عن ${it.qari}` : it.qari;
@@ -294,27 +292,39 @@ const Player = (() => {
       groups.get(g).push(it);
     }
     const opts = [...groups].map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(it => `<option value="${it.id}">${esc(label(it))}</option>`).join('')}</optgroup>`).join('');
-    el.innerHTML = `<div class="ix"><h1>ختمات الاستماع</h1>
-      <p class="muted">اختر مصحفًا مرتلًا تختم به القرآن استماعًا؛ يبدأ من أوله، ثم يبدأ كل مرة من حيث توقفت، ويُحفظ موضعك مع حسابك.</p>
-      <div class="ix-f"><select id="lkNew" aria-label="المصحف">${opts}</select><button type="button" class="btn" id="lkGo">ابدأ ختمة بهذا المصحف</button>
-      <a class="lnk" href="#r">تصفّح المصاحف المرتلة</a></div>
-      ${samaHTML() || '<div class="none">لا ختمة استماع بعد.</div>'}</div>`;
-    const cur = $('#lkNew'); if (P.cur) cur.value = P.cur;
-    $('#lkGo').onclick = () => resume(LK.add(+cur.value));
-    bindLk(el, renderKhatamat);
+    return `<section class="lk-hero" id="khatamat"><h2>ختمات الاستماع</h2>
+      <p>اختر مصحفًا مرتلًا تختم به القرآن استماعًا. يبدأ من أوله، ثم يبدأ كل مرة من حيث توقفت. وإن استمعت في مكان آخر فعدّل موضعك، وأضف ملاحظاتك.</p>
+      <div class="ix-f"><select id="lkNew" aria-label="المصحف">${opts}</select><button type="button" class="btn" id="lkGo">ابدأ ختمتك</button></div>
+      ${samaHTML() || '<div class="none">لا ختمة استماع بعد.</div>'}</section>`;
+  }
+  function bindKhatma(el, again) {
+    const cur = $('#lkNew'); if (cur && P.cur) cur.value = P.cur;
+    if (cur) $('#lkGo').onclick = () => resume(LK.add(+cur.value));
+    bindLk(el, again);
+    // تعديل الموضع: سورة وآية، ويُحفظ فورًا
+    el.querySelectorAll('[data-lkpos]').forEach(f => {
+      const id = f.dataset.lkpos, ss = f.querySelector('select'), an = f.querySelector('input');
+      const fix = () => { const n = META.surahs[+ss.value - 1].ayat; an.max = n; if (+an.value > n) an.value = n; };
+      ss.onchange = fix;
+      f.onsubmit = e => {
+        e.preventDefault(); fix();
+        LK.set(id, y => { y.pos = `${+ss.value}:${Math.max(1, +an.value || 1)}`; y.at = Date.now(); });
+        toast('حُفظ موضعك في الختمة.'); again();
+      };
+    });
+    el.querySelectorAll('[data-lknote]').forEach(t => t.onchange = () => LK.set(t.dataset.lknote, y => { y.note = t.value.trim(); }));
   }
   function renderIndex() {
-    if (/^#r\/k/.test(location.hash)) return renderKhatamat();
     const el = $('#tilawat');
     document.title = 'المصاحف المرتلة — مكنز';
     if (!P.ok) { el.innerHTML = '<div class="loading">لم يُحمَّل فهرس المصاحف المرتلة.</div>'; return; }
     const q = IX.q.trim();
     const ok = it => (!IX.timed || it.timing) && (!q || it.reciter.includes(q) || it.name.includes(q));
     const items = P.items.filter(ok);
-    let h = `<div class="ix"><h1>المصاحف المرتلة</h1>
+    let h = `<div class="ix"><h1>المصاحف المرتلة</h1>${khatmaBlock()}<h2 class="ix-all">المصاحف</h2>
       <p class="muted">${ar(P.items.length)} مصحفًا مرتلًا بالروايات من <a href="https://mp3quran.net/" target="_blank" rel="noopener">mp3quran</a>، تُشغَّل من خوادمه ولا تُنسخ. ما عليه «تظليل الآيات» تُظلَّل فيه الآية مع القراءة على عدّ روايته، ويُقلب المصحف معها.</p>
       <div class="ix-f"><input id="ixQ" type="search" placeholder="ابحث باسم القارئ" value="${esc(IX.q)}">
-      <label><input type="checkbox" id="ixT"${IX.timed ? ' checked' : ''}> ما فيه تظليل الآيات فقط</label></div>${samaHTML()}`;
+      <label><input type="checkbox" id="ixT"${IX.timed ? ' checked' : ''}> ما فيه تظليل الآيات فقط</label></div>`;
     const qurra = [...new Set(META.riwayat.map(r => r.qari))];
     for (const qari of qurra) {
       const rs = META.riwayat.filter(r => r.qari === qari);
@@ -336,7 +346,8 @@ const Player = (() => {
     qi.oninput = () => { IX.q = qi.value; const pos = qi.selectionStart; renderIndex(); const n = $('#ixQ'); n.focus(); n.setSelectionRange(pos, pos); };
     $('#ixT').onchange = e => { IX.timed = e.target.checked; renderIndex(); };
     el.querySelectorAll('[data-rec]').forEach(b => b.onclick = () => listen(+b.dataset.rec));
-    bindLk(el, renderIndex);
+    bindKhatma(el, renderIndex);
+    if (/^#r\/k/.test(location.hash)) $('#khatamat')?.scrollIntoView();
   }
   // ——— ختمة الاستماع: مصحف مرتل واحد يُختم به القرآن استماعًا، ويُحفظ موضع التوقف (maknaz.sama) ———
   // {id، rec: رقم المصحف، start: تاريخ البدء، pos: «سورة:آية» على الكوفي حيث توقف، at: وقت آخر استماع، n: الختمات التامة}
@@ -378,9 +389,8 @@ const Player = (() => {
   function samaHTML() {
     const L = LK.all();
     if (!L.length) return '';
-    return `<section class="ix-q lk"><h2>${/^#r\/k/.test(location.hash) ? 'ختماتك' : '<a href="#r/k">ختمات الاستماع</a>'}</h2>
-      <p class="muted">المصحف الذي تختم به استماعًا: اضغط «أكمل» فيبدأ من حيث توقفت، ويُحفظ موضعك وأنت تستمع.</p>
-      <div class="lkgrid">${L.map(x => {
+    const sopts = sel => META.surahs.map(x => `<option value="${x.n}"${x.n === sel ? ' selected' : ''}>${ar(x.n)} ${esc(x.name)}</option>`).join('');
+    return `<div class="lkgrid">${L.map(x => {
         const [s, a] = x.pos.split(':').map(Number), pct = (ayIdx(s, a) - 1) / AY_ALL * 100;
         return `<div class="lkc"><div class="rc-n">${esc(LK.title(x))}</div>
           <div class="tbar"><i style="width:${pct.toFixed(1)}%"></i></div>
@@ -388,8 +398,14 @@ const Player = (() => {
           <div class="rc-d muted">بدأتها ${esc(new Date(x.start).toLocaleDateString('ar'))}، وآخر استماع ${esc(new Date(x.at).toLocaleDateString('ar'))}</div>
           <div class="lkb"><button type="button" class="btn rc-go" data-lk="${x.id}">أكمل</button>
           <button type="button" class="lnk" data-lk0="${x.id}">من أول المصحف</button>
-          <button type="button" class="lnk" data-lkx="${x.id}">احذفها</button></div></div>`;
-      }).join('')}</div></section>`;
+          <button type="button" class="lnk" data-lkx="${x.id}">احذفها</button></div>
+          <details class="lk-edit"><summary>عدّل موضعك</summary>
+            <form data-lkpos="${x.id}" class="lk-pos"><select aria-label="السورة">${sopts(s)}</select>
+            <label>الآية <input type="number" min="1" max="${META.surahs[s - 1].ayat}" value="${a}" inputmode="numeric"></label>
+            <button type="submit" class="btn o">احفظ</button></form></details>
+          <details class="lk-edit"${x.note ? ' open' : ''}><summary>ملاحظاتي</summary>
+            <textarea data-lknote="${x.id}" rows="3" placeholder="اكتب ملاحظتك على هذه الختمة">${esc(x.note || '')}</textarea></details></div>`;
+      }).join('')}</div>`;
   }
 
   // يختار المصحف ويشغّله من أول السورة الأولى التي فيه، على المصحف

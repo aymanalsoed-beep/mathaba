@@ -551,19 +551,19 @@ async function raddHTML(k) {
   const d = await raddOf(surahOfKey(k));
   const its = d?.items.filter(it => it.keys.includes(k)) || [];
   if (!its.length) return '';
+  return `<div class="lay rdl"><h3>رد الاعتراض على القراءة وتوجيه مشكلها <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>${its.map(it => raddItem(it, d)).join('')}</div>`;
+}
+// مسألة واحدة من مسائل الرد، يستعملها لوح الكلمة وقائمة الاعتراضات (lists.js)
+function raddItem(it, d) {
   // لكل جهة: أسماء القائلين، ثم الخلاصة، ثم النصوص مطوية
   const side = (t, xs, sum, more) => `<div class="rdh">${t}: ${esc(xs.map(x => x.who).join('، '))}</div>
       ${sum ? `<div class="rds">${esc(sum)}</div>` : ''}
       <details class="rdx"><summary>${more} (${arS(xs.length)})</summary>${xs.map(raddQ).join('')}</details>`;
-  let h = `<div class="lay rdl"><h3>رد الاعتراض على القراءة وتوجيه مشكلها <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>`;
-  for (const it of its) {
-    const s = d.sources[it.src]?.source || {};
-    h += `<div class="rd"><div><b class="sht">${esc(it.text)}</b> <span class="muted">قراءة ${esc(it.readers)}</span></div>
+  const s = d.sources[it.src]?.source || {};
+  return `<div class="rd"><div><b class="sht">${esc(it.text)}</b> <span class="muted">قراءة ${esc(it.readers)}</span></div>
       ${it.kind === 'ishkal' ? side('استشكلها', it.objections, it.obj_sum, 'نصوص الإشكال') : side('اعترض عليها', it.objections, it.obj_sum, 'نصوص الاعتراض')}
       ${it.kind === 'ishkal' ? side('ورفع الإشكال', it.replies, it.rep_sum, 'نصوص التوجيه') : side('وردّ عليهم', it.replies, it.rep_sum, 'نصوص الرد')}
       <div class="src">من «${esc(s.title || '')}» لـ${esc(s.author || '')}، ${it.vol ? 'ج' + arS(it.vol) + ' ' : ''}ص ${arS(it.page)}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">المصدر</a>` : ''}</div></div>`;
-  }
-  return h + '</div>';
 }
 // القراءات الشاذة وما وافق المتواتر من غير العشرة (من «معجم القراءات» للخطيب): ملف لكل سورة data/shadh/{s}.json
 const shadhOf = s => (META.shadh_surahs || []).includes(s) ? getJSON(`data/shadh/${s}.json`) : Promise.resolve(null);
@@ -1002,6 +1002,7 @@ async function route() {
     location.replace(`../تعاهد/#متون${id ? `/mk${id[1]}` : ''}`);
     return;
   }
+  $('#lists').hidden = true;
   const tah = /^t(\/|$)/.test(h);
   $('#pagek').hidden = true;
   $('#tahdir').hidden = !tah; $('#lens').hidden = tah || S.tajweed; $('#legend').hidden = tah; $('#tajweed').hidden = true; $('#mutun').hidden = true;
@@ -1025,6 +1026,12 @@ async function route() {
     S.view = 'tajweed'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true; $('#tilawat').hidden = true;
     document.title = 'أحكام التجويد — مكنز';
     renderTajweed(h.slice(2)); scrollTo(0, 0);
+    return;
+  }
+  if ((m = h.match(/^(sh|x)(?:\/(\d+))?$/))) {  // قائمتا القراءات الشاذة والاعتراضات على المتواتر (lists.js)
+    S.view = 'lists'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
+    $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#lists').hidden = false;
+    await Lists.render(m[1], m[2] ? +m[2] : 0); scrollTo(0, 0);
     return;
   }
   const til = /^r(\/|$)/.test(h);
@@ -1105,7 +1112,7 @@ async function init() {
   renderBar();
   renderLegend();
   route();
-  if (!known && !/^#[thm](\/|$)/.test(location.hash)) chooser();
+  if (!known && !/^#(t|h|m|sh|x)(\/|$)/.test(location.hash)) chooser();
   if (typeof Player !== 'undefined') Player.init();
 }
 init();

@@ -1,0 +1,35 @@
+// قائمتان في مكنز: القراءات الشاذة (#sh) والاعتراضات الواردة على القراءات المتواترة (#x).
+// كلتاهما فهرس بالسور، ثم مسائل السورة مرتبة على الآيات، وكل مسألة ترجع إلى كلمتها في المصحف.
+// تستعمل بيانات اللوح نفسه: data/shadh/{s}.json وdata/radd/{s}.json، ومُصيّراته shItem وraddItem في app.js.
+const Lists = (() => {
+  const KIND = {
+    sh: { title: 'القراءات الشاذة', surahs: () => META.shadh_surahs || [], load: s => shadhOf(s),
+      intro: 'القراءات الشاذة وما وافق المتواتر من قراءة غير العشرة، من «معجم القراءات» لعبد اللطيف الخطيب. الشاذ: ما لم يرد في النشر والطيبة والشاطبية والدرة ولو نُسب إلى أحد العشرة.',
+      item: (it, d) => shItem(it, d) },
+    x: { title: 'الاعتراضات الواردة على القراءات المتواترة', surahs: () => META.radd_surahs || [], load: s => raddOf(s),
+      intro: 'ما اعتُرض به على قراءة متواترة أو استُشكل منها، ومن ردّ الاعتراض ووجّه القراءة، بنصوص المصادر. مسودة لم يراجعها مختص بعد.',
+      item: (it, d) => raddItem(it, d) },
+  };
+  const ayahOf = k => +k.split(':')[1];
+  const tabs = cur => `<nav class="lst-tabs">${Object.entries(KIND).map(([id, x]) => `<a href="#${id}" class="${id === cur ? 'on' : ''}">${x.title}</a>`).join('')}</nav>`;
+  async function render(kind, s) {
+    const K = KIND[kind], box = $('#lists');
+    document.title = `${K.title} — مكنز`;
+    const list = K.surahs();
+    let h = tabs(kind) + `<h2>${K.title}</h2><p class="muted">${K.intro}</p>`;
+    h += `<div class="lst-surahs">${list.map(n => `<a href="#${kind}/${n}" class="${n === s ? 'on' : ''}">${ar(n)} ${esc(surahName(n))}</a>`).join('')}</div>`;
+    if (!s) { box.innerHTML = h + `<p class="muted">اختر سورة.</p>`; return; }
+    box.innerHTML = h + '<p class="muted">جارٍ التحميل…</p>';
+    const d = await K.load(s);
+    const its = (d?.items || []).slice().sort((a, b) => ayahOf(a.keys[0]) - ayahOf(b.keys[0]) || +a.keys[0].split(':')[2] - +b.keys[0].split(':')[2]);
+    if (!its.length) { box.innerHTML = h + '<p class="none">لا مسائل مدخلة في هذه السورة بعد.</p>'; return; }
+    let last = 0, body = `<h3 class="lst-s">سورة ${esc(surahName(s))} <small class="muted">(${arS(its.length)})</small></h3>`;
+    for (const it of its) {
+      const a = ayahOf(it.keys[0]);
+      if (a !== last) { body += `<h4 class="lst-a"><a href="#w/${it.keys[0]}">الآية ${ar(a)}</a></h4>`; last = a; }
+      body += K.item(it, d);
+    }
+    box.innerHTML = h + body;
+  }
+  return { render };
+})();

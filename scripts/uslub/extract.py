@@ -206,6 +206,8 @@ COLON = re.compile(r'^([^:«"]{2,40}?)\s*:\s*\S')
 
 MISS = []
 HIDX = {}
+VREF = {}                      # page_id -> {الرقم كما في الكتاب: الآية بعد التحقق}، لروابط صفحات القراءة
+TEXT = []                      # [page_id، الجزء، الصفحة، النص]؛ سطر العنوان يبدأ بـ «## »
 def hits_any(line):
     return '﴿' in line
 
@@ -253,6 +255,7 @@ def main(pages_dir, book_json):
                 got = [ref0]
                 if ch['forms'] and not tool_keys(ch['forms'], ref0):
                     stat['list:notool'] += 1; continue
+                fix = None
             else:
                 got, fix = (locate(quote, ref0) if len(refs) == 1 else ([ref0], None) if ref0 in AY else None) or (None, None)
                 if not got:
@@ -261,6 +264,7 @@ def main(pages_dir, book_json):
                     stat[f'{kind}:fixed'] += 1
                 if len(got) > 1:
                     stat[f'{kind}:two-ayat'] += 1
+            VREF.setdefault(pid, {})[ref0] = got[0]
             for ref in got:
                 tk = tool_keys(ch['forms'], ref) if ch['forms'] else []
                 hs = sub()
@@ -290,6 +294,8 @@ def main(pages_dir, book_json):
         for i in by_page.get(pid, []):
             if i not in marked:
                 set_head(i)
+        TEXT.append([pid, meta['vol'], meta['page'], re.sub(r'<[^>]+>', '', re.sub(
+            r'<span data-type="title" id=toc-\d+>(.*?)</span>', lambda m: '\n## ' + re.sub(r'\s+', ' ', m.group(1)).strip() + '\n', text, flags=re.S)).strip()])
         text = re.sub(r'<span data-type="title" id=toc-(\d+)>(.*?)</span>',
                       lambda m: f'\x00{m.group(1)}\x00', text, flags=re.S)
         for line in text.split('\n'):
@@ -328,8 +334,8 @@ def main(pages_dir, book_json):
                 cur = prev
             if hits:
                 stat['cite:lines'] += 1
-            if cur is not None and not hits and len(cur['n']) < 12:
-                cur['n'].append(line[:800])
+            if cur is not None and not hits and len(cur['n']) < 60:
+                cur['n'].append(line[:4000])
                 cm = COLON.match(line)
                 if cm:
                     ks = span(cm.group(1), cur['r'])
@@ -358,6 +364,11 @@ def main(pages_dir, book_json):
     }
     (ROOT / 'data/uslub/adhima.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf8')
     Path('/tmp/uslub-miss.tsv').write_text('\n'.join('\t'.join(map(str, x)) for x in MISS), encoding='utf8')
+    (ROOT / 'data/uslub/adhima-text.json').write_text(json.dumps({
+        'toc': [[h['title'], h['level'], h['page']] for h in heads],
+        'pages': TEXT,
+        'refs': {pid: m for pid, m in VREF.items()},
+    }, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf8')
     for k in sorted(stat):
         print(k, stat[k])
     print('entries', len(entries), 'ayat', len({e['r'] for e in entries}), 'chapters', len(chapters))

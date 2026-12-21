@@ -1,0 +1,59 @@
+---
+// قراءة «دراسات لأسلوب القرآن الكريم» كاملًا: عشرون صفحة من الكتاب في كل صفحة، بأرقام صفحات المطبوع وروابطها في تراث،
+// وأرقام الآيات روابط إلى صفحاتها في فسر. وإن جاءت الصفحة من البحث (?q=…) عُلّم اللفظ فيها.
+import Base from '../../../layouts/Base.astro';
+import Crumbs from '../../../components/Crumbs.astro';
+import { partCount, partPages, partHeads, linkLine } from '../../../lib/adhimaText';
+import { uslubSource } from '../../../lib/uslub';
+import { url, ar } from '../../../lib/data';
+export function getStaticPaths() {
+  return Array.from({ length: partCount }, (_, i) => ({ params: { n: String(i + 1) } }));
+}
+const n = Number(Astro.params.n) - 1;
+const pages = partPages(n);
+const heads = partHeads(n);
+const title = heads.at(-1)?.title ?? 'دراسات لأسلوب القرآن الكريم';
+const vp = (p: (typeof pages)[number]) => `${/^\d+$/.test(p[1]) ? `${ar(p[1])}/` : ''}${ar(p[2])}`;
+const nav = (
+  `<p class="meta" style="display:flex;justify-content:space-between;gap:1em">` +
+  (n > 0 ? `<a href="${url.page(`أسلوب/كتاب/${n}`)}">→ السابق</a>` : '<span></span>') +
+  `<a href="${url.page('أسلوب/كتاب')}">فهرس الكتاب</a>` +
+  (n + 1 < partCount ? `<a href="${url.page(`أسلوب/كتاب/${n + 2}`)}">التالي ←</a>` : '<span></span>') + '</p>'
+);
+---
+<Base title={`${title} · دراسات لأسلوب القرآن الكريم`} section="uslub" description={`${title}، من «دراسات لأسلوب القرآن الكريم» لعضيمة، الصفحات ${vp(pages[0])}–${vp(pages.at(-1)!)}.`}>
+  <Crumbs items={[['الأسلوب', url.page('أسلوب')], ['قراءة الكتاب', url.page('أسلوب/كتاب')], [title]]} />
+  <p class="meta">{uslubSource?.author} (ت {ar(uslubSource?.death ?? '')}هـ)، {uslubSource?.book} · الصفحات {vp(pages[0])}–{vp(pages.at(-1)!)} · {ar(n + 1)} من {ar(partCount)}</p>
+  <Fragment set:html={nav} />
+  <article class="card book">
+    {pages.map((p) => (
+      <section id={`ص${p[0]}`}>
+        <p class="pg"><a href={`${uslubSource?.link}${p[0]}`} target="_blank" rel="noopener">{vp(p)}</a></p>
+        {p[3].split('\n').filter((l) => l.trim()).map((l) => l.startsWith('## ')
+          ? <h2>{l.slice(3)}</h2>
+          : <p set:html={linkLine(l, p[0], url.ayah)} />)}
+      </section>
+    ))}
+  </article>
+  <Fragment set:html={nav} />
+  <script is:inline>
+    (function () {
+      var q = new URLSearchParams(location.search).get('q');
+      if (!q) return;
+      var norm = function (s) { return s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه'); };
+      var nq = norm(q.trim());
+      var box = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      (box ? [box] : document.querySelectorAll('.book section')).forEach(function (sec) {
+        sec.querySelectorAll('p, h2').forEach(function (el) { if (nq && norm(el.textContent).indexOf(nq) >= 0) el.classList.add('hit'); });
+      });
+      var first = document.querySelector('.book .hit'); if (first) first.scrollIntoView({ block: 'center' });
+    })();
+  </script>
+</Base>
+<style>
+  .book section { border-top: 1px solid var(--line, #e5e7eb); padding-top: var(--space-2, .5rem); }
+  .book .pg { text-align: left; margin: 0; font-size: .85em; }
+  .book h2 { font-size: 1.25em; margin: var(--space-4, 1rem) 0 var(--space-2, .5rem); }
+  .book p { line-height: 2; margin: .3em 0; }
+  .book .hit { background: color-mix(in srgb, #facc15 35%, transparent); }
+</style>

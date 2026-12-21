@@ -1,0 +1,18 @@
+---
+// فهرس قراءة «دراسات لأسلوب القرآن الكريم»: عناوين الكتاب إلى المستوى الرابع، كل عنوان إلى صفحة القراءة التي تبدأ فيها.
+import Base from '../../../layouts/Base.astro';
+import Crumbs from '../../../components/Crumbs.astro';
+import { bookToc, partOf, partCount } from '../../../lib/adhimaText';
+import { uslubSource } from '../../../lib/uslub';
+import { url, ar } from '../../../lib/data';
+const toc = bookToc.filter((h) => h.level <= 4);
+---
+<Base title="قراءة دراسات لأسلوب القرآن الكريم" section="uslub" description="نص «دراسات لأسلوب القرآن الكريم» لمحمد عبد الخالق عضيمة كاملًا، بأرقام صفحات المطبوع، وأرقام الآيات فيه روابط.">
+  <Crumbs items={[['الأسلوب', url.page('أسلوب')], ['قراءة الكتاب']]} />
+  <h1>قراءة الكتاب</h1>
+  <p class="meta">{uslubSource?.book}، {uslubSource?.author} (ت {ar(uslubSource?.death ?? '')}هـ). النص كاملًا من نسخة تراث الموافقة للمطبوع، في {ar(partCount)} صفحة قراءة. <a href={url.page('أسلوب/بحث')}>البحث في نص الكتاب</a></p>
+  <ul class="card toc">
+    {toc.map((h) => <li style={`margin-inline-start:${(h.level - 1) * 1.2}em`}><a href={url.page(`أسلوب/كتاب/${partOf(h.pid) + 1}`) + `#ص${h.pid}`}>{h.title}</a></li>)}
+  </ul>
+</Base>
+<style>.toc { list-style: none; padding: var(--space-4, 1rem); line-height: 2; }</style>

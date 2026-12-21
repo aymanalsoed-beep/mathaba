@@ -76,6 +76,7 @@ const base = url.home();
   // صفحة الآية داخل مصحف قسم (?embed=fasr): تُفتح على لوح ذلك القسم وحده، لا على ما في الأقسام كلها كما في مثابة
   const EMB = inlineAyah && new URLSearchParams(location.search).get('embed');
   const own = EMB && site[EMB] ? EMB : null;
+  const surahOnly = EMB === 'surah'; // من ضغط إطار السورة في مصاحف الأقسام: تُفتح على «علوم السورة»
   const hashLens = inlineAyah && decodeURIComponent(location.hash.slice(1));
   // «الكل» اسمها القديم، فتبقى روابطها صالحة
   let lens = (hashLens === 'لقط' ? LAQT : hashLens === ALL.name || hashLens === 'الكل' ? ALL.id : hashLens && byName[hashLens]) || localStorage.getItem('mathaba-lens') || sites[0].id;
@@ -125,6 +126,7 @@ const base = url.home();
   const lsGet = (k, d) => localStorage.getItem(k) || d;
   let level = lsGet('mathaba-level', 'ayah');
   if (!panel.querySelector(`[data-level="${level}"]`) || own) level = 'ayah';
+  if (surahOnly) level = 'surah';
   const tabOf = (lv) => { const t = lsGet(`mathaba-level-${lv}`, LEVELS[lv][0][0]); return LEVELS[lv].some(([id]) => id === t) ? t : LEVELS[lv][0][0]; };
   const AYAT = Object.fromEntries(SURAHS.map((x) => [x.n, x.ayat]));
   let FIRST = null; // أول كلمة في كل صفحة، لمعرفة صفحة كلمة ليست في المعروض
@@ -166,8 +168,13 @@ const base = url.home();
       const ayat = [...new Set([...document.querySelectorAll(`.frame [data-p="${p}"][data-a]`)].map((e) => e.dataset.a))].map((k) => k.split(':').map(Number));
       done(await LV.pageLevel(p, ayat, t));
     } else {
-      document.getElementById('panel-t').textContent = `سورة ${names[s]}`;
-      done(await LV.surahLevel(s, t));
+      // الصفحة التي فيها أكثر من سورة: يختار القارئ أيّها، والأصل سورة الآية المختارة
+      const here = p && !inlineAyah ? [...new Set([...document.querySelectorAll(`.frame [data-p="${p}"][data-a]`)].map((e) => +e.dataset.a.split(':')[0]))] : [];
+      const S = here.includes(surahSel) ? surahSel : s;
+      document.getElementById('panel-t').textContent = `سورة ${names[S]}`;
+      const pick = here.length > 1 ? `<div class="src-chips sura-pick" role="tablist" aria-label="سور الصفحة">${here.map((n) =>
+        `<button type="button" class="chip" data-sura="${n}" aria-pressed="${n === S}">سورة ${names[n]}</button>`).join('')}</div>` : '';
+      done(pick + await LV.surahLevel(S, t));
     }
   }
 
@@ -216,6 +223,7 @@ const base = url.home();
     if (want && (site[want] || want === ALL.id)) { lens = want; level = 'ayah'; }
     if (lv && panel.querySelector(`[data-level="${lv}"]`)) level = lv;
     cur = { s, a, p, w: w || `${s}:${a}:1` };
+    surahSel = s;
     panel.dataset.ayah = `${s}:${a}`; // لبطاقة «شارك» (public/share.js)
     { const tb = document.getElementById('tool-box'); if (tb) { tb.hidden = true; boxKind = ''; } }
     document.querySelectorAll('.on').forEach((w) => w.classList.remove('on'));

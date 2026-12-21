@@ -1,0 +1,63 @@
+{
+ "title": "شروح الشاطبية على ثلاثة أبواب تجربةً: سورة أم القرآن (108–115)، باب الإدغام الكبير (116–131)، سورة المائدة (614–631)",
+ "matn": {
+  "title": "حرز الأماني ووجه التهاني",
+  "short_title": "الشاطبية",
+  "author": "القاسم بن فِيرُّه الشاطبي",
+  "author_death_hijri": 590,
+  "science": "qiraat",
+  "khizana_book_id": "7754"
+ },
+ "shuruh": [
+  {
+   "key": "fath_wasid",
+   "title": "فتح الوصيد في شرح القصيد",
+   "short_title": "فتح الوصيد",
+   "author": "علم الدين السخاوي",
+   "author_death_hijri": 643,
+   "kind": "sharh",
+   "khizana_book_id": "880",
+   "file": "data/mutun/src/shuruh/shatibiyya_fath_wasid_880.txt"
+  },
+  {
+   "key": "lali",
+   "title": "اللآلئ الفريدة في شرح القصيدة",
+   "short_title": "اللآلئ الفريدة",
+   "author": "أبو عبد الله محمد بن الحسن الفاسي",
+   "author_death_hijri": 656,
+   "kind": "sharh",
+   "khizana_book_id": "1300191",
+   "file": "data/mutun/src/shuruh/shatibiyya_lali_1300191.txt"
+  },
+  {
+   "key": "ibraz",
+   "title": "إبراز المعاني من حرز الأماني",
+   "short_title": "إبراز المعاني",
+   "author": "أبو شامة المقدسي",
+   "author_death_hijri": 665,
+   "kind": "sharh",
+   "khizana_book_id": "5486",
+   "file": "data/mutun/src/shuruh/shatibiyya_ibraz_5486.txt"
+  },
+  {
+   "key": "siraj",
+   "title": "سراج القارئ المبتدي وتذكار المقرئ المنتهي",
+   "short_title": "سراج القارئ",
+   "author": "ابن القاصح",
+   "author_death_hijri": 801,
+   "kind": "sharh",
+   "khizana_book_id": "95577",
+   "file": "data/mutun/src/shuruh/shatibiyya_siraj_95577.txt"
+  },
+  {
+   "key": "wafi",
+   "title": "الوافي في شرح الشاطبية",
+   "short_title": "الوافي",
+   "author": "عبد الفتاح القاضي",
+   "author_death_hijri": 1403,
+   "kind": "sharh",
+   "khizana_book_id": "38075",
+   "file": "data/mutun/src/shuruh/shatibiyya_wafi_38075.txt"
+  }
+ ]
+}

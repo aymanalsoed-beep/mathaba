@@ -575,6 +575,8 @@ details.rwm[open]>summary{margin-bottom:8px}
 #isnad.is-shm .off{opacity:.3}
 #isnad.is-shm .on>.is-nd,#isnad.is-shm .on>details>summary>.is-nd{box-shadow:0 0 0 2px var(--fay)}
 #isnad.is-shm .is-bk span.sb{background:var(--fay);color:#fff}
+#isnad .is-chain .is-nd.anc{border-color:var(--fay);border-width:2.5px}
+.is-go{font:inherit;background:none;border:0;padding:4px 2px;color:var(--nili);text-decoration:underline;cursor:pointer;min-height:32px}
 #isnad li.pth>.is-nd,#isnad li.pth>details>summary>.is-nd{border-color:var(--fay);border-width:2.5px}
 .is-card{position:sticky;bottom:0;background:var(--paper);border-top:3px solid var(--fay);padding:12px 16px 16px;box-shadow:0 -6px 20px #0002;margin-top:16px}
 .is-card h4{margin:0;font-size:18px}

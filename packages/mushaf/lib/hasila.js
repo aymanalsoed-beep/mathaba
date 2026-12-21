@@ -90,7 +90,7 @@ export const AYAH = [
         `<p class="muted">${esc(src.title || '')}${src.author ? ` لـ${esc(src.author)}` : ''}${it.page ? `، ص${ar(it.page)}` : ''}</p></div>`;
     }).join('');
   }],
-  ['tafsir', 'التفسير', 'fasr', (s, a) => tafsir(s, a)],
+  ['tafsir', 'التفسير', 'fasr', async (s, a) => (await tafsir(s, a)).replace('<h4>التفسير</h4>', '')], // عنوان الباب يكفي
   ['ijmali', 'المعنى الإجمالي', 'fasr', async (s, a) => {
     const g = ((await hqsaOf(s))?.g || []).find((x) => x.f <= a && a <= x.t);
     return g?.ij ? `${g.ij.sum ? `<p><b>${qHtml(g.ij.sum)}</b></p>` : ''}${g.ij.p.map((p) => `<p>${qHtml(p)}</p>`).join('')}<p class="muted">موسوعة التفسير البلاغي${g.f !== g.t ? ` (الآيات ${ar(g.f)}–${ar(g.t)})` : ''}</p>` : '';

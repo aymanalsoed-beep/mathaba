@@ -1,6 +1,7 @@
 ---
 // باب من «دراسات لأسلوب القرآن الكريم»: مواضعه بترتيب الكتاب، مجموعة على عناوينه الفرعية.
 import Base from '../../layouts/Base.astro';
+import { partOf } from '../../lib/adhimaText';
 import Crumbs from '../../components/Crumbs.astro';
 import { uslubChapters, uslubByChapter, uslubHeadOnly, uslubPage, uslubBookPage, uslubSource } from '../../lib/uslub';
 import { surahByNum, url, ar } from '../../lib/data';
@@ -24,7 +25,7 @@ const ayat = new Set(es.map((e) => e.r)).size;
 <Base title={ch.title} section="uslub" description={`${ch.title}: مواضعه في القرآن من «دراسات لأسلوب القرآن الكريم» لعضيمة.`}>
   <Crumbs items={[['الأسلوب', url.page('أسلوب')], [ch.title]]} />
   <h1>{ch.title}</h1>
-  <p class="meta">{ch.sec} · {ar(es.length)} موضعًا في {ar(ayat)} آية · أول الباب في الكتاب: <a href={start.href} target="_blank" rel="noopener">{ar(start.vol ?? '')}/{ar(start.page ?? '')}</a> · {uslubSource?.author}، {uslubSource?.book}</p>
+  <p class="meta">{ch.sec} · {ar(es.length)} موضعًا في {ar(ayat)} آية · أول الباب في الكتاب: <a href={start.href} target="_blank" rel="noopener">{ar(start.vol ?? '')}/{ar(start.page ?? '')}</a> · <a href={url.page(`أسلوب/كتاب/${partOf(ch.pid) + 1}`) + `#ص${ch.pid}`}>اقرأ الباب في الكتاب كاملًا ←</a> · {uslubSource?.author}، {uslubSource?.book}</p>
   {groups.map((g) => (
     <section class="card" style="margin-top:var(--space-4)">
       {g.head && <h3>{g.head}</h3>}

@@ -12,7 +12,7 @@ const rows = uslubChapters.filter((c) => uslubByChapter.has(c.i)).map((c) => {
 ---
 <Base title="الأسلوب" section="uslub" description="أبواب «دراسات لأسلوب القرآن الكريم» لمحمد عبد الخالق عضيمة: كل أداة وصيغة وباب نحوي بمواضعه في القرآن.">
   <h1>الأسلوب</h1>
-  <p class="meta">أبواب «{uslubSource?.book}» لـ{uslubSource?.author} (ت {ar(uslubSource?.death ?? '')}هـ)، وفي كل باب المواضع التي ذكرها من القرآن بكلامه فيها، مستخرجة من الكتاب ومطابقة بالمصحف. <a href={url.page('أسلوب/بحث')}>البحث في الأساليب</a></p>
+  <p class="meta">أبواب «{uslubSource?.book}» لـ{uslubSource?.author} (ت {ar(uslubSource?.death ?? '')}هـ)، وفي كل باب المواضع التي ذكرها من القرآن بكلامه فيها، مستخرجة من الكتاب ومطابقة بالمصحف. <a href={url.page('أسلوب/بحث')}>البحث في الأساليب</a> · <a href={url.page('أسلوب/كتاب')}>قراءة الكتاب كاملًا</a> · <a href={url.page('أسلوب/بحث') + '#نص'}>البحث في نص الكتاب</a></p>
   {SECS.map((sec) => (
     <section class="sect" style="margin-top:var(--space-6)">
       <h2>{sec}: {NAME[sec]}</h2>

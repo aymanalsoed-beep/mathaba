@@ -5,14 +5,16 @@
   "scripts": {
     "data": "python3 scripts/build_quran.py",
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/build_search.mjs",
     "preview": "astro preview",
     "check": "node scripts/check_content.mjs"
   },
   "license": "SEE LICENSE IN README.md",
   "dependencies": {
-    "astro": "^7.4.14"
+    "astro": "^7.4.14",
+    "pagefind": "^1.6.0"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "devDependencies": {}
 }

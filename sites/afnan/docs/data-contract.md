@@ -22,7 +22,7 @@
 }
 ```
 
-- `kind`: `sabab` أسباب النزول، `makan` المكي والمدني، `naskh` الناسخ والمنسوخ، `munasaba` المناسبات، `mutashabih` المتشابه اللفظي، `mushkil` المشكل، `hukm` الأحكام، `ijaz` الإعجاز، `mubham` مبهمات القرآن، `mathal` أمثال القرآن، `fadl` الفضائل، `maqsad` المقاصد، `link` صلة بين آيتين.
+- `kind`: `sabab` أسباب النزول، `makan` المكي والمدني، `naskh` الناسخ والمنسوخ، `munasaba` المناسبات، `mutashabih` المتشابه اللفظي، `mushkil` المشكل، `hukm` الأحكام، `ijaz` الإعجاز، `mubham` مبهمات القرآن، `mathal` أمثال القرآن، `qasam` أقسام القرآن، `fadl` الفضائل، `maqsad` المقاصد، `link` صلة بين آيتين.
 - `link_kind` لمداخل `link` (روابط بين الآيات، `content/links/NNN.json` من «أضواء البيان»): `tafsir` تفسير آية بآية، `bayan` المجمل والمبيَّن، `qissa` القصة الواحدة. وموهم التعارض من مداخل `mushkil` ذات `mushkil_kind: mawhum_taarud`. وأدوارها: `mujmal` و`mubayyin` للمجمل ومبيِّنه، و`main` و`mufassir` للآية والآية المفسِّرة لها.
 - `anchors`: `{ "s": سورة }` للسورة كلها، و`{ "s", "a" }` لآية، و`{ "s", "a", "to" }` لمقطع. و`role`: `main`، `nasikh`، `mansukh`، `from`، `to`، `member` (أحد مواضع المتشابه)، `dalil`.
 - كل مدخل له أكثر من موضع يظهر تلقائيًا في «روابط بين الآيات» وخريطة الأغصان.

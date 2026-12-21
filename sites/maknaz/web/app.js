@@ -1002,7 +1002,7 @@ async function route() {
     location.replace(`../تعاهد/#متون${id ? `/mk${id[1]}` : ''}`);
     return;
   }
-  $('#lists').hidden = true;
+  $('#lists').hidden = true; $('#isnad').hidden = true;
   const tah = /^t(\/|$)/.test(h);
   $('#pagek').hidden = true;
   $('#tahdir').hidden = !tah; $('#lens').hidden = tah || S.tajweed; $('#legend').hidden = tah; $('#tajweed').hidden = true; $('#mutun').hidden = true;
@@ -1032,6 +1032,12 @@ async function route() {
     S.view = 'lists'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
     $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#lists').hidden = false;
     await Lists.render(m[1], m[2] ? +m[2] : 0); scrollTo(0, 0);
+    return;
+  }
+  if (/^isnad(\/|$)/.test(h)) {  // شجرة الأسانيد (asanid.js)
+    S.view = 'isnad'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
+    $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#isnad').hidden = false;
+    await Asanid.render(h.slice(6)); if (!/^isnad\/[^/]+\/./.test(h)) scrollTo(0, 0);
     return;
   }
   const til = /^r(\/|$)/.test(h);
@@ -1112,7 +1118,7 @@ async function init() {
   renderBar();
   renderLegend();
   route();
-  if (!known && !/^#(t|h|m|sh|x)(\/|$)/.test(location.hash)) chooser();
+  if (!known && !/^#(t|h|m|sh|x|isnad)(\/|$)/.test(location.hash)) chooser();
   if (typeof Player !== 'undefined') Player.init();
 }
 init();

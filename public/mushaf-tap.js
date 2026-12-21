@@ -259,8 +259,26 @@ selbar.addEventListener('click', async (e) => {
 
 // ---------- الضغط ----------
 const stop = (e) => { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); };
+// ضغط إطار السورة (اسمها في رأسها) في المصحف: علوم تلك السورة. في مثابة مستوى «علوم السورة» في لوح الآية،
+// وفي مرقوم ومكنز لوحة فيها صفحة السورة من مثابة على ذلك المستوى (?embed=surah). في فسر الإطار رابط إلى صفحة السورة،
+// وفي أفنان زرّ لها، فيتولاهما القسم.
+async function openSurah(s, p) {
+  if (SEC === 'hub') return window.mathabaPanel?.open(s, 1, p, null, null, 'surah');
+  const fx = await fihris();
+  unlit('mt-on'); shown = null;
+  sheet.querySelector('b').textContent = `سورة ${fx?.s?.[s - 1]?.[1] || AR(s)}`;
+  sheet.querySelector('a').href = `${ROOT}${s}/1/`;
+  const f = sheet.querySelector('iframe'), src = `${ROOT}${s}/1/?embed=surah`;
+  if (f.dataset.src !== src) { f.dataset.src = src; f.src = src; }
+  sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false'); D.body.classList.add('mt-sheet-open');
+}
 addEventListener('click', async (e) => {
   if (e.button || e.metaKey || e.ctrlKey || e.target.closest('.mt-card, .mt-menu, .mt-selbar, .mt-sheet')) return;
+  const ban = !sel && e.target.closest?.('.ln.hdr');
+  if (ban && SEC !== 'fasr' && SEC !== 'afnan') {
+    const s = +(ban.querySelector('.nm')?.textContent.match(/\d+/) || [])[0];
+    if (s >= 1 && s <= 114) { stop(e); closeCard(); openSurah(s, +ban.closest('[data-p]')?.dataset.p || 0); return; }
+  }
   const el = A.el(e.target);
   if (!el) return;
   const h = A.info(el);

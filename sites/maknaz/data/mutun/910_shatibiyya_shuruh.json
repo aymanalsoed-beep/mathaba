@@ -70,6 +70,16 @@
    "file": "data/mutun/src/shuruh/shatibiyya_jabari_1300068.txt"
   },
   {
+   "key": "aqd",
+   "title": "العقد النضيد في شرح القصيد",
+   "short_title": "العقد النضيد",
+   "author": "السمين الحلبي",
+   "author_death_hijri": 756,
+   "kind": "sharh",
+   "khizana_book_id": "1300163",
+   "file": "data/mutun/src/shuruh/shatibiyya_aqd_1300163.txt"
+  },
+  {
    "key": "mubriz",
    "title": "مبرز المعاني في شرح حرز الأماني",
    "short_title": "مبرز المعاني",

@@ -15,6 +15,7 @@ const AR = (n: number) => n.toLocaleString('ar-EG', { useGrouping: false });
   <div class="page-w" id="pl">
     <h1>خططي</h1>
     <p class="meta">خطط الختمة والورد اليومي في المصحف، تُحفظ في متصفحك وتُزامن مع حسابك إن دخلت. أما خطط الحفظ والمراجعة ففي <a href={url.page('تعاهد')}>تعاهد</a>.</p>
+    <section class="card" id="pl-hist" hidden><h2>آخر قراءاتي</h2><ul class="pl-hist"></ul></section>
     <div id="pl-join"></div>
     <div id="pl-list"></div>
     <details class="card" id="pl-new-d">
@@ -72,6 +73,21 @@ const AR = (n: number) => n.toLocaleString('ar-EG', { useGrouping: false });
           <button class="btn ghost" data-del="${p.id}">احذف</button></p>
       </article>`;
     }
+    // «آخر قراءاتي»: آخر موضع في كل سورة قرأتها في أي مصحف من مصاحف مثابة (يحفظه public/mushaf-shell.js في mathaba-hist)
+    function ago(t: number) {
+      const d = Math.max(0, (Date.now() - t) / 1000);
+      const u: [number, string[]] = d < 60 ? [d, ['ثانية', 'ثانيتين', 'ثوانٍ', 'ثانية']] : d < 3600 ? [d / 60, ['دقيقة', 'دقيقتين', 'دقائق', 'دقيقة']]
+        : d < 86400 ? [d / 3600, ['ساعة', 'ساعتين', 'ساعات', 'ساعة']] : d < 2592000 ? [d / 86400, ['يوم', 'يومين', 'أيام', 'يومًا']] : [d / 2592000, ['شهر', 'شهرين', 'أشهر', 'شهرًا']];
+      const n = Math.max(1, Math.floor(u[0])), w = u[1];
+      return `قبل ${n === 1 ? w[0] : n === 2 ? w[1] : n <= 10 ? `${ar(n)} ${w[2]}` : `${ar(n)} ${w[3]}`}`;
+    }
+    function hist() {
+      let h: any[] = [];
+      try { h = JSON.parse(localStorage.getItem('mathaba-hist') || '[]'); } catch {}
+      $('pl-hist').hidden = !h.length;
+      $('pl-hist').querySelector('ul').innerHTML = h.slice(0, 10).map((x) => `<li><a href="${pageUrl(x.p)}"><strong>${esc(x.sn)}</strong><span class="meta">${ago(x.t)}</span><span class="pl-hp">ص ${ar(x.p)}</span></a></li>`).join('');
+    }
+    hist();
     function draw() {
       const list = P.all();
       $('pl-list').innerHTML = list.length ? list.map(card).join('') : '<p class="muted">لا خطط بعد. أنشئ خطتك الأولى من «خطة جديدة».</p>';
@@ -139,6 +155,13 @@ const AR = (n: number) => n.toLocaleString('ar-EG', { useGrouping: false });
     join(); draw();
   </script>
   <style is:global>
+    #pl-hist h2 { margin: 0 0 6px; font-size: 19px; }
+    .pl-hist { list-style: none; margin: 0; padding: 0; }
+    .pl-hist a { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-items: center; column-gap: 12px; padding: 8px 4px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+    .pl-hist li:last-child a { border-bottom: 0; }
+    .pl-hist a:hover { background: var(--mark, rgba(15,23,42,.06)); }
+    .pl-hist .meta { grid-row: 2; font-size: 14px; }
+    .pl-hp { grid-row: 1 / 3; grid-column: 2; font-weight: 700; color: var(--ink-muted); }
     .pl-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 16px; margin-top: 10px; }
     .pl-form label { display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--ink-muted); }
     .pl-form input, .pl-form select, .pl input[type="time"] { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }

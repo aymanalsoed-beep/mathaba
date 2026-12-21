@@ -22,8 +22,20 @@
 .ms-st-sl { display: none; flex: 1; min-width: 0; align-items: center; gap: 10px; }
 .ms-strip[data-mode="p"] .ms-st-row { display: none; }
 .ms-strip[data-mode="p"] .ms-st-sl { display: flex; }
-.ms-st-sl input { flex: 1; min-width: 0; direction: rtl; accent-color: var(--ms-ink); height: 28px; cursor: pointer; }
-.ms-st-sl output { flex: none; font-size: 13px; color: var(--ms-muted); white-space: nowrap; min-width: 9em; text-align: center; }
+/* مسطرة بتدريج: علامة صغيرة لكل ٢٠ صفحة تقريبًا (٣٠ جزءًا)، والمزلاج خط قائم */
+.ms-st-sl { position: relative; }
+.ms-st-sl input { flex: 1; min-width: 0; direction: rtl; accent-color: var(--ms-ink); height: 30px; cursor: pointer; -webkit-appearance: none; appearance: none; background:
+  repeating-linear-gradient(to left, var(--ms-muted) 0 1px, transparent 1px calc(100% / 30)) center / 100% 10px no-repeat,
+  repeating-linear-gradient(to left, var(--ms-line) 0 1px, transparent 1px calc(100% / 120)) center / 100% 6px no-repeat; border-radius: 6px; }
+.ms-st-sl input::-webkit-slider-thumb { -webkit-appearance: none; width: 4px; height: 26px; border-radius: 2px; background: #c0392b; border: 0; }
+.ms-st-sl input::-moz-range-thumb { width: 4px; height: 26px; border-radius: 2px; background: #c0392b; border: 0; }
+.ms-st-sl output { flex: none; font-size: 13px; color: var(--ms-muted); white-space: nowrap; min-width: 9em; text-align: center; display: flex; flex-direction: column; line-height: 1.3; }
+.ms-st-sl output b { font-weight: 400; }
+.ms-st-sl output small { display: none; font-size: 12px; font-family: "Amiri Quran", "Amiri", serif; }
+/* وقت السحب: الصفحة وسورتها وأول آية فيها في بطاقة فوق المسطرة */
+.ms-sliding .ms-st-sl output { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); min-width: 14em; padding: 8px 14px;
+  background: var(--ms-bg); border: 1px solid var(--ms-line); border-radius: 14px; box-shadow: 0 8px 24px rgba(15, 23, 42, .18); white-space: normal; }
+.ms-sliding .ms-st-sl output small { display: block; color: var(--ms-ink); font-size: 16px; margin-top: 2px; }
 .ms-sliding .ms-st-sl output { color: var(--ms-ink); font-weight: 700; }
 @media (max-width: 480px) { .ms-st-tabs button { padding: 4px 5px; font-size: 12px; } .ms-st-c { padding: 3px 10px; } .ms-st-sl output { min-width: 0; font-size: 12px; } }
 /* نتائج البحث في الآيات (فهرس المصحف): بطاقة لكل آية، رأسها السورة والآية ورقم الصفحة، ونصها كاملًا بخط المصحف واللفظ مبرز */

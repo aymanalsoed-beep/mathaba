@@ -86,8 +86,9 @@
     <button type="button" class="ms-b" data-go="next" aria-label="الصفحة التالية">${svg('M15 5l-7 7 7 7')}</button>
     <span class="ms-sep"></span>
     <button type="button" class="ms-b" data-t="mark" aria-pressed="false" title="علامة على هذه الصفحة" aria-label="علامة على هذه الصفحة">${svg('M6 3h12v18l-6-4-6 4z')}</button>
-    ${swap && C.vertical ? `<button type="button" class="ms-b" data-t="scroll" aria-pressed="false" title="تمرير الصفحات عموديًا" aria-label="تمرير الصفحات عموديًا">${svg('M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5')}</button>` : ''}
+    ${swap && C.vertical ? `<button type="button" class="ms-b" data-t="scroll" style="display:none" aria-pressed="false" title="تمرير الصفحات عموديًا" aria-label="تمرير الصفحات عموديًا">${svg('M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5')}</button>` : ''}
     <button type="button" class="ms-b" data-t="focus" aria-pressed="false" title="وضع التركيز" aria-label="وضع التركيز">${svg('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button>
+    <button type="button" class="ms-b" data-t="read" title="إعدادات القراءة" aria-label="إعدادات القراءة">${svg('M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4')}</button>
     <button type="button" class="ms-b" data-t="strip" aria-pressed="true" title="شريط التنقل السريع بين السور والآيات والأجزاء" aria-label="شريط التنقل السريع">${svg('M3 8h18v8H3zM8 8v8M16 8v8')}</button>
   </nav>
   <div class="ms-strip" aria-label="التنقل السريع">
@@ -123,6 +124,7 @@
   const dataP = fetch(C.fihris).then((x) => x.json()).then((d) => (data = d));
   const surahOfPage = (n) => { let s = 1; for (const x of data.s) if (x[3] <= n) s = x[0]; return s; };
   const juzOfPage = (n) => { let j = 1; for (const x of data.j) if (x[1] <= n) j = x[0]; return j; };
+  const firstOf = (n) => { let s = surahOfPage(n); while (s > 1 && data.ap[s - 1][0][1] > n) s--; let a = 1; for (const [fa, fp] of data.ap[s - 1]) if (fp <= n) a = fa; return [s, a]; };
   const pageOf = (s, a) => { let pg = data.s[s - 1][3]; for (const [fa, fp] of data.ap[s - 1]) if (fa <= a) pg = fp; return pg; };
   const art = (n) => spread.querySelector(`.pg[data-p="${n}"]`);
   const hdr = (n) => art(n)?.querySelector('.pg-h span')?.textContent || '';
@@ -200,7 +202,11 @@
     bar.querySelector('[data-go="next"]').disabled = p >= max;
     bar.querySelector('[data-t="mark"]').setAttribute('aria-pressed', String(marksList().some((m) => m.p === p)));
   }
-  function remember() { if (!moved) return; const v = { p, sn: nameOf(p), t: Date.now() }; store.set('mathaba-last', v); store.set(`mathaba-last-${SEC}`, v); }
+  function remember() {
+    if (!moved) return; const v = { p, sn: nameOf(p), t: Date.now() }; store.set('mathaba-last', v); store.set(`mathaba-last-${SEC}`, v);
+    // «آخر قراءاتي»: موضع واحد لكل سورة، الأحدث أولًا (20 سورة)
+    if (v.sn) store.set('mathaba-hist', [{ ...v, sec: SEC }, ...store.get('mathaba-hist', []).filter((x) => x.sn !== v.sn)].slice(0, 20));
+  }
   function changed() { dispatchEvent(new CustomEvent('mathaba:spread', { detail: { p } })); }
   function prefetch() {
     const ns = vertical ? [p - 1, p + 1, p + 2] : two() ? [pairOf(p)[0] - 1, pairOf(p)[0] + 2] : [p - 1, p + 1];
@@ -239,13 +245,15 @@
     if (top < 0 || top > innerHeight) spread.scrollIntoView({ block: 'start' });
     if (ayah) focusAyah(ayah);
   }
+  let hook = null; // عرض «المصحف مع التفسير» (mushaf-read.js) يتولى التنقل ما دام ظاهرًا
   function step(dir) {
+    if (hook?.step?.(dir)) return;
     if (X) { moved = true; return X.step(dir); }
     if (vertical) return goV(p + dir);
     if (two()) { const r = pairOf(p)[0]; return show(dir > 0 ? r + 2 : r - 1); }
     show(p + dir);
   }
-  function goTo(n, ayah) { q.value = ''; renderFx(); closeFx(); if (vertical) return goV(n, ayah); show(n, { ayah }); }
+  function goTo(n, ayah) { q.value = ''; renderFx(); closeFx(); if (hook?.go?.(n, ayah)) return; if (vertical) return goV(n, ayah); show(n, { ayah }); }
   // الانتقال إلى صفحة أو آية من خارج الإطار (الاستماع في المصحف: components/Listen.astro)
   if (!X) window.mathabaGo = (n, k) => (pagesHere().includes(n) ? (k && focusAyah(k)) : goTo(n, k));
   function focusAyah(k) {
@@ -385,6 +393,14 @@
   DOCK.addEventListener('change', () => (docked() ? openFx() : closeFx(true)));
   if (docked()) openFx();
 
+  // «قبل ٤٦ ثانية»، «قبل ٣ أيام»…
+  function ago(t) {
+    const d = Math.max(0, (Date.now() - t) / 1000);
+    const u = d < 60 ? [d, 'ثانية', 'ثانيتين', 'ثوانٍ'] : d < 3600 ? [d / 60, 'دقيقة', 'دقيقتين', 'دقائق'] : d < 86400 ? [d / 3600, 'ساعة', 'ساعتين', 'ساعات']
+      : d < 2592000 ? [d / 86400, 'يوم', 'يومين', 'أيام'] : [d / 2592000, 'شهر', 'شهرين', 'أشهر'];
+    const n = Math.max(1, Math.floor(u[0]));
+    return `قبل ${n === 1 ? u[1] : n === 2 ? u[2] : n <= 10 ? `${ar(n)} ${u[3]}` : `${ar(n)} ${u[1]}`}`;
+  }
   const strip = (t) => en(t).replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
   function renderFx() {
     if (!data) return;
@@ -400,7 +416,9 @@
       row(pg, `<b class="ms-hz">۞</b> ${name}`, `${nm(s)} ${ar(a)}: <q>${t}</q>`, `${s}:${a}`)).join('');
     else {
       const m = marksList(), l = store.get('mathaba-last', null);
-      h = (l ? `<h3 class="ms-g">آخر قراءة</h3>${row(l.p, l.sn ? `سورة ${l.sn}` : 'الصفحة', 'آخر صفحة قرأتها')}` : '') + '<h3 class="ms-g">علاماتك</h3>' +
+      const hs = store.get('mathaba-hist', []);
+      h = (hs.length ? `<h3 class="ms-g">آخر قراءاتي</h3>${hs.slice(0, 10).map((x) => row(x.p, `سورة ${x.sn}`, ago(x.t))).join('')}`
+        : l ? `<h3 class="ms-g">آخر قراءة</h3>${row(l.p, l.sn ? `سورة ${l.sn}` : 'الصفحة', 'آخر صفحة قرأتها')}` : '') + '<h3 class="ms-g">علاماتك</h3>' +
         (m.length ? m.map((x) => row(x.p, x.sn ? `سورة ${x.sn}` : 'الصفحة', new Date(x.t).toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long' }))).join('')
           : '<p class="ms-muted">لا علامات بعد. اضغط زر العلامة في الشريط السفلي لتضع علامة على الصفحة.</p>');
     }
@@ -625,8 +643,17 @@
     const st = $('.ms-strip'), row = st.querySelector('.ms-st-row'), btn = bar.querySelector('[data-t="strip"]');
     let mode = localStorage.getItem('mathaba-strip-m') || 'p', drawn = '', sliding = false;
     const sl = st.querySelector('.ms-st-sl input'), out = st.querySelector('.ms-st-sl output');
-    const tell = (n) => { out.textContent = data ? `ص${ar(n)} · ${data.s[surahOfPage(n) - 1][1]} · ج${ar(juzOfPage(n))}` : `ص${ar(n)}`; };
-    sl.addEventListener('input', () => { sliding = true; tell(+sl.value); st.classList.add('ms-sliding'); });
+    // فوق المزلاج: الصفحة وسورتها وجزؤها، وتحتها أول آية في الصفحة (من فهرس البحث، يُحمَّل عند أول سحب)
+    let first = null;
+    const tell = (n) => {
+      if (!data) { out.textContent = `ص${ar(n)}`; return; }
+      const [s, a] = firstOf(n), t = first?.get(`${s}:${a}`);
+      out.innerHTML = `<b>ص${ar(n)} · ${data.s[s - 1][1]} · ج${ar(juzOfPage(n))}</b>${t ? `<small>${t.split(' ').slice(0, 7).join(' ')}${t.split(' ').length > 7 ? '…' : ''}</small>` : ''}`;
+    };
+    sl.addEventListener('input', () => {
+      sliding = true; tell(+sl.value); st.classList.add('ms-sliding');
+      if (!first) { first = new Map(); ayatP().then((r) => { for (const x of r) first.set(`${x[0]}:${x[1]}`, x[2]); if (sliding) tell(+sl.value); }).catch(() => { first = null; }); }
+    });
     sl.addEventListener('change', () => { sliding = false; st.classList.remove('ms-sliding'); if (+sl.value !== p) goTo(+sl.value); });
     const on = () => localStorage.getItem('mathaba-strip') !== '0';
     const place = () => H.style.setProperty('--ms-barh', `${bar.offsetHeight}px`);
@@ -636,7 +663,7 @@
     }
     // السورة والآية في أول الصفحة الحالية
     // (اسم السورة قد يكون في آخر الصفحة السابقة لأول آياتها، فتُؤخذ السورة من أول آية في الصفحة)
-    const here = () => { let s = surahOfPage(p); while (s > 1 && data.ap[s - 1][0][1] > p) s--; let a = 1; for (const [fa, fp] of data.ap[s - 1]) if (fp <= p) a = fa; return [s, a]; };
+    const here = () => firstOf(p);
     function fill() {
       if (!data || !on()) return;
       const [s, a] = here(), j = juzOfPage(p);
@@ -666,6 +693,17 @@
     const lb = label; label = function () { lb(); fill(); };
     view(); dataP.then(fill).catch(() => {});
   }
+  // واجهة لسكربت إعدادات القراءة (public/mushaf-read.js): التمرير التلقائي، والتكبير، والمصحف مع التفسير، وإخفاء الأشرطة
+  window.mathabaShell = {
+    C, ROOT, X, swap, max, spread, bar, ar, ago, pageUrl, nameOf, juzLabel, firstOf, pageOf, juzOfPage, surahOfPage,
+    page: () => p, data: () => dataP, go: goTo, step, fit: fitAll, openFind: () => { openFx(); setTimeout(() => q.focus(), 80); },
+    canVertical: !!sbtn, vertical: () => vertical, setVertical: (v) => { if (sbtn && v !== vertical) sbtn.click(); },
+    mark: () => bar.querySelector('[data-t="mark"]').click(), marked: () => marksList().some((m) => m.p === p),
+    hook: (h) => { hook = h; },
+    // موضع القراءة في عرض لا يقلّب الصفحات (المصحف مع التفسير): يحدّث الشريط والرابط و«آخر قراءة»
+    track: (n) => { if (n === p) return; p = n; moved = true; if (!X) history.replaceState({ p: n }, '', pageUrl(n)); label(); remember(); },
+  };
+  const rd = D.createElement('script'); rd.src = `${ROOT}mushaf-read.js`; rd.defer = true; D.body.append(rd);
   // الضغط على المصحف (آية أو كلمة)، وبطاقة الكلمة، وتحديد الآيات: public/mushaf-tap.js
   const tap = D.createElement('script'); tap.type = 'module'; tap.src = `${ROOT}mushaf-tap.js`; D.body.append(tap);
 })();

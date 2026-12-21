@@ -1363,7 +1363,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('18:44:9') AND text = 'عُ
          (person('أبو جعفر'), NULL::int, NULL::int, false, NULL::text),
          (person('يعقوب'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
-SELECT 1 FROM w;
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 451);
 
 -- 18:73:10
 WITH f AS (SELECT id FROM wujuh WHERE span_id = span('18:73:10') AND text = hafs_text('18:73:10') AND is_hafs = true ORDER BY id LIMIT 1),
@@ -1800,7 +1800,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('34:16:10') AND text = 'أ�
        FROM w CROSS JOIN (VALUES
          (person('أبو عمرو'), NULL::int, NULL::int, false, 'وموضع الإضافة في فرش سبأ، وهي للبصريين'::text)
        ) v(p, r, t, k, n))
-SELECT 1 FROM w;
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 453);
 
 -- 35:25:9
 WITH f AS (SELECT id FROM wujuh WHERE span_id = span('35:25:9') AND text = hafs_text('35:25:9') AND is_hafs = true ORDER BY id LIMIT 1),
@@ -2542,7 +2542,7 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('77:6:3') AND text = 'نُ�
          (person('يعقوب'), NULL::int, NULL::int, false, NULL::text),
          (person('شعبة'), riwaya('عاصم', 'شعبة'), NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
-SELECT 1 FROM w;
+INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, w.id FROM w JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 455);
 
 -- 87:8:2
 WITH f AS (SELECT id FROM wujuh WHERE span_id = span('87:8:2') AND text = hafs_text('87:8:2') AND is_hafs = true ORDER BY id LIMIT 1),

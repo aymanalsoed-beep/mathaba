@@ -1,0 +1,9 @@
+---
+// فقرة من ترجمة علم، وتحتها مواضعها في كتب التراجم.
+import { shamela, loc, type Tarjama, type Cite } from '../lib/tarajim';
+const { t, x } = Astro.props as { t: Tarjama; x: { t: string; c: Cite[] } };
+---
+<p>{x.t}</p>
+<p class="cites">{x.c.map(([k, l, pg], j) => (
+  <>{j ? '؛ ' : ''}<a href={shamela(t.sources[k], pg)} target="_blank" rel="noopener">{t.sources[k].title} {loc(l)}</a></>
+))}</p>

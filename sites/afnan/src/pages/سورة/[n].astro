@@ -26,7 +26,7 @@ const pad = (x: number) => String(x).padStart(3, '0');
         {s.bismillah && <div class="bsm">{s.bismillah}</div>}
         <p class="txt">{list.map((a) => <><a class={`ay${entriesByAyah.has(a.id) ? ' has' : ''}`} id={`a${a.a}`} href={`#a${a.a}`} data-a={a.a} data-t={a.t}>{a.t} <span class="end">{'۝' + ar(a.a)}</span></a>{' '}</>)}</p>
       </div></div>
-      <div class="legend meta"><span><i></i>آية لها مادة في أفنان</span><span>اضغط أي آية لترى علومها</span></div>
+      <div class="legend meta"><span><i></i>آية لها مادة في أفنان</span><span>اضغط أي آية لترى علومها</span>{Object.keys(mwMap).length > 0 && <button type="button" class="tag mw-btn" aria-pressed="false" aria-controls="mw-list">عرض الموضوعات تحت كل آية</button>}</div>
     </section>
 
     <aside class="pane-wrap" aria-live="polite">
@@ -53,6 +53,7 @@ const pad = (x: number) => String(x).padStart(3, '0');
       </section>
     </aside>
   </div>
+  <section id="mw-list" class="card mw-list" hidden aria-label={`موضوعات آيات سورة ${s.name}`}></section>
   <nav class="pager">
     {prev ? <a href={url.surah(prev.n)}>→ سورة {prev.name}</a> : <span></span>}
     {next ? <a href={url.surah(next.n)}>سورة {next.name} ←</a> : <span></span>}
@@ -98,6 +99,29 @@ const pad = (x: number) => String(x).padStart(3, '0');
       document.addEventListener('click', (e) => {
         const ay = e.target.closest('.ay');
         if (ay && matchMedia('(min-width: 961px)').matches) { e.preventDefault(); history.replaceState(null, '', '#a' + ay.dataset.a); show(); }
+      });
+      const btn = document.querySelector('.mw-btn'), lst = document.getElementById('mw-list');
+      btn?.addEventListener('click', () => {
+        const on = lst.hidden;
+        lst.hidden = !on; btn.setAttribute('aria-pressed', String(on));
+        btn.textContent = on ? 'إخفاء الموضوعات' : 'عرض الموضوعات تحت كل آية';
+        if (on && !lst.childElementCount) {
+          lst.insertAdjacentHTML('beforeend', '<h2 style="margin-top:0">موضوعات الآيات</h2><p class="meta">من «موسوعة التفسير الموضوعي للقرآن الكريم». الأقوى صلة أولًا، والمنقّط ورد في نقل عن مفسر.</p>');
+          for (const el of document.querySelectorAll('.ay')) {
+            const a = el.dataset.a, row = document.createElement('div');
+            row.className = 'mw-row';
+            const q = document.createElement('a'); q.className = 'q'; q.href = '#a' + a; q.textContent = el.dataset.t + ' ﴿' + ar(a) + '﴾';
+            const tg = document.createElement('div'); tg.className = 'tags';
+            for (const [t, u, sec, core] of mw[a] ?? []) {
+              const x = document.createElement('a'); x.className = 'tag' + (core ? '' : ' inc'); x.href = u; x.textContent = t;
+              if (sec) { const sm = document.createElement('small'); sm.textContent = ' › ' + sec.slice(0, 40); x.append(sm); }
+              tg.append(x);
+            }
+            if (!tg.childElementCount) tg.innerHTML = '<span class="meta">لم تُحِل عليها الموسوعة</span>';
+            row.append(q, tg); lst.append(row);
+          }
+        }
+        if (on) lst.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
       addEventListener('hashchange', show);
       show();

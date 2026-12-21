@@ -4,6 +4,7 @@
 // - بطاقة الكلمة ومعلومتها المختصرة عند المرور (public/mushaf-tap.js).
 // يستورده لوح الآية في مثابة، ويُحزم مع lenses.js لمصاحف الأقسام (src/pages/mushaf-lenses.js.ts).
 import { sites, site, fill, getJSON, esc, ar, plural, marqumWords } from './lenses.js';
+import { loader } from './rosette.js';
 
 // جذر مثابة: مسار فسر بلا «فسر/»
 export const ROOT = site.fasr.home.slice(0, -'فسر/'.length);
@@ -63,7 +64,7 @@ if (typeof document !== 'undefined') document.addEventListener('change', async (
   if (!sel) return;
   const box = sel.closest('.tf'), [s, a] = box.dataset.k.split(':').map(Number), t = box.querySelector('.tf-t');
   try { const o = JSON.parse(localStorage.getItem(TF_KEY) || '{}'); o.book = sel.value; localStorage.setItem(TF_KEY, JSON.stringify(o)); } catch {}
-  t.innerHTML = '<p class="muted">…</p>';
+  t.innerHTML = loader();
   try { t.innerHTML = tfHtml(await tfText(await getJSON(`${ROOT}data/tafsir-books.json`), sel.value, s, a)); } catch (er) { t.innerHTML = `<p class="muted">${er.message}</p>`; }
 });
 

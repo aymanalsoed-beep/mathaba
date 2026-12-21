@@ -6,3 +6,4 @@ dist/
 public/fonts/pages/
 # ملفات المصحف الخام: تبقى في مستودع مرقوم، ويربطها scripts/sections/build.py عند البناء
 sites/marqum/data/mushaf-data
+__pycache__/

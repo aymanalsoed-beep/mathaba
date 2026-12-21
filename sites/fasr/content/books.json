@@ -151,5 +151,21 @@
   "kind": "irab",
   "arrangement": "surah",
   "source": "https://app.turath.io/book/22916"
+ },
+ "darwish_irab": {
+  "title": "إعراب القرآن وبيانه",
+  "author": "محيي الدين درويش",
+  "death": 1403,
+  "kind": "irab",
+  "arrangement": "surah",
+  "source": "https://app.turath.io/book/2163"
+ },
+ "daas_irab": {
+  "title": "إعراب القرآن الكريم",
+  "author": "أحمد عبيد الدعاس، أحمد محمد حميدان، إسماعيل محمود القاسم",
+  "death": null,
+  "kind": "irab",
+  "arrangement": "surah",
+  "source": "https://app.turath.io/book/23584"
  }
 }

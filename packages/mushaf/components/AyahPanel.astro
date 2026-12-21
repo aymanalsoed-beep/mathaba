@@ -58,6 +58,7 @@ const base = url.home();
   import { sites, site, byName, fill, ar } from '../lib/lenses.js';
   import SURAHS from '../data/surahs.json';
   import * as F from '../lib/fawaid';
+  import { loader } from '../lib/rosette.js';
   import { ALL } from '../lib/words.js'; // يزيد لوح فسر التفسيرَ والغريب، ويضيف لوح «الكل»
   import * as LV from '../lib/levels.js';
   import * as NT from '../lib/notes.js';
@@ -147,7 +148,7 @@ const base = url.home();
   async function renderLevel() {
     const { s, a, p } = cur, body = document.getElementById('panel-b'), t = tabOf(level), want = `${level}|${t}|${s}:${a}:${cur.w}`;
     const done = (h) => { if (want === `${level}|${tabOf(level)}|${cur.s}:${cur.a}:${cur.w}`) body.innerHTML = h; };
-    body.innerHTML = '<p class="muted">…</p>';
+    body.innerHTML = loader();
     if (level === 'word') {
       const r = await LV.wordLevel(cur.w, p, t);
       document.getElementById('panel-t').textContent = `${r.t || cur.w} · ${names[s]} ${ar(a)}`;
@@ -238,7 +239,7 @@ const base = url.home();
       box.innerHTML = `<div class="tool-row">${NT.HL.map((h, i) => `<button type="button" class="sw" data-act="hl" data-c="${i + 1}" style="--sw:${h}" aria-pressed="${c === i + 1}" aria-label="لون ${ar(i + 1)}"></button>`).join('')}
         <button type="button" class="btn ghost" data-act="hl" data-c="0">بلا تظليل</button></div>`;
     } else if (kind === 'tajwid') {
-      box.innerHTML = '<p class="muted">…</p>';
+      box.innerHTML = loader();
       tajwidView().then((h) => { if (boxKind === 'tajwid' && k === keyA()) box.innerHTML = h; });
     } else if (kind === 'card') {
       box.innerHTML = `<canvas id="card-c" class="card-c" aria-label="بطاقة الآية"></canvas>

@@ -101,6 +101,8 @@ def khilaf(db):
     occ_rule = {int(sp): int(r) for r, sp in q(db, "SELECT o.rule_id, o.span_id FROM maknaz.rule_occurrences o "
                                                    "JOIN maknaz.usul_rules r ON r.id = o.rule_id WHERE NOT r.conditions ? 'tajweed'")}
     rule_title = {int(i): t for i, t in q(db, 'SELECT id, title FROM maknaz.usul_rules')}
+    # قواعد النشر (الطيبة) مستقلة عن قواعد الشاطبية والدرة: "m": "t" في قالبها، وأبوابها في META.usul_tayyiba
+    rule_t = {int(i) for i, in q(db, "SELECT id FROM maknaz.usul_rules WHERE conditions->>'marja' = 'tayyiba'")}
     by_surah = defaultdict(lambda: {'spans': [], 'texts': {}, 'verses': {}})
     for sid, sp in sorted(spans.items()):
         if not sp['wujuh'] or not sp['keys']: continue
@@ -115,7 +117,7 @@ def khilaf(db):
             if tk is None:
                 n = sum(1 for x in d['_tk'] if x[0] == r)
                 tk = d['_tk'][(r, sig)] = str(r) if not n else f'{r}.{n}'
-                rules[tk] = {'title': rule_title[r], 'wujuh': tpl}
+                rules[tk] = {'title': rule_title[r], 'wujuh': tpl, **({'m': 't'} if r in rule_t else {})}
             d.setdefault('occ', []).append([sid, tk, sp['keys'], [w['id'] for w in sp['wujuh']], [w['text'] for w in sp['wujuh']]])
         else:
             d['spans'].append({'id': sid, 'keys': sp['keys'], 'notes': sp['notes'], 'wujuh': sp['wujuh']})
@@ -346,6 +348,12 @@ def nusus(out):
     from extract import skel, WORDS
     words = [l.rstrip('\n').split('\t') for l in open(WORDS, encoding='utf-8')][1:]
     sk = {w[0]: skel(w[3]) for w in words}
+    # أصل الرسم بلا سوابق (و، ف، ال): «لبيوت» و«بيوت»، «وبرهيم» و«برهيم»
+    def base(x):
+        x = re.sub('^[وف]', '', x) if len(x) > 3 else x
+        x = x[1:] if x.startswith('ل') and len(x) > 3 else x
+        c = re.sub('[ايو]', '', x)    # وبلا حروف المد: «إبرهيم» في البقرة و«إبرهم» بعدها
+        return c if len(c) > 2 else x
     per = defaultdict(lambda: {'items': [], 'keys': defaultdict(list)})
     sources = {}
     # مواضع الفرش بترتيب المصحف: (سورة، [(الكلمات، قيود الأوجه)])
@@ -357,7 +365,8 @@ def nusus(out):
         sps = []
         for sp in json.load(open(f, encoding='utf-8'))['spans']:
             if sp.get('rule') is None and sp['wujuh'] and all(w['kind'] == 'farsh' for w in sp['wujuh']):
-                sps.append((sp['keys'], tuple(sorted(w['desc'] or '' for w in sp['wujuh']))))
+                sps.append((sp['keys'], tuple(sorted(w['desc'] or '' for w in sp['wujuh'])),
+                            frozenset(a['who'] for w in sp['wujuh'] if not w['hafs'] for a in w['attrs'])))
         sps.sort(key=lambda x: tuple(int(n) for n in x[0][0].split(':')))
         farsh.append((s, sps))
     for key in ('taysir', 'tahbir'):
@@ -388,18 +397,21 @@ def nusus(out):
         for (s, i), ks in targets.items():
             for k in ks:
                 linked[k].add(i)
-        prev_s, prev_sk = {}, {}
+        prev_s, prev_sk, prev_b = {}, {}, {}
         for s, sps in farsh:
-            for keys, sig in sps:
+            for keys, sig, rd in sps:
                 have = set().union(*(linked.get(k, set()) for k in keys))
                 w0 = sk.get(keys[0], '')
                 if not have:
                     have = prev_s.get((s, w0[:2], sig)) or (len(w0) > 2 and prev_sk.get((w0, sig))) or set()
+                    if not have and len(base(w0)) > 2:    # الأصل نفسه في سورة قبلها، يشترك معه في قيد وجه وفي قارئ واحد على الأقل
+                        have = next((h for sg, r, h in reversed(prev_b.get(base(w0), [])) if set(sg) & set(sig) and r & rd), set())
                     for i in have:
                         targets[(s, i)].update(keys)
                 if have:
                     prev_s[(s, w0[:2], sig)] = have
                     prev_sk[(w0, sig)] = have
+                    prev_b.setdefault(base(w0), []).append((sig, rd, have))
         for (s, i), ks in targets.items():
             it = byid[i]
             S = per[s]
@@ -412,7 +424,11 @@ def nusus(out):
     ab = os.path.join(src, 'abwab.json')
     if os.path.exists(ab):
         dump(os.path.join(out, 'data', 'nusus', 'abwab.json'), json.load(open(ab, encoding='utf-8')))
-    return {'surahs': sorted(per), 'sources': sources}
+    # نص «النشر» في كل قاعدة من الأصول (scripts/nusus/nashr_usul، لعدسة «الطيبة»): يُنسخ كما هو
+    nu = os.path.join(src, 'nashr_usul.json')
+    if os.path.exists(nu):
+        dump(os.path.join(out, 'data', 'nusus', 'nashr_usul.json'), json.load(open(nu, encoding='utf-8')))
+    return {'surahs': sorted(per), 'sources': sources, 'nashr_usul': os.path.exists(nu)}
 
 
 def main(db, marqum, out):
@@ -507,6 +523,9 @@ def main(db, marqum, out):
         'tajweed': tajweed(db, marqum, out),
         'matn': {k: next((i for i, x in sources.items() if x['title'].startswith(v)), None) for k, v in MATN_SOURCE.items()},
         'waqf_surahs': sorted(s for s, d in by_surah.items() if d.get('waqf')),
+        # أبواب الأصول المدخلة على النشر: فيها تُعرض قواعد النشر وحدها مع «الطيبة»، وفي غيرها قواعد الشاطبية والدرة مع تنبيه
+        'usul_tayyiba': [b for b, in q(db, "SELECT DISTINCT b.name FROM maknaz.usul_rules r JOIN maknaz.abwab b ON b.id = r.bab_id "
+                                           "WHERE r.conditions->>'marja' = 'tayyiba' ORDER BY 1")],
         'counts': {'waqf': sum(len(d.get('waqf', [])) for d in by_surah.values()),
                    'usul': sum(len(d.get('occ', [])) for d in by_surah.values()),
                    'spans': sum(len(d['spans']) for d in by_surah.values()),

@@ -15,6 +15,8 @@ spec = json.loads(pathlib.Path(spec_path).read_text(encoding='utf-8'))
 q = lambda s: 'NULL' if s is None else "'" + str(s).replace("'", "''") + "'"
 src = lambda name: f"(SELECT id FROM sources WHERE short_title = {q(name)})"
 tag = pathlib.Path(spec_path).stem
+# المرجع: قواعد النشر (الطيبة) مستقلة عن قواعد الشاطبية والدرة ولو اتفق العنوان (db/005_usul_marja.sql)
+MARJA = spec.get('marja', 'sd')
 
 
 def hafs_words():
@@ -515,7 +517,7 @@ for k, t in spec['texts'].items():
                f"({src(t['source'])}, {q(t.get('volume'))}, {q(t['page'])}, {q(text)}, {q(tag + ':' + k)});")
 # أبيات الشواهد: تُحمَّل ملفات المتون (9xx) بعد ملفات الأصول، فيُدرج هنا كل بيت مستشهد به لم يُذكر في "verses"
 # بنصه من ملف المتن في data/mutun/src، وإلا سقط ربط الشاهد بصمت (ON CONFLICT لا يمس ما أدخله الفرش من رموز)
-MATN_SRC = {'الشاطبية': 'data/mutun/src/shatibiyya_7754.txt', 'الدرة': 'data/mutun/src/durra_7749.txt'}
+MATN_SRC = {'الشاطبية': 'data/mutun/src/shatibiyya_7754.txt', 'الدرة': 'data/mutun/src/durra_7749.txt', 'الطيبة': 'data/mutun/src/tayyiba_7795.txt'}
 _matn = {}
 def matn_verse(short, no):
     if short not in _matn:
@@ -546,7 +548,7 @@ keys = lambda ks: 'NULL::text[]' if not ks else 'ARRAY[' + ', '.join(q(k) for k 
 st = lambda key: f"(SELECT id FROM source_texts WHERE notes = {q(tag + ':' + key)})"
 report = []
 for ru in spec['rules']:
-    m = ru['match']
+    m = dict(ru['match'], **({'marja': MARJA} if MARJA != 'sd' else {}))
     occ = MATCH[m['fn']](words, **m.get('args', {}))
     report.append((ru['title'], len(occ), Counter(re.sub('[^ء-ي]', '', t.split(' ')[0])[-3:] for _, _, t in occ).most_common(8)))
     t0 = spec['texts'][ru['text']]
@@ -554,7 +556,7 @@ for ru in spec['rules']:
     out.append(f"INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES "
                f"((SELECT id FROM abwab WHERE name = {q(ru['bab'])}), {q(ru['title'])}, {q(ru['rule'])}, "
                f"{q(json.dumps(m, ensure_ascii=False))}, {src(t0['source'])}, {st(ru['text'])});")
-    rid = f"(SELECT id FROM usul_rules WHERE title = {q(ru['title'])})"
+    rid = f"(SELECT id FROM usul_rules WHERE title = {q(ru['title'])} AND COALESCE(conditions->>'marja', 'sd') = {q(MARJA)})"
     for w in ru['wujuh']:
         if w.get('hafs'): continue
         for a in w['who']:
@@ -565,7 +567,7 @@ for ru in spec['rules']:
         out.append("INSERT INTO occ (k1, k2, t) VALUES\n  " + ",\n  ".join(f"({q(a)}, {q(b)}, {q(t)})" for a, b, t in occ[i:i + 500]) + ";")
     # موضع فيه فرش على الكلمات نفسها، أو حكم من الباب نفسه، لا تُضاف إليه القاعدة؛
     # وما فيه حكم من باب آخر (البأساء: مد متصل) يُجعل للقاعدة موضعًا في طبقة أخرى (db/004_span_layers.sql)
-    out.append(f"UPDATE occ SET sid = span_for_bab(k1, k2, {q(ru['bab'])});")
+    out.append(f"UPDATE occ SET sid = span_for_bab(k1, k2, {q(ru['bab'])}, {q(MARJA)});")
     out.append("DELETE FROM occ WHERE sid IS NULL;")
     if ru.get('skip_overlap'):    # ولا ما دخل في موضع فرش أوسع (كلمات متتالية)
         out.append("DELETE FROM occ o USING spans s1, spans s2 WHERE s1.id = o.sid AND s2.surah_no = s1.surah_no AND s2.id <> s1.id "

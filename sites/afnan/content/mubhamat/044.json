@@ -1,0 +1,23 @@
+[
+ {
+  "id": "mubham-44-44",
+  "kind": "mubham",
+  "title": "﴿طَعامُ الأَثيم﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 44,
+    "a": 44,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص97",
+    "text": "(طَعامُ الأَثيم) \" ٤٤ \" قال سعيد بن جبير: هو أبو جهل. أخرجه ابن أبي حاتم.",
+    "verified": true
+   }
+  ]
+ }
+]

@@ -1,0 +1,86 @@
+[
+ {
+  "id": "mubham-59-2",
+  "kind": "mubham",
+  "title": "﴿أَخرَجَ الّذيينَ كَفَروا مِن أَهلِ الكِتابِ﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 59,
+    "a": 2,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص107",
+    "text": "(أَخرَجَ الّذيينَ كَفَروا مِن أَهلِ الكِتابِ) \" ٢ \": هم النضير.",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "id": "mubham-59-2-2",
+  "kind": "mubham",
+  "title": "﴿لأَوَّلِ الحَشرِ﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 59,
+    "a": 2,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص107",
+    "text": "(لأَوَّلِ الحَشرِ):٢: قال ابن عباس: هو الشأم. أخرجه ابن أبي حاتم.",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "id": "mubham-59-7",
+  "kind": "mubham",
+  "title": "﴿مِن أَهلِ القُرى﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 59,
+    "a": 7,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص107",
+    "text": "(مِن أَهلِ القُرى) \" ٧ \" قال مقاتل: يعني قريظة والنضير وخيبر.\nأخرجه ابن أبي حاتم.",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "id": "mubham-59-16",
+  "kind": "mubham",
+  "title": "﴿إِذ قالَ لِلإِنسانِ اكفُر﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 59,
+    "a": 16,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص107–108",
+    "text": "(إِذ قالَ لِلإِنسانِ اكفُر) \" ١٦ \" هو برصيصا العابد. ذكره ابن كثير.",
+    "verified": false
+   }
+  ]
+ }
+]

@@ -1,0 +1,23 @@
+[
+ {
+  "id": "mubham-114-4",
+  "kind": "mubham",
+  "title": "﴿الخَنَّاسِ﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 114,
+    "a": 4,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص123",
+    "text": "(الخَنَّاسِ) \" ٤ \" هو الشيطان. كما أخرجه ابن جرير، عن ابن عباس ﵄. والله أعلم.",
+    "verified": true
+   }
+  ]
+ }
+]

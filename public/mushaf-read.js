@@ -3,6 +3,7 @@
 // وإخفاء الأشرطة أثناء القراءة، ولون الخلفية، وحجم المصحف. ويضيف الشريط العلوي العائم (السورة والجزء والصفحة، والعلامة، والمشاركة، والبحث).
 // المفاتيح المحفوظة (تُزامن مع الحساب لأنها تبدأ بـ mathaba-):
 //   mathaba-view-tf: '1' المصحف مع التفسير؛ mathaba-tf-books: قائمة معرّفات التفاسير المختارة
+//   mathaba-panel: 'dock' لوحة الآية عمودًا ثابتًا بجانب الوجه (mushaf-tap.js)
 //   mathaba-zoom: حجم المصحف (1 إلى 2)؛ mathaba-auto-speed: سرعة التمرير التلقائي (1 إلى 4)؛ mathaba-hidebars: '0' لإبقاء الأشرطة ظاهرة
 (() => {
   const S = window.mathabaShell; if (!S) return;
@@ -44,7 +45,7 @@
   });
   S.bar.querySelector('[data-t="read"]')?.addEventListener('click', () => openSheet());
   // ارتفاع رأس الموقع الملتصق (إن بقي ظاهرًا) ليقع الشريط العلوي تحته
-  const headH = () => Math.max(0, ...[...D.querySelectorAll('.hdr, .mth-bar, [data-ms-top]')].map((h) => h.getBoundingClientRect())
+  const headH = () => Math.max(0, ...[...D.querySelectorAll('header.hdr, .mth-bar, [data-ms-top]')].map((h) => h.getBoundingClientRect())
     .filter((r) => r.top <= 4 && r.bottom > 0 && r.bottom < innerHeight / 3).map((r) => r.bottom));
   const S0 = S.bar.querySelector('.ms-label span');
   new MutationObserver(topLabel).observe(S0, { childList: true, characterData: true, subtree: true });
@@ -278,6 +279,7 @@
     <div class="ms-rd-books" hidden><h3>التفاسير <small class="ms-muted">اختر واحدًا أو أكثر</small></h3><div class="ms-chips"><p class="ms-muted">…</p></div></div>` : ''}
     <h3>التمرير والتصفح</h3>
     ${S.canVertical ? `<div class="ms-row"><span>أسلوب التنقل بين الصفحات</span><div class="ms-seg" data-k="scroll"><button type="button" data-v="h">أفقي</button><button type="button" data-v="v">عمودي</button></div></div>` : ''}
+    <div class="ms-row"><span>لوحة الآية <small class="ms-muted">(العمود على الشاشات العريضة)</small></span><div class="ms-seg" data-k="panel"><button type="button" data-v="tap">بالضغط</button><button type="button" data-v="dock">عمود ثابت</button></div></div>
     <label class="ms-row"><span>التمرير التلقائي</span><input type="checkbox" class="ms-sw" data-k="auto"></label>
     <label class="ms-row ms-rng"><span>سرعته</span><input type="range" min="1" max="4" step="0.5" data-k="speed"><output data-o="speed"></output></label>
     <label class="ms-row"><span>إخفاء الأشرطة أثناء القراءة</span><input type="checkbox" class="ms-sw" data-k="hide"></label>
@@ -290,7 +292,7 @@
   const pct = (z) => `${ar(Math.round(z * 100))}٪`;
   function sheetSync() {
     const seg = (k, v) => sheet.querySelectorAll(`.ms-seg[data-k="${k}"] button`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
-    seg('view', tf.on ? 'tf' : 'm'); seg('scroll', S.vertical() ? 'v' : 'h');
+    seg('view', tf.on ? 'tf' : 'm'); seg('scroll', S.vertical() ? 'v' : 'h'); seg('panel', get('mathaba-panel', 'tap'));
     const bk = sheet.querySelector('.ms-rd-books'); if (bk) bk.hidden = !tf.on;
     const q = (k) => sheet.querySelector(`[data-k="${k}"]`);
     q('auto').checked = auto.on; q('hide').checked = hideOn();
@@ -315,6 +317,7 @@
       const k = sb.parentElement.dataset.k, v = sb.dataset.v;
       if (k === 'view' && (v === 'tf') !== tf.on) { tfOn(v === 'tf'); drawBooks(); }
       if (k === 'scroll') S.setVertical(v === 'v');
+      if (k === 'panel') { put('mathaba-panel', v === 'dock' ? 'dock' : null); dispatchEvent(new Event('mathaba:panel-mode')); }
       return sheetSync();
     }
     const bb = e.target.closest('.ms-chips button[data-b]');

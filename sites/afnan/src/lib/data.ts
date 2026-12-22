@@ -30,6 +30,13 @@ export const KINDS = {
   mushkil: { name: 'مشكل القرآن', color: '#A0762A' },
   hukm: { name: 'آيات الأحكام', color: '#5B6B7A' },
   ijaz: { name: 'الإعجاز', color: '#2F6F8F' },
+  mubham: { name: 'مبهمات القرآن', color: '#9A5B8C' },
+  mathal: { name: 'أمثال القرآن', color: '#5B7F3A' },
+  qasam: { name: 'أقسام القرآن', color: '#8C6A2F' },
+  fatiha: { name: 'فواتح السور وخواتيمها', color: '#3E6E8C' },
+  nuzul: { name: 'أحوال النزول', color: '#7A4E8C' },
+  usul: { name: 'مباحث الأصول في القرآن', color: '#4E6B5C' },
+  wajh: { name: 'الوجوه والنظائر', color: '#8C4E5B' },
   fadl: { name: 'الفضائل', color: '#2F8F83' },
   asma: { name: 'أسماء السور', color: '#3F7F6B' },
   maqati: { name: 'مقاطع السورة', color: '#5B7F3F' },
@@ -116,6 +123,21 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
   // روابط بين الآيات: ملف لكل سورة (content/links/NNN.json) يولّده scripts/links/build.py من «أضواء البيان» للشنقيطي
   .concat(fs.existsSync(path.join(CONTENT, 'links')) ? fs.readdirSync(path.join(CONTENT, 'links')).filter((f) => f.endsWith('.json')).sort()
     .flatMap((f) => readJson(`links/${f}`) as Entry[]) : [])
+  // مبهمات القرآن: ملف لكل سورة (content/mubhamat/NNN.json) يولّده scripts/mubhamat/build.py من «مفحمات الأقران» للسيوطي
+  .concat(fs.readdirSync(path.join(CONTENT, 'mubhamat')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`mubhamat/${f}`) as Entry[]))
+  // أمثال القرآن: content/amthal/amthal.json يولّده scripts/amthal/build.py من «الأمثال في القرآن» لابن القيم
+  .concat(readJson('amthal/amthal.json') as Entry[])
+  // أقسام القرآن: content/aqsam/aqsam.json يولّده scripts/aqsam/build.py من «التبيان في أقسام القرآن» لابن القيم
+  .concat(readJson('aqsam/aqsam.json') as Entry[])
+  // فواتح السور وخواتيمها والحروف المقطعة: content/fawatih/fawatih.json من «الإتقان» (scripts/fawatih/build.py)
+  .concat(readJson('fawatih/fawatih.json') as Entry[])
+  // أحوال النزول (السفري والليلي وأول ما نزل وآخره…): content/nuzul/nuzul.json من «الإتقان» (scripts/nuzul/build.py)
+  .concat(readJson('nuzul/nuzul.json') as Entry[])
+  // مباحث الأصول (العام والخاص، المطلق والمقيد، المنطوق والمفهوم، المقدم والمؤخر): content/usul/usul.json من «الإتقان»
+  .concat(readJson('usul/usul.json') as Entry[])
+  // الوجوه والنظائر: content/wujuh/wujuh.json من «الإتقان» النوع ٣٩ (scripts/wujuh/build.py)
+  .concat(readJson('wujuh/wujuh.json') as Entry[])
   // أسماء السور: ملف لكل سورة (content/asma/NNN.json) فيه أسماؤها ومن سمّاها بها، بنقول مصادرها
   .concat(fs.readdirSync(path.join(CONTENT, 'asma')).filter((f) => f.endsWith('.json')).sort()
     .map((f) => readJson(`asma/${f}`) as Entry))
@@ -196,8 +218,11 @@ export function linksOf(id: string): Link[] {
   const out: Link[] = [];
   for (const e of entriesByAyah.get(id) ?? []) {
     const mine = e.anchors.find((x) => !isSurahAnchor(x) && anchorAyat(x).includes(id));
+    // الآية المفسِّرة أو المبيِّنة تتصل بالآية التي فسّرتها وحدها، لا بأخواتها المستشهد بها معها
+    const leaf = mine?.role === 'mufassir' || mine?.role === 'mubayyin';
     for (const x of e.anchors) {
       if (x === mine || isSurahAnchor(x)) continue;
+      if (leaf && (x.role === 'mufassir' || x.role === 'mubayyin')) continue;
       const to = `${x.s}:${x.a}${x.to ? '-' + x.to : ''}`;
       if (to === id || out.some((l) => l.to === to && l.entry === e)) continue;
       out.push({ to, kind: e.kind, entry: e, role: x.role, note: x.note });

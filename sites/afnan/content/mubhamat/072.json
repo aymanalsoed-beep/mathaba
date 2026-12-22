@@ -1,0 +1,23 @@
+[
+ {
+  "id": "mubham-72-4",
+  "kind": "mubham",
+  "title": "﴿سَفيهُنا﴾",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 72,
+    "a": 4,
+    "role": "main"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mufhimat",
+    "loc": "ص113",
+    "text": "(سَفيهُنا) \" ٤ \" قال مجاهد: هو إبليس. أخرجه ابن أبي حاتم.",
+    "verified": true
+   }
+  ]
+ }
+]

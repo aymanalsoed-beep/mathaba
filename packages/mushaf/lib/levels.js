@@ -15,6 +15,8 @@ const kutubOf = (b, part, s) => getJSON(`${ROOT}data/kutub/${b}-${part}/${s}.jso
 const khilafOf = (s) => getJSON(`${site.maknaz.home}data/khilaf/${s}.json`);
 // القراءات الشاذة من «معجم القراءات» (مكنز: data/shadh/{s}.json)
 const shadhOf = (s) => getJSON(`${site.maknaz.home}data/shadh/${s}.json`);
+// توجيه القراءات الشاذة في مكنز («المحتسب»…): data/tawjih/{s}.json، و«items» مواقع القراءات في data/shadh/{s}.json
+const tawjihOf = (s) => getJSON(`${site.maknaz.home}data/tawjih/${s}.json`);
 const waqfIdx = () => getJSON(`${site.marqum.home}data/waqf.json`);
 const waqfOf = (s) => getJSON(`${site.marqum.home}data/waqf/${s}.json`);
 const afnanOf = (s) => getJSON(`${site.afnan.home}data/a/${s}.json`);
@@ -78,7 +80,7 @@ export async function wordLevel(key, p, tab) {
   const html = await WORD[tab]?.(key, s, a, p, w).catch(() => '') ;
   return { t: w.t || '', html: html || muted('لا بيانات في هذا التبويب لهذه الكلمة بعد.') };
 }
-const WORD = {
+export const WORD = {
   async mana(key, s) {
     const gh = await gharibOf(s);
     const g = gh?.w?.[key] || [];
@@ -88,22 +90,34 @@ const WORD = {
     return vb + srcs(g.map((x) => ({ name: x[0], html: `<p>${esc(x[3])}</p><p class="muted">${esc(x[0])}${x[1] ? `، ${esc(x[1])}` : ''}${x[2] ? `، ${esc(x[2])}` : ''}</p>` }))) +
       `<a class="more" href="${site.fasr.home}كلمة/${key}/">الكلمة في فسر ←</a>`;
   },
+  // مجمل القراءات: متواترة وشاذة فقط مع توجيهها، بلا شواهد وبلا تفريق بين الشاطبية والطيبة (التفصيل في مكنز)
   async qiraat(key, s) {
-    const kh = await khilafOf(s);
+    const [kh, shd, tj] = await Promise.all([khilafOf(s), shadhOf(s), tawjihOf(s)]);
     // الفرش في spans، ومواضع الأصول المطّردة مضغوطة في occ وقوالبها في rules (انظر build_site.py في مكنز)
     const who = (v) => [...new Set((v.attrs || []).map((x) => x.who))].join('، ');
-    const li = (text, v) => `<li><span class="q">${esc(text)}</span>${who(v) ? ` <span class="muted">${esc(who(v))}</span>` : ''}</li>`;
-    const farsh = (kh?.spans || []).filter((x) => x.keys.includes(key)).map((x) => `<ul class="wujuh">${x.wujuh.map((v) => li(v.text, v)).join('')}</ul>`);
-    // قواعد النشر ("m": "t") مستقلة، وتعرضها عدسة «الطيبة» في مكنز؛ واللوحة هنا على الشاطبية والدرة
-    const usul = (kh?.occ || []).filter((o) => o[2].includes(key) && kh.rules?.[o[1]]?.m !== 't').map(([, tk, , , texts]) => {
-      const r = kh.rules?.[tk];
-      return `<h4>${esc(r?.title || 'أصل')}</h4><ul class="wujuh">${texts.map((t, i) => li(t, r?.wujuh?.[i] || {})).join('')}</ul>`;
-    });
-    const sh = ((await shadhOf(s))?.items || []).filter((x) => x.class === 'shadh' && x.keys.includes(key));
+    const li = (text, v, note) => `<li><span class="q">${esc(text)}</span>${who(v) ? ` <span class="muted">${esc(who(v))}</span>` : ''}${note ? ` <small class="muted">(${esc(note)})</small>` : ''}</li>`;
+    const mut = [
+      ...(kh?.spans || []).filter((x) => x.keys.includes(key)).flatMap((x) => x.wujuh.map((v) => li(v.text, v))),
+      // قواعد النشر ("m": "t") تعرضها عدسة «الطيبة» في مكنز؛ والمجمل هنا من قواعد الشاطبية والدرة
+      ...(kh?.occ || []).filter((o) => o[2].includes(key) && kh.rules?.[o[1]]?.m !== 't').flatMap(([, tk, , , texts]) => {
+        const r = kh.rules?.[tk];
+        return texts.map((t, i) => li(t, r?.wujuh?.[i] || {}, r?.title));
+      }),
+    ];
+    const tjE = (e, rep) => {
+      const src = tj.sources[e.src]?.source || {};
+      return `<details><summary>توجيه ${esc(src.author || '')} في «${esc((src.title || '').split(' ')[0])}»</summary>${rep ? `<p class="muted">${esc(e.report)}</p>` : ''}${parasOf(e.tawjih)}<p class="muted">${esc(src.title || '')}، ج${e.vol} ص${e.page}</p></details>`;
+    };
+    const tl = (tj?.entries || []).filter((e) => e.keys.includes(key));
+    const items = (shd?.items || []).map((x, i) => ({ ...x, i })).filter((x) => x.class === 'shadh' && x.keys.includes(key));
     const shw = (x) => [...x.who.map((w) => w.p + (w.via ? ` (من رواية ${w.via})` : '')), ...(x.anon ? [x.anon] : [])].join('، ');
-    const shadh = sh.length ? `<h4>القراءات الشاذة</h4><ul class="wujuh">${sh.map((x) => `<li><span class="q">${esc(x.text)}</span> <span class="muted">${esc(x.desc || '')}${shw(x) ? ': ' + esc(shw(x)) : ''}</span></li>`).join('')}</ul>` : '';
-    if (!farsh.length && !usul.length) return muted(kh ? 'لا يوجد خلاف بين القراء العشرة في هذه الكلمة.' : 'تعذّر جلب بيانات مكنز.') + shadh + `<a class="more" href="${site.maknaz.home}#w/${key}">الكلمة في مكنز ←</a>`;
-    return farsh.join('') + usul.join('') + shadh + `<a class="more" href="${site.maknaz.home}#w/${key}">الخلاف فيها في مكنز ←</a>`;
+    const sh = items.map((x) => `<li><span class="q">${esc(x.text)}</span> <span class="muted">${esc(x.desc || '')}${shw(x) ? ': ' + esc(shw(x)) : ''}</span>` +
+      (x.tawjih ? `<p><b>التوجيه:</b> ${esc(x.tawjih)}</p>` : '') + tl.filter((e) => e.items.includes(x.i)).map((e) => tjE(e)).join('') + '</li>');
+    const loose = tl.filter((e) => !e.items.some((i) => items.some((x) => x.i === i))).map((e) => `<li><span class="q">${esc(e.quote)}</span>${tjE(e, true)}</li>`);
+    const more = `<a class="more" href="${site.maknaz.home}#w/${key}">التفصيل والشواهد في مكنز ←</a>`;
+    if (!mut.length && !sh.length && !loose.length) return muted(kh ? 'لا يوجد خلاف بين القراء في هذه الكلمة.' : 'تعذّر جلب بيانات مكنز.') + more;
+    return `<h4>القراءات المتواترة</h4>` + (mut.length ? `<ul class="wujuh">${mut.join('')}</ul>` : muted('لا خلاف بين القراء العشرة في هذه الكلمة.')) +
+      (sh.length || loose.length ? `<h4>القراءات الشاذة</h4><ul class="wujuh">${sh.join('')}${loose.join('')}</ul>` : '') + more;
   },
   // الصرف والبيان والإعراب من أكثر من كتاب بأزرار المصادر؛ المعتمد أولًا («الجدول»)، ثم الدرويش والدعاس، ثم «التفصيل»
   async sarf(key, s, a, p, w) {

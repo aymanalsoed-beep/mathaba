@@ -259,8 +259,26 @@ selbar.addEventListener('click', async (e) => {
 
 // ---------- الضغط ----------
 const stop = (e) => { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); };
+// ضغط إطار السورة (اسمها في رأسها) في المصحف: علوم تلك السورة. في مثابة مستوى «علوم السورة» في لوح الآية،
+// وفي مرقوم ومكنز لوحة فيها صفحة السورة من مثابة على ذلك المستوى (?embed=surah). في فسر الإطار رابط إلى صفحة السورة،
+// وفي أفنان زرّ لها، فيتولاهما القسم.
+async function openSurah(s, p) {
+  if (SEC === 'hub') return window.mathabaPanel?.open(s, 1, p, null, null, 'surah');
+  const fx = await fihris();
+  unlit('mt-on'); shown = null;
+  sheet.querySelector('b').textContent = `سورة ${fx?.s?.[s - 1]?.[1] || AR(s)}`;
+  sheet.querySelector('a').href = `${ROOT}${s}/1/`;
+  const f = sheet.querySelector('iframe'), src = `${ROOT}${s}/1/?embed=surah`;
+  if (f.dataset.src !== src) { f.dataset.src = src; f.src = src; }
+  sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false'); D.body.classList.add('mt-sheet-open');
+}
 addEventListener('click', async (e) => {
   if (e.button || e.metaKey || e.ctrlKey || e.target.closest('.mt-card, .mt-menu, .mt-selbar, .mt-sheet')) return;
+  const ban = !sel && e.target.closest?.('.ln.hdr');
+  if (ban && SEC !== 'fasr' && SEC !== 'afnan') {
+    const s = +(ban.querySelector('.nm')?.textContent.match(/\d+/) || [])[0];
+    if (s >= 1 && s <= 114) { stop(e); closeCard(); openSurah(s, +ban.closest('[data-p]')?.dataset.p || 0); return; }
+  }
   const el = A.el(e.target);
   if (!el) return;
   const h = A.info(el);
@@ -304,6 +322,34 @@ D.addEventListener('mouseover', (e) => {
   }, 450);
 });
 addEventListener('scroll', () => { tip.hidden = true; }, { passive: true, capture: true });
+
+// ---------- طريقة عرض لوحة الآية (mathaba-panel) ----------
+// tap (الأصل): تُفتح اللوحة بالضغط على آية، درجًا. dock: على طريقة أفنان، الوجه على اليمين ولوحة الآية عمودًا ثابتًا
+// على اليسار، تتبع الصفحة (أول آية فيها) حتى يضغط القارئ آية أخرى. على الشاشات العريضة وحدها (1100px فأكثر).
+const DOCKQ = matchMedia('(min-width: 1100px)');
+const dockOn = () => localStorage.getItem('mathaba-panel') === 'dock' && DOCKQ.matches;
+let dockP = 0;
+async function follow() {
+  const n = window.mathabaShell?.page?.(); if (!n || n === dockP) return;
+  dockP = n;
+  const k = (await pageFirst())[n - 1]; if (!k || !dockOn()) return;
+  const [s, a, w] = k.split(':').map(Number);
+  await openAyah({ s, a, p: n, w: `${s}:${a}:${w}` });
+  if (first) { first = false; setTimeout(() => window.mathabaShell?.fit?.(), 80); }
+}
+let first = true;
+function dockSync() {
+  const on = dockOn();
+  D.documentElement.classList.toggle('mt-dock', on);
+  setTimeout(() => window.mathabaShell?.fit?.(), 80); // الوجه يُقاس على ما بقي له من العرض
+  if (on) { dockP = 0; follow(); }
+  else if (SEC !== 'hub') closeSheet();
+}
+addEventListener('mathaba:spread', () => { if (dockOn()) follow(); });
+addEventListener('mathaba:panel-mode', dockSync);
+addEventListener('storage', (e) => { if (e.key === 'mathaba-panel') dockSync(); });
+DOCKQ.addEventListener('change', dockSync);
+setTimeout(dockSync, 0); // بعد أن يُعرِّف المصحف لوحته (window.mathabaPanel) وإطاره (window.mathabaShell)
 
 // صفحة جديدة (تقليب فوري): يعاد الإبراز
 const again = () => { if (sel) paintSel(); if (shown) lit('mt-on', shown.s, shown.a); };

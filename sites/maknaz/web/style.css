@@ -448,6 +448,8 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .pl-note{flex-basis:100%;font-size:12px;color:var(--fay-l)}
 #mushaf .mk{cursor:pointer}
 .cmp{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.cmp-m .chip[aria-pressed="true"]{background:var(--nili);border-color:var(--nili);color:#fff}
+.cmp-m{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}.cmp-m select{font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);color:inherit}
 .cmp-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--card,#fff);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 .cmp-r label{font-weight:700;color:var(--nili);display:flex;gap:6px;align-items:center;min-width:180px}
 .cmp-r .btn{margin-inline-start:auto;padding:3px 12px}
@@ -542,3 +544,44 @@ details.rwm[open]>summary{margin-bottom:8px}
 .tjx-e details summary{cursor:pointer;font-weight:600}
 .tjx-a{font-weight:600;margin-left:6px}
 .tjx-e .sht{font-family:var(--quran);font-size:19px}
+
+/* شجرة الأسانيد (asanid.js) */
+#isnad{max-width:1100px;margin:0 auto;padding:12px 16px 120px}
+#isnad h3{margin:22px 0 4px}
+.is-tot{display:flex;gap:6px;height:34px;border-radius:8px;overflow:hidden;font-size:14px;margin:10px 0}
+.is-tot div{display:flex;align-items:center;justify-content:center;background:var(--nili);color:#fff;font-weight:600}
+.is-tot div.b{opacity:.7}
+.is-mode{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.is-mode button{font:inherit;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.is-mode button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.is-chain{display:flex;flex-direction:column;align-items:center}
+.is-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.is-l{width:2px;height:20px;background:var(--line)}
+.is-nd{font:inherit;font-size:15px;background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:5px 12px;cursor:pointer;min-height:40px;display:inline-flex;gap:8px;align-items:center}
+.is-nd.big{background:var(--ink);color:var(--paper);font-size:17px}
+.is-nd.pro{font-family:var(--quran,serif);font-size:19px}
+.is-nd small{opacity:.75;font-size:12px}
+.is-c{background:var(--fay);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;font-weight:600}
+.is-tree ul{list-style:none;margin:0 12px 0 0;padding:0 22px 0 0;border-right:2px solid var(--line)}
+.is-tree>ul{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+.is-tree>ul>li{border:1px solid var(--line);border-radius:14px;padding:12px}
+.is-tree li{position:relative;margin:6px 0}
+.is-tree ul ul>li::before{content:"";position:absolute;right:-22px;top:20px;width:18px;height:2px;background:var(--line)}
+.is-tree summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px}
+.is-tree summary::-webkit-details-marker{display:none}
+.is-tree summary::before{content:"−";width:22px;height:22px;border-radius:50%;background:var(--line);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.is-tree details:not([open])>summary::before{content:"+"}
+.is-bk{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}
+.is-bk span{font-size:12.5px;border-radius:6px;padding:1px 7px;border:1px solid var(--line);color:var(--muted)}
+.is-nt{font-size:13px;color:var(--muted);margin:2px 0 0}
+#isnad.is-shm .off{opacity:.3}
+#isnad.is-shm .on>.is-nd,#isnad.is-shm .on>details>summary>.is-nd{box-shadow:0 0 0 2px var(--fay)}
+#isnad.is-shm .is-bk span.sb{background:var(--fay);color:#fff}
+#isnad .is-chain .is-nd.anc{border-color:var(--fay);border-width:2.5px}
+.is-go{font:inherit;background:none;border:0;padding:4px 2px;color:var(--nili);text-decoration:underline;cursor:pointer;min-height:32px}
+#isnad li.pth>.is-nd,#isnad li.pth>details>summary>.is-nd{border-color:var(--fay);border-width:2.5px}
+.is-card{position:sticky;bottom:0;background:var(--paper);border-top:3px solid var(--fay);padding:12px 16px 16px;box-shadow:0 -6px 20px #0002;margin-top:16px}
+.is-card h4{margin:0;font-size:18px}
+.is-card .x{float:left;background:none;border:0;font-size:22px;min-width:44px;min-height:44px;cursor:pointer;color:var(--muted)}
+.is-q{font-family:var(--quran,serif);font-size:18px;line-height:1.9}
+@media(max-width:600px){.is-tree ul{padding-right:14px;margin-right:8px}.is-tree ul ul>li::before{right:-14px;width:10px}}

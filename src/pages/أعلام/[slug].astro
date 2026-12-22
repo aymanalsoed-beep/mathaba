@@ -6,6 +6,7 @@ import Para from '../../../packages/mushaf/components/TarjamaPara.astro';
 import { shamela, loc, fromBase, orderedSources, additions } from '../../../packages/mushaf/lib/tarajim';
 import { alam, tabaqaName, roleNames, type Alam } from '../../../packages/mushaf/lib/alam';
 import { ar } from '../../../packages/mushaf/lib/data';
+import isnad from '../../../data/isnad/nashr.json';
 export function getStaticPaths() {
   return alam.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 }
@@ -13,6 +14,13 @@ const { p } = Astro.props as { p: Alam };
 const t = p.tarjama;
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const roles = t ? t.roles : roleNames(p);
+// موضعه في شجرة الأسانيد (data/isnad/nashr.json، وتُعرض كاملة في مكنز #isnad)
+type INode = { i: string; n?: string; s?: string; c?: number; k?: INode[] };
+const inTree: { q: string; name: string; node: INode }[] = [];
+for (const q of isnad.qurra as { id: string; name: string; up: INode[][]; tree: INode[] }[]) {
+  const walk = (x: INode) => { if (x.s === p.slug && !inTree.some((h) => h.q === q.id)) inTree.push({ q: q.id, name: q.name, node: x }); (x.k || []).forEach(walk); };
+  q.up.flat().forEach(walk); q.tree.forEach(walk);
+}
 const others = p.all.filter((n) => n !== p.name && n !== (t?.full_name ?? p.full_name));
 ---
 <Base title={p.name} description={t ? `ترجمة ${t.full_name}، مسبوكة من كتب التراجم ومعزوة.` : `${p.full_name ?? p.name} في أعلام مثابة.`}>
@@ -45,6 +53,9 @@ const others = p.all.filter((n) => n !== p.name && n !== (t?.full_name ?? p.full
       {p.bookTitles.length > 0 && <><dt>من كتبه في مثابة</dt><dd>{p.bookTitles.join('، ')}</dd></>}
       {p.sites?.fasr?.athar ? <><dt>آثاره في فسر</dt><dd>{ar(p.sites.fasr.athar)} أثرًا</dd></> : null}
     </dl>
+    {inTree.map((h) => (
+      <p class="meta">في <a href={`${B}مكنز/#isnad/${h.q}/${h.node.i}`}>شجرة أسانيد {h.name.replace(/^أبو /, "أبي ")}</a> من «النشر» لابن الجزري{h.node.c ? `، وله فيها ${ar(h.node.c)} طريقًا` : ''}.</p>
+    ))}
     {!t && <p class="meta">ترجمته الموسعة قيد الإعداد: تُسبك من كتب التراجم، وكل جملة فيها معزوة إلى موضعها.</p>}
     {t?.base && <p class="meta">الأصل في هذه الترجمة «{t.sources[t.base].title}» لـ{t.sources[t.base].author}، وتحت كل قسم زيادات من كتب التراجم الأخرى مرتبة بوفاة مؤلفيها.</p>}
     {t && t.sections.map((s, i) => (

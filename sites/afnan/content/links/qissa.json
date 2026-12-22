@@ -1,0 +1,6412 @@
+[
+ {
+  "id": "qissa-225-7",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "خلق آدم والحكمة منه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 30,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 28,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 71,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › خلق آدم والحكمة منه",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-8",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "إعلام الملائكة بخلق آدم",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 30,
+    "to": 32,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 27,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › أولًا: إعلام الملائكة بخلق آدم",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-9",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "مراحل خلق آدم",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 3,
+    "a": 59,
+    "role": "member"
+   },
+   {
+    "s": 4,
+    "a": 171,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 11,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 26,
+    "to": 29,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 30,
+    "role": "member"
+   },
+   {
+    "s": 24,
+    "a": 45,
+    "role": "member"
+   },
+   {
+    "s": 30,
+    "a": 20,
+    "role": "member"
+   },
+   {
+    "s": 32,
+    "a": 7,
+    "role": "member"
+   },
+   {
+    "s": 35,
+    "a": 11,
+    "role": "member"
+   },
+   {
+    "s": 37,
+    "a": 11,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 71,
+    "to": 72,
+    "role": "member"
+   },
+   {
+    "s": 55,
+    "a": 14,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › ثانيًا: مراحل خلق آدم",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-15",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "أيهما أفضل بنو آدم أم الملائكة؟",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 21,
+    "a": 26,
+    "to": 27,
+    "role": "member"
+   },
+   {
+    "s": 66,
+    "a": 6,
+    "role": "member"
+   },
+   {
+    "s": 98,
+    "a": 7,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › ثانيًا: أيهما أفضل بنو آدم أم الملائكة؟",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-16",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "سجود الملائكة لآدم",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 30,
+    "to": 34,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 11,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 100,
+    "role": "member"
+   },
+   {
+    "s": 18,
+    "a": 50,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 116,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 72,
+    "to": 73,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › ثالثًا: سجود الملائكة لآدم",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-18",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "آدم: السكن في الجنة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 35,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 19,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 160,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › أولًا: السكن في الجنة",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-19",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "آدم: النهي عن أكل الشجرة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 35,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 19,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › ثانيًا: النهي عن أكل الشجرة",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-20",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "آدم: خروجه من الجنة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 30,
+    "role": "member"
+   },
+   {
+    "s": 2,
+    "a": 36,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 123,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › ثالثًا: خروجه من الجنة",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-21",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "آدم: نتيجة المعصية",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 38,
+    "to": 39,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 22,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 123,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 78,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › رابعًا: نتيجة المعصية",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-23",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "امتناع إبليس عن السجود لآدم",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 34,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 11,
+    "to": 12,
+    "role": "member"
+   },
+   {
+    "s": 18,
+    "a": 50,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 116,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 73,
+    "to": 76,
+    "role": "member"
+   },
+   {
+    "s": 66,
+    "a": 6,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › أولًا: امتناع إبليس عن السجود لآدم",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-24",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "وسوسة إبليس لآدم في الجنة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 36,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 20,
+    "to": 22,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 117,
+    "to": 121,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › ثانيًا: وسوسة إبليس لآدم في الجنة",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-25",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "عداوة إبليس لآدم",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 36,
+    "to": 39,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 12,
+    "to": 23,
+    "role": "member"
+   },
+   {
+    "s": 8,
+    "a": 42,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 34,
+    "to": 35,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 40,
+    "to": 42,
+    "role": "member"
+   },
+   {
+    "s": 17,
+    "a": 61,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 117,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 75,
+    "to": 83,
+    "role": "member"
+   },
+   {
+    "s": 57,
+    "a": 29,
+    "role": "member"
+   },
+   {
+    "s": 67,
+    "a": 2,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › عداوة إبليس لآدم",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-26",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "توبة آدم",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 37,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 22,
+    "to": 23,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 122,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › توبة آدم",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-27",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "الكلمات التي تلقاها آدم من ربه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 23,
+    "role": "member"
+   },
+   {
+    "s": 8,
+    "a": 42,
+    "role": "member"
+   },
+   {
+    "s": 57,
+    "a": 29,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › أولًا: الكلمات التي تلقاها آدم من ربه",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-29",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "آدم وزوجه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 4,
+    "a": 1,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 189,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › آدم وزوجه",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-30",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "آدم: خَلْق حواء",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 35,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 19,
+    "to": 23,
+    "role": "member"
+   },
+   {
+    "s": 35,
+    "a": 6,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › أولًا: خَلْق حواء",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-32",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "نداءات الله لبني آدم",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 26,
+    "to": 27,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 31,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 35,
+    "role": "member"
+   },
+   {
+    "s": 36,
+    "a": 60,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › أولًا: نداءات الله لبني آدم",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-33",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "تكريم بني آدم",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 17,
+    "a": 62,
+    "role": "member"
+   },
+   {
+    "s": 17,
+    "a": 70,
+    "role": "member"
+   },
+   {
+    "s": 33,
+    "a": 72,
+    "role": "member"
+   },
+   {
+    "s": 36,
+    "a": 40,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 72,
+    "role": "member"
+   },
+   {
+    "s": 49,
+    "a": 13,
+    "role": "member"
+   },
+   {
+    "s": 95,
+    "a": 4,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › ثانيًا: تكريم بني آدم",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-34",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "أخذ الميثاق على بني آدم",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 172,
+    "role": "member"
+   },
+   {
+    "s": 30,
+    "a": 30,
+    "role": "member"
+   },
+   {
+    "s": 39,
+    "a": 6,
+    "role": "member"
+   },
+   {
+    "s": 57,
+    "a": 8,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › ثالثًا: أخذ الميثاق على بني آدم",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-225-35",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "آدم: الاستخلاف في الأرض",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 6,
+    "a": 9,
+    "role": "member"
+   },
+   {
+    "s": 6,
+    "a": 165,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 26,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "آدم عليه السلام › رابعًا: الاستخلاف في الأرض",
+    "note": "https://modoee.com/research/225"
+   }
+  ]
+ },
+ {
+  "id": "qissa-230-5",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "منزلة نبي الله إبراهيم عليه السلام بين الأنبياء",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 126,
+    "role": "member"
+   },
+   {
+    "s": 2,
+    "a": 132,
+    "to": 133,
+    "role": "member"
+   },
+   {
+    "s": 3,
+    "a": 65,
+    "to": 68,
+    "role": "member"
+   },
+   {
+    "s": 4,
+    "a": 125,
+    "role": "member"
+   },
+   {
+    "s": 6,
+    "a": 81,
+    "to": 83,
+    "role": "member"
+   },
+   {
+    "s": 14,
+    "a": 35,
+    "to": 41,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 51,
+    "to": 71,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 27,
+    "role": "member"
+   },
+   {
+    "s": 33,
+    "a": 7,
+    "role": "member"
+   },
+   {
+    "s": 37,
+    "a": 108,
+    "to": 109,
+    "role": "member"
+   },
+   {
+    "s": 41,
+    "a": 11,
+    "role": "member"
+   },
+   {
+    "s": 42,
+    "a": 13,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "إبراهيم عليه السلام › منزلة نبي الله إبراهيم عليه السلام بين الأنبياء",
+    "note": "https://modoee.com/research/230"
+   }
+  ]
+ },
+ {
+  "id": "qissa-230-10",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "إبراهيم: معالم دعوته",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 6,
+    "a": 74,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 25,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 75,
+    "to": 77,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 16,
+    "role": "member"
+   },
+   {
+    "s": 37,
+    "a": 97,
+    "to": 99,
+    "role": "member"
+   },
+   {
+    "s": 43,
+    "a": 26,
+    "to": 28,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "إبراهيم عليه السلام › أولًا: معالم دعوته",
+    "note": "https://modoee.com/research/230"
+   }
+  ]
+ },
+ {
+  "id": "qissa-230-11",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "إبراهيم: أساليب دعوته",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 258,
+    "role": "member"
+   },
+   {
+    "s": 6,
+    "a": 75,
+    "to": 83,
+    "role": "member"
+   },
+   {
+    "s": 19,
+    "a": 41,
+    "to": 48,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 58,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 62,
+    "to": 67,
+    "role": "member"
+   },
+   {
+    "s": 22,
+    "a": 18,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 69,
+    "to": 82,
+    "role": "member"
+   },
+   {
+    "s": 37,
+    "a": 88,
+    "to": 93,
+    "role": "member"
+   },
+   {
+    "s": 37,
+    "a": 99,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "إبراهيم عليه السلام › ثانيًا: أساليب دعوته",
+    "note": "https://modoee.com/research/230"
+   }
+  ]
+ },
+ {
+  "id": "qissa-230-13",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "إبراهيم: محاجته عليه السلام لأبيه وقومه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 258,
+    "role": "member"
+   },
+   {
+    "s": 6,
+    "a": 80,
+    "to": 83,
+    "role": "member"
+   },
+   {
+    "s": 19,
+    "a": 41,
+    "to": 48,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "إبراهيم عليه السلام › أولًا: محاجته عليه السلام لأبيه وقومه",
+    "note": "https://modoee.com/research/230"
+   }
+  ]
+ },
+ {
+  "id": "qissa-230-15",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "إبراهيم عليه السلام وإعمار البلد الحرام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 14,
+    "a": 37,
+    "to": 38,
+    "role": "member"
+   },
+   {
+    "s": 16,
+    "a": 120,
+    "to": 122,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "إبراهيم عليه السلام › أولًا: إبراهيم عليه السلام وإعمار البلد الحرام",
+    "note": "https://modoee.com/research/230"
+   }
+  ]
+ },
+ {
+  "id": "qissa-230-17",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "إبراهيم عليه السلام وفريضة الحج",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 128,
+    "to": 129,
+    "role": "member"
+   },
+   {
+    "s": 14,
+    "a": 37,
+    "role": "member"
+   },
+   {
+    "s": 22,
+    "a": 26,
+    "to": 27,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "إبراهيم عليه السلام › ثالثًا: إبراهيم عليه السلام وفريضة الحج",
+    "note": "https://modoee.com/research/230"
+   }
+  ]
+ },
+ {
+  "id": "qissa-230-19",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "إبراهيم: التبشير بالذرية الصالحة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 11,
+    "a": 69,
+    "to": 73,
+    "role": "member"
+   },
+   {
+    "s": 14,
+    "a": 39,
+    "role": "member"
+   },
+   {
+    "s": 36,
+    "a": 82,
+    "role": "member"
+   },
+   {
+    "s": 37,
+    "a": 99,
+    "to": 101,
+    "role": "member"
+   },
+   {
+    "s": 37,
+    "a": 112,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "إبراهيم عليه السلام › أولًا: التبشير بالذرية الصالحة",
+    "note": "https://modoee.com/research/230"
+   }
+  ]
+ },
+ {
+  "id": "qissa-230-20",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "إبراهيم: النبوة في ذريته",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 6,
+    "a": 83,
+    "to": 86,
+    "role": "member"
+   },
+   {
+    "s": 19,
+    "a": 58,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 27,
+    "role": "member"
+   },
+   {
+    "s": 57,
+    "a": 26,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "إبراهيم عليه السلام › ثانيًا: النبوة في ذريته",
+    "note": "https://modoee.com/research/230"
+   }
+  ]
+ },
+ {
+  "id": "qissa-332-3",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "زمن ثمود",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 11,
+    "a": 89,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 149,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "ثمود › ثالثًا: زمن ثمود",
+    "note": "https://modoee.com/research/332"
+   }
+  ]
+ },
+ {
+  "id": "qissa-332-6",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "رسالة سيدنا صالح عليه السلام إلى ثمود",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 73,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 50,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 61,
+    "to": 65,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 84,
+    "role": "member"
+   },
+   {
+    "s": 14,
+    "a": 11,
+    "role": "member"
+   },
+   {
+    "s": 16,
+    "a": 36,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 25,
+    "role": "member"
+   },
+   {
+    "s": 23,
+    "a": 23,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 153,
+    "role": "member"
+   },
+   {
+    "s": 36,
+    "a": 15,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "ثمود › رسالة سيدنا صالح عليه السلام إلى ثمود",
+    "note": "https://modoee.com/research/332"
+   }
+  ]
+ },
+ {
+  "id": "qissa-332-8",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "موقف ثمود من رسولهم عليه السلام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 73,
+    "to": 74,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 61,
+    "to": 62,
+    "role": "member"
+   },
+   {
+    "s": 27,
+    "a": 47,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "ثمود › أولًا: موقف ثمود من رسولهم عليه السلام",
+    "note": "https://modoee.com/research/332"
+   }
+  ]
+ },
+ {
+  "id": "qissa-332-10",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "استكبار قوم ثمود",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 75,
+    "to": 76,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 27,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 111,
+    "role": "member"
+   },
+   {
+    "s": 69,
+    "a": 5,
+    "role": "member"
+   },
+   {
+    "s": 89,
+    "a": 11,
+    "to": 12,
+    "role": "member"
+   },
+   {
+    "s": 91,
+    "a": 11,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "ثمود › ثالثًا: استكبار قوم ثمود",
+    "note": "https://modoee.com/research/332"
+   }
+  ]
+ },
+ {
+  "id": "qissa-332-11",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "موقف ثمود من معجزة رسولهم عليه السلام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 73,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 77,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 65,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 80,
+    "to": 81,
+    "role": "member"
+   },
+   {
+    "s": 17,
+    "a": 59,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 153,
+    "to": 158,
+    "role": "member"
+   },
+   {
+    "s": 27,
+    "a": 48,
+    "role": "member"
+   },
+   {
+    "s": 54,
+    "a": 27,
+    "to": 29,
+    "role": "member"
+   },
+   {
+    "s": 91,
+    "a": 11,
+    "to": 14,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "ثمود › رابعًا: موقف ثمود من معجزة رسولهم عليه السلام",
+    "note": "https://modoee.com/research/332"
+   }
+  ]
+ },
+ {
+  "id": "qissa-332-14",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "نعم الله تعالى على ثمود",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 74,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 61,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 82,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 146,
+    "to": 149,
+    "role": "member"
+   },
+   {
+    "s": 89,
+    "a": 9,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "ثمود › أولًا: نعم الله تعالى على ثمود",
+    "note": "https://modoee.com/research/332"
+   }
+  ]
+ },
+ {
+  "id": "qissa-332-15",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "موقف ثمود من نعم الله عليهم",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 75,
+    "to": 76,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 62,
+    "role": "member"
+   },
+   {
+    "s": 14,
+    "a": 9,
+    "role": "member"
+   },
+   {
+    "s": 54,
+    "a": 23,
+    "to": 26,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "ثمود › ثانيًا: موقف ثمود من نعم الله عليهم",
+    "note": "https://modoee.com/research/332"
+   }
+  ]
+ },
+ {
+  "id": "qissa-332-17",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "ثمود: التحذير والإنذار من الإهلاك",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 73,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 64,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 156,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "ثمود › أولًا: التحذير والإنذار من الإهلاك",
+    "note": "https://modoee.com/research/332"
+   }
+  ]
+ },
+ {
+  "id": "qissa-332-18",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "إهلاك قوم ثمود",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 74,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 78,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 67,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 83,
+    "role": "member"
+   },
+   {
+    "s": 41,
+    "a": 13,
+    "to": 14,
+    "role": "member"
+   },
+   {
+    "s": 51,
+    "a": 43,
+    "to": 44,
+    "role": "member"
+   },
+   {
+    "s": 54,
+    "a": 31,
+    "role": "member"
+   },
+   {
+    "s": 69,
+    "a": 5,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "ثمود › ثانيًا: إهلاك قوم ثمود",
+    "note": "https://modoee.com/research/332"
+   }
+  ]
+ },
+ {
+  "id": "qissa-366-7",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "داود: الجمع بين النبوة والملك",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 247,
+    "role": "member"
+   },
+   {
+    "s": 2,
+    "a": 251,
+    "role": "member"
+   },
+   {
+    "s": 4,
+    "a": 163,
+    "role": "member"
+   },
+   {
+    "s": 5,
+    "a": 78,
+    "role": "member"
+   },
+   {
+    "s": 6,
+    "a": 84,
+    "role": "member"
+   },
+   {
+    "s": 17,
+    "a": 55,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 20,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 26,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "داود عليه السلام › أولًا: الجمع بين النبوة والملك",
+    "note": "https://modoee.com/research/366"
+   }
+  ]
+ },
+ {
+  "id": "qissa-366-8",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "داود: إيتاؤه الزبور",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 4,
+    "a": 163,
+    "role": "member"
+   },
+   {
+    "s": 17,
+    "a": 55,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "داود عليه السلام › ثانيًا: إيتاؤه الزبور",
+    "note": "https://modoee.com/research/366"
+   }
+  ]
+ },
+ {
+  "id": "qissa-366-9",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "داود: إيتاؤه العلم والحكمة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 251,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 78,
+    "to": 80,
+    "role": "member"
+   },
+   {
+    "s": 27,
+    "a": 15,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 17,
+    "to": 20,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "داود عليه السلام › ثالثًا: إيتاؤه العلم والحكمة",
+    "note": "https://modoee.com/research/366"
+   }
+  ]
+ },
+ {
+  "id": "qissa-366-12",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "داود وبنو إسرائيل",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 246,
+    "to": 247,
+    "role": "member"
+   },
+   {
+    "s": 2,
+    "a": 251,
+    "role": "member"
+   },
+   {
+    "s": 4,
+    "a": 163,
+    "role": "member"
+   },
+   {
+    "s": 34,
+    "a": 10,
+    "to": 11,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 17,
+    "to": 19,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 25,
+    "to": 26,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "داود عليه السلام › داود وبنو إسرائيل",
+    "note": "https://modoee.com/research/366"
+   }
+  ]
+ },
+ {
+  "id": "qissa-366-14",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "داود: تسخير الجبال له وتسبيحها معه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 74,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 79,
+    "role": "member"
+   },
+   {
+    "s": 33,
+    "a": 72,
+    "role": "member"
+   },
+   {
+    "s": 34,
+    "a": 10,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 17,
+    "to": 19,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "داود عليه السلام › أولًا: تسخير الجبال له وتسبيحها معه",
+    "note": "https://modoee.com/research/366"
+   }
+  ]
+ },
+ {
+  "id": "qissa-366-15",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "داود: تسبيح الطير والترديد",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 21,
+    "a": 79,
+    "role": "member"
+   },
+   {
+    "s": 34,
+    "a": 10,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 19,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "داود عليه السلام › ثانيًا: تسبيح الطير والترديد",
+    "note": "https://modoee.com/research/366"
+   }
+  ]
+ },
+ {
+  "id": "qissa-366-16",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "داود: إلانة الحديد وصنع الدروع",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 21,
+    "a": 80,
+    "role": "member"
+   },
+   {
+    "s": 34,
+    "a": 10,
+    "to": 11,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 17,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "داود عليه السلام › ثالثًا: إلانة الحديد وصنع الدروع",
+    "note": "https://modoee.com/research/366"
+   }
+  ]
+ },
+ {
+  "id": "qissa-387-8",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "زكريا: كرامة لمريم عليها السلام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 3,
+    "a": 37,
+    "role": "member"
+   },
+   {
+    "s": 65,
+    "a": 3,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "زكريا عليه السلام › كرامة لمريم عليها السلام",
+    "note": "https://modoee.com/research/387"
+   }
+  ]
+ },
+ {
+  "id": "qissa-387-9",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "سؤال زكريا عليه السلام الولد",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 3,
+    "a": 38,
+    "to": 41,
+    "role": "member"
+   },
+   {
+    "s": 19,
+    "a": 1,
+    "to": 15,
+    "role": "member"
+   },
+   {
+    "s": 19,
+    "a": 96,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 89,
+    "to": 90,
+    "role": "member"
+   },
+   {
+    "s": 51,
+    "a": 23,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "زكريا عليه السلام › سؤال زكريا عليه السلام الولد",
+    "note": "https://modoee.com/research/387"
+   }
+  ]
+ },
+ {
+  "id": "qissa-387-10",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "عائلة زكريا عليه السلام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 3,
+    "a": 39,
+    "role": "member"
+   },
+   {
+    "s": 19,
+    "a": 12,
+    "to": 15,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 89,
+    "to": 90,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "زكريا عليه السلام › عائلة زكريا عليه السلام",
+    "note": "https://modoee.com/research/387"
+   }
+  ]
+ },
+ {
+  "id": "qissa-512-2",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "قوم شعيب",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 85,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 79,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 176,
+    "to": 177,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 181,
+    "to": 183,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "شعيب عليه السلام › ثانيًا: قوم شعيب",
+    "note": "https://modoee.com/research/512"
+   }
+  ]
+ },
+ {
+  "id": "qissa-512-7",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "شعيب: الدعوة إلى توحيد الله تعالى وعبادته.",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 21,
+    "role": "member"
+   },
+   {
+    "s": 4,
+    "a": 36,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 85,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 84,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 177,
+    "to": 179,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 36,
+    "role": "member"
+   },
+   {
+    "s": 51,
+    "a": 56,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "شعيب عليه السلام › ثانيًا: الدعوة إلى توحيد الله تعالى وعبادته.",
+    "note": "https://modoee.com/research/512"
+   }
+  ]
+ },
+ {
+  "id": "qissa-512-8",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "شعيب: إقامة القسط في الكيل والميزان",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 6,
+    "a": 152,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 86,
+    "to": 87,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 181,
+    "to": 183,
+    "role": "member"
+   },
+   {
+    "s": 55,
+    "a": 7,
+    "to": 9,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "شعيب عليه السلام › ثالثًا: إقامة القسط في الكيل والميزان",
+    "note": "https://modoee.com/research/512"
+   }
+  ]
+ },
+ {
+  "id": "qissa-512-9",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "شعيب: النهي عن الفساد في الأرض",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 205,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 85,
+    "to": 86,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "شعيب عليه السلام › رابعًا: النهي عن الفساد في الأرض",
+    "note": "https://modoee.com/research/512"
+   }
+  ]
+ },
+ {
+  "id": "qissa-512-11",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "شعيب: التكذيب والاستهزاء",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 217,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 86,
+    "to": 92,
+    "role": "member"
+   },
+   {
+    "s": 14,
+    "a": 7,
+    "role": "member"
+   },
+   {
+    "s": 24,
+    "a": 21,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 185,
+    "to": 188,
+    "role": "member"
+   },
+   {
+    "s": 30,
+    "a": 47,
+    "role": "member"
+   },
+   {
+    "s": 51,
+    "a": 52,
+    "to": 53,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "شعيب عليه السلام › أولًا: التكذيب والاستهزاء",
+    "note": "https://modoee.com/research/512"
+   }
+  ]
+ },
+ {
+  "id": "qissa-512-13",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "همهم بإخراج شعيب عليه السلام ورجمه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 87,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 90,
+    "to": 93,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "شعيب عليه السلام › ثالثًا: همهم بإخراج شعيب عليه السلام ورجمه",
+    "note": "https://modoee.com/research/512"
+   }
+  ]
+ },
+ {
+  "id": "qissa-512-15",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "دعاء شعيب عليه السلام ربه عز وجل",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 87,
+    "to": 89,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 187,
+    "to": 188,
+    "role": "member"
+   },
+   {
+    "s": 40,
+    "a": 51,
+    "role": "member"
+   },
+   {
+    "s": 40,
+    "a": 60,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "شعيب عليه السلام › أولًا: دعاء شعيب عليه السلام ربه عز وجل",
+    "note": "https://modoee.com/research/512"
+   }
+  ]
+ },
+ {
+  "id": "qissa-512-16",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "ثانيًا :إهلاك قوم شعيب عليه السلام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 90,
+    "to": 92,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 89,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 94,
+    "to": 95,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 189,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "شعيب عليه السلام › ثانيًا :إهلاك قوم شعيب عليه السلام",
+    "note": "https://modoee.com/research/512"
+   }
+  ]
+ },
+ {
+  "id": "qissa-512-17",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "عدم تأسف شعيب على هلاك قومه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 213,
+    "role": "member"
+   },
+   {
+    "s": 6,
+    "a": 45,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 93,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 56,
+    "role": "member"
+   },
+   {
+    "s": 42,
+    "a": 48,
+    "role": "member"
+   },
+   {
+    "s": 42,
+    "a": 52,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "شعيب عليه السلام › ثالثًا: عدم تأسف شعيب على هلاك قومه",
+    "note": "https://modoee.com/research/512"
+   }
+  ]
+ },
+ {
+  "id": "qissa-566-3",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "عاد: موقفهم من رسولهم ومعجزاته",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 11,
+    "a": 53,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 59,
+    "to": 60,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 123,
+    "to": 126,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 136,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 12,
+    "to": 14,
+    "role": "member"
+   },
+   {
+    "s": 41,
+    "a": 15,
+    "role": "member"
+   },
+   {
+    "s": 50,
+    "a": 12,
+    "to": 14,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "عاد › موقفهم من رسولهم ومعجزاته",
+    "note": "https://modoee.com/research/566"
+   }
+  ]
+ },
+ {
+  "id": "qissa-566-4",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "عاد: نعم الله عليهم وموقفهم منها",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 69,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 52,
+    "role": "member"
+   },
+   {
+    "s": 14,
+    "a": 7,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 130,
+    "to": 134,
+    "role": "member"
+   },
+   {
+    "s": 41,
+    "a": 15,
+    "role": "member"
+   },
+   {
+    "s": 89,
+    "a": 6,
+    "to": 12,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "عاد › نعم الله عليهم وموقفهم منها",
+    "note": "https://modoee.com/research/566"
+   }
+  ]
+ },
+ {
+  "id": "qissa-566-5",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "عاقبة عاد",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 72,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 58,
+    "to": 60,
+    "role": "member"
+   },
+   {
+    "s": 46,
+    "a": 22,
+    "to": 25,
+    "role": "member"
+   },
+   {
+    "s": 51,
+    "a": 41,
+    "to": 42,
+    "role": "member"
+   },
+   {
+    "s": 53,
+    "a": 50,
+    "role": "member"
+   },
+   {
+    "s": 54,
+    "a": 18,
+    "to": 20,
+    "role": "member"
+   },
+   {
+    "s": 69,
+    "a": 4,
+    "to": 8,
+    "role": "member"
+   },
+   {
+    "s": 89,
+    "a": 13,
+    "to": 14,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "عاد › عاقبة عاد",
+    "note": "https://modoee.com/research/566"
+   }
+  ]
+ },
+ {
+  "id": "qissa-394-11",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "عيسى: مكانة مريم عليها السلام وفضلها",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 87,
+    "role": "member"
+   },
+   {
+    "s": 3,
+    "a": 36,
+    "to": 37,
+    "role": "member"
+   },
+   {
+    "s": 3,
+    "a": 42,
+    "to": 45,
+    "role": "member"
+   },
+   {
+    "s": 4,
+    "a": 171,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 91,
+    "role": "member"
+   },
+   {
+    "s": 23,
+    "a": 50,
+    "role": "member"
+   },
+   {
+    "s": 66,
+    "a": 12,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "عيسى عليه السلام › رابعًا: مكانة مريم عليها السلام وفضلها",
+    "note": "https://modoee.com/research/394"
+   }
+  ]
+ },
+ {
+  "id": "qissa-394-12",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "حمل مريم بعيسى عليهما السلام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 3,
+    "a": 45,
+    "to": 47,
+    "role": "member"
+   },
+   {
+    "s": 3,
+    "a": 59,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 29,
+    "role": "member"
+   },
+   {
+    "s": 19,
+    "a": 16,
+    "to": 33,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 91,
+    "role": "member"
+   },
+   {
+    "s": 23,
+    "a": 50,
+    "role": "member"
+   },
+   {
+    "s": 66,
+    "a": 12,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "عيسى عليه السلام › حمل مريم بعيسى عليهما السلام",
+    "note": "https://modoee.com/research/394"
+   }
+  ]
+ },
+ {
+  "id": "qissa-394-14",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "حوار عيسى عليه السلام مع ربه عز وجل",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 3,
+    "a": 46,
+    "role": "member"
+   },
+   {
+    "s": 5,
+    "a": 72,
+    "role": "member"
+   },
+   {
+    "s": 5,
+    "a": 116,
+    "to": 120,
+    "role": "member"
+   },
+   {
+    "s": 16,
+    "a": 36,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 25,
+    "role": "member"
+   },
+   {
+    "s": 43,
+    "a": 63,
+    "to": 64,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "عيسى عليه السلام › أولًا: حوار عيسى عليه السلام مع ربه عز وجل",
+    "note": "https://modoee.com/research/394"
+   }
+  ]
+ },
+ {
+  "id": "qissa-394-15",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "حوار عيسى عليه السلام مع بني إسرائيل",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 3,
+    "a": 48,
+    "to": 55,
+    "role": "member"
+   },
+   {
+    "s": 4,
+    "a": 171,
+    "role": "member"
+   },
+   {
+    "s": 5,
+    "a": 17,
+    "role": "member"
+   },
+   {
+    "s": 5,
+    "a": 46,
+    "role": "member"
+   },
+   {
+    "s": 5,
+    "a": 72,
+    "to": 73,
+    "role": "member"
+   },
+   {
+    "s": 5,
+    "a": 110,
+    "to": 112,
+    "role": "member"
+   },
+   {
+    "s": 9,
+    "a": 30,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 80,
+    "role": "member"
+   },
+   {
+    "s": 19,
+    "a": 29,
+    "to": 36,
+    "role": "member"
+   },
+   {
+    "s": 43,
+    "a": 64,
+    "role": "member"
+   },
+   {
+    "s": 61,
+    "a": 6,
+    "role": "member"
+   },
+   {
+    "s": 61,
+    "a": 14,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "عيسى عليه السلام › ثانيًا: حوار عيسى عليه السلام مع بني إسرائيل",
+    "note": "https://modoee.com/research/394"
+   }
+  ]
+ },
+ {
+  "id": "qissa-394-16",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "معجزات عيسى عليه السلام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 253,
+    "role": "member"
+   },
+   {
+    "s": 3,
+    "a": 45,
+    "to": 49,
+    "role": "member"
+   },
+   {
+    "s": 5,
+    "a": 110,
+    "to": 115,
+    "role": "member"
+   },
+   {
+    "s": 19,
+    "a": 27,
+    "to": 33,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "عيسى عليه السلام › معجزات عيسى عليه السلام",
+    "note": "https://modoee.com/research/394"
+   }
+  ]
+ },
+ {
+  "id": "qissa-394-18",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "رفع عيسى عليه السلام إلى السماء",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 3,
+    "a": 55,
+    "role": "member"
+   },
+   {
+    "s": 4,
+    "a": 157,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "عيسى عليه السلام › أولًا: رفع عيسى عليه السلام إلى السماء",
+    "note": "https://modoee.com/research/394"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-4",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: العلو والاستكبار",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 133,
+    "role": "member"
+   },
+   {
+    "s": 10,
+    "a": 75,
+    "role": "member"
+   },
+   {
+    "s": 23,
+    "a": 45,
+    "to": 46,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 4,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 39,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › أولًا: العلو والاستكبار",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-5",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: الطغيان",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 20,
+    "a": 24,
+    "role": "member"
+   },
+   {
+    "s": 89,
+    "a": 10,
+    "to": 12,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › ثانيًا: الطغيان",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-6",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: الإفساد",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 103,
+    "role": "member"
+   },
+   {
+    "s": 10,
+    "a": 91,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 4,
+    "role": "member"
+   },
+   {
+    "s": 89,
+    "a": 10,
+    "to": 12,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › ثالثًا: الإفساد",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-7",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: الإسراف",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 10,
+    "a": 83,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 38,
+    "role": "member"
+   },
+   {
+    "s": 43,
+    "a": 51,
+    "role": "member"
+   },
+   {
+    "s": 44,
+    "a": 31,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › رابعًا: الإسراف",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-8",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: الكيد",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 111,
+    "to": 112,
+    "role": "member"
+   },
+   {
+    "s": 10,
+    "a": 79,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 60,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 64,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 36,
+    "to": 38,
+    "role": "member"
+   },
+   {
+    "s": 40,
+    "a": 23,
+    "to": 25,
+    "role": "member"
+   },
+   {
+    "s": 40,
+    "a": 36,
+    "to": 37,
+    "role": "member"
+   },
+   {
+    "s": 111,
+    "a": 1,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › خامسًا: الكيد",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-9",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: الإضلال",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 10,
+    "a": 88,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 79,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 41,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › سادسًا: الإضلال",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-10",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: الغرور",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 26,
+    "a": 29,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 38,
+    "role": "member"
+   },
+   {
+    "s": 43,
+    "a": 51,
+    "to": 52,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › سابعًا: الغرور",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-11",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: الاستبداد",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 123,
+    "to": 124,
+    "role": "member"
+   },
+   {
+    "s": 18,
+    "a": 26,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 23,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 38,
+    "role": "member"
+   },
+   {
+    "s": 40,
+    "a": 29,
+    "role": "member"
+   },
+   {
+    "s": 43,
+    "a": 51,
+    "role": "member"
+   },
+   {
+    "s": 79,
+    "a": 24,
+    "role": "member"
+   },
+   {
+    "s": 85,
+    "a": 12,
+    "to": 16,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › ثامنًا: الاستبداد",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-13",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "تربية فرعون لموسى عليه السلام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 49,
+    "role": "member"
+   },
+   {
+    "s": 2,
+    "a": 216,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 40,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 7,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › أولًا: تربية فرعون لموسى عليه السلام",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-14",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "آيات موسى عليه السلام إلى فرعون",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 50,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 130,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 160,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 171,
+    "role": "member"
+   },
+   {
+    "s": 17,
+    "a": 101,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › ثانيًا: آيات موسى عليه السلام إلى فرعون",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-15",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "دعاء موسى عليه السلام على فرعون",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 133,
+    "role": "member"
+   },
+   {
+    "s": 10,
+    "a": 88,
+    "to": 89,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › ثالثًا: دعاء موسى عليه السلام على فرعون",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-17",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: دعوى الألوهية",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 20,
+    "a": 49,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 29,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 38,
+    "role": "member"
+   },
+   {
+    "s": 79,
+    "a": 25,
+    "to": 26,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › أولًا: دعوى الألوهية",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-18",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: الاتهامات الكاذبة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 17,
+    "a": 101,
+    "role": "member"
+   },
+   {
+    "s": 40,
+    "a": 26,
+    "role": "member"
+   },
+   {
+    "s": 51,
+    "a": 38,
+    "to": 39,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › ثانيًا: الاتهامات الكاذبة",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-19",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: ادعاء المؤامرة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 113,
+    "to": 123,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 49,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › ثالثًا: ادعاء المؤامرة",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-21",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: علية القوم",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 109,
+    "to": 111,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 20,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › أولًا: علية القوم",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-22",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: السحرة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 8,
+    "a": 36,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 60,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 38,
+    "to": 48,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › ثانيًا: السحرة",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-23",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: الجنود",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 26,
+    "a": 52,
+    "to": 53,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 8,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 39,
+    "to": 40,
+    "role": "member"
+   },
+   {
+    "s": 43,
+    "a": 54,
+    "to": 55,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › ثالثًا: الجنود",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-27",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: محبتها لموسى عليه السلام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 20,
+    "a": 39,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 8,
+    "to": 9,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › أولًا: محبتها لموسى عليه السلام",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-28",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: ثباتها على الإيمان",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 66,
+    "a": 11,
+    "role": "member"
+   },
+   {
+    "s": 89,
+    "a": 10,
+    "to": 11,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › ثانيًا: ثباتها على الإيمان",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-408-35",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "فرعون: عاقبة أمره",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 4,
+    "a": 74,
+    "role": "member"
+   },
+   {
+    "s": 8,
+    "a": 36,
+    "role": "member"
+   },
+   {
+    "s": 35,
+    "a": 29,
+    "role": "member"
+   },
+   {
+    "s": 36,
+    "a": 26,
+    "to": 27,
+    "role": "member"
+   },
+   {
+    "s": 40,
+    "a": 45,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "فرعون › سادسًا: عاقبة أمره",
+    "note": "https://modoee.com/research/408"
+   }
+  ]
+ },
+ {
+  "id": "qissa-440-1",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "لوط مع إبراهيم عليهما السلام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 21,
+    "a": 71,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 26,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "لوط عليه السلام › لوط مع إبراهيم عليهما السلام",
+    "note": "https://modoee.com/research/440"
+   }
+  ]
+ },
+ {
+  "id": "qissa-440-3",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "لوط: دعوته لقومه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 80,
+    "to": 84,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 78,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 58,
+    "to": 59,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 63,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 72,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 74,
+    "role": "member"
+   },
+   {
+    "s": 22,
+    "a": 42,
+    "to": 44,
+    "role": "member"
+   },
+   {
+    "s": 23,
+    "a": 5,
+    "to": 7,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 160,
+    "to": 166,
+    "role": "member"
+   },
+   {
+    "s": 27,
+    "a": 54,
+    "to": 55,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 28,
+    "to": 34,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 12,
+    "to": 14,
+    "role": "member"
+   },
+   {
+    "s": 54,
+    "a": 33,
+    "to": 40,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "لوط عليه السلام › أولًا: دعوته لقومه",
+    "note": "https://modoee.com/research/440"
+   }
+  ]
+ },
+ {
+  "id": "qissa-440-4",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "جواب قوم لوط",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 82,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 167,
+    "to": 168,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 29,
+    "to": 30,
+    "role": "member"
+   },
+   {
+    "s": 54,
+    "a": 33,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "لوط عليه السلام › ثانيًا: جواب قوم لوط",
+    "note": "https://modoee.com/research/440"
+   }
+  ]
+ },
+ {
+  "id": "qissa-440-8",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "الملائكة في طريقها إلى قوم لوط",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 11,
+    "a": 69,
+    "to": 71,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 51,
+    "to": 60,
+    "role": "member"
+   },
+   {
+    "s": 51,
+    "a": 24,
+    "to": 32,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "لوط عليه السلام › أولًا: الملائكة في طريقها إلى قوم لوط",
+    "note": "https://modoee.com/research/440"
+   }
+  ]
+ },
+ {
+  "id": "qissa-440-9",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "الملائكة في ضيافة لوط عليه السلام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 11,
+    "a": 77,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 67,
+    "to": 72,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "لوط عليه السلام › ثانيًا: الملائكة في ضيافة لوط عليه السلام",
+    "note": "https://modoee.com/research/440"
+   }
+  ]
+ },
+ {
+  "id": "qissa-440-12",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "لوط: تمني القوة والمنعة والاعتذار للضيف الكرام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 11,
+    "a": 80,
+    "role": "member"
+   },
+   {
+    "s": 22,
+    "a": 40,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "لوط عليه السلام › خامسًا: تمني القوة والمنعة والاعتذار للضيف الكرام",
+    "note": "https://modoee.com/research/440"
+   }
+  ]
+ },
+ {
+  "id": "qissa-440-13",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "نجاة لوط وبناته وهلاك امرأته",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 83,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 58,
+    "to": 60,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 74,
+    "to": 75,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 170,
+    "to": 171,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "لوط عليه السلام › نجاة لوط وبناته وهلاك امرأته",
+    "note": "https://modoee.com/research/440"
+   }
+  ]
+ },
+ {
+  "id": "qissa-440-14",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "صنوف العذاب التي حلت بقوم لوط",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 8,
+    "a": 32,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 79,
+    "to": 83,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 75,
+    "to": 77,
+    "role": "member"
+   },
+   {
+    "s": 27,
+    "a": 56,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 29,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 34,
+    "to": 35,
+    "role": "member"
+   },
+   {
+    "s": 37,
+    "a": 137,
+    "to": 138,
+    "role": "member"
+   },
+   {
+    "s": 51,
+    "a": 32,
+    "to": 37,
+    "role": "member"
+   },
+   {
+    "s": 53,
+    "a": 53,
+    "to": 54,
+    "role": "member"
+   },
+   {
+    "s": 54,
+    "a": 34,
+    "to": 39,
+    "role": "member"
+   },
+   {
+    "s": 69,
+    "a": 9,
+    "to": 10,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "لوط عليه السلام › صنوف العذاب التي حلت بقوم لوط",
+    "note": "https://modoee.com/research/440"
+   }
+  ]
+ },
+ {
+  "id": "qissa-559-2",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "مدين: التسمية",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 85,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 84,
+    "role": "member"
+   },
+   {
+    "s": 15,
+    "a": 78,
+    "to": 79,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 40,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 176,
+    "to": 178,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 22,
+    "to": 23,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 45,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 36,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 12,
+    "to": 13,
+    "role": "member"
+   },
+   {
+    "s": 50,
+    "a": 14,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "مدين › ثانيًا: التسمية",
+    "note": "https://modoee.com/research/559"
+   }
+  ]
+ },
+ {
+  "id": "qissa-559-7",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "رسول الله إلى مدين",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 85,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 84,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 176,
+    "to": 177,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 36,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "مدين › أولًا: رسول الله إلى مدين",
+    "note": "https://modoee.com/research/559"
+   }
+  ]
+ },
+ {
+  "id": "qissa-559-8",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "مدين: رسالة النبي شعيب عليه السلام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 276,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 65,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 85,
+    "to": 86,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 61,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 84,
+    "to": 86,
+    "role": "member"
+   },
+   {
+    "s": 16,
+    "a": 2,
+    "role": "member"
+   },
+   {
+    "s": 23,
+    "a": 23,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 176,
+    "to": 179,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 36,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "مدين › ثانيًا: رسالة النبي شعيب عليه السلام",
+    "note": "https://modoee.com/research/559"
+   }
+  ]
+ },
+ {
+  "id": "qissa-559-10",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "جواب مدين وكيف واجهوا دعوته",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 66,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 82,
+    "to": 90,
+    "role": "member"
+   },
+   {
+    "s": 9,
+    "a": 40,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 38,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 84,
+    "to": 93,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 176,
+    "to": 188,
+    "role": "member"
+   },
+   {
+    "s": 27,
+    "a": 48,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 36,
+    "to": 37,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 45,
+    "role": "member"
+   },
+   {
+    "s": 41,
+    "a": 5,
+    "role": "member"
+   },
+   {
+    "s": 43,
+    "a": 52,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "مدين › أولًا: جواب مدين وكيف واجهوا دعوته",
+    "note": "https://modoee.com/research/559"
+   }
+  ]
+ },
+ {
+  "id": "qissa-559-12",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "نعم الله على مدين وموقفهم منها",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 69,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 86,
+    "role": "member"
+   },
+   {
+    "s": 8,
+    "a": 26,
+    "role": "member"
+   },
+   {
+    "s": 14,
+    "a": 5,
+    "role": "member"
+   },
+   {
+    "s": 14,
+    "a": 34,
+    "role": "member"
+   },
+   {
+    "s": 16,
+    "a": 18,
+    "role": "member"
+   },
+   {
+    "s": 16,
+    "a": 53,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "مدين › نعم الله على مدين وموقفهم منها",
+    "note": "https://modoee.com/research/559"
+   }
+  ]
+ },
+ {
+  "id": "qissa-559-13",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "عاقبة قوم مدين",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 89,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 89,
+    "role": "member"
+   },
+   {
+    "s": 8,
+    "a": 19,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 93,
+    "to": 94,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 112,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 188,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "مدين › عاقبة قوم مدين",
+    "note": "https://modoee.com/research/559"
+   }
+  ]
+ },
+ {
+  "id": "qissa-559-14",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "مدين: العذاب بالرجفة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 88,
+    "to": 93,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 36,
+    "to": 37,
+    "role": "member"
+   },
+   {
+    "s": 73,
+    "a": 14,
+    "role": "member"
+   },
+   {
+    "s": 79,
+    "a": 6,
+    "to": 8,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "مدين › أولًا: العذاب بالرجفة",
+    "note": "https://modoee.com/research/559"
+   }
+  ]
+ },
+ {
+  "id": "qissa-559-15",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "مدين: العذاب بالصيحة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 88,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 87,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 94,
+    "to": 95,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 185,
+    "to": 191,
+    "role": "member"
+   },
+   {
+    "s": 41,
+    "a": 15,
+    "role": "member"
+   },
+   {
+    "s": 69,
+    "a": 6,
+    "to": 7,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "مدين › ثانيًا: العذاب بالصيحة",
+    "note": "https://modoee.com/research/559"
+   }
+  ]
+ },
+ {
+  "id": "qissa-559-18",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "خروج موسى عليه السلام إلى مدين وأسبابه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 28,
+    "a": 15,
+    "to": 22,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 26,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "مدين › أولًا: خروج موسى عليه السلام إلى مدين وأسبابه",
+    "note": "https://modoee.com/research/559"
+   }
+  ]
+ },
+ {
+  "id": "qissa-559-20",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "مكث موسى عليه السلام في مدين سنين وأسبابه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 3,
+    "a": 44,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 49,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 120,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 3,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 102,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 26,
+    "to": 28,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 44,
+    "to": 46,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "مدين › ثالثًا: مكث موسى عليه السلام في مدين سنين وأسبابه",
+    "note": "https://modoee.com/research/559"
+   }
+  ]
+ },
+ {
+  "id": "qissa-558-1",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "مريم: مواضع القصة في القرآن",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 3,
+    "a": 59,
+    "role": "member"
+   },
+   {
+    "s": 4,
+    "a": 69,
+    "role": "member"
+   },
+   {
+    "s": 5,
+    "a": 75,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 91,
+    "role": "member"
+   },
+   {
+    "s": 23,
+    "a": 50,
+    "role": "member"
+   },
+   {
+    "s": 66,
+    "a": 10,
+    "to": 12,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "مريم › مواضع القصة في القرآن",
+    "note": "https://modoee.com/research/558"
+   }
+  ]
+ },
+ {
+  "id": "qissa-558-7",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "اصطفاء الله تعالى لمريم",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 3,
+    "a": 42,
+    "to": 44,
+    "role": "member"
+   },
+   {
+    "s": 23,
+    "a": 50,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "مريم › اصطفاء الله تعالى لمريم",
+    "note": "https://modoee.com/research/558"
+   }
+  ]
+ },
+ {
+  "id": "qissa-558-10",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "البشارة في سورة مريم",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 19,
+    "a": 16,
+    "to": 21,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 91,
+    "role": "member"
+   },
+   {
+    "s": 23,
+    "a": 50,
+    "role": "member"
+   },
+   {
+    "s": 66,
+    "a": 12,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "مريم › ثانيًا: البشارة في سورة مريم",
+    "note": "https://modoee.com/research/558"
+   }
+  ]
+ },
+ {
+  "id": "qissa-558-12",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "اتهام اليهود لمريم",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 4,
+    "a": 155,
+    "to": 156,
+    "role": "member"
+   },
+   {
+    "s": 19,
+    "a": 27,
+    "to": 29,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "مريم › اتهام اليهود لمريم",
+    "note": "https://modoee.com/research/558"
+   }
+  ]
+ },
+ {
+  "id": "qissa-558-13",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "نبوة مريم عليها السلام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 5,
+    "a": 75,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 71,
+    "role": "member"
+   },
+   {
+    "s": 16,
+    "a": 68,
+    "role": "member"
+   },
+   {
+    "s": 19,
+    "a": 19,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 7,
+    "role": "member"
+   },
+   {
+    "s": 41,
+    "a": 12,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "مريم › نبوة مريم عليها السلام",
+    "note": "https://modoee.com/research/558"
+   }
+  ]
+ },
+ {
+  "id": "qissa-454-9",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "نشأة موسى عليه السلام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 20,
+    "a": 37,
+    "to": 41,
+    "role": "member"
+   },
+   {
+    "s": 22,
+    "a": 75,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 7,
+    "to": 13,
+    "role": "member"
+   },
+   {
+    "s": 66,
+    "a": 11,
+    "role": "member"
+   },
+   {
+    "s": 93,
+    "a": 6,
+    "to": 8,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "موسى عليه السلام › أولًا: نشأة موسى عليه السلام",
+    "note": "https://modoee.com/research/454"
+   }
+  ]
+ },
+ {
+  "id": "qissa-454-10",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "قتل موسى عليه السلام للقبطي",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 20,
+    "a": 40,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 14,
+    "to": 21,
+    "role": "member"
+   },
+   {
+    "s": 89,
+    "a": 11,
+    "to": 12,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "موسى عليه السلام › ثانيًا: قتل موسى عليه السلام للقبطي",
+    "note": "https://modoee.com/research/454"
+   }
+  ]
+ },
+ {
+  "id": "qissa-454-12",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "تكليف موسى عليه السلام بالنبوة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 17,
+    "a": 101,
+    "role": "member"
+   },
+   {
+    "s": 19,
+    "a": 53,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 10,
+    "to": 16,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 21,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 25,
+    "to": 36,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 45,
+    "to": 46,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 10,
+    "to": 14,
+    "role": "member"
+   },
+   {
+    "s": 27,
+    "a": 7,
+    "to": 12,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 29,
+    "to": 35,
+    "role": "member"
+   },
+   {
+    "s": 43,
+    "a": 52,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "موسى عليه السلام › تكليف موسى عليه السلام بالنبوة",
+    "note": "https://modoee.com/research/454"
+   }
+  ]
+ },
+ {
+  "id": "qissa-454-16",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "آيات موسى عليه السلام ومعجزاته",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 55,
+    "to": 60,
+    "role": "member"
+   },
+   {
+    "s": 2,
+    "a": 72,
+    "to": 74,
+    "role": "member"
+   },
+   {
+    "s": 4,
+    "a": 46,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 132,
+    "to": 133,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 171,
+    "role": "member"
+   },
+   {
+    "s": 17,
+    "a": 101,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 49,
+    "to": 51,
+    "role": "member"
+   },
+   {
+    "s": 27,
+    "a": 12,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 32,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "موسى عليه السلام › آيات موسى عليه السلام ومعجزاته",
+    "note": "https://modoee.com/research/454"
+   }
+  ]
+ },
+ {
+  "id": "qissa-454-17",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "موسى عليه السلام والسحرة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 107,
+    "to": 126,
+    "role": "member"
+   },
+   {
+    "s": 10,
+    "a": 80,
+    "to": 82,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 49,
+    "to": 53,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 59,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 66,
+    "to": 76,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 24,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 29,
+    "to": 44,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 50,
+    "to": 51,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "موسى عليه السلام › موسى عليه السلام والسحرة",
+    "note": "https://modoee.com/research/454"
+   }
+  ]
+ },
+ {
+  "id": "qissa-454-18",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "نجاة موسى عليه السلام ومن معه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 127,
+    "to": 135,
+    "role": "member"
+   },
+   {
+    "s": 10,
+    "a": 83,
+    "role": "member"
+   },
+   {
+    "s": 10,
+    "a": 88,
+    "to": 92,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 77,
+    "role": "member"
+   },
+   {
+    "s": 24,
+    "a": 55,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 60,
+    "to": 63,
+    "role": "member"
+   },
+   {
+    "s": 27,
+    "a": 14,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 5,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 38,
+    "role": "member"
+   },
+   {
+    "s": 40,
+    "a": 25,
+    "to": 34,
+    "role": "member"
+   },
+   {
+    "s": 44,
+    "a": 23,
+    "to": 24,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "موسى عليه السلام › نجاة موسى عليه السلام ومن معه",
+    "note": "https://modoee.com/research/454"
+   }
+  ]
+ },
+ {
+  "id": "qissa-454-19",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "موسى عليه السلام ورؤية ربه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 51,
+    "to": 52,
+    "role": "member"
+   },
+   {
+    "s": 3,
+    "a": 50,
+    "role": "member"
+   },
+   {
+    "s": 5,
+    "a": 43,
+    "to": 44,
+    "role": "member"
+   },
+   {
+    "s": 6,
+    "a": 103,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 138,
+    "to": 157,
+    "role": "member"
+   },
+   {
+    "s": 20,
+    "a": 83,
+    "to": 97,
+    "role": "member"
+   },
+   {
+    "s": 61,
+    "a": 6,
+    "role": "member"
+   },
+   {
+    "s": 62,
+    "a": 5,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "موسى عليه السلام › موسى عليه السلام ورؤية ربه",
+    "note": "https://modoee.com/research/454"
+   }
+  ]
+ },
+ {
+  "id": "qissa-473-7",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "نوح: إجابة دعوته",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 21,
+    "a": 76,
+    "role": "member"
+   },
+   {
+    "s": 37,
+    "a": 75,
+    "role": "member"
+   },
+   {
+    "s": 54,
+    "a": 10,
+    "role": "member"
+   },
+   {
+    "s": 71,
+    "a": 26,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "نوح عليه السلام › ثانيًا: إجابة دعوته",
+    "note": "https://modoee.com/research/473"
+   }
+  ]
+ },
+ {
+  "id": "qissa-473-13",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "نوح: اصطفاؤه وتكليفه بالرسالة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 3,
+    "a": 33,
+    "role": "member"
+   },
+   {
+    "s": 4,
+    "a": 163,
+    "role": "member"
+   },
+   {
+    "s": 33,
+    "a": 7,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "نوح عليه السلام › أولًا: اصطفاؤه وتكليفه بالرسالة",
+    "note": "https://modoee.com/research/473"
+   }
+  ]
+ },
+ {
+  "id": "qissa-473-14",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "نوح: معالم دعوته",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 59,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 26,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 25,
+    "role": "member"
+   },
+   {
+    "s": 35,
+    "a": 10,
+    "role": "member"
+   },
+   {
+    "s": 42,
+    "a": 13,
+    "role": "member"
+   },
+   {
+    "s": 63,
+    "a": 8,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "نوح عليه السلام › ثانيًا: معالم دعوته",
+    "note": "https://modoee.com/research/473"
+   }
+  ]
+ },
+ {
+  "id": "qissa-473-15",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "نوح: أساليب دعوته",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 59,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 63,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 25,
+    "to": 35,
+    "role": "member"
+   },
+   {
+    "s": 16,
+    "a": 125,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 46,
+    "role": "member"
+   },
+   {
+    "s": 71,
+    "a": 2,
+    "role": "member"
+   },
+   {
+    "s": 71,
+    "a": 10,
+    "to": 20,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "نوح عليه السلام › ثالثًا: أساليب دعوته",
+    "note": "https://modoee.com/research/473"
+   }
+  ]
+ },
+ {
+  "id": "qissa-473-17",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "تكذيب قوم نوح",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 60,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 27,
+    "role": "member"
+   },
+   {
+    "s": 23,
+    "a": 24,
+    "to": 25,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 12,
+    "role": "member"
+   },
+   {
+    "s": 54,
+    "a": 9,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "نوح عليه السلام › أولًا: تكذيب قوم نوح",
+    "note": "https://modoee.com/research/473"
+   }
+  ]
+ },
+ {
+  "id": "qissa-473-19",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "شكوى نوح لربه من قومه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 26,
+    "a": 117,
+    "role": "member"
+   },
+   {
+    "s": 54,
+    "a": 10,
+    "role": "member"
+   },
+   {
+    "s": 71,
+    "a": 5,
+    "to": 24,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "نوح عليه السلام › ثالثًا: شكوى نوح لربه من قومه",
+    "note": "https://modoee.com/research/473"
+   }
+  ]
+ },
+ {
+  "id": "qissa-473-20",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "دعاء نوح على قومه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 26,
+    "a": 118,
+    "role": "member"
+   },
+   {
+    "s": 54,
+    "a": 10,
+    "role": "member"
+   },
+   {
+    "s": 71,
+    "a": 26,
+    "to": 28,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "نوح عليه السلام › رابعًا: دعاء نوح على قومه",
+    "note": "https://modoee.com/research/473"
+   }
+  ]
+ },
+ {
+  "id": "qissa-473-21",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "عاقبة قوم نوح",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 21,
+    "a": 77,
+    "role": "member"
+   },
+   {
+    "s": 25,
+    "a": 37,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 14,
+    "role": "member"
+   },
+   {
+    "s": 71,
+    "a": 25,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "نوح عليه السلام › خامسًا: عاقبة قوم نوح",
+    "note": "https://modoee.com/research/473"
+   }
+  ]
+ },
+ {
+  "id": "qissa-473-22",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "حكمة تذكير الرسل أقوامهم بعاقبة قوم نوح",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 69,
+    "role": "member"
+   },
+   {
+    "s": 9,
+    "a": 70,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 89,
+    "role": "member"
+   },
+   {
+    "s": 14,
+    "a": 9,
+    "role": "member"
+   },
+   {
+    "s": 22,
+    "a": 42,
+    "to": 46,
+    "role": "member"
+   },
+   {
+    "s": 25,
+    "a": 37,
+    "role": "member"
+   },
+   {
+    "s": 40,
+    "a": 30,
+    "to": 31,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "نوح عليه السلام › سادسًا: حكمة تذكير الرسل أقوامهم بعاقبة قوم نوح",
+    "note": "https://modoee.com/research/473"
+   }
+  ]
+ },
+ {
+  "id": "qissa-473-26",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "نوح عليه السلام والسفينة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 11,
+    "a": 42,
+    "to": 44,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 48,
+    "role": "member"
+   },
+   {
+    "s": 23,
+    "a": 27,
+    "to": 29,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 119,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 15,
+    "role": "member"
+   },
+   {
+    "s": 54,
+    "a": 11,
+    "to": 14,
+    "role": "member"
+   },
+   {
+    "s": 69,
+    "a": 11,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "نوح عليه السلام › نوح عليه السلام والسفينة",
+    "note": "https://modoee.com/research/473"
+   }
+  ]
+ },
+ {
+  "id": "qissa-473-27",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "نوح عليه السلام والنبوة في ذريته",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 3,
+    "a": 33,
+    "to": 34,
+    "role": "member"
+   },
+   {
+    "s": 6,
+    "a": 83,
+    "to": 84,
+    "role": "member"
+   },
+   {
+    "s": 57,
+    "a": 26,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "نوح عليه السلام › نوح عليه السلام والنبوة في ذريته",
+    "note": "https://modoee.com/research/473"
+   }
+  ]
+ },
+ {
+  "id": "qissa-481-9",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "هود: تقليد الآباء في عبادة الأصنام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 70,
+    "to": 71,
+    "role": "member"
+   },
+   {
+    "s": 43,
+    "a": 23,
+    "to": 25,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "هود عليه السلام › أولًا: تقليد الآباء في عبادة الأصنام",
+    "note": "https://modoee.com/research/481"
+   }
+  ]
+ },
+ {
+  "id": "qissa-481-10",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "هود: الاغترار بالقوة والمال",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 5,
+    "a": 22,
+    "role": "member"
+   },
+   {
+    "s": 19,
+    "a": 32,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 128,
+    "to": 131,
+    "role": "member"
+   },
+   {
+    "s": 40,
+    "a": 35,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "هود عليه السلام › ثانيًا: الاغترار بالقوة والمال",
+    "note": "https://modoee.com/research/481"
+   }
+  ]
+ },
+ {
+  "id": "qissa-481-12",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "هود: الدعوة إلى الإيمان بالله وحده",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 59,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 65,
+    "to": 71,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 25,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 50,
+    "to": 51,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 25,
+    "role": "member"
+   },
+   {
+    "s": 23,
+    "a": 24,
+    "role": "member"
+   },
+   {
+    "s": 23,
+    "a": 32,
+    "to": 38,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 124,
+    "to": 127,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 135,
+    "role": "member"
+   },
+   {
+    "s": 41,
+    "a": 13,
+    "to": 14,
+    "role": "member"
+   },
+   {
+    "s": 46,
+    "a": 21,
+    "role": "member"
+   },
+   {
+    "s": 54,
+    "a": 18,
+    "role": "member"
+   },
+   {
+    "s": 69,
+    "a": 4,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "هود عليه السلام › أولًا: الدعوة إلى الإيمان بالله وحده",
+    "note": "https://modoee.com/research/481"
+   }
+  ]
+ },
+ {
+  "id": "qissa-481-18",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "هود: التكذيب والإنكار",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 6,
+    "a": 8,
+    "to": 9,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 69,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 27,
+    "to": 28,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 53,
+    "role": "member"
+   },
+   {
+    "s": 14,
+    "a": 9,
+    "to": 11,
+    "role": "member"
+   },
+   {
+    "s": 23,
+    "a": 33,
+    "to": 38,
+    "role": "member"
+   },
+   {
+    "s": 25,
+    "a": 37,
+    "to": 39,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 123,
+    "to": 125,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 136,
+    "to": 140,
+    "role": "member"
+   },
+   {
+    "s": 41,
+    "a": 14,
+    "role": "member"
+   },
+   {
+    "s": 50,
+    "a": 12,
+    "to": 14,
+    "role": "member"
+   },
+   {
+    "s": 54,
+    "a": 18,
+    "role": "member"
+   },
+   {
+    "s": 69,
+    "a": 4,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "هود عليه السلام › أولًا: التكذيب والإنكار",
+    "note": "https://modoee.com/research/481"
+   }
+  ]
+ },
+ {
+  "id": "qissa-481-19",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "هود: إنكار البينة",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 9,
+    "a": 70,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 53,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 59,
+    "role": "member"
+   },
+   {
+    "s": 13,
+    "a": 27,
+    "role": "member"
+   },
+   {
+    "s": 14,
+    "a": 9,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "هود عليه السلام › ثانيًا: إنكار البينة",
+    "note": "https://modoee.com/research/481"
+   }
+  ]
+ },
+ {
+  "id": "qissa-481-20",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "هود: الغفلة والغرور",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 72,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 53,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 59,
+    "role": "member"
+   },
+   {
+    "s": 23,
+    "a": 33,
+    "to": 38,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 128,
+    "to": 129,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 136,
+    "to": 139,
+    "role": "member"
+   },
+   {
+    "s": 29,
+    "a": 38,
+    "role": "member"
+   },
+   {
+    "s": 41,
+    "a": 15,
+    "role": "member"
+   },
+   {
+    "s": 46,
+    "a": 22,
+    "to": 26,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "هود عليه السلام › ثالثًا: الغفلة والغرور",
+    "note": "https://modoee.com/research/481"
+   }
+  ]
+ },
+ {
+  "id": "qissa-481-21",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "هود: الاتهام بالجنون والسفه والكذب",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 66,
+    "to": 68,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 54,
+    "role": "member"
+   },
+   {
+    "s": 46,
+    "a": 22,
+    "to": 23,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "هود عليه السلام › رابعًا: الاتهام بالجنون والسفه والكذب",
+    "note": "https://modoee.com/research/481"
+   }
+  ]
+ },
+ {
+  "id": "qissa-481-23",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "هود: استعجال العذاب",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 70,
+    "role": "member"
+   },
+   {
+    "s": 7,
+    "a": 99,
+    "role": "member"
+   },
+   {
+    "s": 26,
+    "a": 138,
+    "role": "member"
+   },
+   {
+    "s": 46,
+    "a": 22,
+    "to": 24,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "هود عليه السلام › سادسًا: استعجال العذاب",
+    "note": "https://modoee.com/research/481"
+   }
+  ]
+ },
+ {
+  "id": "qissa-481-25",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "هود: المقدمات التي سبقت العذاب",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 70,
+    "to": 71,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 57,
+    "role": "member"
+   },
+   {
+    "s": 22,
+    "a": 44,
+    "role": "member"
+   },
+   {
+    "s": 33,
+    "a": 33,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "هود عليه السلام › أولًا: المقدمات التي سبقت العذاب",
+    "note": "https://modoee.com/research/481"
+   }
+  ]
+ },
+ {
+  "id": "qissa-481-27",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "هود: آثار العذاب",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 72,
+    "role": "member"
+   },
+   {
+    "s": 11,
+    "a": 60,
+    "role": "member"
+   },
+   {
+    "s": 46,
+    "a": 25,
+    "to": 26,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "هود عليه السلام › ثالثًا: آثار العذاب",
+    "note": "https://modoee.com/research/481"
+   }
+  ]
+ },
+ {
+  "id": "qissa-496-11",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "يوسف: تعبيره لرؤيا صاحبي السجن",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 3,
+    "a": 49,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 36,
+    "to": 37,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 41,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "يوسف عليه السلام › ثالثًا: تعبيره لرؤيا صاحبي السجن",
+    "note": "https://modoee.com/research/496"
+   }
+  ]
+ },
+ {
+  "id": "qissa-496-15",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "يوسف: محنة الفراق",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 153,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 18,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 83,
+    "to": 90,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "يوسف عليه السلام › ثانيًا: محنة الفراق",
+    "note": "https://modoee.com/research/496"
+   }
+  ]
+ },
+ {
+  "id": "qissa-496-17",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "يوسف عليه السلام وإخوته",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 136,
+    "role": "member"
+   },
+   {
+    "s": 4,
+    "a": 163,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 4,
+    "to": 21,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 58,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 77,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 87,
+    "to": 92,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 100,
+    "role": "member"
+   },
+   {
+    "s": 40,
+    "a": 34,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "يوسف عليه السلام › يوسف عليه السلام وإخوته",
+    "note": "https://modoee.com/research/496"
+   }
+  ]
+ },
+ {
+  "id": "qissa-496-21",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "يوسف: براءته ونفي التهمة عنه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 10,
+    "a": 84,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 24,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 33,
+    "to": 35,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 50,
+    "to": 54,
+    "role": "member"
+   },
+   {
+    "s": 27,
+    "a": 64,
+    "role": "member"
+   },
+   {
+    "s": 28,
+    "a": 10,
+    "role": "member"
+   },
+   {
+    "s": 79,
+    "a": 40,
+    "to": 41,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "يوسف عليه السلام › ثالثًا: براءته ونفي التهمة عنه",
+    "note": "https://modoee.com/research/496"
+   }
+  ]
+ },
+ {
+  "id": "qissa-496-24",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "يوسف: حاله في السجن",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 12,
+    "a": 35,
+    "to": 42,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 46,
+    "role": "member"
+   },
+   {
+    "s": 14,
+    "a": 28,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "يوسف عليه السلام › ثانيًا: حاله في السجن",
+    "note": "https://modoee.com/research/496"
+   }
+  ]
+ },
+ {
+  "id": "qissa-496-25",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "يوسف: سبب خروجه من السجن",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 12,
+    "a": 24,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 42,
+    "to": 44,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 50,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 54,
+    "role": "member"
+   },
+   {
+    "s": 16,
+    "a": 99,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 41,
+    "role": "member"
+   },
+   {
+    "s": 38,
+    "a": 83,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "يوسف عليه السلام › ثالثًا: سبب خروجه من السجن",
+    "note": "https://modoee.com/research/496"
+   }
+  ]
+ },
+ {
+  "id": "qissa-496-28",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "يوسف: مجيء إخوته إليه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 12,
+    "a": 12,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 58,
+    "to": 83,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 88,
+    "to": 90,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 99,
+    "to": 100,
+    "role": "member"
+   },
+   {
+    "s": 94,
+    "a": 5,
+    "to": 6,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "يوسف عليه السلام › ثانيًا: مجيء إخوته إليه",
+    "note": "https://modoee.com/research/496"
+   }
+  ]
+ },
+ {
+  "id": "qissa-496-29",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "يوسف: سؤاله حسن الخاتمة ووفاته",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 7,
+    "a": 126,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 101,
+    "to": 103,
+    "role": "member"
+   },
+   {
+    "s": 19,
+    "a": 23,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "يوسف عليه السلام › ثالثًا: سؤاله حسن الخاتمة ووفاته",
+    "note": "https://modoee.com/research/496"
+   }
+  ]
+ },
+ {
+  "id": "qissa-496-31",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "يوسف: دروس عقدية",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 257,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 18,
+    "to": 24,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 33,
+    "to": 34,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 42,
+    "role": "member"
+   },
+   {
+    "s": 22,
+    "a": 38,
+    "role": "member"
+   },
+   {
+    "s": 65,
+    "a": 2,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "يوسف عليه السلام › أولًا: دروس عقدية",
+    "note": "https://modoee.com/research/496"
+   }
+  ]
+ },
+ {
+  "id": "qissa-496-32",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "يوسف: ثاينًا: دروس تربوبة وسلوكية",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 12,
+    "a": 5,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 16,
+    "to": 18,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 90,
+    "role": "member"
+   },
+   {
+    "s": 12,
+    "a": 100,
+    "role": "member"
+   },
+   {
+    "s": 42,
+    "a": 40,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "يوسف عليه السلام › ثاينًا: دروس تربوبة وسلوكية",
+    "note": "https://modoee.com/research/496"
+   }
+  ]
+ },
+ {
+  "id": "qissa-493-5",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "دعوة يونس عليه السلام",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 4,
+    "a": 163,
+    "to": 165,
+    "role": "member"
+   },
+   {
+    "s": 37,
+    "a": 139,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "يونس عليه السلام › دعوة يونس عليه السلام",
+    "note": "https://modoee.com/research/493"
+   }
+  ]
+ },
+ {
+  "id": "qissa-493-6",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "يونس عليه السلام وقومه",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 2,
+    "a": 55,
+    "role": "member"
+   },
+   {
+    "s": 6,
+    "a": 158,
+    "role": "member"
+   },
+   {
+    "s": 10,
+    "a": 90,
+    "role": "member"
+   },
+   {
+    "s": 10,
+    "a": 98,
+    "role": "member"
+   },
+   {
+    "s": 13,
+    "a": 26,
+    "role": "member"
+   },
+   {
+    "s": 21,
+    "a": 87,
+    "role": "member"
+   },
+   {
+    "s": 65,
+    "a": 7,
+    "role": "member"
+   },
+   {
+    "s": 68,
+    "a": 48,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "يونس عليه السلام › يونس عليه السلام وقومه",
+    "note": "https://modoee.com/research/493"
+   }
+  ]
+ },
+ {
+  "id": "qissa-493-7",
+  "kind": "link",
+  "link_kind": "qissa",
+  "title": "يونس عليه السلام والحوت",
+  "status": "draft",
+  "anchors": [
+   {
+    "s": 21,
+    "a": 87,
+    "to": 88,
+    "role": "member"
+   },
+   {
+    "s": 37,
+    "a": 139,
+    "to": 148,
+    "role": "member"
+   },
+   {
+    "s": 68,
+    "a": 49,
+    "role": "member"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "mawdui",
+    "loc": "يونس عليه السلام › يونس عليه السلام والحوت",
+    "note": "https://modoee.com/research/493"
+   }
+  ]
+ }
+]

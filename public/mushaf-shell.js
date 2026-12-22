@@ -368,20 +368,23 @@
 
   // ---------- الفهرس ----------
   const DOCK = matchMedia('(min-width: 1400px)');
-  const docked = () => DOCK.matches && localStorage.getItem('mathaba-fihris') !== '0';
+  // مع لوحة الآية عمودًا ثابتًا (mathaba-panel = dock) لا يُثبَّت الفهرس عمودًا ثانيًا
+  const docked = () => DOCK.matches && localStorage.getItem('mathaba-fihris') !== '0' && localStorage.getItem('mathaba-panel') !== 'dock';
   // الفهرس المثبّت يبدأ تحت رأس الموقع ما دام ظاهرًا (والرأس الملتصق يبقى فوقه)،
   // وتحت شريط القسم الملتصق إن كان للقسم شريط (data-ms-top، كشريط مكنز)
   let raf = 0;
-  const hdrH = () => { raf = 0; const b = [...D.querySelectorAll('.hdr, [data-ms-top]')].map(h => h.getBoundingClientRect().bottom); H.style.setProperty('--ms-top', `${Math.max(0, ...b)}px`); };
+  // header.hdr لا .hdr وحدها: سطر رأس الصفحة في المصحف (div.ln.hdr) يحمل الصنف نفسه، فكان الفهرس يبدأ تحته
+  // في أول الصفحة (فيظهر قصيرًا قرب الأسفل) وتحت رأس الموقع بعد التمرير.
+  const hdrH = () => { raf = 0; const b = [...D.querySelectorAll('header.hdr, [data-ms-top]')].map(h => h.getBoundingClientRect().bottom); H.style.setProperty('--ms-top', `${Math.max(0, ...b)}px`); };
   hdrH(); addEventListener('resize', hdrH); addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(hdrH); }, { passive: true });
   function openFx() {
     fx.classList.add('open'); fx.setAttribute('aria-hidden', 'false'); lbl.setAttribute('aria-expanded', 'true');
-    D.body.classList.toggle('ms-docked', DOCK.matches); back.hidden = DOCK.matches;
+    D.body.classList.toggle('ms-docked', docked()); back.hidden = docked();
     dataP.then(renderFx).catch(() => { list.innerHTML = '<p class="ms-muted">تعذّر تحميل الفهرس.</p>'; });
     setTimeout(fitAll, 60);
   }
   function closeFx(force) {
-    if (!force && DOCK.matches && docked()) return; // المثبّت بجانب المصحف يبقى
+    if (!force && docked()) return; // المثبّت بجانب المصحف يبقى
     fx.classList.remove('open'); fx.setAttribute('aria-hidden', 'true'); lbl.setAttribute('aria-expanded', 'false');
     D.body.classList.remove('ms-docked'); back.hidden = true;
     setTimeout(fitAll, 60);
@@ -391,6 +394,10 @@
   $('.ms-close').onclick = () => userToggle(false);
   back.onclick = () => closeFx(true);
   DOCK.addEventListener('change', () => (docked() ? openFx() : closeFx(true)));
+  // على الجوال الفهرس لوحة سفلية (mushaf-shell.css): سحبها من رأسها إلى الأسفل يغلقها
+  let fy = null;
+  $('.ms-fx-h').addEventListener('touchstart', (e) => { fy = e.touches[0].clientY; }, { passive: true });
+  $('.ms-fx-h').addEventListener('touchend', (e) => { if (fy != null && e.changedTouches[0].clientY - fy > 60 && !DOCK.matches) closeFx(true); fy = null; });
   if (docked()) openFx();
 
   // «قبل ٤٦ ثانية»، «قبل ٣ أيام»…
@@ -624,7 +631,7 @@
   if (X) X.hook(() => {
     H.classList.toggle('ms-off', !X.active());
     const n = X.page();
-    if (n !== p) { p = n; moved = true; remember(); }
+    if (n !== p) { p = n; moved = true; remember(); changed(); } // changed: لمن يتبع الصفحة (لوحة الآية الثابتة، الشريط العلوي)
     label(); marksAll();
   });
   D.fonts.ready.then(fitAll);

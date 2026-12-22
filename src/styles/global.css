@@ -277,6 +277,21 @@ kbd { font-family: "IBM Plex Sans Arabic", Zain, sans-serif; font-size: 14px; bo
 /* لوح «الكل» ولوح فسر الموسّع (packages/mushaf/lib/words.js): التفسير، والكلمات بغريبها */
 .site.all > .body > .all-sec { border-inline-start: 3px solid var(--c); padding: 2px 12px; margin: 14px 0; }
 .site.all .all-sec h3 { font-size: 17px; }
+/* «حصيلة مثابة» (lib/hasila.js): ما يظهر لي، ثم كل باب في قسم بلون قسمه */
+.hasila .hs-pick { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; margin-bottom: 10px; background: var(--surface-raised); }
+.hasila .hs-pick > summary { cursor: pointer; font-weight: 700; }
+.hasila .hs-g { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+.hasila .hs-g > b { min-width: 4.5em; font-size: 14px; }
+.hasila .hs-c { font-size: 13px; padding: 2px 10px; --c: #0F172A; }
+.hasila .hs-s { border-inline-start: 3px solid var(--c); padding: 2px 12px; margin: 14px 0; }
+.hasila .hs-s > h4 { margin: 4px 0 8px; font-size: 16px; color: var(--c); }
+.hasila .hs-s > h4 small { font-weight: 400; color: var(--ink-muted); font-size: 12px; margin-inline-start: 6px; }
+.hasila .hs-e { margin: 0 0 12px; }
+.hasila .hs-e + .hs-e { border-top: 1px dashed var(--line); padding-top: 8px; }
+.hasila .hs-nk li { margin-bottom: 6px; }
+.hasila table.mini { width: 100%; border-collapse: collapse; font-size: 13px; }
+.hasila table.mini th, .hasila table.mini td { border-bottom: 1px solid var(--line); padding: 3px 6px; text-align: start; }
+:root[data-theme="dark"] .hasila .hs-s { --c: var(--ink) !important; }
 .site h4 { font-size: 16px; margin: 12px 0 4px; }
 .tf-sel { width: 100%; max-width: 100%; font: inherit; font-size: 14px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit; }
 .tf-t { margin-top: 6px; line-height: 1.95; }
@@ -300,6 +315,7 @@ kbd { font-family: "IBM Plex Sans Arabic", Zain, sans-serif; font-size: 14px; bo
 .lsn label { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-muted); }
 .lsn select { font: inherit; padding: 2px 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); max-width: 11em; }
 .lsn-t { font-weight: 600; }
+.lsn-mk { font-weight: 700; font-size: 13px; color: var(--accent); white-space: nowrap; }
 .lsn-msg { color: #b91c1c; flex-basis: 100%; text-align: center; }
 .lsn-msg:empty { display: none; }
 .pg .say { background: color-mix(in srgb, #0F766E 22%, transparent); border-radius: 4px; }

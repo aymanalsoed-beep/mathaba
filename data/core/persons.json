@@ -4727,6 +4727,23 @@
    "status": "draft"
   },
   {
+   "id": "p0340",
+   "name": "إلياس",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "إلياس"
+   ],
+   "sites": {
+    "alam": {
+     "name": "إلياس"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0024",
    "name": "ابن جماز",
    "full_name": "سليمان بن مسلم بن جماز",
@@ -4897,6 +4914,23 @@
    "status": "draft"
   },
   {
+   "id": "p0341",
+   "name": "اليسع",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "اليسع"
+   ],
+   "sites": {
+    "alam": {
+     "name": "اليسع"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0020",
    "name": "حفص",
    "full_name": "حفص بن سليمان",
@@ -4967,6 +5001,23 @@
    "sites": {
     "maknaz": {
      "name": "خلف"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0342",
+   "name": "داود",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "داود"
+   ],
+   "sites": {
+    "alam": {
+     "name": "داود"
     }
    },
    "status": "draft"
@@ -5398,6 +5449,23 @@
    "status": "draft"
   },
   {
+   "id": "p0339",
+   "name": "موسى",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "موسى"
+   ],
+   "sites": {
+    "alam": {
+     "name": "موسى"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0174",
    "name": "ميسرة",
    "death": null,
@@ -5551,6 +5619,23 @@
    "sites": {
     "alam": {
      "name": "يعقوب بن جعفر"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0338",
+   "name": "يونس",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "يونس"
+   ],
+   "sites": {
+    "alam": {
+     "name": "يونس"
     }
    },
    "status": "draft"

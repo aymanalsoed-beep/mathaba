@@ -295,3 +295,10 @@ table.wq td:last-child{font-size:13.5px}
 .wqt .df{color:var(--wq);font-weight:700}
 .wq-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .wq-f select{font:inherit;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+/* الجوال: أبواب مرقوم وأزراره صفّان يُسحبان، فلا تتسع الصفحة عن الشاشة */
+@media (max-width:700px){
+  .site-h .sn,.site-h .ctrls{flex-wrap:nowrap;overflow-x:auto;max-width:100%;width:100%;min-width:0;scrollbar-width:none;overscroll-behavior-x:contain}
+  .site-h :is(.sn,.ctrls)::-webkit-scrollbar{display:none}
+  .site-h .sn a,.site-h .ctrls>*{flex:none;white-space:nowrap}
+  .site-h .ctrls{align-items:flex-end}
+}

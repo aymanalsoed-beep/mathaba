@@ -45,6 +45,8 @@
 .ms-ay-t { display: block; font-family: "Amiri Quran", "quran-common", serif; font-size: 19px; line-height: 2.1; color: var(--ms-ink); }
 .ms-ay-t mark { background: color-mix(in srgb, #E9B44C 45%, transparent); color: inherit; border-radius: 4px; padding: 0 2px; }
 .ms-all { display: block; text-align: center; padding: 10px; margin: 6px 0 12px; border-radius: 10px; color: var(--ms-ink); text-decoration: none; background: var(--ms-mark); font-weight: 700; }
+/* الجوال: لا يتسع زر الفهرس لاسم الصفحة (كان «ا…»)، والاسم ظاهر في الشريط فوقه، فتبقى أيقونته */
+@media (max-width: 480px) { .ms-strip-on:not(.ms-focus) .ms-label span { display: none; } .ms-strip-on:not(.ms-focus) .ms-label { flex: 0 0 44px; } }
 @media print { .ms-strip { display: none !important; } }
 
 /* بحث المصحف: طريقة البحث (اللفظ، الجذر، يبدأ بها) فوق النتائج */

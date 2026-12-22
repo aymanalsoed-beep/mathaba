@@ -23,7 +23,7 @@ orig = {}
 def source(sid, url):
     if sid not in orig:
         d = json.load(open(os.path.join(sys.argv[1], url.rsplit('/', 1)[1] + '.json'), encoding='utf-8'))
-        orig[sid] = letters(''.join(re.sub('<[^>]+>', '', re.split(r'\n_{5,}', p['text'])[0]) for p in d['pages']))
+        orig[sid] = letters(''.join(re.sub('<[^>]+>', '', re.split(r'\n_{5,}|<hr>' if sid == 'irab' else r'\n_{5,}', p['text'])[0]) for p in d['pages']))
     return orig[sid]
 
 

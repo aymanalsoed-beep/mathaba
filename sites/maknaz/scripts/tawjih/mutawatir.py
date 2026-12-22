@@ -100,8 +100,11 @@ class Book:
         t = self.t[a:z]
         i = find(t, start) if start else 0
         if not start and self.src.get('start'):  # ما بعد بيت الطيبة
-            i = find(t, self.src['start']); i += t[i:].index(':') + 1
-            while t[i].isspace(): i += 1
+            if self.src['start'] in bare(t)[0]:
+                i = find(t, self.src['start']); i += t[i:].index(':') + 1
+                while t[i].isspace(): i += 1
+            else:  # موضع في الهادي بلا كلمة «المعنى»
+                i = find(t, 'اختلف القراء')
         j = find(t, end, i + 1) if end else self.stop(t, i)
         while j > i and t[j - 1].isspace(): j -= 1
         p, q = self.page(a + i), self.page(a + j - 1)
@@ -123,6 +126,8 @@ class Book:
                 i = find(t, a)
                 t = t[:i] + (t[find(t, z, i):] if z else '')
         t = re.sub(r'\s*\(\^[٠-٩]+\)', '', t)
+        # الأزهري: نقاط موضع البياض في المخطوط ورقم حاشيته
+        if self.sid == 'azhari': t = re.sub(r'(?:\s*\.){6,}\s*$', '.', t).replace('[...] (١)', '[...]')
         if self.sid in ('hadi', 'farisi', 'ibnkh'): t = re.sub(r'\s*«[٠-٩]+»', '', t)
         if self.sid == 'ibnkh':
             t = re.sub(r'\s+و?من سورة:?\s[^.\n]{0,45}$', '', t)  # عنوان السورة التالية

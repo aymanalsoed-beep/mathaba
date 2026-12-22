@@ -15,8 +15,8 @@ export const KINDS = {
   kitab: 'كتاب', turath: 'كتاب تراثي', bahth: 'بحث', risala: 'رسالة جامعية', nazm: 'منظومة', makhtut: 'مخطوط', talimi: 'مادة تعليمية',
 };
 
-// يبقى فارغًا حتى تُرفع الملفات، فلا تظهر أزرار فتح الملف قبلها.
-export const FILES_BASE = '';
+// مخزن mathaba-library في Cloudflare R2. وعلم جديد لا يُضاف إلى data/library قبل رفع ملفاته.
+export const FILES_BASE = 'https://library.aaas.sa';
 
 const ORDER = ['rasm'];
 const files = import.meta.glob<LibSection>('../../../data/library/*.json', { eager: true, import: 'default' });

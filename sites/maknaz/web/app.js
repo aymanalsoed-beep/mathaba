@@ -1092,6 +1092,8 @@ async function renderTajweed(arg) {
 }
 
 // ——— التوجيه ———
+// التبويب الذي تُحمَّل بياناته يقول ذلك، ولا يبقى فارغًا كأنه معلّق
+const waiting = sel => { const el = $(sel); if (el && !el.firstElementChild) el.innerHTML = '<p class="loading" role="status">جارٍ التحميل…</p>'; };
 async function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   let m;
@@ -1116,7 +1118,7 @@ async function route() {
   if (mt) {  // مكتبة المتون (mutun.js)
     S.view = 'mutun'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
     $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true;
-    await Mutun.render(h.slice(2)); if (!/^m\/\d+\/\d+$/.test(h)) scrollTo(0, 0);
+    waiting('#mutun'); await Mutun.render(h.slice(2)); if (!/^m\/\d+\/\d+$/.test(h)) scrollTo(0, 0);
     return;
   }
   const tjv = /^j(\/|$)/.test(h);
@@ -1131,13 +1133,13 @@ async function route() {
   if (tjl) {  // قائمة توجيه القراءات الشاذة (tawjih.js)
     S.view = 'tawjih'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
     $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true;
-    await Tawjih.render(h.slice(3)); scrollTo(0, 0);
+    waiting('#tawjihv'); await Tawjih.render(h.slice(3)); scrollTo(0, 0);
     return;
   }
   if ((m = h.match(/^(sh|x)(?:\/(\d+))?$/))) {  // قائمتا القراءات الشاذة والاعتراضات على المتواتر (lists.js)
     S.view = 'lists'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
     $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#lists').hidden = false;
-    await Lists.render(m[1], m[2] ? +m[2] : 0); scrollTo(0, 0);
+    waiting('#lists'); await Lists.render(m[1], m[2] ? +m[2] : 0); scrollTo(0, 0);
     return;
   }
   if ((m = h.match(/^(tn|gn)(?:\/(\d+))?$/))) {  // «تحرير النشر» و«غيث النفع» كاملين (lists.js)
@@ -1149,7 +1151,7 @@ async function route() {
   if (/^isnad(\/|$)/.test(h)) {  // شجرة الأسانيد (asanid.js)
     S.view = 'isnad'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
     $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#isnad').hidden = false;
-    await Asanid.render(h.slice(6)); if (!/^isnad\/[^/]+\/./.test(h)) scrollTo(0, 0);
+    waiting('#isnad'); await Asanid.render(h.slice(6)); if (!/^isnad\/[^/]+\/./.test(h)) scrollTo(0, 0);
     return;
   }
   const til = /^r(\/|$)/.test(h);
@@ -1191,6 +1193,8 @@ const go = p => { location.hash = `#p/${Math.min(Math.max(1, p), META.pages)}`; 
 
 async function init() {
   META = await getJSON('data/meta.json');
+  // سكربتات التبويبات (المتون والتحضير…) بعد هذا الملف: قد تصل البيانات قبلها، فيُنتظر تمام الصفحة وإلا بقي التبويب فارغًا
+  if (document.readyState === 'loading') await new Promise(ok => document.addEventListener('DOMContentLoaded', ok, {once: true}));
   const st = document.createElement('style');
   st.textContent = `@font-face{font-family:"quran-common";src:url(fonts/quran-common.woff2) format("woff2");font-display:block}
 @font-face{font-family:"surah-name-v2";src:url(fonts/surah-name-v2.woff2) format("woff2");font-display:block}` +
@@ -1225,6 +1229,16 @@ async function init() {
     if (e.key === 'ArrowRight') $('#prev').click();
   });
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => S.view === 'mushaf' && renderMushaf(), 150); });
+  // تغيّر عرض المصحف بلا تغيّر النافذة (لوحة الآية عمودًا، والفهرس المثبّت): يعاد قياس الخط على ما بقي للوجه
+  let mw = 0; new ResizeObserver(() => { const w = $('#mushaf').clientWidth; if (w && w !== mw) { mw = w; $('#mushaf').querySelectorAll('.pg').forEach(fit); } }).observe($('#mushaf'));
+  // شريط التلاوة سطر واحد، وزر يفتح القراء والمتون (وبقية الخيارات على الجوال)، فيبقى للمصحف مكانه (style.css)
+  const tg = document.createElement('button');
+  tg.type = 'button'; tg.className = 'lens-tg'; tg.setAttribute('aria-expanded', 'false'); tg.textContent = 'القراء ▴';
+  tg.onclick = () => { const on = $('#lens').classList.toggle('open'); tg.setAttribute('aria-expanded', String(on)); tg.textContent = on ? 'أغلق ▾' : 'القراء ▴'; };
+  $('#lens').insertBefore(tg, $('#lensBody'));
+  // التبويب المختار يبقى ظاهرًا في صف التبويبات على الجوال
+  const topTab = () => setTimeout(() => { const n = document.querySelector('.tops'), c = n?.querySelector('[aria-current]'); if (c && n.scrollWidth > n.clientWidth) n.scrollBy({left: c.getBoundingClientRect().left + c.offsetWidth / 2 - innerWidth / 2}); }, 80);
+  addEventListener('hashchange', topTab); topTab();
   addEventListener('hashchange', route);
   const known = loadLens();
   renderBar();

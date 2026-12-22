@@ -68,8 +68,10 @@
 .ymn-q button { display: grid; place-items: center; width: 26px; height: 26px; cursor: pointer; }
 .ymn-q svg { width: 15px; height: 15px; }
 @media (max-width: 700px) {
-  .ymn-tools { flex-basis: 100%; margin-inline-start: 0; }
-  .ymn-q { flex: 1 1 0; min-width: 0; }
+  .ymn-tools.ymn-tools { flex-basis: 100%; min-width: 0; margin-inline-start: 0; flex-wrap: wrap; }
+  .ymn-q { flex: 1 1 9em; min-width: 0; }
+  /* من كبّر الواجهة من الإعدادات (theme.js يضع zoom على html): البحث في سطر وحده والأزرار تحته، فلا يخرج الشريط عن الشاشة */
+  :root:is([style*="zoom: 1.25"], [style*="zoom: 1.4"]) .ymn-q { flex-basis: 100%; }
   .ymn-q input { flex: 1 1 0; width: 0; }
   .ymn-q select { width: 5.5em; }
   .ymn-tools .icon-btn.inst span { display: none; }

@@ -592,7 +592,7 @@ const parts = [
   .st-nav a { color: var(--ink); text-decoration: none; padding: 4px 10px; border-radius: 8px; font-weight: 700; }
   .st-nav a:hover { background: var(--surface-raised); }
   @media (max-width: 800px) {
-    .st { grid-template-columns: 1fr; gap: 8px; }
+    .st { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .st-nav { position: static; display: flex; flex-wrap: wrap; gap: 4px; }
     .st-nav h1 { width: 100%; }
     .st-nav a { border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; font-size: 15px; }
@@ -600,7 +600,8 @@ const parts = [
   .st-body section { scroll-margin-top: 16px; margin-top: 0; margin-bottom: 16px; }
   .st-body h2 { font-size: 22px; margin-bottom: 6px; }
   .st-body h3 { font-size: 17px; margin: 14px 0 4px; }
-  .st-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .st-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+  .st-two > div, .st-row > * { min-width: 0; max-width: 100%; }
   .st-two .mth-pn, .st-two .mth-cp { background: #fff; border: 1px solid #e2e0da; border-radius: 12px; padding: 8px; }
   .st-demo { font-family: var(--font-read); background: var(--page); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
   .st-demo .q { font-family: "Amiri Quran", serif; }
@@ -608,7 +609,7 @@ const parts = [
   .st-row > span { min-width: 150px; font-weight: 700; }
   .st-bio textarea { flex: 1; min-width: 240px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; padding: 4px 8px; }
   .st-row input { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; padding: 3px 8px; }
-  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; border: 0; border-radius: 0; background: none; overflow: visible; }
   .seg button { border: 1px solid var(--line); border-radius: 999px; padding: 2px 14px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
   .seg button[aria-pressed="true"] { background: var(--accent, #0F172A); border-color: var(--accent, #0F172A); color: var(--on-accent, #fff); }
   .st-list { margin: 4px 0; padding-inline-start: 20px; }

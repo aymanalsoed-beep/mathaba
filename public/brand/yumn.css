@@ -144,6 +144,13 @@
 .frame .mk:not(.kh) { color: var(--mth-num) !important; }
 
 /* ===== شعار مثابة في استعمالاته الحية (packages/mushaf/lib/rosette.js) ===== */
+/* الشعار زر الرجوع إلى الآية (public/return.js): اسم الآية تحت «مثابة» */
+.ymn-home.mth-back { display: inline-grid; grid-template-columns: auto auto; gap: 0 8px; align-items: center; }
+.ymn-home.mth-back img { grid-row: 1 / span 2; }
+.ymn-home.mth-back .ymn-wm { font-size: 18px; }
+.ymn-foot .ymn-home.mth-back .ymn-wm { font-size: 30px; }
+.ymn-ret { font-size: 12px; line-height: 1.2; font-weight: 700; white-space: nowrap; }
+.ymn-foot .ymn-ret { font-size: 14px; }
 /* الأحزاب المضيئة في الختمة */
 .mth-ring { display: inline-block; line-height: 0; flex: none; }
 .mth-ring svg { width: var(--s, 96px); height: var(--s, 96px); border-radius: 18%; display: block; }

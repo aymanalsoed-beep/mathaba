@@ -257,6 +257,34 @@ selbar.addEventListener('click', async (e) => {
   try { await navigator.clipboard.writeText(b.dataset.do === 'share' ? `${t}\n${url}` : t); say('نُسخ'); } catch { say('تعذّر النسخ'); }
 });
 
+// ---------- الرجوع بالشعار إلى الآية (public/return.js) ----------
+// تُحفظ آخر آية ضغطها القارئ ورابط صفحتها في هذا المصحف. متزامن: قد يكون الضغط رابطًا يغادر الصفحة (فسر)
+let NAMES = null;
+fihris().then((x) => { NAMES = x?.s; });
+function keepReturn(h) {
+  const u = location.pathname + (C.ext ? location.hash : '');
+  try { localStorage.setItem('mth-return', JSON.stringify({ s: h.s, a: h.a, sn: NAMES?.[h.s - 1]?.[1] || '', p: h.p || 0, u: homeUrl(u, h.p), sec: SEC, t: Date.now() })); } catch {}
+}
+// واجهة المصحف (بلا رقم صفحة في رابطها) تفتح آخر موضع، فيُحفظ رابط صفحة الآية نفسها
+const homeUrl = (u, p) => (p && window.mathabaShell && !/\d/.test(dec(u)) ? window.mathabaShell.pageUrl(p) : u);
+// القادم بالشعار: تُبرز آيته حين تُرسم صفحتها
+{
+  const k = sessionStorage.getItem('mth-return-go');
+  sessionStorage.removeItem('mth-return-go');
+  if (k) {
+    const [s, a] = k.split(':').map(Number), end = Date.now() + 10000;
+    const t = setInterval(() => {
+      const ws = [...A.ayah(s, a)].filter((e) => e.offsetParent);
+      if (ws.length) {
+        ws.forEach((w) => w.classList.add('mt-ret'));
+        ws[0].scrollIntoView({ block: 'center' });
+        setTimeout(() => unlit('mt-ret'), 4000);
+      }
+      if (ws.length || Date.now() > end) clearInterval(t);
+    }, 200);
+  }
+}
+
 // ---------- الضغط ----------
 const stop = (e) => { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); };
 // ضغط إطار السورة (اسمها في رأسها) في المصحف: علوم تلك السورة. في مثابة مستوى «علوم السورة» في لوح الآية،
@@ -285,6 +313,7 @@ addEventListener('click', async (e) => {
   if (!h) return;
   h.el = el;
   if (sel) { stop(e); pick(h); return; }
+  keepReturn(h);
   // مثابة مع «لوّن»: الكلمة الملوّنة تفتح لوح قسمها
   const color = SEC === 'hub' && el.classList.contains('hl') && localStorage.getItem('mathaba-color');
   if (color) { stop(e); closeCard(); openAyah(h, color); return; }

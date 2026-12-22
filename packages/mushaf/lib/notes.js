@@ -30,7 +30,7 @@ export function addTo(id, key, name) {
 export function removeFrom(id, key) { const l = colls(), c = l.find((x) => x.id === id); if (c) { c.items = c.items.filter((k) => k !== key); saveColls(l); } }
 export const inColls = (key) => colls().filter((c) => c.items.includes(key));
 // رابط مشاركة مجموعة: يحمل اسمها وآياتها (بلا ملاحظات)
-export const shareLink = (c, base) => `${location.origin}${base}محفوظاتي/#مجموعة=${encodeURIComponent(JSON.stringify({ name: c.name, items: c.items }))}`;
+export const shareLink = (c, base) => `${location.origin}${base}مثابتي/#مجموعة=${encodeURIComponent(JSON.stringify({ name: c.name, items: c.items }))}`;
 
 // تطبيق التظليل وعلامة الملاحظة على كلمات المصحف المعروضة
 export function paint(root = document) {

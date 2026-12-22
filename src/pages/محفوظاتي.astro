@@ -1,0 +1,10 @@
+---
+// «محفوظاتي» صارت في «مثابتي»: يُحوَّل من حفظ الرابط القديم، ومعه ما بعد # (روابط المجموعات المشاركة #مجموعة=…).
+import Base from '../layouts/Base.astro';
+import { url } from '../../packages/mushaf/lib/data';
+const to = url.page('مثابتي');
+---
+<Base title="محفوظاتي">
+  <div class="page-w"><p>محفوظاتك الآن في <a href={to}>مثابتي</a>.</p></div>
+  <script is:inline define:vars={{ to }}>location.replace(to + location.hash);</script>
+</Base>

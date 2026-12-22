@@ -194,6 +194,7 @@
   const marksAll = () => dataP.then(() => { spread.querySelectorAll('.pg').forEach(marks); fitAll(); }).catch(() => {});
 
   // ---------- الشريط والحفظ ----------
+  let ringPaint = null; // حلقة الأحزاب في الفهرس (ring) تتبع الصفحة
   const marksList = () => store.get('mathaba-marks', []);
   function label() {
     const sn = nameOf(p), j = juzLabel(p);
@@ -201,6 +202,7 @@
     bar.querySelector('[data-go="prev"]').disabled = p <= 1;
     bar.querySelector('[data-go="next"]').disabled = p >= max;
     bar.querySelector('[data-t="mark"]').setAttribute('aria-pressed', String(marksList().some((m) => m.p === p)));
+    ringPaint?.();
   }
   function remember() {
     if (!moved) return; const v = { p, sn: nameOf(p), t: Date.now() }; store.set('mathaba-last', v); store.set(`mathaba-last-${SEC}`, v);
@@ -430,6 +432,56 @@
           : '<p class="ms-muted">لا علامات بعد. اضغط زر العلامة في الشريط السفلي لتضع علامة على الصفحة.</p>');
     }
     list.innerHTML = h || '<p class="ms-muted">لا نتائج.</p>';
+    if (tab === 'q') ring();
+  }
+  // حلقة الأحزاب: شعار مثابة نفسه (بلا تغيير في شكله) فهرسًا فوق قائمة الأحزاب. السن الأول في الأعلى للحزب الأول
+  // ثم مع عقارب الساعة؛ يضيء حزب الصفحة الحالية، والضغط على موضع (أو السحب ثم الرفع) ينقل المصحف إلى حزبه.
+  let rosP = null;
+  const hizbRow = (h) => data.q[(h - 1) * 4];
+  const hizbOf = (n) => { let h = 1; for (let i = 1; i <= 60; i++) if (hizbRow(i)[2] <= n) h = i; return h; };
+  function ring() {
+    const box = D.createElement('div');
+    box.className = 'ms-ring';
+    box.innerHTML = '<div class="ms-ring-b" role="slider" tabindex="0" aria-label="الأحزاب الستون" aria-valuemin="1" aria-valuemax="60"></div><p></p>';
+    list.prepend(box);
+    const el = box.firstChild, out = box.lastChild;
+    const mk = D.createElement('i'); mk.className = 'ms-ring-k'; mk.hidden = true;
+    let lines = [], pre = 0; // pre: الحزب المعروض قبل الانتقال إليه
+    const paint = () => {
+      const cur = hizbOf(p), h = pre || cur, r = hizbRow(h);
+      lines.forEach((l, i) => {
+        const on = i + 1 === h || i + 1 === cur;
+        l.setAttribute('stroke', on ? '#E9B44C' : '#F3EBD3'); l.setAttribute('opacity', on ? 1 : 0.4);
+      });
+      // المؤشر فوق السن المضيء عنصر مستقل، فلا يتغيّر رسم الشعار
+      mk.style.transform = `rotate(${(h - 1) * 6}deg)`; mk.hidden = false;
+      el.setAttribute('aria-valuenow', h); el.setAttribute('aria-valuetext', `الحزب ${ar(h)}`);
+      out.innerHTML = `${pre && pre !== cur ? '' : 'أنت في '}الحزب ${ar(h)} · ${data.s[r[3] - 1][1]} ${ar(r[4])}<small>الصفحة ${ar(r[2])} · اضغط موضعًا في الحلقة لتنتقل إلى حزبه</small>`;
+    };
+    const jump = (h) => { const r = hizbRow(h); pre = 0; goTo(r[2], `${r[3]}:${r[4]}`); };
+    const at = (e) => {
+      const b = el.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2;
+      if (Math.hypot(x, y) < b.width * 0.12) return 0; // المركز لا حزب له
+      return (Math.round(((Math.atan2(x, -y) * 180) / Math.PI + 360) / 6) % 60) + 1;
+    };
+    let down = false;
+    el.addEventListener('pointerdown', (e) => { down = true; el.setPointerCapture(e.pointerId); pre = at(e); paint(); });
+    el.addEventListener('pointermove', (e) => { if (!down && e.pointerType !== 'mouse') return; pre = at(e); paint(); });
+    el.addEventListener('pointerup', (e) => { if (!down) return; down = false; const h = at(e); if (h) jump(h); });
+    el.addEventListener('pointercancel', () => { down = false; pre = 0; paint(); });
+    el.addEventListener('pointerleave', () => { if (!down) { pre = 0; paint(); } });
+    el.addEventListener('keydown', (e) => {
+      const d = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1 }[e.key];
+      if (!d && e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault(); e.stopPropagation();
+      if (d) { pre = (((pre || hizbOf(p)) - 1 + d + 60) % 60) + 1; paint(); } else jump(pre || hizbOf(p));
+    });
+    ringPaint = () => { if (el.isConnected) paint(); };
+    (rosP ||= fetch(`${ROOT}brand/mathaba.svg`).then((x) => { if (!x.ok) throw new Error(x.status); return x.text(); }).catch((e) => { rosP = null; throw e; }))
+      .then((t) => {
+        el.innerHTML = t; lines = [...el.querySelectorAll('line')]; el.append(mk);
+        paint();
+      }).catch(() => { box.remove(); });
   }
   // البحث في نص الآيات وحدها (فهرس /data/search/ayat.json من البحث الموحّد): الكلمات كلها، بلا تشكيل ولا همزات
   const norm = (t) => String(t).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')

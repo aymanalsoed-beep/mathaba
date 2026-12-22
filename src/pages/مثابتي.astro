@@ -1,15 +1,25 @@
 ---
-// «محفوظاتي»: المفضلة (آيات، ومصاحف مرتلة، وكتب: public/fav.js)، وما حفظه القارئ من لقط، وعلامات صفحات المصحف، وآخر موضع قرأه.
+// «مثابتي»: صفحة القارئ التي يرجع إليها: حلقة أحزابه، وآخر موضع قرأه، وورده، وتعاهده، ثم محفوظاته: المفضلة (آيات، ومصاحف مرتلة، وكتب: public/fav.js)، وما حفظه القارئ من لقط، وعلامات صفحات المصحف.
 // كله في المتصفح، ويُزامن مع الحساب لمن دخل (packages/mushaf/lib/sync.ts).
 import Base from '../layouts/Base.astro';
-import { surahs, url } from '../../packages/mushaf/lib/data';
+import { surahs, hizbStart, url } from '../../packages/mushaf/lib/data';
 const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
+const hz = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [i + 1, hizbStart[i + 1]]));
 ---
-<Base title="محفوظاتي">
-  <div class="page-w" id="sv" data-names={JSON.stringify(names)} data-base={url.home()} data-taahud={url.page('تعاهد')} data-maknaz={url.page('مكنز')}>
-    <h1>محفوظاتي</h1>
+<Base title="مثابتي">
+  <div class="page-w" id="sv" data-names={JSON.stringify(names)} data-hz={JSON.stringify(hz)} data-base={url.home()} data-taahud={url.page('تعاهد')} data-maknaz={url.page('مكنز')}>
+    <h1>مثابتي</h1>
     <p class="meta" id="sv-msg"></p>
-    <h2 class="saved-h">أكمل القراءة</h2><div id="sv-last"></div>
+    <section class="card mb-top">
+      <div class="mb-ring" id="mb-ring"></div>
+      <div class="mb-side">
+        <div><h2>موضعك</h2><div id="sv-last"></div></div>
+        <div><h2>وردك</h2><div id="mb-wird"></div></div>
+        <div><h2>تعاهدك</h2><div id="mb-td"></div></div>
+      </div>
+    </section>
+    <p class="mb-links"><a class="btn ghost" href={url.page('خططي')}>خططي</a> <a class="btn ghost" href={url.page('مفرداتي')}>مفرداتي</a> <a class="btn ghost" href={url.page('إعدادات') + '#لقط'}>ما لقطتُه</a> <a class="btn ghost" href={url.page('إعدادات')}>الإعدادات</a></p>
+    <h2 class="mb-h">محفوظاتي</h2>
     <h2 class="saved-h">علامات المصحف</h2><div id="sv-marks"></div>
     <div id="sv-join"></div>
     <h2 class="saved-h">ملاحظاتي</h2><div id="sv-notes"></div>
@@ -23,10 +33,41 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
   <script>
     import * as F from '../../packages/mushaf/lib/fawaid';
     import * as NT from '../../packages/mushaf/lib/notes.js';
+    import * as P from '../../packages/mushaf/lib/plans.js';
+    import { hizbRing, hizbsRead } from '../../packages/mushaf/lib/rosette.js';
     const root = document.getElementById('sv')!;
     const names = JSON.parse(root.dataset.names!), base = root.dataset.base!;
     const get = (k: string, d: any) => { try { return JSON.parse(localStorage.getItem(k)!) ?? d; } catch { return d; } };
     const page = (p: number) => `${base}صفحة/${p}/`;
+    // أعلى الصفحة: الحلقة لخطة القراءة الجارية (ما قُرئ من الأحزاب كاملًا)، فإن لم تكن خطة أضاء حزب آخر موضع
+    function drawTop() {
+      const HZ = JSON.parse(root.dataset.hz!), last = get('mathaba-last', null);
+      const plan = P.all().map((p: any) => ({ p, st: P.status(p) })).find((x: any) => !x.st.finished);
+      let lit = new Set<number>(), msg = 'تضيء الأحزاب هنا كلما قرأت.';
+      if (plan) {
+        const pages = new Set<number>();
+        plan.st.list.forEach(([a, b]: number[], k: number) => { if (plan.p.done?.[k]) for (let x = a; x <= b; x++) pages.add(x); });
+        lit = hizbsRead(pages, HZ) as Set<number>;
+        msg = `${plan.p.name}: ${F.ar(lit.size)} من ٦٠ حزبًا`;
+      } else if (last?.p) {
+        let h = 1; for (let i = 1; i <= 60; i++) if (HZ[i] <= last.p) h = i;
+        lit.add(h); msg = `أنت في الحزب ${F.ar(h)}`;
+      }
+      document.getElementById('mb-ring')!.innerHTML = `${hizbRing((h: number) => lit.has(h), { size: 190, label: F.esc(msg) })}<p class="meta">${F.esc(msg)}</p>`;
+      const w = document.getElementById('mb-wird')!;
+      if (!plan) w.innerHTML = `<p class="muted">لا خطة قراءة جارية. <a href="${base}خططي/">أنشئ خطتك</a></p>`;
+      else {
+        const [a, b] = plan.st.list[plan.st.cur];
+        const when = !plan.st.started ? `تبدأ يوم ${F.esc(plan.p.start)}: ` : plan.st.doneToday ? 'أتممت ورد اليوم. التالي: ' : '';
+        w.innerHTML = `<p>${when}<a href="${page(a)}">${a === b ? `الصفحة ${F.ar(a)}` : `الصفحات ${F.ar(a)}–${F.ar(b)}`}</a></p>`;
+      }
+      const has = !!(localStorage.getItem('taahud.q') || localStorage.getItem('taahud.m'));
+      document.getElementById('mb-td')!.innerHTML = has ? `<p><a href="${root.dataset.taahud}">افتح ورد الحفظ والمراجعة</a></p>`
+        : `<p class="muted">لا خطة حفظ بعد. <a href="${root.dataset.taahud}">ابدأ في تعاهد</a></p>`;
+    }
+    addEventListener('mathaba:plans', drawTop);
+    document.addEventListener('mathaba:synced', drawTop);
+    drawTop();
     function draw() {
       const last = get('mathaba-last', null), marks: { p: number; sn?: string; t: number }[] = get('mathaba-marks', []), laqt = F.savedList();
       document.getElementById('sv-last')!.innerHTML = last?.p
@@ -127,7 +168,16 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
       draw(); drawFav();
     });
   </script>
-  <style>
+  <style is:global>
+    .mb-top { display: flex; gap: 20px 28px; align-items: center; flex-wrap: wrap; }
+    .mb-ring { text-align: center; margin: 0 auto; }
+    .mb-ring .meta { margin: 6px 0 0; max-width: 190px; }
+    .mb-side { flex: 1 1 280px; display: grid; gap: 10px; }
+    .mb-side > div + div { border-top: 1px solid var(--line); padding-top: 8px; }
+    .mb-side h2 { margin: 0; font-size: 18px; }
+    .mb-side p { margin: 2px 0 0; }
+    .mb-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mb-h { font-size: 24px; margin: 22px 0 0; }
     .fav-l { list-style: none; padding: 0; margin: 4px 0; }
     .fav-l li { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding: 6px 0; }
   </style>

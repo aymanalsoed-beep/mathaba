@@ -230,7 +230,7 @@ const TH_MAX = c => c.r.length > 3 ? 4 : 12;  // ما يُعرض للراوي (�
 const plain = t => t.replace(/ٱ/g, 'ا').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '');
 const TH_PRE = {'اللامات': 'اللام ', 'الراءات': 'الراء ', 'الإدغام الكبير': 'الكبير '};
 const TH_TRY = 20000;    // حد التراكيب المفحوصة
-const thWho = (r, who) => who === r.qari || who === `${r.rawi} عن ${GEN[r.qari] || r.qari}` || who === r.rawi || (r.rawi === 'ورش' && / عن ورش$/.test(who));
+const thWho = (r, who) => who === r.qari || (r.qari === 'خلف' && (who === 'خلف العاشر' || who === `${r.rawi} عن خلف العاشر`)) || who === `${r.rawi} عن ${GEN[r.qari] || r.qari}` || who === r.rawi || (r.rawi === 'ورش' && / عن ورش$/.test(who));
 const ruleTitle = md => md.d.rules?.[md.sp.rule]?.title || '';
 // طريق وجه ورش في الطيبة: من نص الإسناد، أو مما خصّ به «النشر» أحد الطريقين (٢/٤١ و٥١ و٥٥ و٦٢ و٩٣ و١١٢، ١/٣٩٧–٣٩٩)
 function warshTq(md, w, r) {
@@ -278,7 +278,7 @@ function tReads(c, r, mds, Q) {
       if (per[j].length < 2) return;
       const ls = [...new Set(per[j].map(wLabel))], own = split.has(j), farsh = md.kind.kind === 'farsh';
       if (ls.length < 2) return;
-      const g = gkey[j] + (own ? '#' + j : '');
+      const g = gkey[j] + (own ? '#' + tqNorm(md.text) : '');  // والكلمة المكررة في المقطع بوجه واحد
       let x = G.find(y => y.g === g);
       if (!x) G.push(x = {g, bab: md.kind.bab, opts: ls, js: [], name: farsh || own ? plain(md.text) : ''});
       x.js.push(j);
@@ -336,7 +336,7 @@ function thDropHTML(c, S) {
   let h = '';
   if (S.drop.length) h += `<details class="th thx"><summary><b>أُسقط بالتحرير</b> <small class="muted">${ar(S.drop.reduce((n, x) => n + x.n, 0))}</small></summary>
     <ul class="thr">${S.drop.map(({r, q, n}) => `<li><b>${esc(rwShort(r, c))}</b>، ${n === 1 ? 'وجه واحد' : n === 2 ? 'وجهان' : ar(n) + (n < 11 ? ' أوجه' : ' وجهًا')}: ${esc(q.who.join('، '))} (${TH_KIND[q.kind]}): ${esc(q.text)}
-      <a class="lnk" href="#a/${q.from[0]}/${q.from[1]}">${esc(surahName(q.from[0]))} ${ar(q.from[1])}</a></li>`).join('')}</ul>${notes.size ? `<div class="thn"><b>تعقيب المحقق على هذا الموضع:</b>${[...notes].map(t => `<div>${esc(t)}</div>`).join('')}</div>` : ''}</details>`;
+      <a class="lnk" href="#a/${q.from[0]}/${q.from[1]}">${esc(surahName(q.from[0]))} ${ar(q.from[1])}</a></li>`).join('')}</ul>${notes.size ? `<div class="thn"><b>تعقيب الزيات في حاشيته على هذا الموضع:</b>${[...notes].map(t => `<div>${esc(t)}</div>`).join('')}</div>` : ''}</details>`;
   return h + (rest ? `<p class="note">${rest}. اختر من «الأوجه» ما تقرأ به ليقلّ العدد.</p>` : '');
 }
 function jamSegments(c, mawadi, ayahWords, words, Q) {
@@ -552,8 +552,8 @@ function tFormHTML(c, res) {
     <div class="tseg sm"><button data-th="0" class="${c.th ? '' : 'on'}">بلا تحرير</button><button data-th="1" class="${c.th ? 'on' : ''}">بالتحريرات</button></div>
     ${c.th ? `<label class="tfl">التحرير<select id="tThb"><option value="">اختر التحرير…</option>${Object.entries(TAHRIR).map(([k, v]) =>
       `<option value="${k}"${c.thb === k ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
-      <p class="note">${thOn(c) ? `تُسقط الأوجه الممتنعة من «${c.r.length > 1 ? 'عرض الجمع' : 'ترتيب الأوجه'}» ويُذكر سببها. والمُدخل من الكتاب إلى آخر البقرة، ويُطبَّق منه ما كانت أوجهه مُدخلة في مقطع واحد؛ وما شرطه في الوقف أو بين السورتين، أو خالف فيه المحققُ المؤلف، لا يُسقط به شيء.`
-        : c.thb === 'izmiri_umda' ? 'هذا تحرير لأوجه الطيبة: اختر مرجع الطيبة ليُطبَّق.' : 'لم يُدخل من التحريرات إلا «عمدة العرفان» إلى آخر البقرة على مرجع الطيبة، فالأوجه هنا كلها معروضة.'}</p>` : ''}
+      <p class="note">${thOn(c) ? `تُسقط الأوجه الممتنعة من «${c.r.length > 1 ? 'عرض الجمع' : 'ترتيب الأوجه'}» ويُذكر سببها. والكتاب مُدخل كله، ويُطبَّق منه ما كانت أوجهه مُدخلة في مقطع واحد؛ وما شرطه في الوقف أو بين السورتين، أو خالف فيه المحشّي المؤلف، لا يُسقط به شيء.`
+        : c.thb === 'izmiri_umda' ? 'هذا تحرير لأوجه الطيبة: اختر مرجع الطيبة ليُطبَّق.' : 'لم يُدخل من التحريرات إلا «عمدة العرفان» على مرجع الطيبة، فالأوجه هنا كلها معروضة.'}</p>` : ''}
   </div>`;
   return h;
 }

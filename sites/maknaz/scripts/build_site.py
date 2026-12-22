@@ -353,6 +353,7 @@ def tahrirat(out):
                 b['sources'][d['id']] = {k: d[k] for k in ('id', 'marja', 'source', 'status')}
                 b['items'].append(dict(it, src=d['id']))
     for s, b in by.items():
+        b['items'].sort(key=lambda x: (x['from'], x['to']))  # الكتاب يقدّم أحيانًا موضعًا على ما قبله
         dump(os.path.join(out, 'data', 'tahrirat', f'{s}.json'), b)
     if qiyud: dump(os.path.join(out, 'data', 'tahrirat', 'qiyud.json'), qiyud)
     return sorted(by)

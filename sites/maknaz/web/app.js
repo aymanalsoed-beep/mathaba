@@ -553,7 +553,7 @@ function tahrirItem(it, d, open) {
     : `${esc(surahName(it.from[0]))} ${r(it.from)} – ${esc(surahName(it.to[0]))} ${r(it.to)}`;
   return `<details class="th"${open ? ' open' : ''}><summary><b>${esc(it.title)}</b> <small class="muted">${at}</small></summary>
     ${it.rules ? `<ul class="thr">${it.rules.map(x => `<li><b>${esc(x.who.join('، '))}</b> (${TH_KIND[x.kind]}): ${esc(x.text)}</li>`).join('')}</ul>` : ''}
-    ${it.notes ? `<div class="thn"><b>تعقيب المحقق، لا كلام المؤلف:</b>${it.notes.map(x => `<div>(${ar(x.n)}) ${esc(x.text)}</div>`).join('')}</div>` : ''}
+    ${it.notes ? `<div class="thn"><b>تعقيب ${s.notes_by ? 'الشيخ ' + esc(s.notes_by) + ' في حاشيته' : 'المحقق'}، لا كلام المؤلف:</b>${it.notes.map(x => `<div>(${ar(x.n)}) ${esc(x.text)}</div>`).join('')}</div>` : ''}
     ${it.remarks ? `<div class="muted">${it.remarks.map(x => `<div>ملحوظة على المطبوع: ${esc(x)}</div>`).join('')}</div>` : ''}
     <details class="rdx"><summary>نص الكتاب</summary><div class="rq">«${esc(it.text)}»</div></details>
     <div class="src">«${esc(s.title)}» لـ${esc(s.author)} (ت ${ar(s.death)}هـ)، سورة ${esc(surahName(it.from[0]))}، عند هذا الموضع</div></details>`;

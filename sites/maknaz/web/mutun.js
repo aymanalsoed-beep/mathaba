@@ -44,13 +44,14 @@ const Mutun = (() => {
     const src = Object.fromEntries(m.shuruh.map(s => [s.id, s]));
     const withText = m.shuruh.filter(s => s.segs);
     const shown = new Set(st.shown[id] || withText.map(s => s.id));
-    const kids = {};
-    for (const g of d.segs) if (g.par) (kids[g.par] ||= []).push(g);
-    kidsOf = g => (kids[g.id] || []).map(k => `<div class="mt-hash"><b>${esc(src[k.src]?.short || '')}</b> ${para(k.x)}</div>`).join('');
     const secs = d.sections.filter(s => !s.p);
     const nIn = s => d.verses.filter(v => v.n >= s.f && v.n <= s.to).length;
     const si = at ? secs.findIndex(s => at >= s.f && at <= s.to) : -1;
     const sec = secs[si];
+    if (d.split && sec) d.segs = await getJSON(`data/mutun/${id}/${sec.f}.json`) || [];  // شروح الباب وحده
+    const kids = {};
+    for (const g of d.segs) if (g.par) (kids[g.par] ||= []).push(g);
+    kidsOf = g => (kids[g.id] || []).map(k => `<div class="mt-hash"><b>${esc(src[k.src]?.short || '')}</b> ${para(k.x)}</div>`).join('');
 
     let h = `<div class="mt-wrap"><div class="crumb"><a href="#m">المتون</a><span>·</span><span>${SCI[m.science] || ''}</span>${sec ? `<span>·</span><a href="#m/${id}">${esc(m.short)}</a>` : ''}</div>`;
     if (!sec) {

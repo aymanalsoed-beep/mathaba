@@ -478,6 +478,46 @@
    "roles": [
     "quran"
    ]
+  },
+  {
+   "name": "يحيى",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "عيسى",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "مريم",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "إسحاق بن إبراهيم",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "يعقوب بن إسحاق",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
   }
  ]
 }

@@ -4744,6 +4744,23 @@
    "status": "draft"
   },
   {
+   "id": "p0351",
+   "name": "إسحاق بن إبراهيم",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "إسحاق بن إبراهيم"
+   ],
+   "sites": {
+    "alam": {
+     "name": "إسحاق بن إبراهيم"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0344",
    "name": "إسماعيل",
    "death": null,
@@ -5314,6 +5331,23 @@
    "status": "draft"
   },
   {
+   "id": "p0349",
+   "name": "عيسى",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "عيسى"
+   ],
+   "sites": {
+    "alam": {
+     "name": "عيسى"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0011",
    "name": "قالون",
    "full_name": "عيسى بن مينا",
@@ -5475,6 +5509,23 @@
    "books": [
     "majma_muyassar_gharib"
    ],
+   "status": "draft"
+  },
+  {
+   "id": "p0350",
+   "name": "مريم",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "مريم"
+   ],
+   "sites": {
+    "alam": {
+     "name": "مريم"
+    }
+   },
    "status": "draft"
   },
   {
@@ -5654,6 +5705,23 @@
    "status": "draft"
   },
   {
+   "id": "p0348",
+   "name": "يحيى",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "يحيى"
+   ],
+   "sites": {
+    "alam": {
+     "name": "يحيى"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0009",
    "name": "يعقوب",
    "full_name": "يعقوب بن إسحاق الحضرمي",
@@ -5668,6 +5736,23 @@
    "sites": {
     "maknaz": {
      "name": "يعقوب"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0352",
+   "name": "يعقوب بن إسحاق",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "يعقوب بن إسحاق"
+   ],
+   "sites": {
+    "alam": {
+     "name": "يعقوب بن إسحاق"
     }
    },
    "status": "draft"

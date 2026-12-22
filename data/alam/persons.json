@@ -318,6 +318,46 @@
    "roles": [
     "makan"
    ]
+  },
+  {
+   "name": "نوح",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "هود",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "صالح نبي ثمود",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "لقمان",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "عزير",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
   }
  ]
 }

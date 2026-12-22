@@ -5045,6 +5045,23 @@
    "status": "draft"
   },
   {
+   "id": "p0330",
+   "name": "صالح نبي ثمود",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "صالح نبي ثمود"
+   ],
+   "sites": {
+    "alam": {
+     "name": "صالح نبي ثمود"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0230",
    "name": "عباد بن عبد الله بن الزبير",
    "death": null,
@@ -5093,6 +5110,23 @@
    "status": "draft"
   },
   {
+   "id": "p0332",
+   "name": "عزير",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "عزير"
+   ],
+   "sites": {
+    "alam": {
+     "name": "عزير"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0011",
    "name": "قالون",
    "full_name": "عيسى بن مينا",
@@ -5126,6 +5160,23 @@
    "sites": {
     "maknaz": {
      "name": "قنبل"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0331",
+   "name": "لقمان",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "لقمان"
+   ],
+   "sites": {
+    "alam": {
+     "name": "لقمان"
     }
    },
    "status": "draft"
@@ -5294,6 +5345,23 @@
    "status": "draft"
   },
   {
+   "id": "p0328",
+   "name": "نوح",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "نوح"
+   ],
+   "sites": {
+    "alam": {
+     "name": "نوح"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0114",
    "name": "هارون",
    "death": null,
@@ -5324,6 +5392,23 @@
    "sites": {
     "maknaz": {
      "name": "هشام"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0329",
+   "name": "هود",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "هود"
+   ],
+   "sites": {
+    "alam": {
+     "name": "هود"
     }
    },
    "status": "draft"

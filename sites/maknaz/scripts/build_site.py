@@ -300,7 +300,13 @@ def mutun(db, out):
                  'pg': pg, 'x': x} for a, b, f, t, l, pa, pg, x in
                 q(db, f'SELECT id, source_id, verse_from, verse_to, lafz, parent_segment_id, page, text FROM maknaz.sharh_segments '
                       f'WHERE matn_source_id = {i} ORDER BY source_id, sort_order')]
-        dump(os.path.join(out, 'data', 'mutun', f'{i}.json'), {'id': i, 'sections': secs, 'verses': vs, 'segs': segs})
+        top = [x for x in secs if not x['p']]
+        if top and segs:  # الشروح ملف لكل باب أعلى (data/mutun/{i}/{أول بيت}.json) حتى لا يثقل ملف المتن
+            for x in top:
+                dump(os.path.join(out, 'data', 'mutun', str(i), f"{x['f']}.json"),
+                     [g for g in segs if x['f'] <= g['f'] <= x['to']])
+            segs = None
+        dump(os.path.join(out, 'data', 'mutun', f'{i}.json'), {'id': i, 'sections': secs, 'verses': vs, 'segs': segs or [], 'split': segs is None})
     return len(idx)
 
 

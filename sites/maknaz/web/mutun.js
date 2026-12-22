@@ -3,7 +3,9 @@
 const Mutun = (() => {
   const SCI = {tajwid: 'متون التجويد', qiraat: 'متون القراءات'};
   const KIND = {sharh: 'شرح', hashiya: 'حاشية'};
-  const st = {shown: JSON.parse(localStorage.getItem('mutun.shown') || '{}')};  // الشروح الظاهرة لكل متن
+  const load = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch { return {}; } };
+  // الشروح الظاهرة لكل متن، وطريقة العرض، وشروح المقارنة، والشرح الواحد
+  const st = {shown: load('mutun.shown'), cmp: load('mutun.cmp'), one: load('mutun.one'), view: localStorage.getItem('mutun.view') || 'a'};
   const who = s => s.author ? `${esc(s.author)}${s.death ? ` (ت ${ar(s.death)}هـ)` : ''}` : '';
   const para = t => esc(t).split('\n').map(l => `<p>${l}</p>`).join('');
 
@@ -42,14 +44,14 @@ const Mutun = (() => {
     const src = Object.fromEntries(m.shuruh.map(s => [s.id, s]));
     const withText = m.shuruh.filter(s => s.segs);
     const shown = new Set(st.shown[id] || withText.map(s => s.id));
-    const segsAt = {};  // المقطع يظهر بعد آخر بيت من مداه
-    for (const g of d.segs) if (!g.par) (segsAt[g.t] ||= []).push(g);
-    const kids = {};
-    for (const g of d.segs) if (g.par) (kids[g.par] ||= []).push(g);
     const secs = d.sections.filter(s => !s.p);
     const nIn = s => d.verses.filter(v => v.n >= s.f && v.n <= s.to).length;
     const si = at ? secs.findIndex(s => at >= s.f && at <= s.to) : -1;
     const sec = secs[si];
+    if (d.split && sec) d.segs = await getJSON(`data/mutun/${id}/${sec.f}.json`) || [];  // شروح الباب وحده
+    const kids = {};
+    for (const g of d.segs) if (g.par) (kids[g.par] ||= []).push(g);
+    kidsOf = g => (kids[g.id] || []).map(k => `<div class="mt-hash"><b>${esc(src[k.src]?.short || '')}</b> ${para(k.x)}</div>`).join('');
 
     let h = `<div class="mt-wrap"><div class="crumb"><a href="#m">المتون</a><span>·</span><span>${SCI[m.science] || ''}</span>${sec ? `<span>·</span><a href="#m/${id}">${esc(m.short)}</a>` : ''}</div>`;
     if (!sec) {
@@ -69,31 +71,125 @@ const Mutun = (() => {
     }
     const nav = () => sec ? `<nav class="mt-pn">${si > 0 ? `<a class="btn o" href="#m/${id}/${secs[si - 1].f}">→ ${esc(secs[si - 1].t)}</a>` : '<span></span>'}<a class="btn o" href="#m/${id}">كل الأبواب</a>${secs[si + 1] ? `<a class="btn o" href="#m/${id}/${secs[si + 1].f}">${esc(secs[si + 1].t)} ←</a>` : '<span></span>'}</nav>` : '';
     if (sec) h += `<h1 class="mt-h mt-h-bab">${esc(sec.t)}</h1><div class="muted">${esc(m.title)} · ${sec.f === sec.to ? `البيت ${ar(sec.f)}` : `الأبيات ${ar(sec.f)}–${ar(sec.to)}`}</div>`;
-    if (withText.length) h += `<div class="mt-shs"><span>الشروح الظاهرة:</span>${withText.map(s =>
-      `<label class="chip"><input type="checkbox" data-s="${s.id}"${shown.has(s.id) ? ' checked' : ''}> ${esc(s.short)}</label>`).join('')}</div>`;
-    h += '<div class="mt-verses">';
-    let prev = 0;
-    const secAt = Object.fromEntries(d.sections.map(s => [s.f, s]));
-    for (const v of d.verses) {
-      if (sec && (v.n < sec.f || v.n > sec.to)) continue;
-      if (!sec && secAt[v.n]) h += `<h3 class="mt-sec">${esc(secAt[v.n].t)}</h3>`;
-      else if (sec && v.n !== sec.f && secAt[v.n]) h += `<h3 class="mt-sec">${esc(secAt[v.n].t)}</h3>`;  // أبواب فرعية داخل الباب
-      else if (!secs.length && prev && v.n !== prev + 1) h += '<div class="mt-gap">…</div>';
-      prev = v.n;
-      h += `<div class="mt-v${at === v.n && at !== sec?.f ? ' on' : ''}" id="mv${v.n}"><a class="mt-n" href="#m/${id}/${v.n}">${ar(v.n)}</a><div class="mt-b"><span>${esc(v.s)}</span><span>${esc(v.a)}</span></div></div>`;
-      const gs = (segsAt[v.n] || []).filter(g => shown.has(g.src));
-      for (const g of gs) {
-        const s = src[g.src];
-        h += `<details class="mt-seg"${gs.length === 1 && at === v.n ? ' open' : ''}><summary><b>${esc(s.short)}</b>${g.f !== g.t ? ` على الأبيات ${ar(g.f)}–${ar(g.t)}` : ''}${g.l ? ` — ${esc(g.l)}` : ''} <span class="muted">ص${ar(g.pg)}</span></summary>${para(g.x)}${
-          (kids[g.id] || []).map(k => `<div class="mt-hash"><b>${esc(src[k.src]?.short || '')}</b> ${para(k.x)}</div>`).join('')}</details>`;
-      }
+    if (!withText.length) {  // متن بلا شروح منصوصة: الأبيات وحدها
+      h += '<div class="mt-verses">' + versesOf(d, sec, secs, at, id).map(x => x.h).join('') + '</div>';
+      $('#mutun').innerHTML = h + nav() + '</div>';
+      return afterRender(at, sec);
     }
-    $('#mutun').innerHTML = h + '</div>' + nav() + '</div>';
+    // الشروح مرتبة بوفاة مؤلفيها، الأقدم فالأقدم
+    const byDeath = [...withText].sort((x, y) => (x.death ?? 1e4) - (y.death ?? 1e4) || x.id - y.id);
+    const view = VIEWS.some(v => v.k === st.view) ? st.view : 'a';
+    const cmp = (st.cmp[id] || byDeath.slice(0, 2).map(s => s.id)).filter(x => src[x]);
+    const one = src[st.one[id]] ? st.one[id] : byDeath[0].id;
+    const vis = view === 'c' ? new Set(cmp) : view === 'd' ? new Set([one]) : shown;
+    const order = byDeath.filter(s => vis.has(s.id));
+
+    h += `<div class="mt-views" role="tablist" aria-label="طريقة عرض الشروح">${VIEWS.map(v =>
+      `<button role="tab" aria-selected="${v.k === view}" data-view="${v.k}" title="${v.d}">${v.t}</button>`).join('')}</div>`;
+    if (view === 'a' || view === 'b') h += `<div class="mt-shs"><span>الشروح الظاهرة:</span>${byDeath.map(s =>
+      `<label class="chip"><input type="checkbox" data-s="${s.id}"${shown.has(s.id) ? ' checked' : ''}> ${esc(s.short)}</label>`).join('')}</div>`;
+    if (view === 'c') h += `<div class="mt-cmp-bar"><span>قارن بين:</span>${byDeath.map(s =>
+      `<label class="chip"><input type="checkbox" data-c="${s.id}"${cmp.includes(s.id) ? ' checked' : ''}> ${esc(s.short)} <small>${s.death ? `ت ${ar(s.death)}` : ''}</small></label>`).join('')}
+      <span class="mt-cmp-q"><button class="btn o" data-cq="2">أول شرحين</button><button class="btn o" data-cq="3">ثلاثة</button><button class="btn o" data-cq="all">الكل</button></span></div>`;
+    if (view === 'd') h += `<div class="mt-one-bar"><label>اقرأ الباب بشرح: <select data-one>${byDeath.map(s =>
+      `<option value="${s.id}"${s.id === one ? ' selected' : ''}>${esc(s.short)}${s.death ? ` (ت ${ar(s.death)}هـ)` : ''}</option>`).join('')}</select></label></div>`;
+
+    // الأبيات كتلًا: لا تنقطع الكتلة وسط مقطع شرح يعم أكثر من بيت
+    const isHead = g => g.l === 'عنوان الباب';
+    const segs = d.segs.filter(g => !g.par && vis.has(g.src));
+    const heads = {};
+    for (const g of segs) if (isHead(g)) (heads[g.f] ||= []).push(g);
+    const rank = Object.fromEntries(order.map((s, i) => [s.id, i]));
+    const groupBySrc = gs => order.map(s => [s, gs.filter(g => g.src === s.id)]).filter(([, x]) => x.length);
+    const vrows = versesOf(d, sec, secs, at, id);
+    const blocks = [];
+    let cur = null;
+    for (const r of vrows) {
+      if (r.gap || r.head) { blocks.push(r); cur = null; continue; }
+      if (!cur) blocks.push(cur = {vs: []});
+      cur.vs.push(r);
+      if (!segs.some(g => !isHead(g) && g.f <= r.n && g.t > r.n)) cur = null;
+    }
+    let bi = 0;
+    const body = blocks.map(b => {
+      if (!b.vs) return b.h + (b.head && heads[b.n] ? headHTML(groupBySrc(heads[b.n]), src) : '');
+      const ns = b.vs.map(r => r.n), lo = ns[0], hi = ns[ns.length - 1];
+      const pre = heads[lo] && !b.vs[0].secHead ? headHTML(groupBySrc(heads[lo]), src) : '';
+      const gs = segs.filter(g => !isHead(g) && g.t >= lo && g.t <= hi).sort((x, y) => rank[x.src] - rank[y.src] || x.f - y.f);
+      const per = groupBySrc(gs), verses = b.vs.map(r => r.h).join(''), k = bi++;
+      const label = (g) => (g.f !== lo || g.t !== hi) ? `<div class="mt-on">${g.f === g.t ? `على البيت ${ar(g.f)}` : `على الأبيات ${ar(g.f)}–${ar(g.t)}`}</div>` : '';
+      const txt = list => list.map(g => label(g) + para(g.x) + kidsOf(g) + `<div class="mt-pg">${pgTxt(g.pg)}</div>`).join('');
+      if (view === 'a') return pre + `<div class="mt-blk mt-va"><div class="mt-vv">${verses}</div><aside class="mt-list" aria-label="شروح ${lo === hi ? 'البيت' : 'الأبيات'}">${
+          per.length ? per.map(([s]) => `<button data-blk="${k}" data-s="${s.id}"><b>${esc(s.short)}</b><small>${s.death ? `ت ${ar(s.death)}هـ` : ''}</small></button>`).join('') : '<span class="muted">لا شرح هنا</span>'}</aside></div>
+        <div class="mt-open" id="mo${k}">${per.map(([s, x]) => `<section class="mt-col" data-s="${s.id}" hidden><h4>${esc(s.short)} <small>${who(s)}</small></h4>${txt(x)}</section>`).join('')}</div>`;
+      if (view === 'b') return pre + `<div class="mt-blk">${verses}</div>${per.length ? `<ol class="mt-tl">${per.map(([s, x]) =>
+          `<li><details${at && ns.includes(at) && at !== sec?.f && per.length === 1 ? ' open' : ''}><summary><span class="mt-yr">${s.death ? `ت ${ar(s.death)}هـ` : '—'}</span><b>${esc(s.short)}</b><span class="mt-pv">${esc(first(x[0].x))}</span></summary>${txt(x)}</details></li>`).join('')}</ol>` : ''}`;
+      if (view === 'c') return pre + `<div class="mt-blk">${verses}</div>${per.length ? `<div class="mt-cols" style="--n:${Math.min(per.length, 3)}">${per.map(([s, x]) =>
+          `<section class="mt-col"><h4>${esc(s.short)} <small>${s.death ? `ت ${ar(s.death)}هـ` : ''}</small></h4>${txt(x)}</section>`).join('')}</div>` : ''}`;
+      return pre + `<div class="mt-blk">${verses}</div>${per.length ? `<div class="mt-read">${txt(per[0][1])}</div>` : ''}`;  // د: شرح واحد متصل
+    }).join('');
+    h += `<div class="mt-verses mt-view-${view}">${body}</div>`;
+    $('#mutun').innerHTML = h + nav() + '</div>';
+    const re = () => renderMatn(id, at);
+    $('#mutun').querySelectorAll('[data-view]').forEach(bt => bt.onclick = () => { st.view = bt.dataset.view; localStorage.setItem('mutun.view', st.view); re(); });
     $('#mutun').querySelectorAll('.mt-shs input').forEach(c => c.onchange = () => {
       st.shown[id] = [...$('#mutun').querySelectorAll('.mt-shs input:checked')].map(x => +x.dataset.s);
-      localStorage.setItem('mutun.shown', JSON.stringify(st.shown));
-      renderMatn(id, at);
+      save('mutun.shown', st.shown); re();
     });
+    $('#mutun').querySelectorAll('[data-c]').forEach(c => c.onchange = () => {
+      st.cmp[id] = [...$('#mutun').querySelectorAll('[data-c]:checked')].map(x => +x.dataset.c);
+      save('mutun.cmp', st.cmp); re();
+    });
+    $('#mutun').querySelectorAll('[data-cq]').forEach(bt => bt.onclick = () => {
+      const q = bt.dataset.cq;
+      st.cmp[id] = (q === 'all' ? byDeath : byDeath.slice(0, +q)).map(s => s.id);
+      save('mutun.cmp', st.cmp); re();
+    });
+    const sel = $('#mutun').querySelector('[data-one]');
+    if (sel) sel.onchange = () => { st.one[id] = +sel.value; save('mutun.one', st.one); re(); };
+    $('#mutun').querySelectorAll('.mt-list button').forEach(bt => bt.onclick = () => {  // أ: كل اسم يفتح شرحه أو يطويه، وما فُتح منها يتجاور للمقارنة
+      const box = document.getElementById(`mo${bt.dataset.blk}`), col = box.querySelector(`.mt-col[data-s="${bt.dataset.s}"]`);
+      col.hidden = !col.hidden; bt.classList.toggle('on', !col.hidden);
+      box.style.setProperty('--n', Math.min(3, box.querySelectorAll('.mt-col:not([hidden])').length) || 1);
+    });
+    afterRender(at, sec);
+  }
+
+  const VIEWS = [
+    {k: 'a', t: 'قائمة بجانب البيت', d: 'بجانب كل بيت أسماء شروحه، واضغط اسمًا لتقرأ شرحه، وافتح أكثر من شرح لتتجاور'},
+    {k: 'b', t: 'خط زمني', d: 'تحت كل بيت شروحه على خط الزمن، الأقدم وفاة فالأقدم'},
+    {k: 'c', t: 'قارن بين الشروح', d: 'اختر شرحين أو ثلاثة أو الكل لتتجاور تحت كل بيت'},
+    {k: 'd', t: 'اقرأ بشرح واحد', d: 'الباب متصلًا بشرح واحد تختاره'},
+  ];
+  const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const first = t => { const l = t.split('\n')[0]; return l.length > 90 ? l.slice(0, 90) + '…' : l; };
+  // الصفحة: «45» أو «1/283» أو «1/220-1/221» → ص٤٥، ج١ ص٢٨٣، ج١ ص٢٢٠–٢٢١
+  function pgTxt(pg) {
+    if (!pg) return '';
+    const [a, b] = String(pg).split('-').map(x => x.split('/'));
+    const one = p => p.length > 1 ? `ج${ar(p[0])} ص${ar(p[1])}` : `ص${ar(p[0])}`;
+    if (!b) return one(a);
+    return a.length > 1 && b.length > 1 && a[0] === b[0] ? `${one(a)}–${ar(b[1])}` : `${one(a)}–${b.length > 1 ? one(b) : ar(b[0])}`;
+  }
+  let kidsOf = () => '';
+  function headHTML(per, src) {  // كلام الشراح على عنوان الباب، مطويًّا
+    return `<details class="mt-headsh"><summary>كلام الشراح على عنوان الباب (${ar(per.length)})</summary>${per.map(([s, x]) =>
+      `<section><h4>${esc(s.short)} <small>${who(s)}</small></h4>${x.map(g => para(g.x) + `<div class="mt-pg">${pgTxt(g.pg)}</div>`).join('')}</section>`).join('')}</details>`;
+  }
+  // أبيات الباب (أو المتن) صفوفًا: عنوان باب فرعي، أو فجوة، أو بيت
+  function versesOf(d, sec, secs, at, id) {
+    const rows = [], secAt = Object.fromEntries(d.sections.map(s => [s.f, s]));
+    let prev = 0;
+    for (const v of d.verses) {
+      if (sec && (v.n < sec.f || v.n > sec.to)) continue;
+      if (secAt[v.n] && (!sec || v.n !== sec.f)) rows.push({head: true, n: v.n, h: `<h3 class="mt-sec">${esc(secAt[v.n].t)}</h3>`});
+      else if (!secs.length && prev && v.n !== prev + 1) rows.push({gap: true, h: '<div class="mt-gap">…</div>'});
+      prev = v.n;
+      rows.push({n: v.n, secHead: !!(secAt[v.n] && (!sec || v.n !== sec.f)), h: `<div class="mt-v${at === v.n && at !== sec?.f ? ' on' : ''}" id="mv${v.n}"><a class="mt-n" href="#m/${id}/${v.n}">${ar(v.n)}</a><div class="mt-b"><span>${esc(v.s)}</span><span>${esc(v.a)}</span></div></div>`});
+    }
+    return rows;
+  }
+  function afterRender(at, sec) {
     if (at && (!sec || at !== sec.f)) document.getElementById(`mv${at}`)?.scrollIntoView({block: 'start'});
     else scrollTo(0, 0);  // أول الباب: أعلى الصفحة
   }

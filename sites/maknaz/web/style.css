@@ -373,6 +373,40 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .mt-seg p{margin:6px 0}
 .mt-hash{margin:8px 1em 0 0;padding:6px 10px;background:var(--paper);border-radius:6px;font-size:15px}
 .mt-gap{text-align:center;color:var(--muted)}
+/* طرق عرض الشروح الأربع والمقارنة */
+.mt-views{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px;padding:4px;background:var(--paper);border-radius:12px}
+.mt-views button{flex:1 1 auto;border:0;background:none;border-radius:9px;padding:7px 12px;font:inherit;font-size:15px;color:var(--nili2);cursor:pointer}
+.mt-views button[aria-selected=true]{background:var(--card,#fff);color:var(--nili);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.mt-cmp-bar,.mt-one-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;font-size:15px}
+.mt-cmp-bar small{color:var(--muted)}.mt-cmp-q{display:flex;gap:6px;margin-inline-start:auto}.mt-cmp-q .btn{font-size:13.5px;padding:3px 10px}
+.mt-one-bar select{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff)}
+.mt-blk{border-top:1px dashed var(--line)}.mt-blk .mt-v{border-top:0}
+.mt-va{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.mt-list{display:flex;flex-wrap:wrap;gap:5px;padding:8px 0;align-content:flex-start}
+.mt-list button{display:flex;justify-content:space-between;gap:6px;align-items:baseline;text-align:start;border:1px solid var(--line);background:var(--card,#fff);border-radius:8px;padding:4px 9px;font:inherit;font-size:14px;color:var(--nili2);cursor:pointer}
+.mt-list button small{color:var(--muted);font-size:12px;white-space:nowrap}
+.mt-list button.on{border-color:var(--fay);background:var(--paper);color:var(--nili)}
+@media (max-width:760px){.mt-va{grid-template-columns:1fr}.mt-list{padding:0 0 8px}.mt-open{grid-template-columns:1fr}}
+.mt-open,.mt-cols{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:10px;margin:2px 0 12px}
+.mt-cols{grid-auto-flow:column;grid-auto-columns:minmax(min(290px,82vw),1fr);grid-template-columns:none;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.mt-cols .mt-col{scroll-snap-align:start}
+.mt-wrap:has(.mt-view-c),.mt-wrap:has(.mt-view-a){max-width:1180px}
+.mt-col{background:var(--card,#fff);border:1px solid var(--line);border-top:3px solid var(--fay);border-radius:10px;padding:6px 12px;font-size:16px;min-width:0}
+.mt-col h4,.mt-headsh h4{margin:4px 0;color:var(--nili);font-size:16px}.mt-col h4 small,.mt-headsh h4 small{color:var(--muted);font-weight:400;font-size:13px}
+.mt-col p,.mt-read p,.mt-tl p,.mt-headsh p{margin:6px 0;line-height:1.9}
+.mt-on{font-size:13px;color:var(--fay);margin-top:8px}
+.mt-pg{font-size:12.5px;color:var(--muted);text-align:left}
+.mt-tl{list-style:none;margin:2px 1.2em 12px 0;padding:0 0 0 0;border-inline-start:2px solid var(--fay-l)}
+.mt-tl li{position:relative;padding:2px 14px 6px 0}
+.mt-tl li::before{content:"";position:absolute;inset-inline-start:-7px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--card,#fff);border:2px solid var(--fay)}
+.mt-tl summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mt-tl summary b{color:var(--nili)}.mt-yr{font-size:13px;color:var(--fay);min-width:5.5em}
+.mt-pv{flex-basis:100%;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-tl details[open] .mt-pv{display:none}
+.mt-tl details{background:var(--card,#fff);border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-size:16px}
+.mt-read{margin:0 2.8em 14px 0;font-size:16.5px}
+.mt-headsh{margin:6px 0 10px;background:var(--paper);border-radius:8px;padding:6px 12px;font-size:15.5px}.mt-headsh summary{cursor:pointer;color:var(--nili2)}
+.mt-headsh section{margin-top:8px}
 
 /* أثر القراءات في الوقف والابتداء */
 .w.wq{position:relative}

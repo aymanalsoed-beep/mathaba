@@ -539,6 +539,26 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .lens :where(button,select,input,.seg,.pq,.player,.lens-pick),.ch-ctl :where(button,select,input,.seg,.pq),.lens #plRec,.lens .fld select,.ch-ctl .fld select,.lens .pl-f :is(select,input),.lens .pq .qb,.ch-ctl .pq .qb{border-color:var(--line)}
 .lens .pl-lk{border-color:var(--fay)}
 .pq .qb.half{background:color-mix(in srgb,var(--fay) 22%,transparent)}
+.lens{display:flex;flex-wrap:wrap;align-items:center}
+.lens .player{flex:1;min-width:0;border:0}
+.lens-tg{flex:none;margin:6px 0;margin-inline-end:clamp(10px,3vw,32px);height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--nili2);color:var(--on-nili);font-size:14px;cursor:pointer}
+.lens #lensBody{flex-basis:100%;min-width:0;border-top:1px solid var(--line)}
+.lens:not(.open) #lensBody{display:none}
+/* (.lens مطوية: القراء والمتون يفتحها زر «القراء») */
+/* الجوال: التبويبات صف واحد يُسحب، وشريط التلاوة بلا خيارات حتى يُفتح، فيبقى للمصحف أكثر الشاشة */
+@media (max-width:700px){
+  .top{position:static}
+  #tilawat .ix-f select,#tilawat .ix-f input[type=search]{min-width:0;max-width:100%}
+  .top .tops{flex-wrap:nowrap;overflow-x:auto;width:100%;margin:0;scrollbar-width:none;overscroll-behavior-x:contain}
+  .top .tops::-webkit-scrollbar{display:none}
+  .top .tops .about-b{flex:none}
+  .legend .muted{display:none}
+  .lens-tg{margin-inline-end:10px;padding:0 10px}
+  .lens .pl-in{padding:6px 10px;gap:8px}
+  .lens:not(.open) :is(.pl-all,.pl-o,.pl-opt,#plSt,.pl-in .mth-star){display:none}
+  .lens:not(.open) .pl-in{flex-wrap:nowrap}
+  .lens:not(.open) #plRec{flex:1;min-width:0;max-width:none}
+}
 .ix-f select{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;max-width:420px}
 /* لوحة الكلمة: زر المرجع، ومجموعتا الفرش والأصول، ونصوص الكتب */
 .pmseg{display:flex;background:#EEF0F4;border-radius:999px;padding:3px;margin:10px 0 2px;width:max-content}

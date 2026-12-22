@@ -327,7 +327,7 @@ addEventListener('scroll', () => { tip.hidden = true; }, { passive: true, captur
 // tap (الأصل): تُفتح اللوحة بالضغط على آية، درجًا. dock: على طريقة أفنان، الوجه على اليمين ولوحة الآية عمودًا ثابتًا
 // على اليسار، تتبع الصفحة (أول آية فيها) حتى يضغط القارئ آية أخرى. على الشاشات العريضة وحدها (1100px فأكثر).
 const DOCKQ = matchMedia('(min-width: 1100px)');
-const dockOn = () => localStorage.getItem('mathaba-panel') === 'dock' && DOCKQ.matches;
+const dockOn = () => localStorage.getItem('mathaba-panel') === 'dock' && DOCKQ.matches && !D.documentElement.classList.contains('ms-off');
 let dockP = 0;
 async function follow() {
   const n = window.mathabaShell?.page?.(); if (!n || n === dockP) return;
@@ -349,6 +349,8 @@ addEventListener('mathaba:spread', () => { if (dockOn()) follow(); });
 addEventListener('mathaba:panel-mode', dockSync);
 addEventListener('storage', (e) => { if (e.key === 'mathaba-panel') dockSync(); });
 DOCKQ.addEventListener('change', dockSync);
+// الانتقال من المصحف إلى تبويب آخر في القسم أو العكس (مكنز): اللوحة للمصحف وحده
+addEventListener('mathaba:view', () => { closeSheet(); dockSync(); });
 setTimeout(dockSync, 0); // بعد أن يُعرِّف المصحف لوحته (window.mathabaPanel) وإطاره (window.mathabaShell)
 
 // صفحة جديدة (تقليب فوري): يعاد الإبراز

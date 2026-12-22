@@ -4788,6 +4788,23 @@
    "status": "draft"
   },
   {
+   "id": "p0326",
+   "name": "الخضر",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "الخضر"
+   ],
+   "sites": {
+    "alam": {
+     "name": "الخضر"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0015",
    "name": "الدوري",
    "full_name": "حفص بن عمر الدوري",
@@ -4936,6 +4953,23 @@
    "sites": {
     "alam": {
      "name": "درباس المكي"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0325",
+   "name": "ذو القرنين",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "ذو القرنين"
+   ],
+   "sites": {
+    "alam": {
+     "name": "ذو القرنين"
     }
    },
    "status": "draft"
@@ -5203,6 +5237,26 @@
    "sites": {
     "alam": {
      "name": "مسلمة بن محارب"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0327",
+   "name": "مكة",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "مكة",
+    "بكة",
+    "أم القرى",
+    "البلد الأمين"
+   ],
+   "sites": {
+    "alam": {
+     "name": "مكة"
     }
    },
    "status": "draft"

@@ -5,7 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Para from '../../../packages/mushaf/components/TarjamaPara.astro';
 import { shamela, loc, fromBase, orderedSources, additions } from '../../../packages/mushaf/lib/tarajim';
 import { alam, tabaqaName, roleNames, type Alam } from '../../../packages/mushaf/lib/alam';
-import { ar } from '../../../packages/mushaf/lib/data';
+import { ar, surahByNum } from '../../../packages/mushaf/lib/data';
 import isnad from '../../../data/isnad/nashr.json';
 export function getStaticPaths() {
   return alam.map((p) => ({ params: { slug: p.slug }, props: { p } }));
@@ -46,7 +46,8 @@ const others = p.all.filter((n) => n !== p.name && n !== (t?.full_name ?? p.full
     <dl class="card tr-card">
       <dt>الاسم</dt><dd>{t?.full_name ?? p.full_name ?? p.name}</dd>
       {others.length > 0 && <><dt>ويُعرف بـ</dt><dd>{others.join('، ')}</dd></>}
-      {t ? <><dt>المولد</dt><dd>{t.born}</dd><dt>الوفاة</dt><dd>{t.died}</dd></>
+      {t?.ayat?.length ? <><dt>في القرآن</dt><dd>{t.ayat.map((k, j) => { const [s, a] = k.split(':'); return <>{j ? '، ' : ''}<a href={`${B}${s}/${a}/`}>{surahByNum.get(+s)?.name} {ar(+a)}</a></>; })}</dd></> : null}
+      {t?.born || t?.died ? <>{t.born && <><dt>المولد</dt><dd>{t.born}</dd></>}{t.died && <><dt>الوفاة</dt><dd>{t.died}</dd></>}</>
          : p.death ? <><dt>الوفاة</dt><dd>{ar(p.death)}هـ</dd></> : null}
       {tabaqaName(p.tabaqa) && <><dt>الطبقة</dt><dd>{tabaqaName(p.tabaqa)}</dd></>}
       {roles.length > 0 && <><dt>الصفة</dt><dd>{roles.join('، ')}</dd></>}

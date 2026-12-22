@@ -9,7 +9,9 @@ type P = { id: string; name: string; full_name?: string; death?: number | null; 
 export type Alam = P & { slug: string; all: string[]; tarjama?: Tarjama; bookTitles: string[] };
 
 const TABAQA: Record<string, string> = { sahabi: 'صحابي', tabii: 'تابعي', atba: 'من أتباع التابعين' };
-const ROLE: Record<string, string> = { qari: 'قارئ', rawi: 'راوٍ', muallif: 'مؤلف' };
+const ROLE: Record<string, string> = { qari: 'قارئ', rawi: 'راوٍ', muallif: 'مؤلف', quran: 'ورد في القرآن', makan: 'موضع ورد في القرآن' };
+/** أعلام القرآن أنفسهم (أشخاص ومواضع)، لا علماؤه. */
+export const inQuran = (p: { roles?: string[] }) => !!p.roles?.some((r) => r === 'quran' || r === 'makan');
 export const tabaqaName = (t?: string | null) => (t ? TABAQA[t] ?? '' : '');
 export const roleNames = (p: P) => (p.roles ?? []).map((r) => ROLE[r]).filter(Boolean);
 

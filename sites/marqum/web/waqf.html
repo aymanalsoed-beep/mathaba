@@ -40,6 +40,13 @@ dialog>form[method=dialog] button{font:inherit;font-weight:700;padding:4px 14px;
 .cf select,.cf input[type=number]{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font:inherit}
 .cf input[type=number]{width:5em}
 .cf .lk{font:inherit;background:none;border:0;color:var(--gold);cursor:pointer;padding:0 4px}
+.cf .go{font:inherit;font-weight:700;border:0;border-radius:999px;background:var(--gold);color:var(--paper);padding:5px 24px;cursor:pointer}
+.cf-d>summary{cursor:pointer;font-weight:700;color:var(--gold);padding:6px 0}
+.one{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:16px 0 6px}
+.one h2{margin:0;flex:1 1 100%;scroll-margin-top:90px}
+.one button,.one a{font:inherit;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);padding:4px 14px;cursor:pointer;text-decoration:none}
+.one button:disabled{opacity:.4;cursor:default}
+#count{scroll-margin-top:90px}
 #more{margin:12px auto;display:block;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:6px 16px;cursor:pointer}
 .wqt th.mu{background:var(--paper)}
 button.tag{font:inherit;font-size:11.5px;background:none;cursor:pointer}
@@ -124,16 +131,23 @@ function main(W, T, M) {
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
   const st = Object.assign({books: books.map(b => b.key), rw: [1], grades: Object.keys(GRADES), marks: MK.slice(), mode: 'all', v: '', a1: '', a2: '', diff: false, sort: 'old'}, saved);
   // ترتيب الكتب في الاختيار وأعمدة الجدول: بوفاة المؤلف، الأقدم أولًا أو الأحدث أولًا (وما لا وفاة له آخرًا)
+  // waqf.html#2:255 (من لوحة الآية ولوحة الكلمة): الآية وحدها في كل الكتب بكل الأحكام، ولا يُحفظ ذلك فوق اختيار القارئ
+  const ayahs = s => M.surahs[s - 1].ayat[6];
+  const hashAyah = () => { const m = decodeURIComponent(location.hash).match(/^#(\d{1,3}):(\d{1,3})$/); if (!m) return null; const s = +m[1], a = +m[2]; return s >= 1 && s <= 114 && a >= 1 && a <= ayahs(s) ? [s, a] : null; };
+  let one = hashAyah();
+  const allOf = ([s, a]) => ({books: books.map(b => b.key), grades: Object.keys(GRADES), marks: MK.slice(), mode: 'surah', v: String(s), a1: String(a), a2: String(a), diff: false});
+  if (one) Object.assign(st, allOf(one));
   const byDeath = () => { const d = b => b.death || (st.sort === 'new' ? -1 : 1e4); books.sort((x, y) => st.sort === 'new' ? d(y) - d(x) : d(x) - d(y)); };
   byDeath();
 
   const MODES = [['all', 'القرآن كله'], ['surah', 'سورة'], ['juz', 'جزء'], ['page', 'صفحة']];
   const chip = (name, val, label, on, extra = '') => `<label><input type="checkbox" name="${name}" value="${esc(val)}"${on ? ' checked' : ''}> ${label}${extra}</label>`;
-  let h = `<section class="cf" aria-label="تصفية الجدول">
+  let h = `<div class="one" id="one" hidden><h2 id="one-t"></h2><button type="button" id="one-p">الآية السابقة</button><button type="button" id="one-n">الآية التالية</button></div>
+  <details class="cf-d" id="cf-d"${one ? '' : ' open'}><summary>تصفية الجدول</summary><form class="cf" id="cf" aria-label="تصفية الجدول" novalidate>
   <fieldset><legend>النطاق</legend><div class="ch">
     ${MODES.map(([k, l]) => `<label><input type="radio" name="mode" value="${k}"${st.mode === k ? ' checked' : ''}> ${l}</label>`).join('')}</div>
     <div class="rg" id="pick"><button type="button" class="lk" id="prev">السابق</button><select id="val" aria-label="اختر من النطاق"></select><button type="button" class="lk" id="next">التالي</button>
-    <span id="ay">من الآية <input type="number" id="a1" min="1" aria-label="من الآية"> إلى <input type="number" id="a2" min="1" aria-label="إلى الآية"></span></div></fieldset>
+    <span id="ay">من الآية <input type="number" id="a1" min="1" inputmode="numeric" placeholder="أولها" aria-label="من الآية"> إلى <input type="number" id="a2" min="1" inputmode="numeric" placeholder="آخرها" aria-label="إلى الآية"></span> <button type="submit" class="go">قارن</button></div></fieldset>
   <fieldset><legend>كتب الوقف والابتداء <button type="button" class="lk" data-all="books">الكل</button><button type="button" class="lk" data-none="books">لا شيء</button>
     <label class="muted">ترتيبها بالوفاة <select id="bsort"><option value="old">الأقدم أولًا</option><option value="new">الأحدث أولًا</option></select></label></legend><div class="ch" id="bch">
     ${books.map(b => chip('books', b.key, esc(b.short), st.books.includes(b.key), ` <small>${ar(cnt[b.key])}</small>`)).join('')}</div>
@@ -142,8 +156,9 @@ function main(W, T, M) {
     ${T.riwayat.map(r => chip('rw', r, 'مصحف ' + RWN[r], st.rw.includes(r))).join('')}</div></fieldset>
   <fieldset><legend>أحكام الكتب</legend><div class="ch">${Object.entries(GRADES).map(([k, v]) => chip('grades', k, esc(v), st.grades.includes(k))).join('')}</div></fieldset>
   <fieldset><legend>علامات المصاحف</legend><div class="ch">${MK.map(k => chip('marks', k, `<b class="wqm">${esc(k)}</b> <small>${esc(MKN[k])}</small>`, st.marks.includes(k))).join('')}</div></fieldset>
-  <div class="rg"><label><input type="checkbox" id="diff"${st.diff ? ' checked' : ''}> مواضع الخلاف بين المختار فقط</label> <span id="count" role="status"></span></div>
-  </section>
+  <div class="rg"><label><input type="checkbox" id="diff"${st.diff ? ' checked' : ''}> مواضع الخلاف بين المختار فقط</label> <button type="submit" class="go">قارن</button></div>
+  </form></details>
+  <p class="muted" id="count" role="status"></p>
   <div class="tw"><table class="wqt" id="cmp"><thead></thead><tbody></tbody></table></div><button type="button" id="more" hidden>عرض المزيد</button>`;
 
   h += `<h2>الكتب ومنهجها</h2><div class="tw"><table class="wqt"><thead><tr><th>الكتاب</th><th>المؤلف</th><th>ما أُدخل منه</th></tr></thead><tbody>
@@ -178,11 +193,24 @@ function main(W, T, M) {
   }
   options(); a1.value = st.a1; a2.value = st.a2;
 
+  // عنوان المقارنة إذا كان المعروض آية واحدة، ومعه الآية السابقة والتالية
+  function head() {
+    const s = Number(st.v), a = Number(st.a1), on = st.mode === 'surah' && a && a === Number(st.a2);
+    $('one').hidden = !on;
+    if (!on) return;
+    $('one-t').textContent = `مقارنة كتب الوقف: سورة ${S(s)}، الآية ${ar(a)}`;
+    $('one-p').disabled = a <= 1; $('one-n').disabled = a >= ayahs(s);
+  }
+  const goAyah = d => { a1.value = a2.value = Number(st.a1) + d; if (one) history.replaceState(null, '', `#${st.v}:${a1.value}`); update(); };
+  $('one-p').onclick = () => goAyah(-1); $('one-n').onclick = () => goAyah(1);
+
   const LIMIT = 300; let shown = LIMIT, sel = [];
   function read() {
     const all = n => [...document.querySelectorAll(`input[name="${n}"]:checked`)].map(x => x.value);
     Object.assign(st, {sort: $('bsort').value, books: all('books'), rw: all('rw').map(Number), grades: all('grades'), marks: all('marks'), mode: mode.value, v: val.value, a1: a1.value, a2: a2.value, diff: $('diff').checked});
-    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    if (Number(st.a1) && Number(st.a2) && Number(st.a1) > Number(st.a2)) [st.a1, st.a2] = [st.a2, st.a1];
+    if (!one) try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    head();
   }
   function filter() {
     const v = Number(st.v), lo = Number(st.a1) || 0, hi = Number(st.a2) || 1e9;
@@ -208,7 +236,7 @@ function main(W, T, M) {
   function draw() {
     const cols = [...books.filter(b => st.books.includes(b.key)).map(b => ({b})), ...st.rw.map(r => ({r}))];
     $('cmp').tHead.innerHTML = `<tr><th>الموضع</th><th>الكلمة</th>${cols.map(c => c.b ? `<th title="${esc(c.b.title)}"><button type="button" class="bk-btn" data-guide="${c.b.key}">${esc(c.b.short)}</button></th>` : `<th class="mu">مصحف ${RWN[c.r]}</th>`).join('')}</tr>`;
-    $('count').textContent = `${ar(sel.length)} موضعًا`;
+    $('count').textContent = `عدد المواضع: ${ar(sel.length)}`;
     const cell = (r, c) => {
       if (c.b) {
         const es = r.e.filter(e => e.b === c.b.key);
@@ -218,7 +246,7 @@ function main(W, T, M) {
       return m == null ? '<span class="muted">—</span>' : (m.length ? m.map(k => `<b class="wqm" title="${esc(MKN[k])}">${esc(k)}</b>`).join(' ') : '') + (r.end[RI[c.r]] ? ' <span class="muted" title="رأس آية">۝</span>' : '') || '·';
     };
     $('cmp').tBodies[0].innerHTML = sel.length ? sel.slice(0, shown).map(r => `<tr><td class="n">${esc(S(r.s))} ${ar(r.a)}</td><td class="qt"><button type="button" class="word-button" data-word="${r.i}">${esc(r.t)}</button></td>${cols.map(c => `<td>${cell(r, c)}</td>`).join('')}</tr>`).join('')
-      : `<tr><td colspan="${cols.length + 2}">لا مواضع بهذه التصفية.</td></tr>`;
+      : `<tr><td colspan="${cols.length + 2}">${!$('one').hidden ? 'لم يُنقل عن كتب الوقف المدخلة حكم في هذه الآية، ولا علامة وقف فيها في المصاحف المختارة.' : 'لا مواضع بهذه التصفية.'}</td></tr>`;
     $('more').hidden = sel.length <= shown;
     $('more').textContent = `عرض المزيد (${ar(sel.length - shown)} باقية)`;
   }
@@ -240,6 +268,16 @@ function main(W, T, M) {
     if (e.target.name === 'mode') options();
     if (e.target === val) a1.value = a2.value = '';   // آيات سورة لا تصلح لغيرها
     if (e.target.closest('.cf')) update();
+  });
+  // زر «قارن» أو Enter: يحدّث الجدول وينزل إليه
+  $('cf').addEventListener('submit', e => { e.preventDefault(); update().then(() => $('count').scrollIntoView({block: 'start'})); });
+  // رابط آية أخرى والصفحة مفتوحة
+  addEventListener('hashchange', () => {
+    const x = hashAyah(); if (!x) return;
+    one = x; Object.assign(st, allOf(x));
+    for (const n of ['books', 'grades', 'marks']) document.querySelectorAll(`input[name="${n}"]`).forEach(i => i.checked = true);
+    document.querySelector('input[name="mode"][value="surah"]').checked = true;
+    $('diff').checked = false; options(); a1.value = a2.value = x[1]; $('cf-d').open = false; update();
   });
   // السابق والتالي: السورة أو الجزء أو الصفحة المجاورة
   const step = d => { const j = val.selectedIndex + d; if (j < 0 || j >= val.options.length) return; val.selectedIndex = j; a1.value = a2.value = ''; update(); };

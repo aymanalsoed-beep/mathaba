@@ -597,6 +597,26 @@ async function izwHTML(refs, open) {
 }
 const GEN_Q = {'أبو عمرو': 'أبي عمرو', 'أبو جعفر': 'أبي جعفر'};
 const izwSrc = s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">«${esc(s.full)}» المسمى «${esc(s.title)}»</a> لـ${esc(s.author)} (ت ${ar(s.death)}هـ)، تحقيق ${esc(s.editor)}، ${esc(s.edition)}`;
+// «غيث النفع» للصفاقسي على ترتيب الآيات (الشاطبية وحدها)، والكتاب كله في #gn (lists.js)
+function ghItem(it, link) {
+  const ks = link && it.k ? `<div class="tnk">${[...new Set(it.k.map(k => k.split(':').slice(0, 2).join(':')))]
+    .map(a => `<a href="#w/${it.k.find(k => k.startsWith(a + ':'))}">${esc(surahName(+a.split(':')[0]))} ${ar(a.split(':')[1])}</a>`).join('')}</div>` : '';
+  return `<div class="tni">${it.t.replace(/ ?\*/g, '').split('\n').map((x, i) => `<p>${!i && it.n ? `<span class="muted">${ar(it.n)} -</span> ` : ''}${esc(x)}</p>`).join('')}${ks}<small class="muted">ص${ar(it.p)}</small></div>`;
+}
+async function ghHTML(refs, open) {
+  if (LENS() !== 'sd') return '';
+  let h = '', n = 0, src = null;
+  for (const s of new Set(refs.map(x => +x.split(':')[0]))) {
+    if (!(META.ghayth_surahs || []).includes(s)) continue;
+    const d = await getJSON(`data/ghayth/${s}.json`); src = d.source;
+    const its = [...d.secs.flatMap(x => x.items), ...d.x].filter(it => it.k && it.k.some(k => refs.some(r => k === r || k.startsWith(r + ':'))));
+    if (!its.length) continue;
+    n += its.length; h += its.map(it => ghItem(it)).join('') + `<p><a href="#gn/${s}">سورة ${esc(surahName(s))} في الكتاب</a></p>`;
+  }
+  if (!n) return '';
+  return `<details class="th tn gn"${open ? ' open' : ''}><summary><b>من «${esc(src.title)}»</b> <small class="muted">${arS(n)}</small></summary>${h}<div class="src">${ghSrc(src)}</div></details>`;
+}
+const ghSrc = s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">«${esc(s.title)}»</a> لـ${esc(s.author)} (ت ${ar(s.death)}هـ)، تحقيق ${esc(s.editor)}، ${esc(s.edition)}`;
 // رد الاعتراضات على القراءات المتواترة: ملف لكل سورة data/radd/{s}.json يجمع مسائل كل المصادر
 const raddOf = s => (META.radd_surahs || []).includes(s) ? getJSON(`data/radd/${s}.json`) : Promise.resolve(null);
 const raddQ = x => `<div class="rq"><b>${esc(x.who)}</b>${x.reported ? ' <small class="muted">(حكاية المؤلف)</small>' : ''}: «${esc(x.quote)}»${x.ref ? ` <small class="muted">(${esc(x.ref)})</small>` : ''}</div>`;
@@ -716,6 +736,8 @@ async function openWord(k) {
   if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
   const th = await tahriratHTML([[s, a]]) + await izwHTML([k]);
   if (th) h += `<div class="lay"><h3>تحريرات الآية من طريق الطيبة <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>${th}</div>`;
+  const gh = await ghHTML([k]);
+  if (gh) h += `<div class="lay"><h3>الكلمة في كتب القراءات السبع <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>${gh}</div>`;
   h += await raddHTML(k);
   h += await shadhHTML(k);
   h += wordInMushafs(w);
@@ -781,6 +803,8 @@ async function khilafReport(keys, d, spans) {
   const refs = [...new Set(keys.map(k => k.split(':').slice(0, 2).join(':')))].map(x => x.split(':').map(Number));
   const th = await tahriratHTML(refs, refs.length === 1) + await izwHTML(refs.map(x => x.join(':')));
   if (th) h += `<section><h2>التحريرات من طريق الطيبة <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>${th}</section>`;
+  const gh = await ghHTML(refs.map(x => x.join(':')));
+  if (gh) h += `<section><h2>في كتب القراءات السبع <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>${gh}</section>`;
   return h;
 }
 function bindReport(root, again) {
@@ -1116,10 +1140,10 @@ async function route() {
     await Lists.render(m[1], m[2] ? +m[2] : 0); scrollTo(0, 0);
     return;
   }
-  if ((m = h.match(/^tn(?:\/(\d+))?$/))) {  // «تحرير النشر» كاملًا (lists.js)
+  if ((m = h.match(/^(tn|gn)(?:\/(\d+))?$/))) {  // «تحرير النشر» و«غيث النفع» كاملين (lists.js)
     S.view = 'lists'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
     $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#lists').hidden = false;
-    await Lists.book(m[1] ? +m[1] : 0); scrollTo(0, 0);
+    await Lists[m[1] === 'tn' ? 'book' : 'ghayth'](m[2] ? +m[2] : 0); scrollTo(0, 0);
     return;
   }
   if (/^isnad(\/|$)/.test(h)) {  // شجرة الأسانيد (asanid.js)

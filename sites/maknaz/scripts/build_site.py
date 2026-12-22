@@ -376,6 +376,25 @@ def tahrir_nashr(out):
     return sorted(by)
 
 
+def ghayth(out):
+    """«غيث النفع في القراءات السبع» (data/ghayth/book.json، من scripts/gen_ghayth.py): ملف لكل سورة data/ghayth/{s}.json
+    فيه قسمها من الكتاب على ترتيبه، و0.json لما قبل الفاتحة و115.json لتكميل الختم. و«x» فقرات ذُكرت في سورة أخرى وكلماتها من هذه."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'ghayth', 'book.json')
+    if not os.path.exists(f): return []
+    d = json.load(open(f, encoding='utf-8'))
+    files = {}
+    for sec in d['secs']:
+        n = sec.get('s') or (115 if 114 in files else 0)
+        files.setdefault(n, {'surah': n, 'secs': [], 'x': []})['secs'].append({'t': sec['t'], 'items': sec['items']})
+    for sec in d['secs']:
+        for it in sec['items']:
+            for s in {int(k.split(':')[0]) for k in it.get('k', [])} - {sec.get('s')}:
+                files[s]['x'].append(dict(it, sec=sec['s']))
+    for n, x in files.items():
+        dump(os.path.join(out, 'data', 'ghayth', f'{n}.json'), {**x, **{k: d[k] for k in ('marja', 'status', 'source')}})
+    return sorted(n for n in files if 1 <= n <= 114)
+
+
 def tawjih(out):
     """توجيه القراءات الشاذة (data/tawjih/*.json، ملف لكل مصدر، من scripts/tawjih):
     تُفرَّق مواضعه على السور data/tawjih/{s}.json، ولكل موضع مصدره، و«items» فيه مواقع
@@ -600,6 +619,7 @@ def main(db, marqum, out):
     meta['tawjih_surahs'] = tawjih(out)
     meta['tahrirat_surahs'] = tahrirat(out)
     meta['tahrir_nashr_surahs'] = tahrir_nashr(out)
+    meta['ghayth_surahs'] = ghayth(out)
     meta['nusus'] = nusus(out)
     dump(os.path.join(out, 'data', 'meta.json'), meta)
 

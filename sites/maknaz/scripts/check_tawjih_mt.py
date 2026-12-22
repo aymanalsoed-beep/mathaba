@@ -42,7 +42,8 @@ for f in sorted(os.listdir(src)):
             if k not in khilaf.get(d['surah'], ()): err.append(f'لا خلاف في {k}')
             if k in seen: err.append(f'مكرر {k}')
             seen.add(k)
-        if len(it['khulasa']) < 40: err.append('خلاصة')
+        if it.get('ref', '').split(':')[0] in map(str, keys) and it['ref'] in keys[int(it['ref'].split(':')[0])]: pass  # خلاصته في سورة سابقة
+        elif len(it.get('khulasa', '')) < 40: err.append('خلاصة')
         if not it['texts']: err.append('بلا نصوص')
         for e in it['texts']:
             tx += 1

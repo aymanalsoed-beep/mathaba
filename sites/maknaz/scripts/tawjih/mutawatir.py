@@ -35,7 +35,7 @@ SOURCES = {
     'ithaf': dict(id=10010, title='إتحاف فضلاء البشر في القراءات الأربعة عشر', author='البنا الدمياطي', short='البنا', death=1117,
                   edition='دار الكتب العلمية', split=r'واختلف في'),
     'hadi': dict(id=8650, title='الهادي شرح طيبة النشر', author='محمد سالم محيسن', short='محيسن', death=1422, vols=True,
-                 edition='دار الجيل', split=r'قال ابن الجزر[يى]\s*:', start='المعنى:'),
+                 edition='دار الجيل', split=r'قال ابن الجزر[يى]\s*:', start='لمعنى:'),
 }
 TITLE = re.compile(r'<span data-type="title"[^>]*>(.*?)</span>', re.S)
 DIAC = re.compile('[\u064b-\u0652\u0670\u0640]')
@@ -49,11 +49,16 @@ IRAB_NOTES = re.compile(r'<hr>|\n\s*\n\s*\n\s*-\s|\n\s*\(١ ?- ?١\)\s|\n\s*\(\^
 
 ITHAF_NEXT = re.compile(r'(?<=[.؟!])\n(?!و?وافق)|(?<=\s)"?(?:و"?أمال"? |وعن(?!ه تلهى)|"وعن"|وعن:|وأدغم |وتقدم |ومر |وسبق |ونقل |وأبدل |ووقف |(?<!هنا )وسهل |وفتح ياء |و?أثبت |و"?قرأ"? ")')
 
+QUOTED = re.compile(r'(?:قول[هت]ا?|قولهم|قبل[هها]+|بعد[هها]+|يقل|قال|فقال|يقول|تقول|فصارت?|وبين|إلى|مثل|أي|هو|هي|في|من|على|عز|تعالى|جل|﴾ و)[ :]*\s*$')
+
 
 def bare(t):
     """النص بلا تشكيل، ومع كل حرف موضعه في الأصل"""
     ix = [n for n, c in enumerate(t) if not DIAC.match(c)]
     return ''.join(t[n] for n in ix), ix + [len(t)]
+
+
+SURA_END = re.compile(r'\s*(?:[٠-٩]+\s*-\s*سورة\s[^\n]{0,40}|\[[^\[\]]{0,25}(?:آخر|الكلام|تم)[^\[\]]{0,30}سورة[^\]]*\][\s\S]{0,120}|(?:\(والله أعلم\)\s*)?\(?تمت سورة[\s\S]{0,120})\s*$')
 
 
 def find(t, phrase, at=0):
@@ -77,6 +82,13 @@ class Book:
             self.t += x + ('\n' if x.rstrip()[-1:] in '.:؟!﴾' else ' ')
         b, ix = bare(self.t)
         st = [ix[m.start()] for m in re.finditer(self.src.get(f'split{sura}', self.src['split']), b)]
+        if sid == 'zanjala' and sura not in (1, 2, 3, 18):  # هذه السور عُيّنت قطعها قبل هذا الضبط
+            b0 = [m.start() for m in re.finditer(self.src['split'], b)]
+            keep = []
+            for n in b0:  # آية مستشهد بها في أول السطر، أو آية ذكرت في سطرين، ليست رأس مسألة
+                if QUOTED.search(b[:n]) or keep and 'قرأ' not in b[keep[-1]:n]: continue
+                keep.append(n)
+            st = [ix[n] for n in keep]
         self.segs = list(zip(st, st[1:] + [len(self.t)]))
 
     def page(self, off):
@@ -112,7 +124,9 @@ class Book:
                 t = t[:i] + (t[find(t, z, i):] if z else '')
         t = re.sub(r'\s*\(\^[٠-٩]+\)', '', t)
         if self.sid in ('hadi', 'farisi', 'ibnkh'): t = re.sub(r'\s*«[٠-٩]+»', '', t)
-        if self.sid == 'ibnkh': t = re.sub(r' [٠-٩](?=\s*(?:[.؟]|$))', '', t)
+        if self.sid == 'ibnkh':
+            t = re.sub(r'\s+و?من سورة:?\s[^.\n]{0,45}$', '', t)  # عنوان السورة التالية
+            t = re.sub(r' [٠-٩](?=\s*(?:[.؟]|$))', '', t)
         if self.sid == 'ithaf': t = re.sub(rf'(?<=[{LET}"])[٠-٩]+', '', t)
         if self.sid == 'irab':
             t = re.sub(r'^[٠-٩]+ ?-\s*', '', t)
@@ -122,6 +136,9 @@ class Book:
         if self.sid == 'kashf': t = re.sub(rf'(^|[.)\]]\s*)«[٠-٩]+»\s*(?=و?[{LET}]*ق[{LET}]*و[{LET}]*ل|و[{LET}]*ح[{LET}]*ج)', lambda m: m[1].rstrip() + '\n', t)
         if self.sid == 'zanjala': t = re.sub(r'/\s*([^/\n]+?)\s*/', r'«\1»', t)
         t = re.sub(r'\s*(?:\* ?){3}\s*', '\n', t)
+        b, ix = bare(t)
+        m = SURA_END.search(b)  # خاتمة السورة وعنوان التالية
+        if m: t = t[:ix[m.start()]]
         t = t.replace('*', ' ')
         t = re.sub(r'[ \t]+', ' ', t)
         t = re.sub(r' +([،؛:؟]|\.(?!\.))', r'\1', t)
@@ -147,6 +164,7 @@ def parse(path):
         elif l.startswith('['): items.append({'keys': l.strip('[]').split(), 'khulasa': '', 'use': []})
         elif l.startswith('خ:'): items[-1]['khulasa'] = l[2:].strip()
         else:
+            if l.startswith('> '): items[-1]['ref'] = l[2:].strip(); continue
             head, *cut = [x.strip() for x in l.split('|')]
             sid, seg = head.split()
             items[-1]['use'].append((sid, seg, *cut))
@@ -156,7 +174,8 @@ def parse(path):
 def main():
     folder, sura = sys.argv[1], sys.argv[2]
     ranges, items, refs = parse(os.path.join(DATA, 'src', f'{sura}.txt'))
-    books = {sid: Book(folder, sid, *r, int(sura)) for sid, r in ranges.items()}
+    # «farisi@2»: قطع الفارسي في سورة البقرة، لما تكلم عليه في سورة قبل هذه
+    books = {sid: Book(folder, sid.split('@')[0], *r, int(sid.partition('@')[2] or sura)) for sid, r in ranges.items()}
     if '--list' in sys.argv:
         b = books[sys.argv[sys.argv.index('--list') + 1]]
         for i, (a, z) in enumerate(b.segs): print(i, b.page(a)[1:], bare(b.t[a:z])[0][:160].replace('\n', ' '))
@@ -166,7 +185,7 @@ def main():
     for it in items:
         tx = [books[u[0]].cut(*u[1:]) for u in it['use']]
         tx.sort(key=lambda e: order.index(e['src']))
-        out.append({'keys': it['keys'], 'khulasa': it['khulasa'], 'texts': tx})
+        out.append({'keys': it['keys']} | ({'ref': it['ref']} if 'ref' in it else {'khulasa': it['khulasa']}) | {'texts': tx})
     used = [s for s in SOURCES if any(e['src'] == s for i in out for e in i['texts'])]
     src = {s: {k: v for k, v in SOURCES[s].items() if k in ('title', 'author', 'short', 'death', 'about', 'editor', 'edition')}
            | {'url': f"https://app.turath.io/book/{SOURCES[s]['id']}"} for s in used}

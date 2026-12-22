@@ -649,14 +649,15 @@ function tawjihMtText(e, d) {
     <div class="src">«${esc(s.title)}» لـ${esc(s.author)}${s.editor ? `، تحقيق ${esc(s.editor)}` : ''}، ${esc(s.edition)}، ${at} · <a href="${esc(s.url)}" target="_blank" rel="noopener">المصدر</a></div></details>`;
 }
 async function tawjihMtHTML(k) {
-  let s = surahOfKey(k), d = await tawjihMtOf(s), at = d?.keys[k];
-  const to = d?.refs[k];
-  if (to) { s = surahOfKey(to); d = await tawjihMtOf(s); at = d?.keys[to]; }
-  const it = at && (await getJSON(`data/tawjih-mt/${s}-${at[0]}.json`))?.[at[1]];
-  if (!it) return '';
+  const item = async (d, s, k) => d?.keys[k] && (await getJSON(`data/tawjih-mt/${s}-${d.keys[k][0]}.json`))?.[d.keys[k][1]];
+  let s = surahOfKey(k), d = await tawjihMtOf(s), it = await item(d, s, k);
+  // «ref» في المسألة: خلاصتها في سورة سابقة، ولهم هنا كلام أيضًا فيُقدَّم
+  const to = d?.refs[k] || it?.ref, here = it?.ref ? it.texts.map(e => tawjihMtText(e, d)) : [];
+  if (to) { s = surahOfKey(to); d = await tawjihMtOf(s); it = await item(d, s, to); }
+  if (!it?.khulasa) return '';
   return `<div class="lay"><h3>توجيه القراءات</h3><div class="rd"><div class="rds">${esc(it.khulasa)}</div>
     ${to ? `<p class="muted">تكلم أهل التوجيه على هذا في <a href="#w/${to}">سورة ${esc(surahName(s))}، الآية ${ar(to.split(':')[1])}</a>.</p>` : ''}
-    <div class="rdh">نصوص أهل التوجيه (${arS(it.texts.length)})</div>${it.texts.map(e => tawjihMtText(e, d)).join('')}</div></div>`;
+    <div class="rdh">نصوص أهل التوجيه (${arS(here.length + it.texts.length)})</div>${here.join('')}${it.texts.map(e => tawjihMtText(e, d)).join('')}</div></div>`;
 }
 // القراءات الشاذة وما وافق المتواتر من غير العشرة (من «معجم القراءات» للخطيب): ملف لكل سورة data/shadh/{s}.json
 const shadhOf = s => (META.shadh_surahs || []).includes(s) ? getJSON(`data/shadh/${s}.json`) : Promise.resolve(null);

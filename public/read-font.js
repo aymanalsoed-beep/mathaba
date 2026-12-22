@@ -7,6 +7,14 @@
  * يُحمَّل في <head> (مثابة: Base.astro، والأقسام: scripts/sections/build.py)، ويبني زر «الخطوط والألوان»
  * في الشريط العلوي (لوحة الخط هنا، ولوحة الألوان من theme.js)، ولوحتاه تظهران أيضًا في صفحة /إعدادات/. */
 (function () {
+  // خانات الأرقام (type=number) لا تقبل في أكثر المتصفحات إلا 0-9، فتُحوَّل الأرقام العربية والفارسية عند كتابتها أو لصقها،
+  // في مثابة والأقسام كلها، ومنها الخانات التي تُبنى بعد فتح الصفحة
+  document.addEventListener('beforeinput', function (e) {
+    var t = e.target, s = e.data || (e.dataTransfer && e.dataTransfer.getData('text')) || '';
+    if (!t || t.type !== 'number' || !/[٠-٩۰-۹]/.test(s)) return;
+    e.preventDefault();
+    document.execCommand('insertText', false, s.replace(/[٠-٩۰-۹]/g, function (d) { return d.charCodeAt(0) & 15; }).replace(/[^\d]/g, ''));
+  }, true);
   // «المزيد» بعد خمسة أسطر لكل نص طويل (public/more.js)، يُحمَّل من هنا لأن هذا الملف في مثابة والأقسام كلها
   try { var me = document.currentScript; if (me && me.src && !document.querySelector('script[data-mth-more]')) {
     var ms = document.createElement('script'); ms.src = me.src.replace(/read-font\.js(\?.*)?$/, 'more.js'); ms.defer = true; ms.setAttribute('data-mth-more', '');

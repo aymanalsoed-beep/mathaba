@@ -337,7 +337,7 @@ function wqHtml(w) {
     h += `</div>`;
     if (Object.keys(g).length > 1) h += `<div class="callout" style="border-color:var(--wq)"><b>خلاف بين الكتب:</b> ${Object.entries(g).map(([k, v]) => `«${esc(k)}» عند ${v.join('، ')}`).join('؛ و')}.</div>`;
   }
-  h += `<p class="muted"><a href="waqf.html">قسم الوقف والابتداء</a>: مصادره ومواضع الخلاف كلها.</p>`;
+  h += `${w.a && w.a[KI] ? `<p><a href="waqf.html#${w.s}:${w.a[KI]}"><b>قارن الآية كلها في جميع كتب الوقف ←</b></a></p>` : ''}<p class="muted"><a href="waqf.html">قسم الوقف والابتداء</a>: مصادره ومواضع الخلاف كلها.</p>`;
   return h;
 }
 

@@ -31,5 +31,47 @@ const Lists = (() => {
     }
     box.innerHTML = h + body;
   }
-  return { render };
+  // «تحرير النشر» كاملًا على ترتيبه: 0 المقدمة، و1–10 قراءات القراء، و11 الفوائد
+  async function book(n) {
+    const box = $('#lists');
+    document.title = 'تحرير النشر — مكنز';
+    box.innerHTML = '<p class="muted">جارٍ التحميل…</p>';
+    const d = await getJSON('data/tahrir-nashr/book.json');
+    const secs = ['m', ...d.qurra.map((_, i) => i), 'f'], name = i => i === 0 ? 'مقدمة المؤلف' : i === 11 ? 'فوائد في الرواة' : d.qurra[i - 1];
+    n = Math.min(n, secs.length - 1);
+    const its = d.items.filter(it => it.sec === secs[n]);
+    box.innerHTML = `<h2>تحرير النشر <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>
+      <p class="muted">بيّن فيه الإزميري من أي كتب «النشر» وطرقه يُؤخذ كل وجه، مما سكت عنه ابن الجزري أو أجمله. وهو من طريق الطيبة. النص متن الكتاب بلا حواشي المحقق، وما بين معقوفين في أول الفقرة إضافة منا تبيّن صاحب الرواية.</p>
+      <p class="src">${izwSrc(d.source)}</p>
+      <div class="lst-surahs">${secs.map((_, i) => `<a href="#tn/${i}" class="${i === n ? 'on' : ''}">${esc(name(i))}</a>`).join('')}</div>
+      <h3 class="lst-s">${esc(n > 0 && n < 11 ? 'قراءة ' + (GEN_Q[name(n)] || name(n)) : name(n))} <small class="muted">(${arS(its.length)})</small></h3>
+      ${its.map(it => `<div class="th">${izwItem(it, d, true)}</div>`).join('')}`;
+  }
+  // «غيث النفع» كاملًا: 0 ما قبل الفاتحة، و1–114 السور، و115 تكميل الختم
+  async function ghayth(n) {
+    const box = $('#lists');
+    document.title = 'غيث النفع — مكنز';
+    box.innerHTML = '<p class="muted">جارٍ التحميل…</p>';
+    n = Math.min(n, 115);
+    const d = await getJSON(`data/ghayth/${n}.json`);
+    const name = i => i === 0 ? 'المقدمة والاستعاذة والبسملة' : i === 115 ? 'تكميل في مسائل الختم' : surahName(i);
+    const go = i => i >= 0 && i <= 115 ? `<a class="btn o" href="#gn/${i}">${esc(name(i))}</a>` : '<span></span>';
+    let body = '';
+    for (const sec of d.secs) {
+      body += `<h3 class="lst-s">${esc(sec.t)}</h3>`;
+      let last = '';
+      for (const it of sec.items) {
+        if ((it.h || '') !== last && it.h) body += `<h4>${esc(it.h)}</h4>`;
+        last = it.h || '';
+        body += `<div class="th">${ghItem(it, true)}</div>`;
+      }
+    }
+    box.innerHTML = `<h2>غيث النفع <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>
+      <p class="muted">كتاب في القراءات السبع من طريق الشاطبية، مرتب على آيات القرآن: يبيّن في كل موضع وجوه القراءة والوقف، ثم يجمع آخر كل ربع الممال والمدغم. النص متن الكتاب بلا حواشي المحقق.</p>
+      <p class="src">${ghSrc(d.source)}</p>
+      <p><select id="gnS" aria-label="موضع في الكتاب">${Array.from({ length: 116 }, (_, i) => `<option value="${i}"${i === n ? ' selected' : ''}>${i > 0 && i < 115 ? ar(i) + '. ' : ''}${esc(name(i))}</option>`).join('')}</select></p>
+      ${body}<div class="mt-pn">${go(n - 1)}${go(n + 1)}</div>`;
+    $('#gnS').onchange = e => { location.hash = 'gn/' + e.target.value; };
+  }
+  return { render, book, ghayth };
 })();

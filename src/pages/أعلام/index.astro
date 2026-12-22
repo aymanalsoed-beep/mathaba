@@ -1,10 +1,11 @@
 ---
 // «أعلام»: من لهم صلة بالقرآن من القراء والمفسرين وغيرهم، مرتبين على الوفاة. أصحاب التراجم الموسعة أولًا.
 import Base from '../../layouts/Base.astro';
-import { alam, tabaqaName, roleNames } from '../../../packages/mushaf/lib/alam';
+import { alam, tabaqaName, roleNames, inQuran } from '../../../packages/mushaf/lib/alam';
 import { ar } from '../../../packages/mushaf/lib/data';
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const full = alam.filter((p) => p.tarjama), rest = alam.filter((p) => !p.tarjama);
+const quran = alam.filter(inQuran), ulama = alam.filter((p) => !inQuran(p));
+const full = ulama.filter((p) => p.tarjama), rest = ulama.filter((p) => !p.tarjama);
 const line = (p: (typeof alam)[number]) => [p.death ? `ت ${ar(p.death)}هـ` : '', tabaqaName(p.tabaqa), ...roleNames(p)].filter(Boolean).join(' · ');
 ---
 <Base title="أعلام" description="أعلام القرآن من القراء والمفسرين، وتراجمهم مسبوكة من كتب التراجم، وكل جملة معزوة إلى موضعها.">
@@ -16,6 +17,11 @@ const line = (p: (typeof alam)[number]) => [p.death ? `ت ${ar(p.death)}هـ` : 
   <div class="page-w">
     <h1>أعلام</h1>
     <p class="meta">من لهم صلة بالقرآن: القراء والرواة والمفسرون وأصحاب الكتب، من عهد النبي ﷺ إلى عصرنا. وكل اسم منهم في مثابة وأقسامها يفتح صفحته. والتراجم الموسعة مسبوكة من كتب التراجم، وكل جملة فيها معزوة إلى موضعها.</p>
+    <h2>أعلام القرآن</h2>
+    <p class="meta">من ورد في القرآن من الأنبياء والصالحين والمبهمين، والمواضع التي ذكرها، معرّفين من كتب المبهمات والتفسير والتاريخ والبلدان.</p>
+    <ul class="al-l">
+      {quran.map((p) => <li><a href={`${B}أعلام/${p.slug}/`}>{p.name}</a> <span class="meta">{roleNames(p).join(' · ')}</span></li>)}
+    </ul>
     <h2>التراجم الموسعة</h2>
     {full.map((p) => (
       <article class="card">

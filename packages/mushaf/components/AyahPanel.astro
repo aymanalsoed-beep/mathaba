@@ -69,6 +69,7 @@ const base = url.home();
   import { ayahHasila, wordHasila } from '../lib/hasila.js'; // «حصيلة مثابة»: آخر لوح للآية وآخر تبويب للكلمة
   const HASILA = ['hasila', 'حصيلة مثابة'];
   const LAQT = 'laqt';
+  let surahSel = 0; // السورة المختارة في «علوم السورة» حين تكون في الصفحة أكثر من سورة
   const panel = document.getElementById('panel');
   const base = panel.dataset.base;
   const inlineAyah = panel.dataset.ayah ? (([s, a]) => ({ s: +s, a: +a }))(panel.dataset.ayah.split(':')) : null;
@@ -218,6 +219,10 @@ const base = url.home();
   }
 
   let pickOpen = false;
+  panel.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sura]');
+    if (b) { surahSel = +b.dataset.sura; render(); }
+  });
   document.addEventListener('mathaba:hasila', () => { pickOpen = true; render(); });
   document.addEventListener('toggle', (e) => { if (e.target.matches?.('#panel .hs-pick')) pickOpen = e.target.open; }, true);
 
@@ -273,7 +278,7 @@ const base = url.home();
       const l = NT.colls();
       box.innerHTML = `<div class="tool-row">${l.map((c) => `<button type="button" class="chip" style="--c:#0F172A" data-act="coll" data-id="${c.id}" aria-pressed="${c.items.includes(k)}">${escH(c.name)}</button>`).join('')}</div>
         <div class="tool-row"><input id="nt-c" placeholder="اسم مجموعة جديدة" maxlength="40" /><button type="button" class="btn" data-act="coll-new">أنشئ وأضف</button></div>
-        <p class="meta">تجد مجموعاتك وملاحظاتك في <a href="${base}محفوظاتي/">محفوظاتي</a>، وتشارك المجموعة برابط.</p>`;
+        <p class="meta">تجد مجموعاتك وملاحظاتك في <a href="${base}مثابتي/">مثابتي</a>، وتشارك المجموعة برابط.</p>`;
     }
   }
   // الآية موسّعة ملوّنة بأحكام التجويد لحفص، كلمة كلمة (من مكنز: data/tajweed/{s}.json وأحكامها في data/meta.json)

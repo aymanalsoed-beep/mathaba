@@ -12,14 +12,14 @@ const REF = {
 };
 const SEGK = {ayat: 'آيات', page: 'صفحات', rub: 'ربع', hizb: 'حزب', juz: 'جزء'};
 // أنواع الجمع كما في منظومة أنواع الجمع (عن «غنية الطلبة»)؛ والتناسب ترتيب للأوجه لا طريقة مستقلة
-const JAM = {ghayth: 'غيث النفع', waqf: 'بالوقف', harf: 'بالحرف', jazari: 'ابن الجزري', ayah: 'بالآية', mutlaq: 'المطلق', shumus: 'الشموس النيرات'};
+const JAM = {shumus: 'على الشموس والإتحاف', ghayth: 'غيث النفع', waqf: 'بالوقف', harf: 'بالحرف', jazari: 'ابن الجزري', ayah: 'بالآية', mutlaq: 'المطلق'};
 const JAM_NOTE = {
   ghayth: 'المقروء به اليوم: يقرأ للأول حتى الوقف، ثم يعطف من بعده من موضع خلافه إلى الوقف، الأقرب إلى الوقف فالأقرب، ويندرج مع كل قارئ من وافقه. ثم يبدأ المقطع التالي بالأول.',
   waqf: 'طريقة الشاميين: يقرأ للأول حتى الوقف، ثم يعيد المقطع من أوله لمن بعده بترتيبهم حتى يستوفي الخلاف.',
   harf: 'طريقة أكثر المصريين والمغاربة: يقرأ حتى كلمة الخلاف فيكررها لكل قارئ بترتيبه حتى يستوفيها، ثم يمضي (ويعيد ما يتم به المعنى).',
   jazari: 'جمع «الماهر المقتدر»: كغيث النفع، لكن المقطع التالي يبدأ بآخر من وقف عليه، لا بالأول.',
   ayah: 'يعيد الآية كاملة لكل قارئ بترتيبه؛ فتنفصل الآيات ويسلم من التركيب.',
-  shumus: 'على طريقة «الشموس النيرات»: المقطع إلى الوقف، ويُكتب لكل قراءة سطر يبدأ من أول كلمة تخالف فيها السطرَ الذي قبله ويمضي إلى الوقف، وبعده من يقرأ به؛ ومن وافق غيره جُمع معه في سطره. وتتكرر الرواية بأوجهها (قالون بالإسكان ثم بالصلة).',
+  shumus: 'على طريقة «الشموس النيرات» (الشاطبية والدرة) و«إتحاف المهرة الكبرى» (الطيبة): يُبدأ بقالون ومن اندرج معه إلى الوقف، ثم بالأقرب إلى الوقف فالأقرب، والكلمة موضع واحد؛ فإن اجتمع في كلمة أكثر من وجه فبترتيب القراء. ويُكتب لكل رتبة ما تخالف فيه وما بعده إلى الوقف، ثم من يقرأ بها. والأرقام فوق الكلمة مقدار المد، و«(وقفًا)» لمن وافق لأجل الوقف وحده.',
   mutlaq: 'يبدأ بمن شاء ويعطف من شاء بشرط حسن الوقف والأداء وعدم التركيب؛ ويُعرض هنا بترتيبك على طريقة غيث النفع.',
 };
 // علامات الوقف التي ينتهي عندها المقطع في عرض الجمع: صلى، قلى، ج، م (ولا المعانقة ولا السكت)
@@ -36,7 +36,7 @@ const thOn = c => c.ref === 'ty' && c.th && TH_IN[c.thb];
 const VIEW = {list: 'الكلمات المخالفة', mushaf: 'المصحف', jam: 'عرض الجمع'};
 const T = {cfg: null, quiz: false, open: new Set(), lesson: null, seq: 0, res: null, kh: null};
 const TK = {cur: 'maknaz.tahdir', saved: 'maknaz.tahdir.saved', khatma: 'maknaz.khatma', kh: 'maknaz.khatamat'};
-const tdef = () => ({t: 'ifrad', ref: 'sh', r: [1], tq: null, seg: {k: 'rub', a: 1, b: 1}, m: 'ghayth', sb: 'waqf', v: null,
+const tdef = () => ({t: 'ifrad', ref: 'sh', r: [1], tq: null, seg: {k: 'rub', a: 1, b: 1}, m: 'shumus', sb: 'waqf', v: null,
   f: 1, u: 1, ab: null, all: 0, pm: 1, n: {}, pick: {}, title: '', msg: '', th: 0, thb: null});
 
 // ——— ترميز الإعداد في الرابط ———
@@ -48,7 +48,7 @@ function tFix(c) {
   c = {...tdef(), ...c};
   if (!REF[c.ref]) c.ref = 'sh';
   if (c.m === 'kalima') c.m = 'harf';
-  if (!JAM[c.m]) c.m = 'ghayth';
+  if (!JAM[c.m]) c.m = 'shumus';
   const ok = new Set(tRiwayat(c.ref).map(r => r.id));
   c.r = (c.r || []).filter(i => ok.has(i));
   if (!c.r.length) c.r = [tRiwayat(c.ref)[0].id];
@@ -239,6 +239,9 @@ function warshTq(md, w, r) {
   if (md.sp.marja !== 'tayyiba') return null;
   const t = ruleTitle(md), d = w.desc || '', b = md.kind.bab;
   if (/بالتقليل/.test(d) || (b === 'الراءات' && /بالترقيق/.test(d)) || (b === 'اللامات' && /بالتغليظ/.test(d))) return 'الأزرق';
+  // ما لا خلاف فيه عن الأزرق: الراء المفتوحة بلا تنوين، واللام بعد الصاد (وإنما الخلف في المضمومة والمنوّن، وبعد الطاء والظاء)
+  if (/^ترقيق الراء المفتوحة/.test(t) && /بالتفخيم/.test(d) && !/ر\u0651?[\u064F\u064B\u064C\u08F0\u08F1]/.test(md.text)) return 'الأصبهاني';
+  if (/^تغليظ اللام بعد/.test(t) && /بالترقيق/.test(d) && /ص[\u064B-\u0652\u06E1]*ل/.test(md.text)) return 'الأصبهاني';
   if (/بالفتح/.test(d) && /بعد الراء|قبل الراء|كافرين|بين راءين/.test(t)) return 'الأصبهاني';
   if (t === 'لئلا') return /بإبدال/.test(d) ? 'الأزرق' : 'الأصبهاني';
   if (/^ما سهّله الأصبهاني/.test(t)) return /بتسهيل/.test(d) ? 'الأصبهاني' : 'الأزرق';
@@ -276,7 +279,7 @@ function tReads(c, r, mds, Q) {
     }
     mds.forEach((md, j) => {
       if (per[j].length < 2) return;
-      const ls = [...new Set(per[j].map(wLabel))], own = split.has(j), farsh = md.kind.kind === 'farsh';
+      const ls = [...new Set([...per[j]].sort((a, b) => wOrder(r, md, a) - wOrder(r, md, b)).map(wLabel))], own = split.has(j), farsh = md.kind.kind === 'farsh';
       if (ls.length < 2) return;
       const g = gkey[j] + (own ? '#' + tqNorm(md.text) : '');  // والكلمة المكررة في المقطع بوجه واحد
       let x = G.find(y => y.g === g);
@@ -339,6 +342,118 @@ function thDropHTML(c, S) {
       <a class="lnk" href="#a/${q.from[0]}/${q.from[1]}">${esc(surahName(q.from[0]))} ${ar(q.from[1])}</a></li>`).join('')}</ul>${notes.size ? `<div class="thn"><b>تعقيب الزيات في حاشيته على هذا الموضع:</b>${[...notes].map(t => `<div>${esc(t)}</div>`).join('')}</div>` : ''}</details>`;
   return h + (rest ? `<p class="note">${rest}. اختر من «الأوجه» ما تقرأ به ليقلّ العدد.</p>` : '');
 }
+// ——— ترتيب الجمع: «الشموس النيرات» (ياسر السمري) للشاطبية والدرة، و«إتحاف المهرة الكبرى» (وفائي عبد الرازق) للطيبة ———
+// الكلمة موضع واحد وإن اجتمع فيها أكثر من خلاف، والقراءات شجرة: يُقرأ بالأول إلى الوقف، ثم بالأقرب إلى الوقف فالأقرب،
+// فإن اشترك أكثر من وجه في كلمة واحدة فبترتيب القراء، وللراوي الواحد بترتيب أوجهه.
+const B_MADD = 'المد والقصر', B_WHAMZ = 'وقف حمزة وهشام على الهمز', B_TANITH = 'إمالة هاء التأنيث وما قبلها في الوقف',
+  B_RASM = 'الوقف على مرسوم الخط', B_IMALA = 'الفتح والإمالة وبين اللفظين', B_MIM = 'ميم الجمع', B_HA = 'هاء الكناية',
+  B_IDAFA = 'ياءات الإضافة', B_ZAID = 'ياءات الزوائد';
+const B_WAQF = [B_WHAMZ, B_TANITH, B_RASM];  // أبواب لا حكم لها إلا في الموقوف عليه
+const jNone = md => md.sp.wujuh.find(w => w.hafs);
+// مواضع المقطع كما تُقرأ فيه: أحكام الوقف في آخر كلمة وحدها، وأحكام الوصل فيما قبلها
+function segMds(p, mawadi, words) {
+  const set = new Set(p), end = p[p.length - 1], out = [];
+  const here = mawadi.filter(md => set.has(md.sp.keys[0]));
+  const reads = (md, rid) => md.read.find(x => x.r.id === rid)?.ws || [];
+  for (const md of here) {
+    const ks = md.sp.keys, last = ks[ks.length - 1] === end, bab = md.kind.bab, title = ruleTitle(md);
+    if (!set.has(ks[ks.length - 1]) && md.kind.kind !== 'farsh') continue;   // بين كلمتين فصل بينهما الوقف
+    if (B_WAQF.includes(bab) && !last) continue;
+    if (bab === B_HA && last && !/يتقه/.test(title)) continue;               // يوقف على الهاء بالسكون للجميع
+    let fix = null;
+    if (bab === B_IDAFA && last) { if (!md.sp.wujuh.some(w => /في الحالين|وقفًا|وحذفها/.test(w.desc))) continue; }
+    if (bab === B_ZAID) fix = (r, ws) => ws.map(w =>
+      (last ? /وصلًا لا وقفًا/.test(w.desc) || (/^بإثبات الياء$/.test(w.desc) && !['ابن كثير', 'يعقوب'].includes(r.qari)) : /^بإثبات الياء وقفًا|^بالوقف/.test(w.desc)) ? jNone(md) || w : w);
+    if (bab === B_IMALA && !last) {
+      const t = words.get(ks[0]) || '', nx = words.get(p[p.indexOf(ks[ks.length - 1]) + 1]) || '';
+      if (/[\u064B\u08F0]\u0649/.test(t)) continue;                          // «هدًى للمتقين»: لا إمالة في المنوّن وصلًا
+      if (/[ىا]$/.test(plain(t)) && nx[0] === 'ٱ') {                         // قبل الساكن: لا إمالة إلا ذوات الراء للسوسي بخلفه
+        if (!/بعد الراء/.test(title)) continue;
+        fix = (r, ws) => r.rawi === 'السوسي' ? [...new Set([...ws, jNone(md)])].filter(Boolean) : [jNone(md)].filter(Boolean);
+      }
+    }
+    if (bab === B_MADD && /المنفصل/.test(title)) {                           // من فتح ياء «إنيَ أعلم» أو قصر الهاء فلا مد له
+      const by = here.filter(m => m.sp.keys[0] === ks[0] && [B_IDAFA, B_HA].includes(m.kind.bab));
+      if (by.length) fix = (r, ws) => by.some(m => { const l = reads(m, r.id); return l.length && l.every(w => /بفتح الياء|بإسكان الهاء|بقصر الهاء/.test(w.desc)); }) ? [] : ws;
+    }
+    if (!fix) { out.push(md); continue; }
+    const read = md.read.map(x => ({...x, ws: [...new Set(fix(x.r, x.ws))]}));
+    out.push({...md, read, groups: md.groups.map(g => ({...g, rs: g.rs.filter(y => read.find(x => x.r.id === y.r.id)?.ws.includes(g.w))})).filter(g => g.rs.length)});
+  }
+  return out;
+}
+// ترتيب أوجه الراوي الواحد (الشموس ص٦٧–٨٧): القصر ثم التوسط ثم الإشباع، والإسكان ثم الصلة، والفتح ثم التقليل، وترك السكت ثم السكت
+const JO = [/قصر|بإسكان الميم|بالفتح|بلا سكت|بالتحقيق بلا/, /توسط|بضم الميم|بالتقليل|بالسكت/, /إشباع|بالإمالة/];
+const IBDAL = ['ورش', 'البزي', 'ابن وردان', 'ابن جماز', 'رويس'];  // من يُقدَّم له في الهمزتين الإبدالُ على التسهيل
+function wOrder(r, md, l) {
+  const d = typeof l === 'string' ? l : wLabel(l), b = md.kind.bab;
+  if (/^الهمزتان/.test(b)) { const i = IBDAL.includes(r.rawi) || (r.rawi === 'الدوري' && r.qari === 'أبو عمرو'); return /إبدال/.test(d) ? (i ? 0 : 1) : /تسهيل/.test(d) ? (i ? 1 : 0) : 2; }
+  if (r.rawi === 'الدوري' && r.qari === 'أبو عمرو' && r.m !== 'tayyiba' && /المنفصل/.test(d)) return /توسط المنفصل/.test(d) ? 0 : 1;
+  if (r.rawi === 'ابن ذكوان' && b === B_IMALA && /^(ز|حمار|والحمار|الحمار|المحراب)/.test(plain(md.text).replace(/^ف/, ''))) return /بالإمالة/.test(d) ? 0 : 1;
+  if (r.rawi === 'السوسي' && b === B_IMALA) return /بالإمالة/.test(d) ? 0 : 1;
+  const m = /(قصر|توسط|إشباع) (?:البدل|اللين)|(?:توسط|إشباع|قصر) المتصل و(قصر|توسط|إشباع)/.exec(d);
+  if (m) return JO.findIndex(x => x.test(m[1] || m[2]));
+  const i = JO.findIndex(x => x.test(d));
+  return i < 0 ? 0 : i;
+}
+// محور الخلف في باب المد: المنفصل أو البدل أو اللين، وقيمته؛ فيُسوّى بين المواضع كلها ولو اختلفت عباراتها
+function madd(l) {
+  const d = typeof l === 'string' ? l : wLabel(l), o = {};
+  let v = '';
+  for (const m of d.matchAll(/(قصر|توسط|إشباع)|(المنفصل|المتصل|البدل|اللين|الواو)/g)) { if (m[1]) v = m[1]; else o[m[2]] = v; }
+  return o;
+}
+const maddOf = (md, ws, x) => md.kind.bab === B_MADD && ws.length ? madd(ws[0])[x] : undefined;
+// ما لا يجتمع لورش من طريق الشاطبية (غيث النفع، البقرة ٤٧ و١٦٦؛ والشموس ص٨٧): البدل مع ذات الياء، ومع اللين
+const WARSH_NO = cb => (cb['البدل'] === 'قصر' && cb.ya === 'تقليل') || (cb['البدل'] === 'توسط' && cb.ya === 'فتح') ||
+  (cb['البدل'] && cb['البدل'] !== 'إشباع' && cb['اللين'] === 'إشباع');
+const JAM_MAX = c => c.ref === 'ty' && c.r.length > 3 ? 4 : 16;
+// أوجه الراوي في المقطع بلا تحريرات: حاصل اختياراته في مواضع خلفه، بترتيب مواضعها
+function sdReads(c, r, mds) {
+  const per = mds.map(md => md.read.find(x => x.r.id === r.id)?.ws || []), G = [], at = [];
+  mds.forEach((md, j) => {
+    if (per[j].length < 2) return;
+    let ax = null;
+    if (md.kind.bab === B_MADD) { const ms = per[j].map(madd); ax = ['المنفصل', 'البدل', 'اللين', 'المتصل', 'الواو'].find(a => new Set(ms.map(m => m[a])).size > 1); }
+    const ya = r.rawi === 'ورش' && md.kind.bab === B_IMALA;
+    const val = w => ax ? madd(w)[ax] : ya ? (/تقليل/.test(wLabel(w)) ? 'تقليل' : 'فتح') : wLabel(w);
+    const opts = [...new Set([...per[j]].sort((a, b) => wOrder(r, md, a) - wOrder(r, md, b)).map(val))];
+    const g = ax || (ya ? 'ya' : khGroup(md.sp) + '#' + [...opts].sort().join('|'));
+    let x = G.find(y => y.g === g);
+    if (!x) G.push(x = {g, opts, label: {}}); else x.opts = x.opts.filter(o => opts.includes(o)).length ? x.opts.filter(o => opts.includes(o)) : x.opts;
+    for (const w of per[j]) x.label[val(w)] ||= wLabel(w);
+    at[j] = {x, val};
+  });
+  // ما اختار الطالب فيه وجهًا للمنفصل أو البدل لزمه في سائر مواضعه
+  for (const x of G) { const one = [...new Set(mds.map((md, j) => per[j].length === 1 ? maddOf(md, per[j], x.g) : undefined).filter(Boolean))]; if (one.length === 1 && x.opts.includes(one[0]) && c.pick[r.id]?.['b:' + B_MADD]) x.opts = one; }
+  let combos = [[]];
+  for (const x of G) combos = combos.flatMap(cb => x.opts.map(o => [...cb, o])).filter(cb => r.rawi !== 'ورش' || r.m === 'tayyiba' || !WARSH_NO(Object.fromEntries(cb.map((o, i) => [G[i].g, o]))));
+  return combos.slice(0, JAM_MAX(c)).map(cb => {
+    const ws = per.map((l, j) => { if (!at[j]) return l; const v = cb[G.indexOf(at[j].x)], f = l.filter(w => at[j].val(w) === v); return f.length ? f : l; });
+    return {r, ws, vec: ws.map(l => l.map(w => w.id).join('|')), tag: cb.map((o, i) => G[i].label[o]).join('، ')};
+  });
+}
+// صلة ميم الجمع قبل همز القطع من باب المنفصل: لقالون قصرها وتوسطها، ولورش إشباعها، وللمكي وأبي جعفر قصرها
+const SILA_LEN = (r, tag) => r.rawi === 'ورش' ? (r.m !== 'tayyiba' || /الأزرق/.test(tag) ? ['إشباع'] : /الأصبهاني/.test(tag) ? ['قصر', 'توسط'] : ['قصر', 'توسط', 'إشباع']) : r.rawi === 'قالون' ? ['قصر', 'توسط'] : ['قصر'];
+const isSila = (md, l) => md.kind.bab === B_MIM && /قبل همز/.test(ruleTitle(md)) && l.some(w => !w.hafs);
+function silaReads(reads, mds) {
+  return reads.flatMap(x => {
+    if (!mds.some((md, j) => isSila(md, x.ws[j]))) return [x];
+    const m = [...new Set(mds.map((md, j) => maddOf(md, x.ws[j], 'المنفصل')).filter(Boolean))];
+    return (m.length ? m : SILA_LEN(x.r, x.tag)).map((len, i, l) => ({...x, len, tag: l.length > 1 ? [x.tag, `الصلة بـ${len === 'قصر' ? 'القصر' : len === 'توسط' ? 'التوسط' : 'الإشباع'}`].filter(Boolean).join('، ') : x.tag}));
+  });
+}
+// أثر الوجه في الكلمة: ما وافق حفصًا لا أثر له، وإبدال حمزة وقفًا كإبدال ورش، فيندرج أحدهما مع الآخر
+function wEff(md, w, x) {
+  if (w.hafs) return '';
+  if (md.kind.kind === 'farsh') return 'f' + (w.text || w.id);
+  const d = wLabel(w).replace(/^وقفًا: /, '');
+  if (/^(بإبدالها حرف مد|إبدال الهمز الساكن حرف مد)$/.test(d)) return 'همز:مد';
+  if (/^(بإبدالها واوًا|إبدال المفتوحة بعد ضم واوًا)$/.test(d)) return 'همز:و';
+  if (/^(بإبدالها ياء|إبدال المفتوحة بعد كسر ياء)$/.test(d)) return 'همز:ي';
+  return `${md.kind.bab}:${d}${isSila(md, [w]) ? ':' + x.len : ''}`;
+}
+const jTq = x => (/طريق (الأزرق|الأصبهاني)/.exec(x.tag) || [])[1] || '';
 function jamSegments(c, mawadi, ayahWords, words, Q) {
   const byWaqf = c.sb === 'waqf' && c.m !== 'ayah';
   const segs = [];
@@ -347,116 +462,191 @@ function jamSegments(c, mawadi, ayahWords, words, Q) {
     const parts = [];
     ks.forEach((k, i) => { cur.push(k); if ((byWaqf && T_WAQF.test(words.get(k) || '') && i < ks.length - 1) || i === ks.length - 1) { parts.push(cur); cur = []; } });
     const [s, a] = ak.split(':').map(Number);
-    for (const p of parts) {
-      const set = new Set(p), mds = mawadi.filter(md => set.has(md.sp.keys[0]));
-      segs.push({s, a, keys: p, mds, end: p[p.length - 1] === ks[ks.length - 1]});
-    }
+    for (const p of parts) segs.push({s, a, keys: p, mds: segMds(p, mawadi, words), end: p[p.length - 1] === ks[ks.length - 1]});
   }
-  // القراءات: كل راوٍ، وإن بقي له خلف في المقطع فلكل وجه قراءة (قالون بالصلة، قالون بالإسكان)
+  // القراءات: كل راوٍ، وإن بقي له خلف في المقطع فلكل وجه قراءة (قالون بالإسكان، قالون بالصلة)
   const sel = tSel(c);
   let last = null;  // لجمع ابن الجزري: آخر من وقف عليه
   for (const S of segs) {
     if (!S.mds.length) continue;
-    const reads = [];
+    // الكلمة موضع واحد: ما اجتمع فيها من فرش وأصول وحدة لا تتجزأ
+    S.units = [];
+    S.mds.forEach((md, j) => { const k = md.sp.keys[0]; let u = S.units.find(y => y.k === k); if (!u) S.units.push(u = {k, js: []}); u.js.push(j); });
+    S.units.sort((a, b) => S.keys.indexOf(a.k) - S.keys.indexOf(b.k));
+    const reads = [], endKey = S.keys[S.keys.length - 1];
     if (Q) { S.drop = []; S.rest = []; }
     for (const r of sel) {
-      if (Q) { const x = tReads(c, r, S.mds, Q); reads.push(...x.reads); S.drop.push(...x.drop); if (x.rest) S.rest.push({r, n: x.rest}); continue; }
-      const per = S.mds.map(md => md.read.find(x => x.r.id === r.id).ws);
-      // مجموعات الخلف الباقية في هذا المقطع، ولكل مجموعة أوجهها؛ والقراءات حاصل اختياراتها (أربع على الأكثر)
-      const G = [];
-      S.mds.forEach((md, j) => { if (per[j].length > 1) { const g = khGroup(md.sp); let x = G.find(y => y.g === g); if (!x) G.push(x = {g, opts: []}); for (const w of per[j]) if (!x.opts.includes(wLabel(w))) x.opts.push(wLabel(w)); } });
-      let combos = [[]];
-      for (const x of G) combos = combos.flatMap(cb => x.opts.map(o => [...cb, o])).slice(0, 4);
-      for (const cb of combos) {
-        const pick = Object.fromEntries(G.map((x, i) => [x.g, cb[i]]));
-        const ws = per.map((l, j) => { if (l.length < 2) return l; const p = pick[khGroup(S.mds[j].sp)]; const f = l.filter(w => wLabel(w) === p); return f.length ? f : l; });
-        reads.push({r, ws, vec: ws.map(l => l.map(w => w.id).join('|')), tag: cb.join('، ')});
-      }
+      if (Q) { const x = tReads(c, r, S.mds, Q); reads.push(...silaReads(x.reads, S.mds)); S.drop.push(...x.drop); if (x.rest) S.rest.push({r, n: x.rest}); continue; }
+      reads.push(...silaReads(sdReads(c, r, S.mds), S.mds));
+    }
+    for (const x of reads) {
+      x.sig = S.units.map(u => u.js.map(j => x.ws[j].map(w => wEff(S.mds[j], w, x)).filter(Boolean).sort().join('/')).filter(Boolean).sort().join('+'));
+      // من لا يخالف في آخر كلمة إلا من أجل الوقف: «حمزة (وقفًا)»
+      x.wq = S.mds.some((md, j) => md.sp.keys[md.sp.keys.length - 1] === endKey && x.ws[j].some(w => !w.hafs) &&
+        (B_WAQF.includes(md.kind.bab) || (md.kind.bab === B_IMALA && /[\u064B\u08F0]\u0649/.test(words.get(endKey) || ''))));
     }
     // القراءات المتطابقة تندرج في أسبقها
     const uniq = [];
-    for (const x of reads) { const u = uniq.find(y => y.vec.join(';') === x.vec.join(';')); if (u) u.with.push(x); else uniq.push({...x, with: []}); }
+    for (const x of reads) { const id = x.sig.join(';'), u = uniq.find(y => y.sig.join(';') === id); if (!u) uniq.push({...x, with: []}); else if (![u, ...u.with].some(y => y.r.id === x.r.id && jTq(y) === jTq(x))) u.with.push(x); }
     let order = uniq;
     if (c.m === 'jazari' && last) { const i = order.findIndex(x => x.r.id === last.r.id && x.tag === last.tag); if (i > 0) order = [order[i], ...order.slice(0, i), ...order.slice(i + 1)]; }
-    S.steps = jamSteps(c, order, S.mds.length);
+    S.steps = jamSteps(c, order, S);
     S.reads = uniq;
     last = S.steps[S.steps.length - 1]?.x || null;
   }
   return segs;
 }
-// خطوات القراءة في المقطع: الأول يقرأ كله، ثم لكل قراءة موضع العطف (أول موضع تخالف فيه ما قُرئ)؛
-// في غيث النفع وابن الجزري والمطلق: الأقرب إلى الوقف فالأقرب، وفي الوقف والآية: من أول المقطع بالترتيب
-function jamSteps(c, order, n) {
+// خطوات القراءة في المقطع: الأول يقرأ كله، ثم لكل قراءة موضع العطف (أول كلمة تخالف فيها أقرب ما قُرئ إليها)؛
+// الأقرب إلى الوقف فالأقرب، إلا في الوقف والآية والحرف: من أول المقطع بترتيب القراء
+function jamSteps(c, order, S) {
   if (!order.length) return [];
-  const steps = [{x: order[0], from: 0, diff: []}], done = [order[0]], left = order.slice(1);
-  const firstDiff = (a, b) => { for (let j = 0; j < n; j++) if (a.vec[j] !== b.vec[j]) return j; return n; };
-  if (c.m === 'shumus') {
-    for (let i = 1; i < order.length; i++) {
-      const x = order[i], ref = order[i - 1], from = firstDiff(x, ref), diff = [];
-      for (let j = from; j < n; j++) if (x.vec[j] !== ref.vec[j]) diff.push(j);
-      steps.push({x, from, diff, ref});
-    }
-    return steps;
+  const n = S.units.length, flat = ['waqf', 'ayah', 'harf'].includes(c.m), rank = r => c.r.indexOf(r.id);
+  const lcp = (a, b) => { let j = 0; while (j < n && a.sig[j] === b.sig[j]) j++; return j; };
+  const line = [];
+  if (flat) line.push(...order);
+  else {
+    // شجرة القراءات: أبناء كل كلمة بترتيب أسبق قارئ فيها، ثم ما اجتمع عليه راويا القارئ، ثم ترتيب أوجه الراوي
+    const first = c.m === 'jazari' ? order[0] : null, idx = new Map(order.map((x, i) => [x, i]));
+    const walk = (xs, j) => {
+      if (xs.length === 1 || j === n) { line.push(...xs); return; }
+      const kids = new Map();
+      for (const x of xs) (kids.get(x.sig[j]) || kids.set(x.sig[j], []).get(x.sig[j])).push(x);
+      if (kids.size === 1) { walk(xs, j + 1); return; }
+      const key = l => {
+        const rs = l.flatMap(x => [x.r, ...x.with.map(y => y.r)]), r = rs.reduce((a, b) => rank(b) < rank(a) ? b : a);
+        const both = tSel(c).filter(y => y.qari === r.qari).every(y => rs.some(z => z.id === y.id));
+        return [first && l.includes(first) ? 0 : 1, rank(r), r.qari === 'نافع' || both ? 0 : 1, Math.min(...l.map(x => idx.get(x)))];
+      };
+      [...kids.values()].map(l => ({l, k: key(l)})).sort((a, b) => { for (let i = 0; i < 4; i++) if (a.k[i] !== b.k[i]) return a.k[i] - b.k[i]; return 0; }).forEach(({l}) => walk(l, j + 1));
+    };
+    walk(order, 0);
   }
-  while (left.length) {
-    let pick = 0, from = 0;
-    if (['ghayth', 'jazari', 'mutlaq'].includes(c.m)) {
-      let best = -1;
-      left.forEach((x, i) => { const f = Math.max(...done.map(d => firstDiff(x, d))); if (f > best) { best = f; pick = i; } });
-      from = best;
-    }
-    const x = left.splice(pick, 1)[0];
-    const ref = done.reduce((b, d) => firstDiff(x, d) > firstDiff(x, b) ? d : b, done[0]);
-    const diff = []; for (let j = from; j < n; j++) if (x.vec[j] !== ref.vec[j]) diff.push(j);
-    steps.push({x, from, diff, ref});
-    done.push(x);
-  }
-  return steps;
+  return line.map((x, i) => {
+    if (!i) return {x, from: 0, diff: []};
+    let ref = line[0], best = -1;
+    for (let q = i - 1; q >= 0; q--) { const f = lcp(x, line[q]); if (f > best) { best = f; ref = line[q]; } }
+    const u = Math.min(best, n - 1), diff = [];
+    for (let v = flat ? 0 : u; v < n; v++) if (x.sig[v] !== ref.sig[v]) S.units[v].js.forEach(j => { if (x.vec[j] !== ref.vec[j] && x.ws[j].length) diff.push(j); });
+    return {x, from: flat ? 0 : S.units[u].js[0], diff, ref};
+  });
 }
 const readName = (x, c) => rwShort(x.r, c) + (x.tag ? ` (${x.tag})` : '');
-// سطور «الشموس النيرات»: نص المقطع من موضع العطف إلى الوقف بقراءة السطر، والكلمات المختلف فيها ملوّنة، ثم القراء
+// نص الكلمة بالوجه: يُركَّب ما غيّره كل وجه من حروفها على نص حفص، وما لا يظهر في الرسم (المد والتسهيل والتقليل) يُكتب فوقها
+const J_END = /[\u06D6-\u06DB]+$/;
+function jamWord(base, forms) {
+  const end = (J_END.exec(base) || [''])[0], b = base.replace(J_END, ''), ed = [];
+  for (let f of forms) {
+    f = f.replace(J_END, '');
+    if (f === b) continue;
+    let i = 0, e = 0;
+    while (i < b.length && i < f.length && b[i] === f[i]) i++;
+    while (e < b.length - i && e < f.length - i && b[b.length - 1 - e] === f[f.length - 1 - e]) e++;
+    const x = [i, b.length - e, f.slice(i, f.length - e)];
+    if (!ed.some(y => x[0] < y[1] && y[0] < x[1] || x[0] === y[0])) ed.push(x);
+  }
+  let t = b;
+  for (const [i, j, s] of ed.sort((x, y) => y[0] - x[0])) t = t.slice(0, i) + s + t.slice(j);
+  return t + end;
+}
+const J_LEN = {'قصر': '٢', 'توسط': '٤', 'إشباع': '٦'};
+function jamNote(md, l, x, S) {
+  if (!l.length) return '';
+  if (md.kind.bab === B_MADD) {
+    const m = l.map(madd), v = a => m[0][a];
+    const vary = a => new Set(S.reads.map(y => { const j = S.mds.indexOf(md); return y.ws[j].length ? madd(y.ws[j][0])[a] : v(a); })).size > 1;
+    return ['المنفصل', 'المتصل', 'الواو', 'اللين', 'البدل'].filter(a => v(a) && vary(a) && !((a === 'البدل' || a === 'اللين' || a === 'الواو') && v(a) === 'قصر')).map(a => J_LEN[v(a)]).join('،');
+  }
+  if (isSila(md, l)) return J_LEN[x.len] || '';
+  const h = jNone(md), hide = md.kind.kind === 'farsh' ? w => w.text !== md.text && (!h || w.text !== h.text) : w => (w.text || '').replace(J_END, '') !== (h?.text || md.text).replace(J_END, '');
+  return l.filter(w => !w.hafs && !hide(w)).map(w => wLabel(w).replace(/^وقفًا: |\s*\([^)]*\)/g, '').replace(/^بال/, '').replace(/^ب/, '')).join(' أو ');
+}
+// سطور الجمع: نص المقطع من موضع العطف إلى الوقف بقراءة السطر، والكلمات المختلف فيها ملوّنة، ثم القراء
 function shumusHTML(c, res, S) {
-  // لكل كلمة: موضع الفرش الذي يبدأ بها، وموضع الأصل (ميم الجمع كلمتان: الميم وما بعدها، فتؤخذ الأولى)
-  const F = new Map(), U = new Map(), skip = new Set();
-  S.mds.forEach((md, j) => { const k = md.sp.keys[0]; if (md.kind.kind === 'farsh') { F.set(k, j); md.sp.keys.slice(1).forEach(x => skip.add(x)); } else U.set(k, j); });
   const hide = T.quiz && !S.mds.every(md => T.open.has(md.sp.id));
-  const silah = t => t.replace(/\u0645\u06E1$/, '\u0645\u064F\u0648');
+  const on = new Map();   // الكلمة: مواضعها، ورتبة الكلمة في الموضع (الأولى أو الثانية)
+  S.mds.forEach((md, j) => md.sp.keys.forEach((k, i) => (on.get(k) || on.set(k, []).get(k)).push([j, i])));
+  const said = new Set();
   const line = (st, i) => {
-    const x = st.x, start = i ? Math.max(0, S.keys.indexOf(S.mds[st.from]?.sp.keys[0])) : 0;
-    const ws = [];
+    const x = st.x, start = i ? Math.max(0, S.keys.indexOf(S.mds[st.from]?.sp.keys[0])) : 0, ws = [];
     for (const k of S.keys.slice(start)) {
-      if (skip.has(k)) continue;
-      const jf = F.get(k), ju = U.get(k);
-      if (jf === undefined && ju === undefined) { ws.push(esc(res.words.get(k) || '')); continue; }
-      let ts = jf !== undefined ? x.ws[jf].map(w => w.text || S.mds[jf].text) : [res.words.get(k) || ''];
-      let off = jf !== undefined && x.ws[jf].some(w => !w.hafs), kind = off ? 'f' : '';
-      if (ju !== undefined) {
-        const lu = x.ws[ju];
-        if (lu.some(w => !w.hafs)) {
-          const forms = lu.map(w => w.hafs ? null : (w.text || '').split(' ')[0]);
-          ts = ts.flatMap(t => forms.map(f => f === null ? t : (jf !== undefined ? silah(t) : f)));
-          if (!off) kind = 'u';
-          off = true;
-        }
+      const base = res.words.get(k) || '', l = on.get(k);
+      if (!l) { ws.push(esc(base)); continue; }
+      const forms = [], notes = [];
+      let kind = '', ch = false;
+      for (const [j, i] of l) {
+        const md = S.mds[j], n = md.sp.keys.length;
+        for (const w of x.ws[j]) if (!w.hafs) { const p = (w.text || '').split(' '); if (p.length === n && p[i]) forms.push(p[i]); if (md.kind.kind === 'farsh') kind = 'f'; else if (!i || (p[i] && p[i].replace(J_END, '') !== base.replace(J_END, ''))) kind ||= 'u'; }
+        if (!i) { const t = jamNote(md, x.ws[j], x, S); if (t) notes.push(t); }
+        if (!i && st.diff.includes(j)) ch = true;
       }
-      const ch = st.diff.includes(jf) || st.diff.includes(ju);
-      ws.push(`<span class="sw${off ? ' ' + kind : ''}${ch ? ' ch' : ''}">${esc([...new Set(ts)].join(' / '))}</span>`);
+      // الفرش يغلب، ثم تُركب عليه الأصول
+      ws.push(`<span class="sw${kind ? ' ' + kind : ''}${ch ? ' ch' : ''}">${esc(jamWord(base, forms))}${notes.length ? `<sup>${esc([...new Set(notes)].join('، '))}</sup>` : ''}</span>`);
     }
-    return `<li><span class="qt">${ws.join(' ')}</span><b class="who">: ${hide ? '…' : whoNames([x, ...x.with], c)}.</b></li>`;
+    const xs = [x, ...x.with], who = hide ? '…' : c.ref === 'ty' ? ithafNames(xs, c) : whoNames(xs, c, S, i, said);
+    xs.forEach(y => said.add(y.r.id));
+    return `<li><span class="qt">${ws.join(' ')}</span><b class="who">: ${who}.</b></li>`;
   };
   return `<ol class="tshumus">${S.steps.map(line).join('')}</ol>` + (hide ? `<button class="btn o reveal" data-rvs="${S.mds.map(md => md.sp.id).join(',')}">اكشف</button>` : '');
 }
-// أسماء السطر: إذا اجتمع راويا قارئ بلا وجه مخصوص ذُكر القارئ
-function whoNames(xs, c) {
-  const out = [], used = new Set();
+// أسماء السطر في الطيبة على «إتحاف المهرة»: صاحب الرتبة، ثم «واندرج» من وافقه
+function ithafNames(xs, c) {
+  const wq = x => x.wq ? ' (وقفًا)' : '', out = [], used = new Set();
   for (const x of xs) {
     if (used.has(x)) continue;
-    const mates = META.riwayat.filter(r => r.qari === x.r.qari);
-    const both = !x.tag && mates.length > 1 && mates.every(m => xs.some(y => y.r.id === m.id && !y.tag));
-    if (both) { xs.filter(y => y.r.qari === x.r.qari && !y.tag).forEach(y => used.add(y)); out.push(x.r.qari); }
-    else { used.add(x); out.push(readName(x, c)); }
+    // الراوي تام إن اجتمع طريقاه، والقارئ تام إن اجتمع راوياه
+    const whole = r => { const l = xs.filter(y => y.r.id === r.id && !!y.wq === !!x.wq); return l.length && (!jTq(l[0]) || l.length > 1) ? l : null; };
+    const mates = tSel(c).filter(r => r.qari === x.r.qari).map(whole);
+    if (x.r.qari !== 'نافع' && mates.length > 1 && mates.every(Boolean)) { mates.flat().forEach(y => used.add(y)); out.push(x.r.qari + wq(x)); continue; }
+    const own = whole(x.r);
+    (own || [x]).forEach(y => used.add(y));
+    out.push((own ? rwShort(x.r, c) : `${jTq(x)} عن ورش`) + wq(x));
   }
-  return out.map(esc).join('، ');
+  return esc(out[0]) + (out.length > 1 ? `<span class="muted">، واندرج: ${esc(out.slice(1).join('، '))}</span>` : '');
+}
+// أسماء السطر على اصطلاح «الشموس النيرات» (ص٣١): القارئ إن اجتمع راوياه، ثم الجماعات (الكوفيون، أصحاب الصلة، الموسطون…)
+const JQ = {'ابن كثير': 'المكي', 'أبو عمرو': 'البصري', 'ابن عامر': 'الشامي', 'خلف': 'العاشر'};
+const JG = [['العراقيون', ['أبو عمرو', 'يعقوب', 'عاصم', 'حمزة', 'الكسائي', 'خلف']], ['الكوفيون', ['عاصم', 'حمزة', 'الكسائي', 'خلف']], ['البصريان', ['أبو عمرو', 'يعقوب']], ['المدنيان', ['نافع', 'أبو جعفر']]];
+const jRawi = r => r.rawi === 'الدوري' ? `دوري ${r.qari === 'أبو عمرو' ? 'البصري' : 'الكسائي'}` : r.rawi;
+const jNasb = t => t.replace(/^أبو /, 'أبا ').replace(/^(ورش|هشام|خلف|خلاد|رويس|روح|عاصم|قنبل|نافع|شعبة|حفص)$/, (m) => m === 'شعبة' ? m : m + 'ًا');
+const jJoin = l => l.reduce((h, t, i) => i ? h + (/\(وقفًا\)$/.test(l[i - 1]) && !/\(وقفًا\)$/.test(t) ? '، و' : ' و') + t : t, '');
+function jNames(rs, all, wq = new Set()) {
+  const has = (q, l = rs) => { const m = all.filter(r => r.qari === q); return m.length && m.every(r => l.includes(r) && !wq.has(r.id)); };
+  const out = [], used = new Set(), take = r => used.add(r.id);
+  for (const r of rs) {
+    if (used.has(r.id)) continue;
+    const g = JG.find(([, qs]) => qs.includes(r.qari) && qs.every(q => has(q, rs.filter(y => !used.has(y.id)))));
+    if (g) { all.filter(y => g[1].includes(y.qari)).forEach(take); out.push(g[0]); continue; }
+    const m = all.filter(y => y.qari === r.qari), w = wq.has(r.id) ? ' (وقفًا)' : '';
+    if (m.length > 1 && m.every(y => rs.includes(y) && wq.has(y.id) === wq.has(r.id))) { m.forEach(take); out.push((JQ[r.qari] || r.qari) + w); continue; }
+    const d = r.rawi === 'الدوري' && rs.filter(y => y.rawi === 'الدوري' && !used.has(y.id) && !wq.has(y.id));
+    if (d && d.length === 2 && !has('الكسائي')) { d.forEach(take); out.push('الدوريان'); continue; }
+    take(r); out.push(jRawi(r) + w);
+  }
+  return out;
+}
+function whoNames(xs, c, S, i, said) {
+  const all = tSel(c), ids = new Set(xs.map(x => x.r.id)), rs = all.filter(r => ids.has(r.id)), wq = new Set(xs.filter(x => x.wq).map(x => x.r.id));
+  const full = all.length === tRiwayat(c.ref).length, names = jNames(rs, all, wq);
+  if (!full || !S) return esc(jJoin(names));
+  if (rs.length === all.length && !wq.size) return 'الجميع';
+  const eq = f => { const g = all.filter(f); return g.length === rs.length && g.every(r => ids.has(r.id)); };
+  const x = xs[0], mim = S.mds.some((md, j) => md.kind.bab === B_MIM && x.ws[j].some(w => !w.hafs));
+  const t = S.mds.filter(md => md.kind.bab === B_MADD).map(ruleTitle), munf = t.some(y => /المنفصل/.test(y)), mutt = t.some(y => /المتصل/.test(y));
+  const q = (...l) => r => l.includes(r.qari) || l.includes(r.rawi);
+  if (mim && eq(q('قالون', 'ابن كثير', 'أبو جعفر'))) return 'أصحاب الصلة';
+  if (!wq.size) {
+    if (eq(q('ورش', 'حمزة')) && (munf || mutt)) return 'المشبعون';
+    if (mutt && !munf && eq(r => r.rawi !== 'ورش' && r.qari !== 'حمزة')) return 'الموسطون';
+    if (munf && !mutt && eq(q('قالون', 'أبو عمرو', 'ابن كثير', 'أبو جعفر', 'يعقوب'))) return 'المقصرون';
+    if (munf && eq(r => r.rawi === 'قالون' || (r.rawi === 'الدوري') || ['ابن عامر', 'عاصم', 'الكسائي', 'خلف'].includes(r.qari))) return mutt ? 'موسطو المنفصل' : 'الموسطون';
+  }
+  if (!i && names.length > 3 && rs.length * 2 > all.length) {
+    const no = jNames(all.filter(r => !ids.has(r.id)), all);
+    if (no.length <= 2) return esc('الكل عدا ' + jJoin(no.map(jNasb)));
+    return 'الكل عدا المذكورين لاحقًا';
+  }
+  if (i && names.length > 3 && i === S.steps.length - 1 && !wq.size && eq(r => !said.has(r.id))) return 'الباقون';
+  return esc(jJoin(names));
 }
 function jamHTML(c, res) {
   const segs = res.segs.filter(S => S.mds.length);
@@ -465,11 +655,12 @@ function jamHTML(c, res) {
   for (const S of segs) {
     const words = S.keys.map(k => res.words.get(k) || '').join(' ');
     const ws = S.mds.map(md => md.groups.map(g => g.w));
-    h += `<div class="tseg-j"><h3><span class="qt">${esc(words)}</span> <small class="muted">${esc(surahName(S.s))} ${ar(S.a)}${S.end ? '' : ' (إلى الوقف)'}</small></h3>
-      <div class="tsharh"><b>المواضع:</b> ${S.mds.map((md, j) => `<span class="tpos"><i>${ar(j + 1)}</i> <span class="qt">${esc(md.text)}</span>: ${md.groups.map(g =>
+    const pos = `<div class="tsharh"><b>المواضع:</b> ${S.mds.map((md, j) => `<span class="tpos"><i>${ar(j + 1)}</i> <span class="qt">${esc(md.text)}</span>: ${md.groups.map(g =>
         `${esc(wLabel(g.w))} <small>(${g.rs.map(x => esc(rwShort(x.r, c)) + (x.khulf ? ' بخلف' : '')).join('، ')})</small>`).join(' · ')} <span class="tag ${md.kind.kind === 'farsh' ? 'f' : 'u'}">${md.kind.kind === 'farsh' ? 'فرش' : esc(md.kind.bab || 'أصل')}</span>${T.quiz ? '' : tqHTML(md, c)}</span>`).join('')}</div>`;
+    h += `<div class="tseg-j"><h3><span class="qt">${esc(words)}</span> <small class="muted">${esc(surahName(S.s))} ${ar(S.a)}${S.end ? '' : ' (إلى الوقف)'}</small></h3>
+      ${c.m === 'shumus' ? '' : pos}`;
     if (c.m === 'shumus') {
-      h += shumusHTML(c, res, S);
+      h += shumusHTML(c, res, S) + `<details class="tpd"><summary>المواضع وأحكامها</summary>${pos}</details>`;
     } else if (c.m === 'harf') {
       h += `<ol class="tsteps">${S.mds.map(md => `<li><b class="qt">${esc(md.text)}</b>: ${md.groups.map(g => `${esc(g.rs.map(x => rwShort(x.r, c)).join('، '))} ${T.quiz && !T.open.has(md.sp.id) ? '…' : '<span class="qt">' + esc(g.w.text) + '</span>'}`).join('؛ ثم ')}</li>`).join('')}</ol>`;
     } else if (S.steps.length < 2) {
@@ -523,7 +714,7 @@ function tFormHTML(c, res) {
       <div class="tseg sm">${Object.entries(JAM).map(([k, v]) => `<button data-m="${k}" class="${c.m === k ? 'on' : ''}">${v}</button>`).join('')}</div>
       <p class="note">${JAM_NOTE[c.m]}</p>
       ${c.m !== 'ayah' && c.m !== 'harf' ? `<div class="tseg sm" style="margin-top:6px"><button data-sb="waqf" class="${c.sb === 'waqf' ? 'on' : ''}">المقطع إلى علامة الوقف</button><button data-sb="ayah" class="${c.sb === 'ayah' ? 'on' : ''}">المقطع الآية كاملة</button></div>` : ''}
-      <label class="tchk"><input type="checkbox" disabled> التناسب: الأدنى ثم الأعلى (القصر ثم المد، الفتح ثم التقليل ثم الإمالة) <span class="muted">حين تُدخل أبوابها</span></label>
+      <p class="note">وأوجه الراوي الواحد مرتبة: القصر ثم التوسط ثم الإشباع، وإسكان الميم ثم صلتها، والفتح ثم التقليل، وترك السكت ثم السكت.</p>
       <p class="muted" style="margin:10px 0 4px">رتّب الرواة كما يقدّمهم شيخك:</p>
       <ol class="tord">${sel.map((r, i) => `<li><span>${esc(rwShort(r, {r: [1, 2]}))}</span><button data-up="${i}" ${i ? '' : 'disabled'} aria-label="قدّم">▲</button><button data-dn="${i}" ${i < sel.length - 1 ? '' : 'disabled'} aria-label="أخّر">▼</button><button data-rm="${r.id}" aria-label="احذف">×</button></li>`).join('')}</ol>
       <button class="lnk" data-reset>الترتيب المعهود (ترتيب الشاطبية والدرة)</button></div>`;

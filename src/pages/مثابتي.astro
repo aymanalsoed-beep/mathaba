@@ -1,0 +1,184 @@
+---
+// «مثابتي»: صفحة القارئ التي يرجع إليها: حلقة أحزابه، وآخر موضع قرأه، وورده، وتعاهده، ثم محفوظاته: المفضلة (آيات، ومصاحف مرتلة، وكتب: public/fav.js)، وما حفظه القارئ من لقط، وعلامات صفحات المصحف.
+// كله في المتصفح، ويُزامن مع الحساب لمن دخل (packages/mushaf/lib/sync.ts).
+import Base from '../layouts/Base.astro';
+import { surahs, hizbStart, url } from '../../packages/mushaf/lib/data';
+const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
+const hz = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [i + 1, hizbStart[i + 1]]));
+---
+<Base title="مثابتي">
+  <div class="page-w" id="sv" data-names={JSON.stringify(names)} data-hz={JSON.stringify(hz)} data-base={url.home()} data-taahud={url.page('تعاهد')} data-maknaz={url.page('مكنز')}>
+    <h1>مثابتي</h1>
+    <p class="meta" id="sv-msg"></p>
+    <section class="card mb-top">
+      <div class="mb-ring" id="mb-ring"></div>
+      <div class="mb-side">
+        <div><h2>موضعك</h2><div id="sv-last"></div></div>
+        <div><h2>وردك</h2><div id="mb-wird"></div></div>
+        <div><h2>تعاهدك</h2><div id="mb-td"></div></div>
+      </div>
+    </section>
+    <p class="mb-links"><a class="btn ghost" href={url.page('خططي')}>خططي</a> <a class="btn ghost" href={url.page('مفرداتي')}>مفرداتي</a> <a class="btn ghost" href={url.page('إعدادات') + '#لقط'}>ما لقطتُه</a> <a class="btn ghost" href={url.page('إعدادات')}>الإعدادات</a></p>
+    <h2 class="mb-h">محفوظاتي</h2>
+    <h2 class="saved-h">علامات المصحف</h2><div id="sv-marks"></div>
+    <div id="sv-join"></div>
+    <h2 class="saved-h">ملاحظاتي</h2><div id="sv-notes"></div>
+    <h2 class="saved-h">مجموعاتي</h2><div id="sv-coll"></div>
+    <h2 class="saved-h">الآيات المظلَّلة</h2><div id="sv-hl"></div>
+    <h2 class="saved-h">ما حفظته من لقط</h2><div id="sv-laqt"></div>
+    <h2 class="saved-h">الآيات المفضلة</h2><div id="sv-ayah"></div>
+    <h2 class="saved-h">المصاحف المرتلة المفضلة</h2><div id="sv-rec"></div>
+    <h2 class="saved-h">الكتب المفضلة</h2><div id="sv-book"></div>
+  </div>
+  <script>
+    import * as F from '../../packages/mushaf/lib/fawaid';
+    import * as NT from '../../packages/mushaf/lib/notes.js';
+    import * as P from '../../packages/mushaf/lib/plans.js';
+    import { hizbRing, hizbsRead } from '../../packages/mushaf/lib/rosette.js';
+    const root = document.getElementById('sv')!;
+    const names = JSON.parse(root.dataset.names!), base = root.dataset.base!;
+    const get = (k: string, d: any) => { try { return JSON.parse(localStorage.getItem(k)!) ?? d; } catch { return d; } };
+    const page = (p: number) => `${base}صفحة/${p}/`;
+    // أعلى الصفحة: الحلقة لخطة القراءة الجارية (ما قُرئ من الأحزاب كاملًا)، فإن لم تكن خطة أضاء حزب آخر موضع
+    function drawTop() {
+      const HZ = JSON.parse(root.dataset.hz!), last = get('mathaba-last', null);
+      const plan = P.all().map((p: any) => ({ p, st: P.status(p) })).find((x: any) => !x.st.finished);
+      let lit = new Set<number>(), msg = 'تضيء الأحزاب هنا كلما قرأت.';
+      if (plan) {
+        const pages = new Set<number>();
+        plan.st.list.forEach(([a, b]: number[], k: number) => { if (plan.p.done?.[k]) for (let x = a; x <= b; x++) pages.add(x); });
+        lit = hizbsRead(pages, HZ) as Set<number>;
+        msg = `${plan.p.name}: ${F.ar(lit.size)} من ٦٠ حزبًا`;
+      } else if (last?.p) {
+        let h = 1; for (let i = 1; i <= 60; i++) if (HZ[i] <= last.p) h = i;
+        lit.add(h); msg = `أنت في الحزب ${F.ar(h)}`;
+      }
+      document.getElementById('mb-ring')!.innerHTML = `${hizbRing((h: number) => lit.has(h), { size: 190, label: F.esc(msg) })}<p class="meta">${F.esc(msg)}</p>`;
+      const w = document.getElementById('mb-wird')!;
+      if (!plan) w.innerHTML = `<p class="muted">لا خطة قراءة جارية. <a href="${base}خططي/">أنشئ خطتك</a></p>`;
+      else {
+        const [a, b] = plan.st.list[plan.st.cur];
+        const when = !plan.st.started ? `تبدأ يوم ${F.esc(plan.p.start)}: ` : plan.st.doneToday ? 'أتممت ورد اليوم. التالي: ' : '';
+        w.innerHTML = `<p>${when}<a href="${page(a)}">${a === b ? `الصفحة ${F.ar(a)}` : `الصفحات ${F.ar(a)}–${F.ar(b)}`}</a></p>`;
+      }
+      const has = !!(localStorage.getItem('taahud.q') || localStorage.getItem('taahud.m'));
+      document.getElementById('mb-td')!.innerHTML = has ? `<p><a href="${root.dataset.taahud}">افتح ورد الحفظ والمراجعة</a></p>`
+        : `<p class="muted">لا خطة حفظ بعد. <a href="${root.dataset.taahud}">ابدأ في تعاهد</a></p>`;
+    }
+    addEventListener('mathaba:plans', drawTop);
+    document.addEventListener('mathaba:synced', drawTop);
+    drawTop();
+    function draw() {
+      const last = get('mathaba-last', null), marks: { p: number; sn?: string; t: number }[] = get('mathaba-marks', []), laqt = F.savedList();
+      document.getElementById('sv-last')!.innerHTML = last?.p
+        ? `<p><a href="${page(last.p)}">${last.sn ? `سورة ${F.esc(last.sn)}، ` : ''}الصفحة ${F.ar(last.p)}</a></p>` : '<p class="muted">لم تقرأ في المصحف بعد.</p>';
+      document.getElementById('sv-marks')!.innerHTML = marks.length
+        ? `<p>${marks.map((m) => `<a class="chip" href="${page(m.p)}">${m.sn ? F.esc(m.sn) + ' · ' : ''}${F.ar(m.p)}</a>`).join(' ')}</p>` : '<p class="muted">لا علامات. ضع علامة على أي صفحة من زر العلامة في شريط المصحف.</p>';
+      document.getElementById('sv-laqt')!.innerHTML = laqt.length ? laqt.map((f) => `
+        <article class="card">
+          <header><strong>${F.esc(f.title)}</strong><span class="badge">${F.KINDS[f.kind ?? 'faida']}</span></header>
+          ${F.bodyHtml(f.body)}
+          <p class="meta"><a href="${base}${f.s}/${f.from || 1}/#لقط">${F.esc(F.place(f as F.Faida, names))}</a>${f.author ? ' · ' + F.esc(f.author) : ''}
+            <button type="button" class="save" data-save="${F.esc(f.id)}" aria-pressed="true">إزالة</button></p>
+        </article>`).join('') : '<p class="muted">لم تحفظ شيئًا بعد. اضغط «احفظ» تحت أي فائدة في تبويب «لقط».</p>';
+    }
+    // المفضلة: لكل نوع قائمة، وزر إزالة
+    const FAV = (window as any).mathabaFav;
+    const EMPTY: Record<string, string> = {
+      ayah: 'لا آيات بعد. انقر آية في المصحف، ثم النجمة ☆ بجانب اسمها في لوحة الآية.',
+      rec: 'لا مصاحف مرتلة بعد. اختر قارئًا في مشغّل التلاوة في مكنز، ثم النجمة ☆ بجانبه.',
+      book: 'لا كتب بعد. افتح كتابًا في مكتبة أفنان، ثم النجمة ☆ بجانب عنوانه.',
+    };
+    function drawFav() {
+      if (!FAV) return;
+      for (const kind of ['ayah', 'rec', 'book']) {
+        const l = FAV.list(kind), el = document.getElementById(`sv-${kind}`)!;
+        el.innerHTML = l.length ? `<ul class="fav-l">${l.map((x: any) => `<li>
+          <a href="${kind === 'rec' ? root.dataset.maknaz : F.esc(x.u)}" data-k="${kind}" data-id="${F.esc(x.id)}">${kind === 'ayah' ? '' : '★ '}${F.esc(x.t)}</a>
+          <button type="button" class="save" data-unfav="${kind}" data-id="${F.esc(x.id)}">إزالة</button></li>`).join('')}</ul>`
+          : `<p class="muted">${EMPTY[kind]}</p>`;
+      }
+    }
+    document.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const un = t.closest<HTMLElement>('[data-unfav]');
+      if (un) { FAV.toggle(un.dataset.unfav, { id: un.dataset.id }); drawFav(); return; }
+      // المصحف المرتل: يُختار في مشغّل مكنز ثم يُفتح مكنز
+      const a = t.closest<HTMLElement>('a[data-k="rec"]');
+      if (a) localStorage.setItem('maknaz.rec', a.dataset.id!);
+    });
+    document.addEventListener('mathaba:fav', drawFav);
+    // الملاحظات والمجموعات والتظليل (lib/notes.js)
+    const ayahName = (k: string) => { const [s, a, w] = k.split(':'); return `${names[s]} ${F.ar(+a)}${w ? ` (الكلمة ${F.ar(+w)})` : ''}`; };
+    const ayahUrl = (k: string) => { const [s, a] = k.split(':'); return `${base}${s}/${a}/`; };
+    function drawNotes() {
+      const n = NT.notes(), keys = Object.keys(n).sort((x, y) => n[y].u - n[x].u);
+      document.getElementById('sv-notes')!.innerHTML = keys.length ? keys.map((k) => `<article class="card"><header><a href="${ayahUrl(k)}"><strong>${F.esc(ayahName(k))}</strong></a>
+        <button type="button" class="save" data-unnote="${k}">حذف</button></header><p style="white-space:pre-wrap">${F.esc(n[k].t)}</p></article>`).join('')
+        : '<p class="muted">لا ملاحظات. اختر آية في المصحف، ثم «✎ ملاحظة» في لوحتها. لا يراها غيرك.</p>';
+      const l = NT.colls();
+      document.getElementById('sv-coll')!.innerHTML = l.length ? l.map((c: any) => `<article class="card"><header><strong>${F.esc(c.name)}</strong><span class="badge">${F.ar(c.items.length)} آية</span></header>
+        <p>${c.items.map((k: string) => `<a class="chip" href="${ayahUrl(k)}">${F.esc(ayahName(k))}</a> <button type="button" class="save" data-out="${c.id}" data-k="${k}" aria-label="إزالة">✕</button>`).join(' ')}</p>
+        <p><button type="button" class="save" data-share="${c.id}">شارك برابط</button> <button type="button" class="save" data-rename="${c.id}">إعادة تسمية</button> <button type="button" class="save" data-delc="${c.id}">حذف المجموعة</button></p></article>`).join('')
+        : '<p class="muted">لا مجموعات. اختر آية، ثم «أضف إلى مجموعة» في لوحتها.</p>';
+      const h = NT.highlights(), hk = Object.keys(h);
+      document.getElementById('sv-hl')!.innerHTML = hk.length ? `<p>${hk.map((k) => `<a class="chip" style="background:${NT.HL[h[k] - 1]};color:#0F172A" href="${ayahUrl(k)}">${F.esc(ayahName(k))}</a>`).join(' ')}</p>`
+        : '<p class="muted">لا تظليل. اختر آية، ثم «ظلّل» في لوحتها.</p>';
+    }
+    document.getElementById('sv')!.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return;
+      const d = b.dataset;
+      if (d.unnote) NT.setNote(d.unnote, '');
+      else if (d.out) NT.removeFrom(d.out, d.k);
+      else if (d.delc) { if (confirm('تحذف هذه المجموعة؟')) NT.saveColls(NT.colls().filter((c: any) => c.id !== d.delc)); }
+      else if (d.rename) { const l = NT.colls(), c = l.find((x: any) => x.id === d.rename); const n = c && prompt('اسم المجموعة', c.name); if (c && n) { c.name = n.trim().slice(0, 40); NT.saveColls(l); } }
+      else if (d.share) {
+        const c = NT.colls().find((x: any) => x.id === d.share), link = NT.shareLink(c, base);
+        if (navigator.share) navigator.share({ title: c.name, url: link }).catch(() => {}); else { await navigator.clipboard?.writeText(link); b.textContent = 'نُسخ الرابط'; }
+      } else return;
+      drawNotes();
+    });
+    // استيراد مجموعة من رابط: #مجموعة=…
+    function joinColl() {
+      const m = decodeURIComponent(location.hash).match(/^#مجموعة=(.+)$/); if (!m) return;
+      let o: any; try { o = JSON.parse(m[1]); } catch { return; }
+      const items = (o.items || []).filter((k: string) => /^\d{1,3}:\d{1,3}$/.test(k)).slice(0, 500);
+      const box = document.getElementById('sv-join')!;
+      box.innerHTML = `<article class="card"><header><strong>مجموعة مشاركة: ${F.esc(o.name)}</strong><span class="badge">${F.ar(items.length)} آية</span></header>
+        <p>${items.map((k: string) => `<a class="chip" href="${ayahUrl(k)}">${F.esc(ayahName(k))}</a>`).join(' ')}</p>
+        <p><button type="button" class="btn" id="sv-j-ok">احفظها في مجموعاتي</button> <button type="button" class="btn ghost" id="sv-j-no">لا</button></p></article>`;
+      const clear = () => { history.replaceState(null, '', location.pathname); box.innerHTML = ''; };
+      document.getElementById('sv-j-no')!.onclick = clear;
+      document.getElementById('sv-j-ok')!.onclick = () => {
+        NT.saveColls([...NT.colls(), { id: Math.random().toString(36).slice(2, 9), name: String(o.name || 'مجموعة').slice(0, 40), items, u: Date.now() }]);
+        clear(); drawNotes();
+      };
+    }
+    addEventListener('mathaba:notes', drawNotes);
+    addEventListener('hashchange', joinColl);
+    joinColl(); drawNotes();
+    document.getElementById('sv-laqt')!.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-save]'); if (!b) return;
+      const f = F.savedList().find((x) => x.id === b.dataset.save); if (f) { F.toggleSaved(f as F.Faida); draw(); }
+    });
+    F.onUser((u) => {
+      document.getElementById('sv-msg')!.textContent = !F.enabled ? '' : u
+        ? 'محفوظاتك وإعداداتك وخطط حفظك في تعاهد تُزامن مع حسابك، فتجدها على كل أجهزتك.'
+        : 'هذه المحفوظات في هذا المتصفح فقط. ادخل بحسابك لتجدها على كل أجهزتك.';
+      draw(); drawFav();
+    });
+  </script>
+  <style is:global>
+    .mb-top { display: flex; gap: 20px 28px; align-items: center; flex-wrap: wrap; }
+    .mb-ring { text-align: center; margin: 0 auto; }
+    .mb-ring .meta { margin: 6px 0 0; max-width: 190px; }
+    .mb-side { flex: 1 1 280px; display: grid; gap: 10px; }
+    .mb-side > div + div { border-top: 1px solid var(--line); padding-top: 8px; }
+    .mb-side h2 { margin: 0; font-size: 18px; }
+    .mb-side p { margin: 2px 0 0; }
+    .mb-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mb-h { font-size: 24px; margin: 22px 0 0; }
+    .fav-l { list-style: none; padding: 0; margin: 4px 0; }
+    .fav-l li { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding: 6px 0; }
+  </style>
+</Base>

@@ -26,6 +26,7 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
   .ms-dm b { font-size: 15px; } .ms-dm small { font-size: 7px; white-space: normal; text-align: center; max-width: 22px; }
 }
 :is(.frame, .pf) .ms-flash { animation: ms-flash 2.2s ease-out; }
+.w.mt-ret { animation: ms-flash 4s ease-out; }
 @keyframes ms-flash { 0%, 40% { background: rgba(161, 98, 7, .28); } 100% { background: transparent; } }
 
 /* وجهان متقابلان على الجوال والآيباد بالعرض */
@@ -92,6 +93,15 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 .ms-s q { font-family: 'hafs', "KFGQPC Hafs", "Amiri Quran", serif; font-size: 15px; quotes: none; }
 .ms-p { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 14px; color: var(--ms-muted); }
 .ms-n { font-style: normal; display: inline-grid; place-items: center; min-width: 26px; height: 26px; border: 1px solid var(--ms-line); border-radius: 50%; font-size: 12px; margin-inline-end: 4px; }
+/* حلقة الأحزاب: شعار مثابة فهرسًا، أسنانه الستون للأحزاب */
+.ms-ring { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 8px 12px; }
+.ms-ring-k { position: absolute; inset: 0; pointer-events: none; }
+.ms-ring-k::before { content: ""; position: absolute; left: 50%; top: 24.6%; width: 5px; height: 5.6%; margin-left: -2.5px; border-radius: 3px; background: #E9B44C; box-shadow: 0 0 8px 2px rgba(233, 180, 76, .75); }
+.ms-ring-b { position: relative; width: min(240px, 80%); aspect-ratio: 1; border-radius: 18%; overflow: hidden; cursor: pointer; touch-action: none; line-height: 0; }
+.ms-ring-b:focus-visible { outline: 3px solid var(--ms-gold); outline-offset: 2px; }
+.ms-ring-b svg { width: 100%; height: 100%; display: block; }
+.ms-ring p { margin: 0; font-size: 15px; font-weight: 700; color: var(--ms-ink); text-align: center; min-height: 1.6em; }
+.ms-ring p small { display: block; font-weight: 400; font-size: 13px; color: var(--ms-muted); }
 .ms-hz { font-family: 'hafs', "KFGQPC Hafs", "Amiri Quran", serif; font-weight: 400; color: var(--ms-gold); }
 .ms-g { font-size: 14px; color: var(--ms-muted); padding: 10px 10px 2px; border-bottom: 1px solid var(--ms-line); margin: 0 0 4px; }
 

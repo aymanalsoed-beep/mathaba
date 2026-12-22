@@ -4655,6 +4655,40 @@
    "status": "draft"
   },
   {
+   "id": "p0336",
+   "name": "أيوب",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "أيوب"
+   ],
+   "sites": {
+    "alam": {
+     "name": "أيوب"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0333",
+   "name": "إبراهيم",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "إبراهيم"
+   ],
+   "sites": {
+    "alam": {
+     "name": "إبراهيم"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0028",
    "name": "إدريس",
    "full_name": "إدريس بن عبد الكريم الحداد",
@@ -4975,6 +5009,23 @@
    "status": "draft"
   },
   {
+   "id": "p0337",
+   "name": "ذو الكفل",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "ذو الكفل"
+   ],
+   "sites": {
+    "alam": {
+     "name": "ذو الكفل"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0026",
    "name": "روح",
    "full_name": "روح بن عبد المؤمن",
@@ -5024,6 +5075,23 @@
     "fasr": {
      "name": "سفيان بن حسين",
      "athar": 14
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0335",
+   "name": "شعيب",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "شعيب"
+   ],
+   "sites": {
+    "alam": {
+     "name": "شعيب"
     }
    },
    "status": "draft"
@@ -5177,6 +5245,23 @@
    "sites": {
     "alam": {
      "name": "لقمان"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0334",
+   "name": "لوط",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "لوط"
+   ],
+   "sites": {
+    "alam": {
+     "name": "لوط"
     }
    },
    "status": "draft"

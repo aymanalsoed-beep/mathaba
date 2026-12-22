@@ -141,6 +141,8 @@
 /* المصحف: الإطار واسم السورة وزخرفتها وأرقام الآي بلون الطراز في كل الأقسام */
 .frame { border-color: var(--mth-frame) !important; outline-color: var(--mth-frame) !important; }
 .pg-h { border-bottom-color: var(--mth-frame) !important; }
+/* شريط اسم السورة يحمل صنف .hdr نفسه الذي لرأس الموقع، فيأخذ منه z-index ويعلو على شعار مثابة عند التمرير */
+.frame .ln.hdr { z-index: auto; }
 .frame .hdr .fr { color: var(--mth-frame) !important; }
 .frame .hdr .nm { color: var(--mth-sn) !important; }
 .frame .mk:not(.kh) { color: var(--mth-num) !important; }

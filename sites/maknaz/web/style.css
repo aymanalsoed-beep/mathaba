@@ -28,8 +28,8 @@ a{color:var(--nili2)}
 .about-b{background:none;border:1px solid #4a5188;color:var(--fay-l);border-radius:8px;height:36px;padding:0 12px;cursor:pointer}
 
 .legend{display:flex;gap:6px 20px;flex-wrap:wrap;align-items:center;padding:8px clamp(14px,3vw,32px);font-size:14.5px;border-bottom:1px solid var(--line);background:var(--card,#fff)}
+.legend:empty{display:none}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:6px}
-.sw.f{background:var(--farsh)} .sw.u{background:var(--usul)}
 .tjb{background:var(--card,#fff);border:1px solid var(--line);color:var(--nili);border-radius:999px;padding:2px 14px;cursor:pointer;font:inherit;font-weight:700}
 .tjb:hover{border-color:var(--fay)} .tjb.on{background:var(--nili);border-color:var(--nili);color:var(--on-nili,#fff)}
 /* أحكام التجويد */
@@ -421,7 +421,6 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .wqj.mine{background:#E9F7F5;margin:0 -8px;padding:8px;border-radius:8px}
 .wqj .c{color:var(--nili2)}
 .wqj .who{margin:4px 0}
-.sw.wq{background:#A4472F;width:9px;height:9px;border-radius:50%;vertical-align:1px}
 /* تحضير القراءة: الكلمات المخالفة، عرض الجمع، نافذة المصحف */
 .tview{margin:8px 0 14px}
 .tkh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}

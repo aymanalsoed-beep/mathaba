@@ -143,7 +143,10 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
     .map((f) => readJson(`asma/${f}`) as Entry))
   // مقاطع السور: ملف لكل سورة (content/maqati/NNN.json) فيه مقاطعها الموضوعية بعناوينها ومداها من التفسير المنير
   .concat(fs.readdirSync(path.join(CONTENT, 'maqati')).filter((f) => f.endsWith('.json')).sort()
-    .map((f) => readJson(`maqati/${f}`) as Entry));
+    .map((f) => readJson(`maqati/${f}`) as Entry))
+  // التفسير الموضوعي لسور القرآن (جامعة الشارقة): ملف لكل سورة (content/sharjah/NNN.json) فيه محورها ومناسباتها ومقاطعها، مداخل بعلومها (maqsad، munasaba، maqati)
+  .concat(fs.existsSync(path.join(CONTENT, 'sharjah')) ? fs.readdirSync(path.join(CONTENT, 'sharjah')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`sharjah/${f}`) as Entry[]) : []);
 export const entryById = new Map(entries.map((e) => [e.id, e]));
 
 // حالة المدخل كما تظهر للقارئ: «موثّق» بعد مراجعة المدخل كله (status: reviewed)،

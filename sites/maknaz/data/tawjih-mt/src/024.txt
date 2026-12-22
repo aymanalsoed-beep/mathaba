@@ -54,7 +54,6 @@ irab 1
 farisi 1
 zanjala 2
 kashf 1
-ithaf 1
 ithaf 1-2
 hadi 625
 

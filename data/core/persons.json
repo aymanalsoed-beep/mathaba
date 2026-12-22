@@ -4490,6 +4490,23 @@
    "status": "draft"
   },
   {
+   "id": "p0343",
+   "name": "آدم",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "آدم"
+   ],
+   "sites": {
+    "alam": {
+     "name": "آدم"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0022",
    "name": "أبو الحارث",
    "full_name": "الليث بن خالد",
@@ -4722,6 +4739,23 @@
    "sites": {
     "maknaz": {
      "name": "إسحاق"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0344",
+   "name": "إسماعيل",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "إسماعيل"
+   ],
+   "sites": {
+    "alam": {
+     "name": "إسماعيل"
     }
    },
    "status": "draft"
@@ -5115,6 +5149,23 @@
    "status": "draft"
   },
   {
+   "id": "p0347",
+   "name": "زكريا",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "زكريا"
+   ],
+   "sites": {
+    "alam": {
+     "name": "زكريا"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0206",
    "name": "سفيان بن حسين",
    "death": null,
@@ -5126,6 +5177,23 @@
     "fasr": {
      "name": "سفيان بن حسين",
      "athar": 14
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0346",
+   "name": "سليمان",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "سليمان"
+   ],
+   "sites": {
+    "alam": {
+     "name": "سليمان"
     }
    },
    "status": "draft"
@@ -5619,6 +5687,23 @@
    "sites": {
     "alam": {
      "name": "يعقوب بن جعفر"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0345",
+   "name": "يوسف",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "يوسف"
+   ],
+   "sites": {
+    "alam": {
+     "name": "يوسف"
     }
    },
    "status": "draft"

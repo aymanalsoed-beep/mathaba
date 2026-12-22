@@ -438,6 +438,46 @@
    "roles": [
     "quran"
    ]
+  },
+  {
+   "name": "آدم",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "إسماعيل",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "يوسف",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "سليمان",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "زكريا",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
   }
  ]
 }

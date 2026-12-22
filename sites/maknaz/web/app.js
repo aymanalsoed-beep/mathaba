@@ -638,7 +638,8 @@ function raddItem(it, d) {
       ${it.kind === 'ishkal' ? side('ورفع الإشكال', it.replies, it.rep_sum, 'نصوص التوجيه') : side('وردّ عليهم', it.replies, it.rep_sum, 'نصوص الرد')}
       <div class="src">من «${esc(s.title || '')}» لـ${esc(s.author || '')}، ${it.vol ? 'ج' + arS(it.vol) + ' ' : ''}ص ${arS(it.page)}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">المصدر</a>` : ''}</div></div>`;
 }
-// توجيه القراءات المتواترة: الخلاصة ظاهرة، ثم نصوص أهل التوجيه كلها على الوفيات. ملف لكل سورة data/tawjih-mt/{s}.json
+// توجيه القراءات المتواترة: الخلاصة ظاهرة، ثم نصوص أهل التوجيه كلها على الوفيات. فهرس لكل سورة data/tawjih-mt/{s}.json،
+// ومسائلها في أجزاء {s}-{جزء}.json، وما تقدم توجيهه في سورة سابقة يحيل إليها («refs»)
 const tawjihMtOf = s => (META.tawjih_mt_surahs || []).includes(s) ? getJSON(`data/tawjih-mt/${s}.json`) : Promise.resolve(null);
 function tawjihMtText(e, d) {
   const s = d.sources[e.src];
@@ -648,11 +649,14 @@ function tawjihMtText(e, d) {
     <div class="src">«${esc(s.title)}» لـ${esc(s.author)}${s.editor ? `، تحقيق ${esc(s.editor)}` : ''}، ${esc(s.edition)}، ${at} · <a href="${esc(s.url)}" target="_blank" rel="noopener">المصدر</a></div></details>`;
 }
 async function tawjihMtHTML(k) {
-  const d = await tawjihMtOf(surahOfKey(k));
-  const its = d?.items.filter(it => it.keys.includes(k)) || [];
-  if (!its.length) return '';
-  return `<div class="lay"><h3>توجيه القراءات</h3>${its.map(it => `<div class="rd"><div class="rds">${esc(it.khulasa)}</div>
-    <div class="rdh">نصوص أهل التوجيه (${arS(it.texts.length)})</div>${it.texts.map(e => tawjihMtText(e, d)).join('')}</div>`).join('')}</div>`;
+  let s = surahOfKey(k), d = await tawjihMtOf(s), at = d?.keys[k];
+  const to = d?.refs[k];
+  if (to) { s = surahOfKey(to); d = await tawjihMtOf(s); at = d?.keys[to]; }
+  const it = at && (await getJSON(`data/tawjih-mt/${s}-${at[0]}.json`))?.[at[1]];
+  if (!it) return '';
+  return `<div class="lay"><h3>توجيه القراءات</h3><div class="rd"><div class="rds">${esc(it.khulasa)}</div>
+    ${to ? `<p class="muted">تكلم أهل التوجيه على هذا في <a href="#w/${to}">سورة ${esc(surahName(s))}، الآية ${ar(to.split(':')[1])}</a>.</p>` : ''}
+    <div class="rdh">نصوص أهل التوجيه (${arS(it.texts.length)})</div>${it.texts.map(e => tawjihMtText(e, d)).join('')}</div></div>`;
 }
 // القراءات الشاذة وما وافق المتواتر من غير العشرة (من «معجم القراءات» للخطيب): ملف لكل سورة data/shadh/{s}.json
 const shadhOf = s => (META.shadh_surahs || []).includes(s) ? getJSON(`data/shadh/${s}.json`) : Promise.resolve(null);

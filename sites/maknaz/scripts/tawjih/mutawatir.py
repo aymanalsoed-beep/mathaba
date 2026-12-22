@@ -7,6 +7,7 @@
 صيغة ملف السورة:
   @ مصدر أول آخر        مدى صفحات السورة في الملف (فهارس pages)
   [س:آ:ك س:آ:ك]          مواضع المسألة
+  = س:آ:ك س:آ:ك > س:آ:ك   كلمات توجيهها هو توجيه كلمة في سورة سابقة (قبل المسائل)
   خ: الخلاصة
   مصدر رقم               نص المصدر: رقم قطعته في السورة (أو مدى: 9-10)
   مصدر رقم | من | إلى    بعض القطعة: من هذه العبارة، إلى ما قبل تلك (بلا تشكيل، وأيهما خلا فالطرف)
@@ -26,9 +27,9 @@ SOURCES = {
     'irab': dict(id=31, title='إعراب القراءات السبع وعللها', author='ابن خالويه', short='ابن خالويه', death=370, vols=True,
                  editor='عبد الرحمن العثيمين', edition='مكتبة الخانجي', split=r'(?m)^[٠-٩]+ ?-'),
     'farisi': dict(id=35101, title='الحجة للقراء السبعة', author='أبي علي الفارسي', short='أبو علي الفارسي', death=377, vols=True,
-                   editor='بدر الدين قهوجي وبشير جويجاتي', edition='دار المأمون للتراث', split=r'\[الكهف: ?[٠-٩، ]+\]'),
+                   editor='بدر الدين قهوجي وبشير جويجاتي', edition='دار المأمون للتراث', split=r'\[[ء-ي ]+: ?[٠-٩،\- ]+\]'),
     'zanjala': dict(id=5531, title='حجة القراءات', author='ابن زنجلة', short='ابن زنجلة', death=403, about=True,
-                    editor='سعيد الأفغاني', edition='دار الرسالة', split=r'(?m)^﴿'),
+                    editor='سعيد الأفغاني', edition='دار الرسالة', split=r'(?m)^﴿|(?<=\s)﴿[^﴾ ]+ [^﴾]{3,200}﴾[٠-٩ و]*\s*و?قرأ\s', split18=r'(?m)^﴿'),
     'kashf': dict(id=1271, title='الكشف عن وجوه القراءات السبع وعللها وحججها', author='مكي بن أبي طالب', short='مكي', death=437, vols=True,
                   editor='محيي الدين رمضان', edition='مؤسسة الرسالة', split=r'«[٠-٩]+(?:[-، ]+[٠-٩]+)*»\s*(?:قوله|وقوله)'),
     'ithaf': dict(id=10010, title='إتحاف فضلاء البشر في القراءات الأربعة عشر', author='البنا الدمياطي', short='البنا', death=1117,
@@ -42,6 +43,11 @@ LET = 'ء-ي\u064b-\u0652'
 # حواشٍ للمحقق دخلت في المتن في النسخة الرقمية: (أولها، أول ما بعدها من المتن أو None إلى آخر القطعة)
 LEAKS = {'irab': [('- الإسراء؛ آية', 'وفيها وجه ثالث'), ('(١ - ١) عبارة قلقة', None),
                   ('- أنشدها ابن السيرافى', 'مسجدا ولو مثل'), ('- وفى الصحاح للجوهرى', 'اللفظ، ألا ترى أن الأمر')]}
+
+# في «إعراب القراءات»: حواشٍ في ذيل الصفحة بعد <hr>، وقد تأتي بلا فاصل: سطر يبدأ بـ«- » بعد فراغ، أو برقم الحاشية الأولى
+IRAB_NOTES = re.compile(r'<hr>|\n\s*\n\s*\n\s*-\s|\n\s*\(١ ?- ?١\)\s|\n\s*\(\^?١\)\s+(?=سورة|ديوانه|رأى|فى الأصل|أسباب|قراءة|السبعة)')
+
+ITHAF_NEXT = re.compile(r'(?<=[.؟!])\n(?!و?وافق)|(?<=\s)"?(?:و"?أمال"? |وعن(?!ه تلهى)|"وعن"|وعن:|وأدغم |وتقدم |ومر |وسبق |ونقل |وأبدل |ووقف |(?<!هنا )وسهل |وفتح ياء |و?أثبت |و"?قرأ"? ")')
 
 
 def bare(t):
@@ -58,17 +64,19 @@ def find(t, phrase, at=0):
 
 
 class Book:
-    def __init__(self, folder, sid, a, z):
+    def __init__(self, folder, sid, a, z, sura=0):
         self.sid, self.src = sid, SOURCES[sid]
         pages = json.load(open(os.path.join(folder, f"{self.src['id']}.json"), encoding='utf-8'))['pages'][a:z]
         self.t, self.pos = '', []
         for p in pages:
             x = re.split(r'\n_{5,}', p['text'])[0]
+            m = sid == 'irab' and IRAB_NOTES.search(bare(x)[0])
+            if m: x = x[:bare(x)[1][m.start()]]
             x = re.sub('<[^>]+>', '', TITLE.sub(lambda m: m[1], x))
             self.pos.append((len(self.t), p.get('vol'), p.get('page')))
             self.t += x + ('\n' if x.rstrip()[-1:] in '.:؟!﴾' else ' ')
         b, ix = bare(self.t)
-        st = [ix[m.start()] for m in re.finditer(self.src['split'], b)]
+        st = [ix[m.start()] for m in re.finditer(self.src.get(f'split{sura}', self.src['split']), b)]
         self.segs = list(zip(st, st[1:] + [len(self.t)]))
 
     def page(self, off):
@@ -82,7 +90,7 @@ class Book:
         if not start and self.src.get('start'):  # ما بعد بيت الطيبة
             i = find(t, self.src['start']); i += t[i:].index(':') + 1
             while t[i].isspace(): i += 1
-        j = find(t, end, i + 1) if end else len(t)
+        j = find(t, end, i + 1) if end else self.stop(t, i)
         while j > i and t[j - 1].isspace(): j -= 1
         p, q = self.page(a + i), self.page(a + j - 1)
         e = {'src': self.sid, 'page': int(p[2])}
@@ -90,6 +98,12 @@ class Book:
         if q[2] != p[2]: e['to'] = int(q[2])
         e['text'] = self.clean(t[i:j])
         return e
+
+    def stop(self, t, i):
+        """الإتحاف: ينتهي الكلام على الحرف حيث يبدأ الكلام على غيره"""
+        b, ix = bare(t)
+        m = self.sid == 'ithaf' and ITHAF_NEXT.search(b, ix.index(i) + 50)
+        return ix[m.start()] if m else len(t)
 
     def clean(self, t):
         for a, z in LEAKS.get(self.sid, []):
@@ -103,7 +117,7 @@ class Book:
         if self.sid == 'irab':
             t = re.sub(r'^[٠-٩]+ ?-\s*', '', t)
             t = re.sub(r'\s*/\s*', ' ', t).replace('» ٢ ', '» ')
-        if self.sid == 'farisi': t = re.sub(r'^\[الكهف: ?[٠-٩، ]+\]\s*', '', t)
+        if self.sid == 'farisi': t = re.sub(r'^\[[ء-ي\u064b-\u0652 ]+: ?[٠-٩،\- ]+\]\s*', '', t)
         # أرقام فقرات «الكشف» (لا أرقام الآيات): فقرة جديدة
         if self.sid == 'kashf': t = re.sub(rf'(^|[.)\]]\s*)«[٠-٩]+»\s*(?=و?[{LET}]*ق[{LET}]*و[{LET}]*ل|و[{LET}]*ح[{LET}]*ج)', lambda m: m[1].rstrip() + '\n', t)
         if self.sid == 'zanjala': t = re.sub(r'/\s*([^/\n]+?)\s*/', r'«\1»', t)
@@ -117,29 +131,32 @@ class Book:
         for l in re.split(r'\s*\n\s*', t.strip()):
             if out and out[-1][-1:] not in '.؟!﴾' and '...' not in out[-1] + l and '…' not in out[-1] + l: out[-1] += ' ' + l
             else: out.append(l)
-        return '\n'.join(out).rstrip('،')
+        return re.sub('[\\s\u0652،]+$', '', '\n'.join(out))
 
 
 def parse(path):
-    books, items = {}, []
+    books, items, refs = {}, [], {}
     for n, l in enumerate(open(path, encoding='utf-8'), 1):
         l = l.strip()
         if not l or l.startswith('#'): continue
         if l.startswith('@'):
             _, sid, a, z = l.split(); books[sid] = (int(a), int(z))
+        elif l.startswith('='):
+            ks, to = l[1:].split('>')
+            refs.update({k: to.strip() for k in ks.split()})
         elif l.startswith('['): items.append({'keys': l.strip('[]').split(), 'khulasa': '', 'use': []})
         elif l.startswith('خ:'): items[-1]['khulasa'] = l[2:].strip()
         else:
             head, *cut = [x.strip() for x in l.split('|')]
             sid, seg = head.split()
             items[-1]['use'].append((sid, seg, *cut))
-    return books, items
+    return books, items, refs
 
 
 def main():
     folder, sura = sys.argv[1], sys.argv[2]
-    ranges, items = parse(os.path.join(DATA, 'src', f'{sura}.txt'))
-    books = {sid: Book(folder, sid, *r) for sid, r in ranges.items()}
+    ranges, items, refs = parse(os.path.join(DATA, 'src', f'{sura}.txt'))
+    books = {sid: Book(folder, sid, *r, int(sura)) for sid, r in ranges.items()}
     if '--list' in sys.argv:
         b = books[sys.argv[sys.argv.index('--list') + 1]]
         for i, (a, z) in enumerate(b.segs): print(i, b.page(a)[1:], bare(b.t[a:z])[0][:160].replace('\n', ' '))
@@ -154,8 +171,8 @@ def main():
     src = {s: {k: v for k, v in SOURCES[s].items() if k in ('title', 'author', 'short', 'death', 'about', 'editor', 'edition')}
            | {'url': f"https://app.turath.io/book/{SOURCES[s]['id']}"} for s in used}
     f = os.path.join(DATA, f'{sura}.json')
-    json.dump({'surah': int(sura), 'sources': src, 'items': out}, open(f, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print(f'{len(out)} مسألة، {sum(len(i["texts"]) for i in out)} نصًّا، {sum(len(i["keys"]) for i in out)} كلمة')
+    json.dump({'surah': int(sura), 'sources': src, 'items': out} | ({'refs': refs} if refs else {}), open(f, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f'{len(out)} مسألة، {sum(len(i["texts"]) for i in out)} نصًّا، {sum(len(i["keys"]) for i in out)} كلمة، {len(refs)} إحالة')
 
 
 if __name__ == '__main__':

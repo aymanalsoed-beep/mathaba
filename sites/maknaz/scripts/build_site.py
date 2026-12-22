@@ -401,15 +401,27 @@ def ghayth(out):
     return sorted(n for n in files if 1 <= n <= 114)
 
 
+TAWJIH_MT_PART = 250_000  # بايت تقريبًا لكل جزء، ليحمّل القارئ ما يخص كلمته لا السورة كلها
+
+
 def tawjih_mt(out):
-    """توجيه القراءات المتواترة (data/tawjih-mt/{سورة}.json، من scripts/tawjih/mutawatir.py):
-    ملف لكل سورة: خلاصة كل موضع ثم نصوص أهل التوجيه كاملة، ويخرج إلى data/tawjih-mt/{s}.json."""
+    """توجيه القراءات المتواترة (data/tawjih-mt/{سورة}.json، من scripts/tawjih/mutawatir.py): خلاصة كل موضع
+    ثم نصوص أهل التوجيه كاملة. فهرس لكل سورة data/tawjih-mt/{s}.json: المصادر، و«keys» كلمة ← [جزء، رتبة]،
+    و«refs» كلمة ← كلمة تقدم توجيهها في سورة سابقة؛ والمسائل في أجزاء data/tawjih-mt/{s}-{جزء}.json."""
     src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'tawjih-mt')
+    dst = os.path.join(out, 'data', 'tawjih-mt')
     done = []
     for f in sorted(os.listdir(src)) if os.path.isdir(src) else []:
         if not f.endswith('.json'): continue
         d = json.load(open(os.path.join(src, f), encoding='utf-8'))
-        dump(os.path.join(out, 'data', 'tawjih-mt', f"{d['surah']}.json"), d)
+        parts, size, keys = [[]], 0, {}
+        for it in d['items']:
+            n = len(json.dumps(it, ensure_ascii=False).encode())
+            if parts[-1] and size + n > TAWJIH_MT_PART: parts.append([]); size = 0
+            keys |= {k: [len(parts) - 1, len(parts[-1])] for k in it['keys']}
+            parts[-1].append({'khulasa': it['khulasa'], 'texts': it['texts']}); size += n
+        for i, p in enumerate(parts): dump(os.path.join(dst, f"{d['surah']}-{i}.json"), p)
+        dump(os.path.join(dst, f"{d['surah']}.json"), {'sources': d['sources'], 'keys': keys, 'refs': d.get('refs', {})})
         done.append(d['surah'])
     return done
 

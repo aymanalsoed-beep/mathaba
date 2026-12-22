@@ -11,7 +11,11 @@ khilaf = {}
 for f in os.listdir(os.path.join(ROOT, 'data', 'farsh')):
     if f.endswith('.json'):
         for it in json.load(open(os.path.join(ROOT, 'data', 'farsh', f), encoding='utf-8')).get('items', []):
-            for k in it.get('keys', []): khilaf.setdefault(int(k.split(':')[0]), set()).add(k)
+            for r in it.get('keys', []):
+                a, _, z = r.partition('-')  # قد يكون الموضع مدى: 2:102:11-2:102:12
+                p = a.rsplit(':', 1)[0]
+                for w in range(int(a.split(':')[2]), int((z or a).split(':')[2]) + 1): khilaf.setdefault(int(a.split(':')[0]), set()).add(f'{p}:{w}')
+khilaf.setdefault(1, set()).add('1:7:4')  # عليهم: خلافها في الأصول، ووجهها عندهم في الفاتحة
 letters = lambda t: re.sub('[^ء-ي\u064b-\u0652]', '', t)
 orig = {}
 
@@ -24,6 +28,7 @@ def source(sid, url):
 
 
 bad = n = tx = 0
+keys = {}  # سورة: كلماتها التي لها مسألة، لفحص الإحالات
 src = os.path.join(ROOT, 'data', 'tawjih-mt')
 for f in sorted(os.listdir(src)):
     if not f.endswith('.json'): continue
@@ -52,6 +57,10 @@ for f in sorted(os.listdir(src)):
                     print(f"  قُطعت منه حاشية: {it['keys'][0]} {e['src']}")
                     if t[:60] not in o or t[-60:] not in o: err.append(f"مطابقة {e['src']}")
         if err: bad += 1; print(f, it['keys'][0], '; '.join(err))
+    keys[d['surah']] = set(seen)
+    for k, to in d.get('refs', {}).items():
+        if k not in khilaf.get(d['surah'], ()) or k in seen or to not in keys.get(int(to.split(':')[0]), ()): bad += 1; print(f, 'إحالة', k, to)
+        seen.add(k)
     miss = sorted(khilaf.get(d['surah'], set()) - seen, key=lambda k: [int(x) for x in k.split(':')])
     print(f"{f}: {len(seen)} كلمة؛ بقي بلا توجيه {len(miss)}: {' '.join(miss)}")
 print(f'{n} مسألة، {tx} نصًّا، {bad} فيها خلل')

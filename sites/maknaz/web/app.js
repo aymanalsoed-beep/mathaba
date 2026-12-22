@@ -638,6 +638,22 @@ function raddItem(it, d) {
       ${it.kind === 'ishkal' ? side('ورفع الإشكال', it.replies, it.rep_sum, 'نصوص التوجيه') : side('وردّ عليهم', it.replies, it.rep_sum, 'نصوص الرد')}
       <div class="src">من «${esc(s.title || '')}» لـ${esc(s.author || '')}، ${it.vol ? 'ج' + arS(it.vol) + ' ' : ''}ص ${arS(it.page)}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">المصدر</a>` : ''}</div></div>`;
 }
+// توجيه القراءات المتواترة: الخلاصة ظاهرة، ثم نصوص أهل التوجيه كلها على الوفيات. ملف لكل سورة data/tawjih-mt/{s}.json
+const tawjihMtOf = s => (META.tawjih_mt_surahs || []).includes(s) ? getJSON(`data/tawjih-mt/${s}.json`) : Promise.resolve(null);
+function tawjihMtText(e, d) {
+  const s = d.sources[e.src];
+  const at = `${e.vol ? `ج${arS(e.vol)} ` : ''}ص${arS(e.page)}${e.to ? `-${arS(e.to)}` : ''}`;
+  return `<details class="rdx tjm"><summary><b>${esc(s.short)}</b> (ت ${s.about ? 'نحو ' : ''}${arS(s.death)}هـ) <small>«${esc(s.title)}» ${at}</small></summary>
+    ${e.text.split('\n').map(p => `<p>${esc(p)}</p>`).join('')}
+    <div class="src">«${esc(s.title)}» لـ${esc(s.author)}${s.editor ? `، تحقيق ${esc(s.editor)}` : ''}، ${esc(s.edition)}، ${at} · <a href="${esc(s.url)}" target="_blank" rel="noopener">المصدر</a></div></details>`;
+}
+async function tawjihMtHTML(k) {
+  const d = await tawjihMtOf(surahOfKey(k));
+  const its = d?.items.filter(it => it.keys.includes(k)) || [];
+  if (!its.length) return '';
+  return `<div class="lay"><h3>توجيه القراءات</h3>${its.map(it => `<div class="rd"><div class="rds">${esc(it.khulasa)}</div>
+    <div class="rdh">نصوص أهل التوجيه (${arS(it.texts.length)})</div>${it.texts.map(e => tawjihMtText(e, d)).join('')}</div>`).join('')}</div>`;
+}
 // القراءات الشاذة وما وافق المتواتر من غير العشرة (من «معجم القراءات» للخطيب): ملف لكل سورة data/shadh/{s}.json
 const shadhOf = s => (META.shadh_surahs || []).includes(s) ? getJSON(`data/shadh/${s}.json`) : Promise.resolve(null);
 const shWho = w => esc(w.qari ? `${w.p} عن ${w.qari}` : w.p) + (w.via ? ` <small class="muted">من رواية ${esc(w.via)}</small>` : '') + (w.khulf ? ' بخلف' : '') + (w.mode ? ` (${esc(w.mode)})` : '') + (w.note ? ` <small class="muted">(${esc(w.note)})</small>` : '');
@@ -732,6 +748,7 @@ async function openWord(k) {
       }
     }
   }
+  h += await tawjihMtHTML(k);
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
   if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
   const th = await tahriratHTML([[s, a]]) + await izwHTML([k]);

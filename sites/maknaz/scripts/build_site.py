@@ -401,6 +401,19 @@ def ghayth(out):
     return sorted(n for n in files if 1 <= n <= 114)
 
 
+def tawjih_mt(out):
+    """توجيه القراءات المتواترة (data/tawjih-mt/{سورة}.json، من scripts/tawjih/mutawatir.py):
+    ملف لكل سورة: خلاصة كل موضع ثم نصوص أهل التوجيه كاملة، ويخرج إلى data/tawjih-mt/{s}.json."""
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'tawjih-mt')
+    done = []
+    for f in sorted(os.listdir(src)) if os.path.isdir(src) else []:
+        if not f.endswith('.json'): continue
+        d = json.load(open(os.path.join(src, f), encoding='utf-8'))
+        dump(os.path.join(out, 'data', 'tawjih-mt', f"{d['surah']}.json"), d)
+        done.append(d['surah'])
+    return done
+
+
 def tawjih(out):
     """توجيه القراءات الشاذة (data/tawjih/*.json، ملف لكل مصدر، من scripts/tawjih):
     تُفرَّق مواضعه على السور data/tawjih/{s}.json، ولكل موضع مصدره، و«items» فيه مواقع
@@ -623,6 +636,7 @@ def main(db, marqum, out):
     meta['shadh_surahs'] = shawadh(out)
     meta['radd_surahs'] = radd(out)
     meta['tawjih_surahs'] = tawjih(out)
+    meta['tawjih_mt_surahs'] = tawjih_mt(out)
     meta['tahrirat_surahs'] = tahrirat(out)
     meta['tahrir_nashr_surahs'] = tahrir_nashr(out)
     meta['ghayth_surahs'] = ghayth(out)

@@ -571,6 +571,32 @@ async function tahriratHTML(refs, open) {
   }
   return out.join('');
 }
+// عزو الأوجه إلى كتب «النشر» من «تحرير النشر» للإزميري (الطيبة وحدها)، والكتاب كله في #tn (lists.js)
+function izwItem(it, d, link) {
+  const by = it.by ? `<span class="muted" title="صاحب الرواية من الفقرة التي قبلها في الكتاب">[${esc(it.by)}]</span> ` : '';
+  const ks = link && it.k ? `<div class="tnk">${[...new Set(it.k.map(k => k.split(':').slice(0, 2).join(':')))].map(a => a.split(':'))
+    .map(([s, a]) => `<a href="#w/${it.k.find(k => k.startsWith(`${s}:${a}:`))}">${esc(surahName(+s))} ${ar(a)}</a>`).join('')}</div>` : '';
+  return `<div class="tni">${it.t.split('\n').map((x, i) => `<p>${i ? '' : by}${esc(x)}</p>`).join('')}${ks}<small class="muted">ص${ar(it.p)}</small></div>`;
+}
+// فقرات كلمة بعينها، أو فقرات آيات، مجموعة على القراء بترتيب الكتاب
+async function izwHTML(refs, open) {
+  if (LENS() !== 'tayyiba') return '';
+  let h = '', src = null;
+  const seen = new Set(), by = new Map();
+  for (const s of new Set(refs.map(x => +x.split(':')[0]))) {
+    if (!(META.tahrir_nashr_surahs || []).includes(s)) continue;
+    const d = await getJSON(`data/tahrir-nashr/${s}.json`); src = d;
+    for (const it of d.items) if (!seen.has(it.i) && it.k.some(k => refs.some(r => k === r || k.startsWith(r + ':')))) {
+      seen.add(it.i); by.set(it.sec, [...(by.get(it.sec) || []), it]);
+    }
+  }
+  if (!by.size) return '';
+  for (const q of [...by.keys()].sort((a, b) => a - b)) h += `<h4><a href="#tn/${q + 1}">قراءة ${esc(GEN_Q[src.qurra[q]] || src.qurra[q])}</a></h4>${by.get(q).map(it => izwItem(it, src)).join('')}`;
+  return `<details class="th tn"${open ? ' open' : ''}><summary><b>عزو الأوجه إلى الكتب والطرق</b> <small class="muted">${arS(seen.size)} من «${esc(src.source.title)}»</small></summary>${h}
+    <div class="src">${izwSrc(src.source)}</div></details>`;
+}
+const GEN_Q = {'أبو عمرو': 'أبي عمرو', 'أبو جعفر': 'أبي جعفر'};
+const izwSrc = s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">«${esc(s.full)}» المسمى «${esc(s.title)}»</a> لـ${esc(s.author)} (ت ${ar(s.death)}هـ)، تحقيق ${esc(s.editor)}، ${esc(s.edition)}`;
 // رد الاعتراضات على القراءات المتواترة: ملف لكل سورة data/radd/{s}.json يجمع مسائل كل المصادر
 const raddOf = s => (META.radd_surahs || []).includes(s) ? getJSON(`data/radd/${s}.json`) : Promise.resolve(null);
 const raddQ = x => `<div class="rq"><b>${esc(x.who)}</b>${x.reported ? ' <small class="muted">(حكاية المؤلف)</small>' : ''}: «${esc(x.quote)}»${x.ref ? ` <small class="muted">(${esc(x.ref)})</small>` : ''}</div>`;
@@ -688,7 +714,7 @@ async function openWord(k) {
   }
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
   if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
-  const th = await tahriratHTML([[s, a]]);
+  const th = await tahriratHTML([[s, a]]) + await izwHTML([k]);
   if (th) h += `<div class="lay"><h3>تحريرات الآية من طريق الطيبة <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>${th}</div>`;
   h += await raddHTML(k);
   h += await shadhHTML(k);
@@ -753,7 +779,7 @@ async function khilafReport(keys, d, spans) {
   }
   h += '</section>';
   const refs = [...new Set(keys.map(k => k.split(':').slice(0, 2).join(':')))].map(x => x.split(':').map(Number));
-  const th = await tahriratHTML(refs, refs.length === 1);
+  const th = await tahriratHTML(refs, refs.length === 1) + await izwHTML(refs.map(x => x.join(':')));
   if (th) h += `<section><h2>التحريرات من طريق الطيبة <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>${th}</section>`;
   return h;
 }
@@ -1088,6 +1114,12 @@ async function route() {
     S.view = 'lists'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
     $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#lists').hidden = false;
     await Lists.render(m[1], m[2] ? +m[2] : 0); scrollTo(0, 0);
+    return;
+  }
+  if ((m = h.match(/^tn(?:\/(\d+))?$/))) {  // «تحرير النشر» كاملًا (lists.js)
+    S.view = 'lists'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
+    $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#lists').hidden = false;
+    await Lists.book(m[1] ? +m[1] : 0); scrollTo(0, 0);
     return;
   }
   if (/^isnad(\/|$)/.test(h)) {  // شجرة الأسانيد (asanid.js)

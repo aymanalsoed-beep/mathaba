@@ -359,6 +359,23 @@ def tahrirat(out):
     return sorted(by)
 
 
+def tahrir_nashr(out):
+    """عزو الأوجه إلى الكتب من «تحرير النشر» (data/tahrir-nashr/nashr.json، من scripts/gen_tahrir_nashr.py):
+    الكتاب كله في data/tahrir-nashr/book.json لصفحته، وفقرات كل سورة في data/tahrir-nashr/{s}.json للوح الكلمة والآية."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'tahrir-nashr', 'nashr.json')
+    if not os.path.exists(f): return []
+    d = json.load(open(f, encoding='utf-8'))
+    dump(os.path.join(out, 'data', 'tahrir-nashr', 'book.json'), d)
+    by = {}
+    for i, it in enumerate(d['items']):
+        for s in {int(k.split(':')[0]) for k in it.get('k', [])}:
+            by.setdefault(s, []).append(dict(it, i=i, k=[k for k in it['k'] if k.startswith(f'{s}:')]))
+    for s, items in by.items():
+        dump(os.path.join(out, 'data', 'tahrir-nashr', f'{s}.json'),
+             {'surah': s, 'items': items, **{k: d[k] for k in ('marja', 'status', 'source', 'qurra')}})
+    return sorted(by)
+
+
 def tawjih(out):
     """توجيه القراءات الشاذة (data/tawjih/*.json، ملف لكل مصدر، من scripts/tawjih):
     تُفرَّق مواضعه على السور data/tawjih/{s}.json، ولكل موضع مصدره، و«items» فيه مواقع
@@ -582,6 +599,7 @@ def main(db, marqum, out):
     meta['radd_surahs'] = radd(out)
     meta['tawjih_surahs'] = tawjih(out)
     meta['tahrirat_surahs'] = tahrirat(out)
+    meta['tahrir_nashr_surahs'] = tahrir_nashr(out)
     meta['nusus'] = nusus(out)
     dump(os.path.join(out, 'data', 'meta.json'), meta)
 

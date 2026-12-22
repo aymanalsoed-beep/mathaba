@@ -31,5 +31,21 @@ const Lists = (() => {
     }
     box.innerHTML = h + body;
   }
-  return { render };
+  // «تحرير النشر» كاملًا على ترتيبه: 0 المقدمة، و1–10 قراءات القراء، و11 الفوائد
+  async function book(n) {
+    const box = $('#lists');
+    document.title = 'تحرير النشر — مكنز';
+    box.innerHTML = '<p class="muted">جارٍ التحميل…</p>';
+    const d = await getJSON('data/tahrir-nashr/book.json');
+    const secs = ['m', ...d.qurra.map((_, i) => i), 'f'], name = i => i === 0 ? 'مقدمة المؤلف' : i === 11 ? 'فوائد في الرواة' : d.qurra[i - 1];
+    n = Math.min(n, secs.length - 1);
+    const its = d.items.filter(it => it.sec === secs[n]);
+    box.innerHTML = `<h2>تحرير النشر <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>
+      <p class="muted">بيّن فيه الإزميري من أي كتب «النشر» وطرقه يُؤخذ كل وجه، مما سكت عنه ابن الجزري أو أجمله. وهو من طريق الطيبة. النص متن الكتاب بلا حواشي المحقق، وما بين معقوفين في أول الفقرة إضافة منا تبيّن صاحب الرواية.</p>
+      <p class="src">${izwSrc(d.source)}</p>
+      <div class="lst-surahs">${secs.map((_, i) => `<a href="#tn/${i}" class="${i === n ? 'on' : ''}">${esc(name(i))}</a>`).join('')}</div>
+      <h3 class="lst-s">${esc(n > 0 && n < 11 ? 'قراءة ' + (GEN_Q[name(n)] || name(n)) : name(n))} <small class="muted">(${arS(its.length)})</small></h3>
+      ${its.map(it => `<div class="th">${izwItem(it, d, true)}</div>`).join('')}`;
+  }
+  return { render, book };
 })();

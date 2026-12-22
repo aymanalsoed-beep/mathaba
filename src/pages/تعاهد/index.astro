@@ -38,7 +38,7 @@ const data = {
   .td-mlink { margin-inline-start: auto; align-self: center; font-weight: 700; color: var(--td); text-decoration: none; border: 1px solid var(--td); border-radius: 999px; padding: 2px 14px; }
   .td-tabs button[aria-selected="true"] { color: var(--td); border-color: var(--td); }
   .td-grid { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 20px; align-items: start; }
-  @media (max-width: 900px) { .td-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .td-grid { grid-template-columns: minmax(0, 1fr); } .td-main { overflow-x: auto; } } /* جدول الخطة يُسحب داخل موضعه، ولا تتسع به الصفحة */
   .td-form, .td-cfg { display: grid; gap: 12px; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
   .td-row { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: start; }
   .td-row > label { font-weight: 700; padding-top: 4px; font-size: 16px; }

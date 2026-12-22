@@ -186,7 +186,12 @@
     var css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
     // معاينة كل خط باسمه فقط: Google يرسل حروف الأسماء وحدها، فالتحميل صغير
     var names = FONTS.map(function (f) { return f[1]; }).join('');
-    link(gf(FONTS.filter(function (f) { return !f[4]; }).map(fam).join('&') + '&text=' + encodeURIComponent(names)));
+    // المعاينة باسم مستقل (mth-p …): لو حملت اسم الخط نفسه لغلبت الخط الكامل في الصفحة، وليس فيها إلا حروف الأسماء،
+    // فتأتي الصاد والضاد من خط آخر وينقطع اتصال الكلمة (كان يظهر على الآيفون)
+    fetch(gf(FONTS.filter(function (f) { return !f[4]; }).map(fam).join('&') + '&text=' + encodeURIComponent(names)))
+      .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+      .then(function (t) { var st = document.createElement('style'); st.textContent = t.replace(/font-family:\s*(['"])/g, 'font-family: $1mth-p '); document.head.appendChild(st); })
+      .catch(function () {}); // بلا معاينة: تظهر الأسماء بخط الواجهة
   };
   var markFonts = function () {
     document.querySelectorAll('.mth-pn button[data-f]').forEach(function (x) { x.setAttribute('aria-checked', String(x.dataset.f === cur[0])); });
@@ -219,7 +224,7 @@
       b.setAttribute('role', 'menuitemradio');
       b.dataset.f = f[0];
       var n = document.createElement('i'); n.textContent = arNum(i + 1);
-      var s = document.createElement('span'); s.textContent = f[1]; s.style.fontFamily = "'" + f[0] + "', serif";
+      var s = document.createElement('span'); s.textContent = f[1]; s.style.fontFamily = f[4] ? "'" + f[0] + "', serif" : "'mth-p " + f[0] + "', Zain, serif";
       b.appendChild(n); b.appendChild(s);
       grid.appendChild(b);
     });

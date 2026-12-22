@@ -55,6 +55,9 @@
         marqum: { paper: c.s, surface: c.r, page: c.p, ink: c.i, muted: c.m, line: c.l, brand: c.b, onbrand: c.bi, gold: c.a, goldb: c.f, hl: c.k, sel: c.k },
         maknaz: { paper: c.s, page: c.p, card: c.r, ink: c.i, muted: c.m, line: c.l, nili: c.a, nili2: c.a, 'on-nili': c.oa },
       }[sec];
+      // أسماء شريط المصحف السفلي وفهرسه (mushaf-shell.css)، وليست من متغيرات مكنز ومرقوم: بدونها يبقى الشريط أبيض في الليل
+      if (sec === 'maknaz' || sec === 'marqum') { MAP['surface-raised'] = c.r; MAP['ink-muted'] = c.m; MAP.mark = c.k; }
+      if (sec === 'maknaz') MAP.surface = c.s;
       MAP.accent = c.a; MAP['on-accent'] = c.oa;
       // هوية واحدة: رأس القسم ومصحفه بألوان مثابة (public/brand/yumn.css يقرأ --mth-*)
       MAP['mth-bg'] = c.s; MAP['mth-raised'] = c.r; MAP['mth-ink'] = c.i; MAP['mth-line'] = c.l;

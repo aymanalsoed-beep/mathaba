@@ -463,6 +463,10 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .tshumus li{margin:4px 0;line-height:2}
 .tshumus .qt{display:inline;font-family:var(--quran);font-size:22px}
 .tpd>summary{cursor:pointer;color:var(--muted);font-size:14px}
+.tpd .jnass{font-size:15px;line-height:1.9;margin:6px 0}
+.tck{display:block;font-size:14px;line-height:1.8;margin:10px 0 0}
+.jharf{display:flex;gap:6px;align-items:baseline;border-top:1px solid var(--line,#e6e1d6);padding-top:4px}
+.jharf:first-of-type{border-top:0}
 .tshumus .sw{display:inline;width:auto;height:auto;margin:0;background:none;border-radius:0;vertical-align:baseline}
 .tshumus sup{display:inline-block;font-family:var(--ui,inherit);font-size:11px;line-height:1;margin-inline-start:2px;color:#80591a;text-decoration:none}
 .tshumus .sw.f{color:#c0392b}.tshumus .sw.u{color:#7a4fa3}.tshumus .sw.ch{text-decoration:underline dotted}

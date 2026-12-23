@@ -50,13 +50,13 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 @media (max-width: 420px) { .ms-bar { gap: 4px; padding-inline: 6px; } .ms-b { width: 36px; } .ms-label { font-size: 14px; padding: 0 6px; gap: 4px; } .ms-sep { margin-inline: 0; } }
 
 /* أكمل من حيث توقفت */
-.ms-resume { position: fixed; inset-inline: 0; bottom: calc(72px + var(--ms-bottom, 0px)); margin: 0 auto; width: max-content; max-width: calc(100vw - 24px); z-index: 16; display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 14px; background: var(--ms-ink); color: var(--ms-surface); border-radius: 14px; box-shadow: 0 8px 30px rgba(15, 23, 42, .25); font-size: 15px; direction: rtl; }
+.ms-resume { position: fixed; inset-inline: 0; bottom: calc(72px + var(--ms-bottom, 0px)); margin: 0 auto; width: max-content; max-width: calc(100vw / var(--ui-z, 1) - 24px); z-index: 16; display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 14px; background: var(--ms-ink); color: var(--ms-surface); border-radius: 14px; box-shadow: 0 8px 30px rgba(15, 23, 42, .25); font-size: 15px; direction: rtl; }
 .ms-resume[hidden] { display: none; }
 .ms-resume .ms-btn { background: var(--ms-surface); color: var(--ms-ink); padding: 4px 14px; }
 .ms-x { background: none; border: 0; color: inherit; cursor: pointer; font-size: 16px; opacity: .7; }
 
 /* الفهرس: على اليسار، مثبّت بجانب المصحف على الشاشات العريضة، ودرج على غيرها */
-.ms-fx { position: fixed; inset-block: var(--ms-top, 0px) calc(64px + var(--ms-bottom, 0px)); left: 0; width: min(340px, 92vw); z-index: 18; background: var(--ms-bg); color: var(--ms-ink); border-right: 1px solid var(--ms-line); display: flex; flex-direction: column; padding: 14px 14px 0; transform: translateX(-105%); visibility: hidden; transition: transform .2s; box-shadow: 0 0 40px rgba(15, 23, 42, .18); direction: rtl; }
+.ms-fx { position: fixed; inset-block: var(--ms-top, 0px) calc(64px + var(--ms-bottom, 0px)); left: 0; width: min(340px, calc(92vw / var(--ui-z, 1))); z-index: 18; background: var(--ms-bg); color: var(--ms-ink); border-right: 1px solid var(--ms-line); display: flex; flex-direction: column; padding: 14px 14px 0; transform: translateX(-105%); visibility: hidden; transition: transform .2s; box-shadow: 0 0 40px rgba(15, 23, 42, .18); direction: rtl; }
 .ms-fx.open { transform: none; visibility: visible; }
 .ms-focus .ms-fx { top: 0; }
 .ms-back { position: fixed; inset: 0; z-index: 17; background: rgba(15, 23, 42, .3); }
@@ -68,7 +68,7 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 /* على الجوال والشاشات الضيقة: لوحة سفلية ثابتة الموضع فوق الشريط السفلي، لا درجًا يتبع رأس الصفحة في التمرير
    (كان يبدأ تحت الرأس ما دام ظاهرًا، فيظهر مرة من أعلى ومرة قرب الأسفل بحسب موضع التمرير) */
 @media (max-width: 899px) {
-  .ms-fx, .ms-focus .ms-fx { inset-block: auto calc(64px + var(--ms-bottom, 0px)); inset-inline: 0; width: 100%; height: min(78vh, calc(100dvh - 76px - var(--ms-bottom, 0px)));
+  .ms-fx, .ms-focus .ms-fx { inset-block: auto calc(64px + var(--ms-bottom, 0px)); inset-inline: 0; width: 100%; height: min(calc(78vh / var(--ui-z, 1)), calc(100dvh / var(--ui-z, 1) - 76px - var(--ms-bottom, 0px)));
     border-right: 0; border-top: 1px solid var(--ms-line); border-radius: 16px 16px 0 0; transform: translateY(110%); transition: transform .22s ease; padding-top: 18px; }
   .ms-fx.open { transform: none; }
   .ms-fx::before { content: ''; position: absolute; top: 6px; left: 50%; width: 42px; height: 4px; margin-left: -21px; border-radius: 4px; background: var(--ms-line); }
@@ -115,7 +115,7 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 .ms-focus .ms-bar:hover, .ms-focus .ms-bar:focus-within { opacity: 1; }
 
 /* بطاقة خطوات التثبيت */
-.ms-inst-d { border: 1px solid var(--ms-line); border-radius: 16px; padding: 20px 22px; max-width: min(460px, 92vw); background: var(--ms-bg); color: var(--ms-ink); direction: rtl; }
+.ms-inst-d { border: 1px solid var(--ms-line); border-radius: 16px; padding: 20px 22px; max-width: min(460px, calc(92vw / var(--ui-z, 1))); background: var(--ms-bg); color: var(--ms-ink); direction: rtl; }
 .ms-inst-d::backdrop { background: rgba(15, 23, 42, .4); }
 .ms-inst-d h2 { font-size: 21px; margin: 0 0 6px; }
 .ms-inst-d h3 { font-size: 17px; margin: 12px 0 4px; }
@@ -149,8 +149,8 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 .mt-selbar .mt-st { font-weight: 700; padding-inline: 4px; }
 .mt-selbar .ms-btn:disabled { opacity: .4; cursor: default; }
 
-.mt-card { position: fixed; z-index: 35; max-height: 60vh; overflow: auto; background: var(--ms-bg); border: 1px solid var(--ms-line); border-radius: 14px; box-shadow: 0 12px 32px rgba(15, 23, 42, .2); padding: 10px 12px; }
-.mt-card.mt-bottom { inset-inline: 0; bottom: 0; top: auto !important; left: 0 !important; width: auto !important; max-height: 55vh; border-radius: 16px 16px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.mt-card { position: fixed; z-index: 35; max-height: calc(60vh / var(--ui-z, 1)); overflow: auto; background: var(--ms-bg); border: 1px solid var(--ms-line); border-radius: 14px; box-shadow: 0 12px 32px rgba(15, 23, 42, .2); padding: 10px 12px; }
+.mt-card.mt-bottom { inset-inline: 0; bottom: 0; top: auto !important; left: 0 !important; width: auto !important; max-height: calc(55vh / var(--ui-z, 1)); border-radius: 16px 16px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 .mt-ch { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .mt-ct { font-family: 'hafs', "KFGQPC Hafs", "Amiri Quran", serif; font-size: 26px; font-weight: 400; margin-inline-end: auto; }
 .mt-ch .ms-btn { font-size: 13px; padding: 4px 10px; }
@@ -174,9 +174,9 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 .mt-sh a { font-size: 14px; color: var(--ms-muted); }
 .mt-sheet iframe { flex: 1; width: 100%; border: 0; background: var(--ms-bg); }
 @media (max-width: 640px) {
-  .mt-sheet { top: auto; height: 62vh; width: 100%; inset-inline: 0; border-inline-end: 0; border-top: 1px solid var(--ms-line); border-radius: 16px 16px 0 0; transform: translateY(105%) !important; }
+  .mt-sheet { top: auto; height: calc(62vh / var(--ui-z, 1)); width: 100%; inset-inline: 0; border-inline-end: 0; border-top: 1px solid var(--ms-line); border-radius: 16px 16px 0 0; transform: translateY(105%) !important; }
   .mt-sheet.open { transform: none !important; }
-  body.mt-sheet-open { padding-bottom: 62vh; }
+  body.mt-sheet-open { padding-bottom: calc(62vh / var(--ui-z, 1)); }
 }
 /* معلومة الكلمة في مصحف مثابة: اسم كل قسم قبل ما فيه */
 .mt-tip .mt-tg { display: inline-block; font-size: 12px; line-height: 1.5; padding: 0 7px; border-radius: 99px; background: var(--c); color: #fff; vertical-align: 1px; }

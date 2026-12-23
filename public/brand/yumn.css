@@ -74,7 +74,7 @@
 @media (max-width: 700px) {
   .ymn-tools.ymn-tools { flex-basis: 100%; min-width: 0; margin-inline-start: 0; flex-wrap: wrap; }
   .ymn-q { flex: 1 1 9em; min-width: 0; }
-  /* من كبّر الواجهة من الإعدادات (theme.js يضع zoom على html): البحث في سطر وحده والأزرار تحته، فلا يخرج الشريط عن الشاشة */
+  /* من كبّر الواجهة من الإعدادات (read-font.js يضع zoom على html): البحث في سطر وحده والأزرار تحته، فلا يخرج الشريط عن الشاشة */
   :root:is([style*="zoom: 1.25"], [style*="zoom: 1.4"]) .ymn-q { flex-basis: 100%; }
   .ymn-q input { flex: 1 1 0; width: 0; }
   .ymn-q select { width: 5.5em; }
@@ -129,7 +129,7 @@
   .mn-b.mn-b.mn-b.mn-b { font-size: 15px; padding: 6px 5px 10px !important; }
   .mn button.mn-b.mn-b::before { width: 6px; height: 6px; margin-right: 5px; }
 }
-.mn-l[popover] { position: fixed; inset: auto; margin: 0; min-width: 190px; max-width: calc(100vw - 16px); max-height: 75vh; overflow: auto; padding: 6px; box-sizing: border-box;
+.mn-l[popover] { position: fixed; inset: auto; margin: 0; min-width: 190px; max-width: calc(100vw / var(--ui-z, 1) - 16px); max-height: calc(75vh / var(--ui-z, 1)); overflow: auto; padding: 6px; box-sizing: border-box;
   background: var(--mth-raised); color: var(--mth-ink); border: 1px solid var(--mth-line); border-radius: 12px; box-shadow: 0 12px 30px rgb(0 0 0 / .18); }
 .mn-l.mn-l.mn-l.mn-l > :is(a, button) { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 9px 12px !important; min-height: 44px; text-align: start; text-decoration: none; white-space: nowrap; cursor: pointer;
   font-family: inherit; font-size: 17px; font-weight: 500; line-height: 1.5; color: var(--mth-ink) !important; background: none !important; border: 0 !important; border-radius: 8px; box-shadow: none !important; opacity: 1; }
@@ -201,3 +201,7 @@
 img[src$="brand/mathaba.svg"] { content: url("/brand/mathaba-mark.svg"); background: var(--mth-logo, #14213D); }
 :is(.mth-ring, .mth-load, .ms-ring-b) svg { background: var(--mth-logo, #14213D); }
 :is(.mth-ring, .mth-load, .ms-ring-b) svg > rect:first-child { fill: none; }
+/* عناصر عائمة توضع بقياس الشاشة (share.js وtahdir.js): تُستثنى من تكبير الواجهة لتبقى في موضعها */
+.msh-sel, .tpop { zoom: var(--ui-u, 1); }
+/* الصفحة داخل إطار (لوحة الآية، والمشغّل الثابت) تكبّر نفسها، فلا يكبّرها حاملها مرة ثانية */
+iframe { zoom: var(--ui-u, 1); }

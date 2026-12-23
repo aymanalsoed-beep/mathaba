@@ -45,6 +45,7 @@
   });
   S.bar.querySelector('[data-t="read"]')?.addEventListener('click', () => openSheet());
   // ارتفاع رأس الموقع الملتصق (إن بقي ظاهرًا) ليقع الشريط العلوي تحته
+  const hz = () => { const r = H.getBoundingClientRect().width, b = mthBox(H).width; return b ? r / b : 1; }; // نسبة تكبير الواجهة في القياس (read-font.js)
   const headH = () => Math.max(0, ...[...D.querySelectorAll('header.hdr, .mth-bar, [data-ms-top]')].map((h) => h.getBoundingClientRect())
     .filter((r) => r.top <= 4 && r.bottom > 0 && r.bottom < innerHeight / 3).map((r) => r.bottom));
   const S0 = S.bar.querySelector('.ms-label span');
@@ -58,7 +59,7 @@
   function onScroll() {
     const y = scrollY, dy = y - lastY; lastY = y;
     // يظهر بعد أن يتجاوز القارئ أعلى الصفحة، تحت رأس الموقع إن كان ملتصقًا
-    H.classList.toggle('ms-top-on', y > 160); H.style.setProperty('--ms-headh', `${headH()}px`);
+    H.classList.toggle('ms-top-on', y > 160); H.style.setProperty('--ms-headh', `${headH() / hz()}px`);
     if (Math.abs(dy) < 6 || auto.on) return;
     if (dy > 0 && y > 120 && Date.now() - userT < 1200) setHidden(true); else if (dy < 0) setHidden(false);
   }

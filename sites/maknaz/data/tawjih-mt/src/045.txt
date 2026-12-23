@@ -63,6 +63,7 @@ irab 4
 farisi 4
 zanjala 3
 kashf 3
+hadi 596
 hasanin f822 f823
 
 [45:23:17]

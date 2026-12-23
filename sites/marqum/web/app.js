@@ -354,9 +354,9 @@ function shwSrc(k, ns) {
   const m = SHW.src[k], sec = SHW.v[k][ns[0]] && SHW.v[k][ns[0]][2];
   return `<cite>${esc(m.t)}، ${esc(m.by)}${sec ? ` · ${esc(sec)}` : ''}</cite>`;
 }
-function shwHtml(list) {   // list: [[key, verseNumbers, whole-section?]]، و['bay', [الصفحة، النص]] لنص «البيان»
-  const parts = list.filter(x => x[1] && x[1].length).map(([k, ns, all]) => k === 'bay'
-    ? `<div class="shw-m shw-p"><p>${esc(ns[1])}</p><cite>${esc(SHW.src.bay.t)}، ${esc(SHW.src.bay.by)} · ص${ar(ns[0])}</cite></div>`
+function shwHtml(list) {   // list: [[key, verseNumbers, whole-section?]]، و['bay'|'mq', [الصفحة، النص]] لنص «البيان» و«المقنع»
+  const parts = list.filter(x => x[1] && x[1].length).map(([k, ns, all]) => (k === 'bay' || k === 'mq')
+    ? `<div class="shw-m shw-p"><p>${esc(ns[1])}</p><cite>${esc(SHW.src[k].t)}، ${esc(SHW.src[k].by)} · ص${ar(ns[0])}</cite></div>`
     : all
     ? `<details class="shw-all"><summary>لم يُذكر لفظها صريحًا في ${esc(SHW.src[k].t)}؛ أبيات الباب (${ar(ns.length)})</summary>${shwVerses(k, ns)}${shwSrc(k, ns)}</details>`
     : `<div class="shw-m">${shwVerses(k, ns)}${shwSrc(k, ns)}</div>`);
@@ -402,7 +402,7 @@ function showWord(id) {
     const groups = {};
     for (const r of META.riwayat) if (w.r[r.id] !== undefined) (groups[w.r[r.id]] ||= []).push(r.name);
     h += `<div class="callout" style="border-color:var(--dabt)"><b>اختلاف في هيكل الرسم بين المصاحف:</b> ${Object.entries(groups).map(([k, v]) => `«${esc(k)}» عند ${v.join('، ')}`).join('؛ و')}.</div>`;
-    if (SHW && SHW.rasm[w.i]) h += shwHtml([['aq', SHW.rasm[w.i]]]);
+    if (SHW) h += shwHtml([['aq', SHW.rasm[w.i]], ['mq', SHW.mq && SHW.mq[w.i] && SHW.mqp[SHW.mq[w.i]]]]);
   } else if (w.n) {
     const groups = {};
     for (const r of META.riwayat) if (w.n[r.id] !== undefined) (groups[nq(w.n[r.id])] ||= []).push(r.name);

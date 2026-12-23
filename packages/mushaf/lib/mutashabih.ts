@@ -11,7 +11,7 @@ export type MutAnchor = { s: number; a: number; m?: 1; x: string; f: number[] };
 export type MutRule = { n: number; t: string; many?: boolean; notes?: string[]; an: MutAnchor[] };
 export type MutTawjih = { t: string; s?: string; an: [number, number][]; ev: { b: string; l: string; x: string }[] };
 export type Mutashabih = {
-  src: Record<string, string>; books: Record<string, { t: string; a: string; d?: number }>; names: Record<string, string>;
+  src: Record<string, string | undefined>; books: Record<string, { t: string; a: string; d?: number }>; names: Record<string, string>;
   k: MutRule[]; t: MutTawjih[]; a: Record<string, [number, number][]>;
 };
 
@@ -83,7 +83,7 @@ export function buildMutashabih({ root, ayahText, surahs }: Input): Mutashabih {
   }
   books[HQB] = { title: 'موسوعة التفسير البلاغي', author: 'مجمع القرآن الكريم بالشارقة' };
   return {
-    src: { ...K.source },
+    src: { ...K.source, permission: undefined }, // الإذن قيد داخلي لا يُعرض للقارئ
     books: Object.fromEntries([...used].map((b) => [b, { t: books[b]?.title ?? b, a: books[b]?.author ?? '', d: books[b]?.death }])),
     names: Object.fromEntries(surahs.map((s) => [s.n, s.name])), k, t, a: idx,
   };

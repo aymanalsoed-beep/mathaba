@@ -5,6 +5,8 @@ import { html, BOOK, type Entry } from '../lib/ghaya';
 import { ar } from '../lib/data';
 const { x } = Astro.props as { x: Entry };
 const notes = Object.entries(x.f ?? {});
+// تصحيح تكرر بلفظه يُذكر مرة
+const tash = (x.c ?? []).filter(([a, b], i, l) => !a || !b || l.findIndex(([c, d]) => c === a && d === b) === i);
 const [lv, lp] = (x.q ?? '').split('/');
 ---
 <div class="gh-t" data-no-alam set:html={html(x)} />
@@ -19,6 +21,12 @@ const [lv, lp] = (x.q ?? '').split('/');
     <ol>{notes.map(([n, t]) => <li id={`f${x.i}-${n}`}>{t}</li>)}</ol>
   </details>
 )}
+{tash.length > 0 && (
+  <details class="gh-n">
+    <summary>صُحّح من طبعة دار اللؤلؤة ({ar(tash.length)})</summary>
+    <ul>{tash.map(([yes, no, bef]) => <li>{!no ? <>زيد بعد «{bef}»: «{yes}»</> : !yes ? <>حُذف بعد «{bef}»: «{no}»</> : <>«{yes}»، وفي ط الخانجي: «{no}»</>}</li>)}</ul>
+  </details>
+)}
 <style is:global>
   .gh-t p { line-height: 2; margin: 4px 0; }
   .gh-t .bt { text-align: center; }
@@ -28,6 +36,8 @@ const [lv, lp] = (x.q ?? '').split('/');
   .gh-c, .gh-n { font-size: 14px; color: var(--ink-muted); margin: 2px 0; }
   .gh-c a { color: inherit; }
   .gh-n summary { cursor: pointer; }
+  .gh-t .ts { text-decoration: underline dotted; text-decoration-color: var(--ink-muted); text-underline-offset: 5px; }
+  .gh-n ul { margin: 4px 0; padding-inline-start: 24px; }
   .gh-n ol { margin: 4px 0; padding-inline-start: 24px; }
 </style>
 <script>

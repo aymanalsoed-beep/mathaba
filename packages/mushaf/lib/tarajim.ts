@@ -23,6 +23,10 @@ export const orderedSources = (t: Tarjama) =>
 const files = import.meta.glob<Tarjama>('../../../data/tarajim/*.json', { eager: true, import: 'default' });
 export const tarajim: Tarjama[] = Object.values(files).sort((a, b) => (a.death ?? -1) - (b.death ?? -1));
 
+// تراجم مسبوكة لرجال من «غاية النهاية» ليسوا في سجل الأعلام: data/tarajim/ghaya/<رقم الترجمة>.json
+const ghayaFiles = import.meta.glob<Tarjama>('../../../data/tarajim/ghaya/*.json', { eager: true, import: 'default' });
+export const masbuka = new Map(Object.entries(ghayaFiles).map(([f, t]) => [f.match(/([^/]+)\.json$/)![1], t]));
+
 export const shamela = (s: Source, page: number) => `https://shamela.ws/book/${s.shamela}/${page}`;
 // «ج14/ص267» ← «١٤/٢٦٧»
 export const loc = (l: string) => l.replace(/ج(\d+)\/ص(\d+)/, '$1/$2').replace(/ص(\d+)/, 'ص$1').replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
@@ -32,3 +36,5 @@ export function additions(t: Tarjama, ps: { t: string; c: Cite[] }[]) {
   for (const x of ps) if (!fromBase(t, x)) { const k = x.c[0][0]; m.set(k, [...(m.get(k) ?? []), x]); }
   return [...m.entries()].sort(([a], [b]) => t.sources[a].death - t.sources[b].death);
 }
+/** «لابن الجزري»، «للذهبي» */
+export const li = (name: string) => (name.startsWith('ال') ? `لل${name.slice(2)}` : `ل${name}`);

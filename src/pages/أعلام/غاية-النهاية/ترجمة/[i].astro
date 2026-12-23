@@ -1,24 +1,36 @@
 ---
 // الترجمة الموسعة لرجل من «غاية النهاية» ليس في سجل أعلام مثابة: /أعلام/غاية-النهاية/ترجمة/663/. نص الغاية وزيادات كتب
-// التراجم موزعة على أقسام الترجمة (lib/tartib.ts). ومن كان في السجل فصفحته /أعلام/<اسمه>/.
+// التراجم موزعة على أقسام الترجمة (lib/tartib.ts)، فإن سُبكت ترجمته باليد (data/tarajim/ghaya) قُدمت. ومن كان في السجل فصفحته /أعلام/<اسمه>/.
 import Base from '../../../../layouts/Base.astro';
 import Body from '../../../../../packages/mushaf/components/TarjamaBody.astro';
 import { items, personsOf, href, DIR, type Entry } from '../../../../../packages/mushaf/lib/ghaya';
 import { murattaba, lahSafha, MURATTABA } from '../../../../../packages/mushaf/lib/tartib';
+import { masbuka } from '../../../../../packages/mushaf/lib/tarajim';
 import { ar } from '../../../../../packages/mushaf/lib/data';
 export function getStaticPaths() {
   return items.filter((x) => lahSafha(x) && !personsOf.has(x.i)).map((x) => ({ params: { i: x.i }, props: { x } }));
 }
 const { x } = Astro.props as { x: Entry };
-const t = murattaba(x);
+const m = masbuka.get(x.i);
+const t = m ?? murattaba(x);
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <Base title={t.name} description={`ترجمة ${t.name} من «غاية النهاية» وكتب التراجم.`}>
+  <style>
+    .tr-card { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
+    .tr-card dt { color: var(--ink-muted); }
+  </style>
   <div class="page-w tr">
     <p class="meta"><a href={`${B}أعلام/`}>أعلام</a> · <a href={`${B}${DIR}`}>غاية النهاية</a></p>
     <h1>{t.name}</h1>
-    {x.d && <p>توفي سنة {ar(x.d)}هـ</p>}
-    <p class="meta">نص ترجمته كاملًا في <a href={B + href(x)}>«غاية النهاية»{x.n ? <>، الترجمة {ar(x.n)}</> : null}</a>. {MURATTABA}</p>
+    {m && <dl class="card tr-card">
+      <dt>الاسم</dt><dd>{m.full_name}</dd>
+      {m.born && <><dt>المولد</dt><dd>{m.born}</dd></>}
+      {m.died && <><dt>الوفاة</dt><dd>{m.died}</dd></>}
+      <dt>الصفة</dt><dd>{m.roles.join('، ')}</dd>
+    </dl>}
+    {!m && x.d && <p>توفي سنة {ar(x.d)}هـ</p>}
+    <p class="meta">نص ترجمته كاملًا في <a href={B + href(x)}>«غاية النهاية»{x.n ? <>، الترجمة {ar(x.n)}</> : null}</a>.{m ? null : ` ${MURATTABA}`}</p>
     <div data-no-alam><Body t={t} /></div>
   </div>
 </Base>

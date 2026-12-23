@@ -2,12 +2,18 @@
 // «أعلام»: من لهم صلة بالقرآن من القراء والمفسرين وغيرهم، مرتبين على الوفاة. أصحاب التراجم الموسعة أولًا.
 import Base from '../../layouts/Base.astro';
 import { alam, tabaqaName, roleNames, inQuran } from '../../../packages/mushaf/lib/alam';
-import { DIR, tarajimCount } from '../../../packages/mushaf/lib/ghaya';
+import { DIR, tarajimCount, items, personsOf } from '../../../packages/mushaf/lib/ghaya';
+import { masbuka } from '../../../packages/mushaf/lib/tarajim';
+import { safha } from '../../../packages/mushaf/lib/tartib';
 import { ar } from '../../../packages/mushaf/lib/data';
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const quran = alam.filter(inQuran), ulama = alam.filter((p) => !inQuran(p));
 const full = ulama.filter((p) => p.tarjama), rest = ulama.filter((p) => !p.tarjama);
 const line = (p: (typeof alam)[number]) => [p.death ? `ت ${ar(p.death)}هـ` : '', tabaqaName(p.tabaqa), ...roleNames(p)].filter(Boolean).join(' · ');
+// رجال من «غاية النهاية» سُبكت تراجمهم وليسوا في السجل، مع أصحاب التراجم الموسعة على ترتيب الوفاة
+const wasi = [...full.map((p) => ({ d: p.death, name: p.name, u: `أعلام/${p.slug}/`, l: line(p) })),
+  ...items.filter((x) => masbuka.has(x.i) && !personsOf.has(x.i)).map((x) => { const t = masbuka.get(x.i)!; return { d: t.death, name: t.name, u: safha(x), l: [t.death ? `ت ${ar(t.death)}هـ` : '', ...t.roles].filter(Boolean).join(' · ') }; })]
+  .sort((a, b) => (a.d || 9999) - (b.d || 9999));
 ---
 <Base title="أعلام" description="أعلام القرآن من القراء والمفسرين، وتراجمهم مسبوكة من كتب التراجم، وكل جملة معزوة إلى موضعها.">
   <style>
@@ -28,10 +34,10 @@ const line = (p: (typeof alam)[number]) => [p.death ? `ت ${ar(p.death)}هـ` : 
       {quran.map((p) => <li><a href={`${B}أعلام/${p.slug}/`}>{p.name}</a> <span class="meta">{roleNames(p).join(' · ')}</span></li>)}
     </ul>
     <h2>التراجم الموسعة</h2>
-    {full.map((p) => (
+    {wasi.map((w) => (
       <article class="card">
-        <header><strong><a href={`${B}أعلام/${p.slug}/`}>{p.name}</a></strong></header>
-        <p class="meta">{line(p)}</p>
+        <header><strong><a href={B + w.u}>{w.name}</a></strong></header>
+        <p class="meta">{w.l}</p>
       </article>
     ))}
     <h2>سائر الأعلام ({ar(rest.length)})</h2>

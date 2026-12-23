@@ -215,8 +215,9 @@ NAMES = {p['id']: p['name'] for p in json.load(open(os.path.join(M.ROOT, 'data',
 
 
 def build(P, meta, secs, khil):
-    meta.setdefault('name', NAMES.get(P.pid, ''))
-    meta.setdefault('slug', meta['name'].replace(' ', '-'))
+    sijill = P.pid[0] == 'p'  # من ليس في السجل معرّفه g ثم رقم ترجمته في الغاية، وملفه في data/tarajim/ghaya
+    meta.setdefault('name', NAMES.get(P.pid, '') if sijill else P.g.get('h', ''))
+    meta.setdefault('slug', meta['name'].replace(' ', '-') if sijill else '')
     used = {}
     def cites(body):
         b, rest = body.split(None, 1)
@@ -274,7 +275,8 @@ def build(P, meta, secs, khil):
     d.update(status='draft', base='ghaya', sources={k: src(P, k, c) for k, c in used.items()}, sections=out)
     if kh:
         d['khilaf'] = kh
-    f = os.path.join(OUT, P.pid + '.json')
+    f = os.path.join(OUT, P.pid + '.json') if sijill else os.path.join(OUT, 'ghaya', P.pid[1:] + '.json')
+    os.makedirs(os.path.dirname(f), exist_ok=True)
     open(f, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False, indent=1) + '\n')
     print(P.pid, d['name'], '|', sum(len(x['p']) for x in out), 'فقرة |', len(used), 'كتب |', d['sources']['ghaya']['where'] if 'ghaya' in d['sources'] else '')
 

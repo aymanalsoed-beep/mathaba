@@ -3,6 +3,7 @@
 import Base from '../../../layouts/Base.astro';
 import MarifaEntry from '../../../../packages/mushaf/components/MarifaEntry.astro';
 import { marifa, babs, items, pages, SIGLA, DIR, href, tarajimCount, BOOK } from '../../../../packages/mushaf/lib/ghaya';
+import { lahSafha } from '../../../../packages/mushaf/lib/tartib';
 import { ziyadatCount, KUTUB } from '../../../../packages/mushaf/lib/ziyadat';
 import { ar } from '../../../../packages/mushaf/lib/data';
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -46,6 +47,7 @@ const only = marifa.filter((m) => !m.g);
       <details><summary>التراجم التي ليست في «غاية النهاية»</summary>{only.map((m) => <MarifaEntry m={m} />)}</details>
       <h2>زيادات كتب التراجم</h2>
       <p>وتحت الترجمة ما وُجد لصاحبها في كتب التراجم الأخرى بنصه، مرتبًا بوفاة مؤلفيها: {ar(ziyadatCount.tarajim)} ترجمة لـ{ar(ziyadatCount.rijal)} من الرجال. وقد طُوبقت آليًّا بالنسب والكنية وسنة الوفاة والشيوخ، وتُرك ما اشتبه، فمن وجد ترجمة وُضعت لغير صاحبها فلينبّهنا.</p>
+      <p>ولكل من له مادة صفحة موسعة، رابطها تحت ترجمته: وُزع فيها نص الكتب كلها على أقسام واحدة (الاسم، المولد، الشيوخ، التلاميذ، منزلته، المؤلفات، الوفاة)، وهي {ar(items.filter(lahSafha).length)} صفحة. والتوزيع آليّ، إلا من كُتبت ترجمته في أعلام مثابة.</p>
       <p class="meta">الكتب: {Object.values(KUTUB).sort((a, b) => a[2] - b[2]).map(([t, a, d]) => `${t} (${a}، ت ${ar(d)}هـ)`).join('، ')}.</p>
       <h2>رموز ابن الجزري</h2>
       <p class="meta">يضع ابن الجزري قبل الاسم رمز الكتاب الذي ورد فيه من كتب القراءات، كما بيّن في مقدمته:</p>

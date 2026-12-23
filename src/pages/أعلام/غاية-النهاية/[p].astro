@@ -5,6 +5,7 @@ import GhayaEntry from '../../../../packages/mushaf/components/GhayaEntry.astro'
 import MarifaEntry from '../../../../packages/mushaf/components/MarifaEntry.astro';
 import { pages, babs, personsOf, marifaOf, DIR, type Entry } from '../../../../packages/mushaf/lib/ghaya';
 import { ziyadatOf, KUTUB } from '../../../../packages/mushaf/lib/ziyadat';
+import { lahSafha, safha } from '../../../../packages/mushaf/lib/tartib';
 import { alam } from '../../../../packages/mushaf/lib/alam';
 import { ar } from '../../../../packages/mushaf/lib/data';
 export function getStaticPaths() {
@@ -16,7 +17,11 @@ const byId = new Map(alam.map((p) => [p.id, p]));
 const nums = list.filter((x) => x.n).map((x) => x.n!);
 const range = `${ar(nums[0])}–${ar(nums[nums.length - 1])}`;
 const prevB = j ? pages[j - 1][pages[j - 1].length - 1].b : -1;
-const wide = (x: Entry) => (personsOf.get(x.i) ?? []).map((id) => byId.get(id)).find((p) => p?.tarjama);
+// صفحة ترجمته الموسعة: صفحته في أعلام مثابة إن كان من أعلامها، وإلا فالمرتبة من هذا الكتاب
+const wide = (x: Entry) => {
+  const p = (personsOf.get(x.i) ?? []).map((id) => byId.get(id)).find(Boolean);
+  return p ? `أعلام/${p.slug}/` : lahSafha(x) ? safha(x) : null;
+};
 ---
 <Base title={`غاية النهاية: التراجم ${range}`} description={`تراجم القراء ${range} من «غاية النهاية» لابن الجزري بنصها.`}>
   <style>
@@ -52,7 +57,7 @@ const wide = (x: Entry) => (personsOf.get(x.i) ?? []).map((id) => byId.get(id)).
                 <div data-no-alam></div>
               </details>
             )}
-            {wide(x) && <p class="gh-c"><a href={`${B}أعلام/${wide(x)!.slug}/`}>ترجمته الموسعة في مثابة</a></p>}
+            {wide(x) && <p class="gh-c"><a href={B + wide(x)}>ترجمته الموسعة</a></p>}
           </article>
         ) : (
           <div class="gh-x" id={`t${x.i}`}><GhayaEntry x={x} /></div>

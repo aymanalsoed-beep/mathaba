@@ -32,3 +32,5 @@ export function additions(t: Tarjama, ps: { t: string; c: Cite[] }[]) {
   for (const x of ps) if (!fromBase(t, x)) { const k = x.c[0][0]; m.set(k, [...(m.get(k) ?? []), x]); }
   return [...m.entries()].sort(([a], [b]) => t.sources[a].death - t.sources[b].death);
 }
+/** «لابن الجزري»، «للذهبي» */
+export const li = (name: string) => (name.startsWith('ال') ? `لل${name.slice(2)}` : `ل${name}`);

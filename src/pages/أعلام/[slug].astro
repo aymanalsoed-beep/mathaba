@@ -1,15 +1,12 @@
 ---
 // صفحة العلم: /أعلام/الطبري/. لكل علم في سجل الأعلام صفحة؛ فإن كتبت ترجمته الموسعة (data/tarajim) عُرضت أقسامها،
-// وتحت كل فقرة مواضعها في كتب التراجم. وإلا فبطاقته من السجل، وترجمته قيد الإعداد.
+// وتحت كل فقرة مواضعها في كتب التراجم. وإلا فمن كانت له ترجمة في «غاية النهاية» رُتبت آليًّا
+// على الأقسام نفسها (lib/tartib.ts)، ومن ليس فيها فبطاقته من السجل.
 import Base from '../../layouts/Base.astro';
-import Para from '../../../packages/mushaf/components/TarjamaPara.astro';
-import { shamela, loc, fromBase, orderedSources, additions } from '../../../packages/mushaf/lib/tarajim';
+import Body from '../../../packages/mushaf/components/TarjamaBody.astro';
 import { alam, tabaqaName, roleNames, type Alam } from '../../../packages/mushaf/lib/alam';
-import GhayaEntry from '../../../packages/mushaf/components/GhayaEntry.astro';
-import MarifaEntry from '../../../packages/mushaf/components/MarifaEntry.astro';
-import ZiyadaEntry from '../../../packages/mushaf/components/ZiyadaEntry.astro';
-import { ziyadatOf } from '../../../packages/mushaf/lib/ziyadat';
-import { entryOf, href, marifaOf } from '../../../packages/mushaf/lib/ghaya';
+import { murattaba, MURATTABA } from '../../../packages/mushaf/lib/tartib';
+import { entryOf, href } from '../../../packages/mushaf/lib/ghaya';
 import { ar, surahByNum } from '../../../packages/mushaf/lib/data';
 import isnad from '../../../data/isnad/nashr.json';
 export function getStaticPaths() {
@@ -33,18 +30,6 @@ const others = p.all.filter((n) => n !== p.name && n !== (t?.full_name ?? p.full
   <style>
     .tr-card { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
     .tr-card dt { color: var(--ink-muted); }
-    .tr h2 { font-size: 22px; margin: 28px 0 8px; }
-    .tr :global(p) { line-height: 2; margin: 8px 0 2px; }
-    .tr :global(.cites) { font-size: 14px; color: var(--ink-muted); margin: 0 0 10px; }
-    .tr :global(.cites a) { color: inherit; }
-    .tr h3 { font-size: 18px; margin: 18px 0 6px; }
-    .tr .khl { width: 100%; border-collapse: collapse; font-size: 15px; }
-    .tr .khl th, .tr .khl td { border-bottom: 1px solid var(--line, #e3e3e3); padding: 6px 8px; text-align: start; vertical-align: top; line-height: 1.8; }
-    .tr .khl th { color: var(--ink-muted); font-weight: normal; }
-    .tr .khl td a { color: inherit; }
-    .tr .khl-n { color: var(--ink-muted); }
-    .tr .zyd { border-inline-start: 3px solid var(--line, #ddd); padding-inline-start: 12px; margin-top: 10px; }
-    .tr .zyd-h { font-size: 14px; color: var(--ink-muted); margin: 0; }
   </style>
   <div class="page-w tr">
     <p class="meta"><a href={`${B}أعلام/`}>أعلام</a></p>
@@ -63,64 +48,9 @@ const others = p.all.filter((n) => n !== p.name && n !== (t?.full_name ?? p.full
     {inTree.map((h) => (
       <p class="meta">في <a href={`${B}مكنز/#isnad/${h.q}/${h.node.i}`}>شجرة أسانيد {h.name.replace(/^أبو /, "أبي ")}</a> من «النشر» لابن الجزري{h.node.c ? `، وله فيها ${ar(h.node.c)} طريقًا` : ''}.</p>
     ))}
-    {t && gh && <p class="meta">نص ترجمته كاملًا في <a href={B + href(gh)}>«غاية النهاية»، الترجمة {ar(gh.n!)}</a>.</p>}
-    {!t && gh && (
-      <section>
-        <h2>ترجمته في «غاية النهاية» لابن الجزري</h2>
-        <GhayaEntry x={gh} />
-        <p class="gh-c"><a href={B + href(gh)}>موضعها في الكتاب، الترجمة {ar(gh.n!)}</a></p>
-        {marifaOf(gh).length > 0 && <h2>ترجمته في «معرفة القراء الكبار» للذهبي</h2>}
-        {marifaOf(gh).map((m) => <MarifaEntry m={m} />)}
-        {ziyadatOf(gh.i).length > 0 && <h2>ترجمته في كتب أخرى</h2>}
-        {ziyadatOf(gh.i).map((z) => <ZiyadaEntry z={z} death={gh.d} />)}
-      </section>
-    )}
+    {gh && <p class="meta">نص ترجمته كاملًا في <a href={B + href(gh)}>«غاية النهاية»، الترجمة {ar(gh.n!)}</a>.</p>}
+    {!t && gh && <><p class="meta">{MURATTABA}</p><Body t={murattaba(gh)} /></>}
     {!t && !gh && <p class="meta">ترجمته الموسعة قيد الإعداد: تُسبك من كتب التراجم، وكل جملة فيها معزوة إلى موضعها.</p>}
-    {t?.base && <p class="meta">الأصل في هذه الترجمة «{t.sources[t.base].title}» لـ{t.sources[t.base].author}، وتحت كل قسم زيادات من كتب التراجم الأخرى مرتبة بوفاة مؤلفيها.</p>}
-    {t && t.sections.map((s, i) => (
-      <section>
-        <h2>{ar(i + 1)}. {s.h}</h2>
-        {s.p.filter((x) => !t.base || fromBase(t, x)).map((x) => <Para t={t} x={x} />)}
-        {t.base && additions(t, s.p).map(([k, ps]) => (
-          <div class="zyd">
-            <p class="zyd-h">زيادة من «{t.sources[k].title}» لـ{t.sources[k].author} (ت {ar(t.sources[k].death)}هـ)</p>
-            {ps.map((x) => <Para t={t} x={x} />)}
-          </div>
-        ))}
-      </section>
-    ))}
-    {t?.khilaf && (
-      <section>
-        <h2>{ar(t.sections.length + 1)}. مواضع الخلاف بين المترجمين</h2>
-        {t.khilaf.map((k) => (
-          <>
-            <h3>{k.h}</h3>
-            <table class="khl">
-              <thead><tr><th>القول</th><th>من ذكره</th></tr></thead>
-              <tbody>
-                {k.rows.map((r) => (
-                  <tr>
-                    <td>{r.q}{r.n ? <small class="khl-n"> {r.n}</small> : null}</td>
-                    <td>{[...r.c].sort((a, b) => t.sources[a[0]].death - t.sources[b[0]].death).map(([sk, l, pg], j) => (
-                      <>{j ? '، ' : ''}<a href={shamela(t.sources[sk], pg)} target="_blank" rel="noopener">{t.sources[sk].author} ({t.sources[sk].title} {loc(l)})</a></>
-                    ))}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </>
-        ))}
-      </section>
-    )}
-    {t && (
-      <section>
-        <h2>{ar(t.sections.length + (t.khilaf ? 2 : 1))}. مصادر الترجمة</h2>
-        <ul>
-          {orderedSources(t).map(([k, s]) => (
-            <li>{k === t.base ? <strong>الأصل: </strong> : null}<a href={`https://shamela.ws/book/${s.shamela}`} target="_blank" rel="noopener">{s.title}</a>{s.edition ? ` (${s.edition})` : ''}، {s.author} (ت {ar(s.death)}هـ)، {loc(s.where)}{s.link_note ? <small class="ln"> ({s.link_note})</small> : ''}</li>
-          ))}
-        </ul>
-      </section>
-    )}
+    {t && <Body t={t} />}
   </div>
 </Base>

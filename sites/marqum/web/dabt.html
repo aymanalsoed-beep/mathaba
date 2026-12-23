@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مرقوم · علامات الضبط في المصاحف السبعة</title>
+<meta name="description" content="علامات ضبط المصحف كما رُسمت في مصاحف حفص وشعبة وقالون وورش والبزي والدوري والسوسي: ما اتفقت فيه، وما اختلف فيه الاصطلاح، وما تبع الرواية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="مرقوم">
+<meta name="theme-color" content="#14213D">
+<style>
+.doc .wrap{max-width:1040px}
+.db-f{display:grid;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:18px 0 8px}
+.db-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.db-r>b{font-size:14px;font-weight:500;color:var(--muted);min-width:5.5em}
+.db-r button{border:1px solid var(--line);border-radius:8px;background:transparent;padding:6px 12px;font-size:14.5px;cursor:pointer;min-height:38px}
+.db-r button:hover{border-color:var(--gold)}
+.db-r button[aria-pressed="true"]{background:var(--brand);color:var(--onbrand);border-color:var(--brand)}
+.db-r .lk{border-color:transparent;color:var(--gold);padding-inline:6px}
+.db-r select{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:7px 10px;min-height:38px;max-width:100%}
+.db-c{color:var(--muted);font-size:14px;margin:0 0 8px}
+.db-t{font-family:var(--serif);font-size:25px;margin:34px 0 4px}
+.db-i{border-top:1px solid var(--line);padding:18px 0 20px;scroll-margin-top:90px}
+.db-i h3{font-size:18px;margin:0;display:inline}
+.db-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:10px}
+.db-h .n{color:var(--muted);font-size:13.5px}
+.db-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.db-k{background:var(--page);border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px;display:flex;flex-direction:column;min-width:0}
+.db-w{display:flex;flex-wrap:wrap;justify-content:center;gap:0 26px}
+.db-w figure{margin:0;text-align:center}
+.db-w .q{display:block;font-size:46px;line-height:2;white-space:nowrap}
+.db-w figcaption{font-size:12.5px;color:var(--muted);margin-top:-4px}
+.db-k p{margin:8px 0 2px;font-size:15px}
+.db-k .who{margin:auto 0 0;padding-top:6px;font-size:14px;font-weight:700;color:var(--gold)}
+.db-n{font-size:14.5px;color:var(--muted);margin:10px 0 0;max-width:75ch}
+.db-m{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}
+.db-m details{flex:0 1 auto}.db-m details[open]{flex-basis:100%}
+.db-m summary{cursor:pointer;font-size:14.5px;color:var(--gold);padding:4px 0}
+.db-m .hs-s p,.db-m .hs-m p,.db-m .hs-i p{font-family:var(--serif);font-size:18px;line-height:1.85;margin:2px 0}
+.db-m .hs-i{margin:6px 0}
+.db-m h4{margin:10px 0 2px;font-size:15px}
+.db-p{display:flex;flex-wrap:wrap;gap:6px}
+.db-p a{border:1px solid var(--line);border-radius:8px;padding:2px 10px;text-decoration:none;color:inherit;display:flex;align-items:baseline;gap:8px}
+.db-p a:hover{border-color:var(--gold)}
+.db-p .q{font-family:'rw-hafs';font-size:22px;line-height:1.9}.db-p small{color:var(--muted)}
+.db-i:target h3{color:var(--gold)}
+@media (max-width:600px){.db-w .q{font-size:40px}.db-r>b{flex-basis:100%}}
+</style>
+</head>
+<body class="doc">
+<header class="site-h">
+  <span class="mth-crumb"><a href="/" aria-label="مثابة"><img src="/brand/mathaba.svg" alt="" width="40" height="40"><span>مثابة</span></a><span class="sep" aria-hidden="true">›</span><a href="./" aria-label="مرقوم: الصفحة الأولى">مرقوم</a></span>
+  <nav class="sn" aria-label="صفحات مرقوم"><a class="mn-b" href="./">المصحف</a><a class="mn-b" href="waqf.html">الوقف والابتداء</a><div class="mn"><button type="button" class="mn-b" popovertarget="mn-kutub" aria-current="true">المتون والأبحاث</button><div class="mn-l" id="mn-kutub" popover><a href="mutun.html">المتون</a><a href="abhath.html">الأبحاث</a><a href="dabt.html" aria-current="page">علامات الضبط</a></div></div></nav>
+  <div class="ctrls">
+    <button class="ib sq" id="btn-theme" type="button" aria-label="تبديل الوضع الليلي"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/></svg></button>
+  </div>
+</header>
+<main class="wrap" id="main">
+<h1>علامات الضبط في المصاحف السبعة</h1>
+<p class="lead">كل علامة مرسومة بخط المصحف نفسه، والمصاحف المتفقة على صورة واحدة مجموعة في خانة واحدة.</p>
+<div class="db-f" id="flt" hidden></div>
+<p class="db-c" id="cnt" aria-live="polite"></p>
+<div id="out"><p class="muted">جارٍ التحميل…</p></div>
+</main>
+<script src="common.js"></script>
+<script src="dabt.js"></script>
+</body>
+</html>

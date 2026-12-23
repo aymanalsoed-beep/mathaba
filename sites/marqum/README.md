@@ -64,6 +64,7 @@ scripts/build_all.sh data/mushaf-data marqum
 | `data/mutun/` | نصوص المتون (العقيلة، ذيل مورد الظمآن، ناظمة الزهر)، وشروحها في `data/mutun/sharh/` منقولة بلفظها ومعزوّة إلى المطبوع |
 | `scripts/build_mutun.py` | يبني بيانات قسم المتون في الموقع |
 | `data/waqf/` و`scripts/build_waqf.py` | الوقف والابتداء: فهرس كتبه ومصطلحاته (`books.json`)، وأحكامها عند كل كلمة منقولة بلفظها مع موضعها في المطبوع (`entries.tsv`)، ويبني منها ومن علامات الوقف في نصوص المصاحف السبعة `web/data/waqf.json` |
+| `data/dabt_masahif.json` و`scripts/build_dabt_masahif.py` | مسائل الضبط في المصاحف السبعة: ما يُرى في كل مصحف، والأمثلة، وشرط كل مسألة على نص الكلمة. يُستخرج منها `web/data/dabt_masahif.json` لصفحة `web/dabt.html` ولوحة الكلمة. الوصف مأخوذ من رسم الخطوط نفسها، فأي تعديل فيه يُراجع بالنظر لا بالنص وحده |
 | `scripts/build_all.sh` | يبني قاعدة البيانات كاملة بأمر واحد |
 | `docs/findings.md` | ما ظهر من اختلاف بين الطبعات الأربع |
 | `docs/schema.md` | شرح الجداول وعلاقاتها |

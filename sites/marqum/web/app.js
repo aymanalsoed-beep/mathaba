@@ -409,6 +409,13 @@ function showWord(id) {
     h += `<div class="callout" style="border-color:var(--gold)"><b>الرسم واحد والنقط مختلف</b>، فالرسم يحتمل القراءتين: ${Object.entries(groups).map(([k, v]) => `«${esc(k)}» عند ${v.join('، ')}`).join('؛ و')}.</div>`;
   }
 
+  // ما في الكلمة من مسائل الضبط التي تختلف فيها المصاحف السبعة
+  if (DBM === null) loadDbm().then(d => { if (d && S.sel === id) showWord(id); });
+  else if (DBM) {
+    const L = DBM.filter(it => it.re.every(([r, x]) => x.test(textOf(w, r) || '')));
+    if (L.length) h += `<h3>اختلاف ضبطها بين المصاحف</h3><ul class="dl">${L.map(it => `<li><a href="dabt.html#${it.id}"><b>${esc(it.name)}</b></a>: ${it.groups.map(g => `${esc(g.see)} (${g.rw.map(x => RW[x].name).join('، ')})`).join('؛ ')}.</li>`).join('')}</ul>`;
+  }
+
   // العدّ
   h += `<h3>رقم الآية في كل عدّ</h3><div class="cnt">`;
   META.count_systems.forEach((c, i) => {
@@ -505,6 +512,14 @@ async function loadDabt() {
   if (!DABT) DABT = await fetch('data/dabt.json').then(r => r.json()).catch(() => null);
   return DABT;
 }
+// مسائل اختلاف الضبط بين المصاحف السبعة (dabt.html)، بشروطها على نص الكلمة في كل رواية
+let DBM = null, DBMP = null;
+function loadDbm() {
+  if (!DBMP) DBMP = fetch('data/dabt_masahif.json').then(r => r.json())
+    .then(d => (DBM = d.items.filter(it => it.kind !== 'ittifaq' && it.panel !== false)
+      .map(it => ({...it, re: Object.entries(it.test).map(([r, x]) => [+r, new RegExp(x)])})))).catch(() => (DBM = false));
+  return DBMP;
+}
 function dabtRow(m) {
   const g = m.c ? m.c.split(' ').map(ch => '۝۞۩'.includes(ch) ? ch : 'ـ' + ch).join('  ') : '—';
   const ex = m.ex ? `<div class="ex"><span class="qt" style="font-family:'rw-hafs'">${esc(m.ex[0])}</span><small>${esc(m.ex[1])}</small></div>` : '';
@@ -555,7 +570,7 @@ async function showDabt(tab) {
     <p class="muted">للفروق بين ضبط المصاحف المشرقية والمغربية (ورش وقالون) انظر تبويب «المشارقة والمغاربة».</p>`;
   }
   const out = $('#dabt-b');
-  out.innerHTML = tabs + body;
+  out.innerHTML = `<p><a href="dabt.html"><b>قارن العلامات مرسومة في المصاحف السبعة ←</b></a></p>` + tabs + body;
   out.querySelectorAll('[data-dtab]').forEach(b => { b.onclick = () => showDabt(b.dataset.dtab); });
 }
 

@@ -1,0 +1,10 @@
+# توجيه القراءات المتواترة: سورة القارعة. الصيغة مشروحة في scripts/tawjih/mutawatir.py
+@ ibnkh 367 368
+@ irab 1040 1042
+@ zanjala 692 693
+
+[101:10:4]
+> 69:28:4
+ibnkh 1
+irab 1
+zanjala 0

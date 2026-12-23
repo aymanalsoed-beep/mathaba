@@ -354,11 +354,13 @@ function shwSrc(k, ns) {
   const m = SHW.src[k], sec = SHW.v[k][ns[0]] && SHW.v[k][ns[0]][2];
   return `<cite>${esc(m.t)}، ${esc(m.by)}${sec ? ` · ${esc(sec)}` : ''}</cite>`;
 }
-function shwHtml(list) {   // list: [[key, verseNumbers, whole-section?]]
-  const parts = list.filter(x => x[1] && x[1].length).map(([k, ns, all]) => all
+function shwHtml(list) {   // list: [[key, verseNumbers, whole-section?]]، و['bay', [الصفحة، النص]] لنص «البيان»
+  const parts = list.filter(x => x[1] && x[1].length).map(([k, ns, all]) => k === 'bay'
+    ? `<div class="shw-m shw-p"><p>${esc(ns[1])}</p><cite>${esc(SHW.src.bay.t)}، ${esc(SHW.src.bay.by)} · ص${ar(ns[0])}</cite></div>`
+    : all
     ? `<details class="shw-all"><summary>لم يُذكر لفظها صريحًا في ${esc(SHW.src[k].t)}؛ أبيات الباب (${ar(ns.length)})</summary>${shwVerses(k, ns)}${shwSrc(k, ns)}</details>`
     : `<div class="shw-m">${shwVerses(k, ns)}${shwSrc(k, ns)}</div>`);
-  return parts.length ? `<div class="shw"><div class="shw-h">شواهد الخلاف من المتون</div>${parts.join('')}</div>` : '';
+  return parts.length ? `<div class="shw"><div class="shw-h">شواهد الخلاف من المتون والكتب</div>${parts.join('')}</div>` : '';
 }
 const rng = r => r ? Array.from({length: r[1] - r[0] + 1}, (_, i) => r[0] + i) : null;
 
@@ -419,7 +421,7 @@ function showWord(id) {
     for (const c of META.count_systems) if (c.id in w.d) (w.d[c.id] ? yes : no).push(c.name);
     h += `<div class="callout"><b>موضع خلاف في العدّ:</b> رأس آية في ${yes.join('، ') || '—'}، وليست رأس آية في ${no.join('، ') || '—'}.</div>`;
     const e = SHW && SHW.count[w.i];
-    if (e) h += shwHtml([['nz', e.nz || rng(e.nza), !e.nz], ['fr', e.fr || rng(e.fra), !e.fr]]);
+    if (e) h += shwHtml([['nz', e.nz || rng(e.nza), !e.nz], ['bay', e.bay], ['fr', e.fr || rng(e.fra), !e.fr]]);
   }
 
   // التحزيب

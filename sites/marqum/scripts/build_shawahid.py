@@ -4,6 +4,7 @@
   ثم يُختار منها ما ذكر الكلمة (أو التي قبلها). فإن لم يُذكر لفظها والباب قصير عُرض الباب كله مطويًّا.
 - الرسم: من «عقيلة أتراب القصائد» للشاطبي. يُبحث أولًا في باب السور الذي يشمل السورة، ثم في الأبواب
   الموضوعية بشرط تطابق هيكل الكلمة تمامًا (أربعة أحرف فأكثر).
+- ونص الداني في «البيان في عد آي القرآن» عند كل موضع خلاف في العدّ (data/count/bayan_dani.tsv)، يُعرض بعد أبيات الناظمة.
 - الضبط: من «ذيل مورد الظمآن» للخراز، بربط يدوي بين مسائل الحسنين وأبيات الذيل (DABT أدناه).
 
 الاستعمال: python3 scripts/build_shawahid.py
@@ -143,9 +144,29 @@ def main():
                 got, _ = pick(AQ, set(range(5, 31)), {k for k in forms if len(k) >= 4 and not k.startswith('=')}, True)
             got = [n for n in got if n in AQILA_OK.get(s, ())]
             if got: rasm[w['i']] = got[:3]; st['r_hit'] += 1
+    # «البيان» للداني: نصه عند كل موضع خلاف، مربوطًا بآخر كلمة من العبارة (كما في count_from_dani.py)
+    import sys; sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+    from count_from_dani import skel, rows as tsv_rows
+    uniq = {w['i']: w for w in words if w.get('h')}
+    by_s = {}
+    for i in sorted(uniq): by_s.setdefault(uniq[i]['s'], []).append(i)
+    st['bay'] = 0
+    for surah, phrase, occ, page, text in tsv_rows(os.path.join(ROOT, 'data', 'count', 'bayan_dani.tsv')):
+        ws = by_s[int(surah)]; sks = [skel(uniq[i]['h']) for i in ws]; target = ''.join(skel(x) for x in phrase.split())
+        hits = []
+        for a in range(len(ws)):
+            acc, j = '', a
+            while j < len(ws) and len(acc) < len(target): acc += sks[j]; j += 1
+            if acc == target: hits.append(ws[j - 1])
+        assert len(hits) >= int(occ), (surah, phrase)
+        wid = hits[int(occ) - 1]
+        assert uniq[wid].get('d'), (surah, phrase, 'ليست موضع خلاف')
+        count.setdefault(wid, {})['bay'] = [int(page), text]; st['bay'] += 1
+
     used = {'nz': set(), 'fr': set(), 'aq': set(), 'dh': set()}
     for e in count.values():
         for k, v in e.items():
+            if k == 'bay': continue
             if k.endswith('a'): used[k[:2]].update(range(v[0], v[1] + 1))
             else: used[k].update(v)
     for v in rasm.values(): used['aq'].update(v)
@@ -162,6 +183,7 @@ def main():
             'fr': {'t': fr_m['title'], 'by': fr_m['meta']['الناظم'], 'ref': 'خزانة المعارف 8649، ص5–18'},
             'aq': {'t': aq_m['title'], 'by': aq_m['meta']['الناظم'], 'ref': 'خزانة المعارف 802987'},
             'dh': {'t': dh_m['title'], 'by': dh_m['meta']['الناظم'], 'ref': 'دليل الحيران للمارغني، خزانة المعارف 1484'},
+            'bay': {'t': 'البيان في عد آي القرآن', 'by': 'أبو عمرو الداني (ت 444هـ)', 'ref': 'تحقيق غانم قدوري الحمد، خزانة المعارف 5542'},
         },
         'v': {'nz': pack(NZ, used['nz'], nz_m), 'fr': pack(FR, used['fr'], fr_m), 'aq': pack(AQ, used['aq'], aq_m), 'dh': pack(DH, used['dh'], dh_m)},
         'count': count, 'rasm': rasm, 'dabt': DABT,

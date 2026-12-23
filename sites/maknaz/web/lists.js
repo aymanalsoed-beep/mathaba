@@ -101,5 +101,27 @@ const Lists = (() => {
       <p class="src">${atharSrc(d.source)}</p>${body}`;
     if (at) { const e = $(`#ath-${at}`); if (e) { e.scrollIntoView(); e.classList.add('cur'); } }
   }
-  return { render, book, ghayth, athar };
+  // «التكبير عند الختم»: جدول العمل من الشاطبية والطيبة، ثم كلام القراء والمحدثين والفقهاء بنصوصهم، ثم رأي الباحث منسوبًا إليه
+  const MTN = { 2: 'الطيبة', 3: 'الشاطبية' };
+  async function takbir(at) {
+    const box = $('#lists'), d = await getJSON('data/takbir.json');
+    document.title = 'التكبير عند الختم — مكنز';
+    if (!d) { box.innerHTML = '<div class="loading">تعذّر التحميل.</div>'; return; }
+    const beyt = (m, n) => { const v = d.abyat.find(x => x.m === m && x.n === n); return `<a class="tkb-b" href="#m/${m}/${n}"><span>${esc(v.s)}</span> <span>${esc(v.a)}</span> <small class="muted">${MTN[m]} ${ar(n)}</small></a>`; };
+    const amal = d.amal.map(g => `<h4>${esc(g.t)}</h4>${g.rows.map(r => `<article class="th tkb-r"><b>${esc(r.who)}</b>
+      <dl><dt>الصيغة</dt><dd>${esc(r.lafz)}</dd><dt>يبدأ</dt><dd>${esc(r.bad)}</dd><dt>ينتهي</dt><dd>${esc(r.end)}</dd></dl>
+      <details class="rdx"><summary>الدليل من ${MTN[g.m]}</summary>${r.dal.map(n => beyt(g.m, n)).join('')}</details></article>`).join('')}`).join('');
+    const item = it => it.g ? `<h4>${esc(it.g)}</h4>` : `<div class="th tkb-q"><b>${esc(it.who)}</b><p>«${esc(it.x)}»</p>${it.src ? `<div class="src">${esc(it.src)}</div>` : ''}</div>`;
+    box.innerHTML = `<h2>التكبير عند الختم <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>
+      <p class="muted">ذكر يقوله القارئ بين سور آخر القرآن في رواية من رواه، وليس من القرآن. هنا من رواه وكيف يُؤدّى، ثم كلام القراء والمحدثين والفقهاء فيه بنصوصهم.</p>
+      <div class="lst-surahs"><a href="#takbir/amal">جدول العمل</a>${d.sections.map(s => `<a href="#takbir/${s.id}">${esc(s.t)}</a>`).join('')}<a href="#takbir/ray">رأي الباحث</a></div>
+      <h3 class="lst-s" id="tkb-amal">جدول العمل</h3>${amal}
+      <h4>كيف يوصل بالسورة والبسملة</h4>${d.wujuh.map(w => `<div class="th tkb-q"><p>${esc(w.x)}</p>${beyt(w.m, w.n)}</div>`).join('')}
+      ${d.sections.map(s => `<h3 class="lst-s" id="tkb-${s.id}">${esc(s.t)}</h3>${s.sum ? `<p>${esc(s.sum)}</p>` : ''}${s.items.map(item).join('')}`).join('')}
+      <h3 class="lst-s" id="tkb-ray">رأي الباحث</h3><p class="muted">خلاصة ${esc(d.source.author)} في بحثه، وليست ترجيحًا من مثابة.</p>
+      <div class="th tkb-q"><ul>${d.tarjih.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+      <p class="src">النقول وعزوها من ${atharSrc(d.source)}، وجدول العمل من متني الشاطبية والطيبة.</p>`;
+    if (at) document.getElementById(`tkb-${at}`)?.scrollIntoView();
+  }
+  return { render, book, ghayth, athar, takbir };
 })();

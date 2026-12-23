@@ -894,6 +894,7 @@ async function renderAyah(s, a) {
     <h1>سورة ${esc(surahName(s))}، الآية ${ar(a)}</h1>
     <div class="atext"${useRw ? ` style="font-family:'rw-${r.font}'"` : ''}>${x.w.map(w => { const t = useRw ? textOf({h: w[1], t: w[3]}, r) : w[1]; return t == null ? '' : `<button class="w${differs(w[0]) ? ' x' + (w[2] || 'f') : ''}${waqfDiffers(w[0]) ? ' wq' : ''}" data-k="${w[0]}">${esc(t)}</button>`; }).join(' ')} <span class="an">﴿${ar(a)}﴾</span></div>
     <p class="muted">${esc(mushafLabel())}. ورقم الآية هنا على العدّ الكوفي.</p>
+    ${s >= 93 && (a === 1 || a === total) ? '<p class="tkb-a">بين سور الختم تكبير عند من رواه: <a href="#takbir">التكبير عند الختم</a></p>' : ''}
     <section><h2>القراءات في الآية</h2>`;
   h += spans.length ? await khilafReport(keys, d, spans) : `<div class="none">لا خلاف مسجّلًا في هذه الآية بعد.</div>`;
   h += `</section>
@@ -1195,6 +1196,12 @@ async function route() {
     S.view = 'lists'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
     $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#lists').hidden = false;
     scrollTo(0, 0); await Lists.athar(m[1], m[2] ? +m[2] : 0);
+    return;
+  }
+  if ((m = h.match(/^takbir(?:\/([a-z]+))?$/))) {  // التكبير عند ختم المصحف (lists.js)
+    S.view = 'lists'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
+    $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#lists').hidden = false;
+    waiting('#lists'); scrollTo(0, 0); await Lists.takbir(m[1]);
     return;
   }
   if (/^isnad(\/|$)/.test(h)) {  // شجرة الأسانيد (asanid.js)

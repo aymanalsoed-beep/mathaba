@@ -663,3 +663,12 @@ details.rwm[open]>summary{margin-bottom:8px}
 .ath-i>p.qv a{color:var(--fay-d,var(--nili2));text-decoration:underline;text-underline-offset:8px}
 .ath-i.cur{border-color:var(--fay);box-shadow:0 0 0 2px var(--fay-l)}
 .ath-doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+/* التكبير عند الختم (#takbir) */
+#lists h3[id^=tkb-]{scroll-margin-top:170px}
+.tkb-r dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0}
+.tkb-r dt{color:var(--muted)}
+.tkb-r dd{margin:0}
+.tkb-q p{margin:4px 0;line-height:1.9}
+.tkb-q ul{margin:0;padding-inline-start:20px;line-height:1.9}
+.tkb-b{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;padding:6px 0;color:inherit;text-decoration:none;line-height:1.9}
+.tkb-b small{color:var(--nili);text-decoration:underline}

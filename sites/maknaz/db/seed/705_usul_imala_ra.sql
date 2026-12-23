@@ -1175,8 +1175,8 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 323) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 324);
 INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إمالة «هار» (التوبة)' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), sid FROM occ;
 
--- ما انفرد به الدوري عن الكسائي: طغيانهم وآذانهم وبارئكم ويسارعون والجوار: 28 موضعًا
-INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'الفتح والإمالة وبين اللفظين'), 'ما انفرد به الدوري عن الكسائي: طغيانهم وآذانهم وبارئكم ويسارعون والجوار', 'يميل الدوري عن الكسائي وحده: «طغيانهم» و«آذانهم» و«آذاننا» (الألف بعد الذال) و«بارئكم» و«البارئ» و«سارعوا» و«يسارعون» و«نسارع» و«الجوار»، والباقون بالفتح.', '{"fn": "imala", "args": {"keys": ["2:15:6", "2:19:12", "2:54:13", "2:54:20", "3:114:10", "3:133:1", "3:176:4", "5:41:6", "5:52:6", "5:62:4", "6:25:12", "6:110:12", "7:186:9", "10:11:17", "17:46:8", "18:11:3", "18:57:21", "21:90:11", "23:56:1", "23:61:2", "23:75:10", "41:5:9", "41:44:21", "42:32:3", "55:24:2", "59:24:4", "71:7:9", "81:16:1"]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '705_imala_ra:duri'));
+-- ما انفرد به الدوري عن الكسائي: طغيانهم وآذانهم وبارئكم ويسارعون والجوار: 30 موضعًا
+INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'الفتح والإمالة وبين اللفظين'), 'ما انفرد به الدوري عن الكسائي: طغيانهم وآذانهم وبارئكم ويسارعون والجوار', 'يميل الدوري عن الكسائي وحده: «طغيانهم» و«آذانهم» و«آذاننا» (الألف بعد الذال) و«بارئكم» و«البارئ» و«سارعوا» و«يسارعون» و«نسارع» و«الجوار» و«أنصاري»، والباقون بالفتح.', '{"fn": "imala", "args": {"keys": ["2:15:6", "2:19:12", "2:54:13", "2:54:20", "3:52:8", "3:114:10", "3:133:1", "3:176:4", "5:41:6", "5:52:6", "5:62:4", "6:25:12", "6:110:12", "7:186:9", "10:11:17", "17:46:8", "18:11:3", "18:57:21", "21:90:11", "23:56:1", "23:61:2", "23:75:10", "41:5:9", "41:44:21", "42:32:3", "55:24:2", "59:24:4", "61:14:14", "71:7:9", "81:16:1"]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '705_imala_ra:duri'));
 INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'ما انفرد به الدوري عن الكسائي: طغيانهم وآذانهم وبارئكم ويسارعون والجوار' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('الدوري'), riwaya('الكسائي', 'الدوري'), false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
@@ -1184,6 +1184,7 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('2:19:12', '2:19:12', 'ءَاذ۪انِهِم'),
   ('2:54:13', '2:54:13', 'ب۪ارِئِكُمۡ'),
   ('2:54:20', '2:54:20', 'ب۪ارِئِكُمۡ'),
+  ('3:52:8', '3:52:8', 'أَنص۪ارِيٓ'),
   ('3:114:10', '3:114:10', 'وَيُسٰ۪رِعُونَ'),
   ('3:133:1', '3:133:1', 'وَس۪ارِعُوٓاْ'),
   ('3:176:4', '3:176:4', 'يُسٰ۪رِعُونَ'),
@@ -1206,6 +1207,7 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('42:32:3', '42:32:3', 'ٱلۡجَو۪ارِ'),
   ('55:24:2', '55:24:2', 'ٱلۡجَو۪ارِ'),
   ('59:24:4', '59:24:4', 'ٱلۡب۪ارِئُ'),
+  ('61:14:14', '61:14:14', 'أَنص۪ارِيٓ'),
   ('71:7:9', '71:7:9', 'ءَاذ۪انِهِمۡ'),
   ('81:16:1', '81:16:1', 'ٱلۡجَو۪ارِ');
 UPDATE occ SET sid = span_for_bab(k1, k2, 'الفتح والإمالة وبين اللفظين', 'sd');

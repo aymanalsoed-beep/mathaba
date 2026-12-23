@@ -1,0 +1,16 @@
+# توجيه القراءات المتواترة: سورة الطارق. الصيغة مشروحة في scripts/tawjih/mutawatir.py
+@ azhari 831 832
+@ ibnkh 360 361
+@ irab 978 984
+@ farisi 2673 2674
+@ zanjala 680 681
+@ hadi 416 1124
+
+[86:4:4]
+> 36:32:3
+azhari 0
+ibnkh 1 |  | ومن سورة الأعلى
+irab 0
+farisi 0
+zanjala 0 |  | ٨٧ - سورة الأعلى
+hadi 412

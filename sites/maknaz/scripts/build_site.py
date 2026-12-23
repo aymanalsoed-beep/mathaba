@@ -401,6 +401,51 @@ def ghayth(out):
     return sorted(n for n in files if 1 <= n <= 114)
 
 
+TAWJIH_MT_PART = 250_000  # بايت تقريبًا لكل جزء، ليحمّل القارئ ما يخص كلمته لا السورة كلها
+
+
+def tawjih_mt(out):
+    """توجيه القراءات المتواترة (data/tawjih-mt/{سورة}.json، من scripts/tawjih/mutawatir.py): خلاصة كل موضع
+    ثم نصوص أهل التوجيه كاملة. فهرس لكل سورة data/tawjih-mt/{s}.json: المصادر، و«keys» كلمة ← [جزء، رتبة]،
+    و«refs» كلمة ← كلمة تقدم توجيهها في سورة سابقة، و«ref» في المسألة مثلها ومعها نصوص هذا الموضع؛ والمسائل في أجزاء data/tawjih-mt/{s}-{جزء}.json."""
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'tawjih-mt')
+    dst = os.path.join(out, 'data', 'tawjih-mt')
+    done = []
+    for f in sorted(os.listdir(src)) if os.path.isdir(src) else []:
+        if not f.endswith('.json'): continue
+        d = json.load(open(os.path.join(src, f), encoding='utf-8'))
+        parts, size, keys = [[]], 0, {}
+        for it in d['items']:
+            n = len(json.dumps(it, ensure_ascii=False).encode())
+            if parts[-1] and size + n > TAWJIH_MT_PART: parts.append([]); size = 0
+            keys |= {k: [len(parts) - 1, len(parts[-1])] for k in it['keys']}
+            parts[-1].append({k: it[k] for k in ('khulasa', 'ref', 'texts') if k in it}); size += n
+        for i, p in enumerate(parts): dump(os.path.join(dst, f"{d['surah']}-{i}.json"), p)
+        dump(os.path.join(dst, f"{d['surah']}.json"), {'sources': d['sources'], 'keys': keys, 'refs': d.get('refs', {})})
+        done.append(d['surah'])
+    return done
+
+
+def athar(out):
+    """أثر القراءتين من أبحاث المعاصرين (data/athar/{باب}.json، بنص الباحث): تُنسخ الأبواب كما هي، ومعها في meta
+    أسماؤها وأعدادها، وكلمة ← [[باب، رتبة]…] ليعرف لوح الكلمة موضعه بلا تحميل."""
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'athar')
+    doors, keys = [], {}
+    for id in ('anbiya', 'sira', 'usra'):
+        d = json.load(open(os.path.join(src, f'{id}.json'), encoding='utf-8'))
+        dump(os.path.join(out, 'data', 'athar', f'{id}.json'), d)
+        doors.append({'id': id, 'name': d['name'], 'n': len(d['items'])})
+        for i, it in enumerate(d['items']):
+            for k in it['keys']: keys.setdefault(k, []).append([id, i])
+    return {'doors': doors, 'keys': keys}
+
+
+def takbir(out):
+    """التكبير عند ختم المصحف (data/takbir/takbir.json): جدول العمل من المتنين، ونصوص القراء والمحدثين والفقهاء."""
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'takbir', 'takbir.json')
+    dump(os.path.join(out, 'data', 'takbir.json'), json.load(open(src, encoding='utf-8')))
+
+
 def tawjih(out):
     """توجيه القراءات الشاذة (data/tawjih/*.json، ملف لكل مصدر، من scripts/tawjih):
     تُفرَّق مواضعه على السور data/tawjih/{s}.json، ولكل موضع مصدره، و«items» فيه مواقع
@@ -623,6 +668,9 @@ def main(db, marqum, out):
     meta['shadh_surahs'] = shawadh(out)
     meta['radd_surahs'] = radd(out)
     meta['tawjih_surahs'] = tawjih(out)
+    meta['tawjih_mt_surahs'] = tawjih_mt(out)
+    meta['athar'] = athar(out)
+    takbir(out)
     meta['tahrirat_surahs'] = tahrirat(out)
     meta['tahrir_nashr_surahs'] = tahrir_nashr(out)
     meta['ghayth_surahs'] = ghayth(out)

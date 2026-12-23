@@ -1,0 +1,108 @@
+---
+// «غاية النهاية» لابن الجزري: التعريف بالكتاب ورموزه، والبحث في أسماء المترجمين وفي نص التراجم، وأبواب الكتاب.
+import Base from '../../../layouts/Base.astro';
+import MarifaEntry from '../../../../packages/mushaf/components/MarifaEntry.astro';
+import { marifa, babs, items, pages, SIGLA, DIR, href, tarajimCount, BOOK } from '../../../../packages/mushaf/lib/ghaya';
+import { lahSafha } from '../../../../packages/mushaf/lib/tartib';
+import { ziyadatCount, KUTUB } from '../../../../packages/mushaf/lib/ziyadat';
+import { ar } from '../../../../packages/mushaf/lib/data';
+const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const bab = babs.map((name, b) => {
+  const l = items.filter((x) => x.b === b);
+  return { name, n: l.filter((x) => x.k === 't').length, first: l[0] };
+}).filter((b) => b.first);
+const only = marifa.filter((m) => !m.g);
+---
+<Base title="غاية النهاية" description="«غاية النهاية في أسماء رجال القراءات أولي الرواية والدراية» لابن الجزري: تراجم القراء كلها بنصها، مع البحث في الأسماء والنص.">
+  <style>
+    .gh-q { width: 100%; font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+    .gh-m { display: flex; gap: 16px; margin: 8px 0; flex-wrap: wrap; }
+    .gh-r { list-style: none; padding: 0; }
+    .gh-r li { padding: 6px 0; border-bottom: 1px solid var(--line, #e3e3e3); }
+    .gh-r p { margin: 2px 0; font-size: 15px; line-height: 1.9; }
+    .gh-b { list-style: none; padding: 0; columns: 3 160px; }
+    .gh-b li { padding: 4px 0; break-inside: avoid; }
+    .gh-s { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; }
+    .gh-s dt { color: var(--ink-muted); }
+    .gh-p { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  </style>
+  <div class="page-w">
+    <p class="meta"><a href={`${B}أعلام/`}>أعلام</a></p>
+    <h1>غاية النهاية في أسماء رجال القراءات</h1>
+    <p>لشمس الدين أبي الخير محمد بن محمد بن الجزري (ت ٨٣٣هـ). فيه {ar(tarajimCount)} ترجمة للقراء من الصحابة إلى عصر المؤلف، وهي هنا بنصها كاملة على ترتيب الكتاب.</p>
+    <input class="gh-q" id="gh-q" type="search" placeholder="ابحث باسم القارئ أو رقم ترجمته" aria-label="ابحث في غاية النهاية" />
+    <div class="gh-m">
+      <label><input type="radio" name="gh-m" value="h" checked /> في الأسماء</label>
+      <label><input type="radio" name="gh-m" value="t" /> في نص التراجم</label>
+    </div>
+    <p class="meta" id="gh-c" aria-live="polite"></p>
+    <ul class="gh-r" id="gh-r" data-base={B + DIR} data-src={`${B}data/ghaya/`} data-no-alam></ul>
+    <div id="gh-rest">
+      <h2>أبواب الكتاب</h2>
+      <ul class="gh-b">{bab.map((b) => <li><a href={B + href(b.first)}>{b.name}</a>{b.n > 0 && <span class="meta"> {ar(b.n)}</span>}</li>)}</ul>
+      <h2>بأرقام التراجم</h2>
+      <p class="gh-p">{pages.map((l, j) => { const n = l.filter((x) => x.n); return <a href={`${B}${DIR}${j + 1}/`}>{ar(n[0].n!)}–{ar(n[n.length - 1].n!)}</a>; })}</p>
+      <h2>تراجم «معرفة القراء الكبار»</h2>
+      <p>تحت كل ترجمة ترجمةُ صاحبها في «معرفة القراء الكبار» لشمس الدين الذهبي (ت ٧٤٨هـ) إن كان فيه. وعدد تراجمه {ar(marifa.length)}، وُجد أصحابها كلهم في «غاية النهاية» إلا {ar(only.length)}:</p>
+      <details><summary>التراجم التي ليست في «غاية النهاية»</summary>{only.map((m) => <MarifaEntry m={m} />)}</details>
+      <h2>زيادات كتب التراجم</h2>
+      <p>وتحت الترجمة ما وُجد لصاحبها في كتب التراجم الأخرى بنصه، مرتبًا بوفاة مؤلفيها: {ar(ziyadatCount.tarajim)} ترجمة لـ{ar(ziyadatCount.rijal)} من الرجال. وقد طُوبقت آليًّا بالنسب والكنية وسنة الوفاة والشيوخ، وتُرك ما اشتبه، فمن وجد ترجمة وُضعت لغير صاحبها فلينبّهنا.</p>
+      <p>ولكل من له مادة صفحة موسعة، رابطها تحت ترجمته: وُزع فيها نص الكتب كلها على أقسام واحدة (الاسم، المولد، الشيوخ، التلاميذ، منزلته، المؤلفات، الوفاة)، وهي {ar(items.filter(lahSafha).length)} صفحة. والتوزيع آليّ، إلا من كُتبت ترجمته في أعلام مثابة.</p>
+      <p class="meta">الكتب: {Object.values(KUTUB).sort((a, b) => a[2] - b[2]).map(([t, a, d]) => `${t} (${a}، ت ${ar(d)}هـ)`).join('، ')}.</p>
+      <h2>رموز ابن الجزري</h2>
+      <p class="meta">يضع ابن الجزري قبل الاسم رمز الكتاب الذي ورد فيه من كتب القراءات، كما بيّن في مقدمته:</p>
+      <dl class="gh-s">{SIGLA.map(([s, t]) => <><dt>{s}</dt><dd>{t}</dd></>)}</dl>
+      <h2>عن هذا النص</h2>
+      <p>النص من <a href={`https://shamela.ws/book/${BOOK}`} target="_blank" rel="noopener">طبعة الخانجي بعناية برجستراسر</a> في نسختها الرقمية، ومع كل ترجمة موضعها فيها وفي طبعة دار اللؤلؤة (ت أبي إبراهيم عمرو بن عبد الله). وما سقط من النسخة الرقمية أُثبت من طبعة دار اللؤلؤة ونُبّه عليه في موضعه. والحواشي للمحقق برجستراسر، وأكثرها في فروق النسخ.</p>
+      <p>عناوين التراجم من فهرس الطبعة، وقد تخالف النص في بعض الأسماء. وسنة الوفاة بجانب الاسم مستخرجة آليًّا مما صرّح به النص، فالمعتمد ما في الترجمة نفسها.</p>
+    </div>
+  </div>
+  <script>
+    const $ = (id: string) => document.getElementById(id)!;
+    const q = $('gh-q') as HTMLInputElement, r = $('gh-r'), c = $('gh-c'), rest = $('gh-rest');
+    const ar = (n: number | string) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+    const latin = (s: string) => s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    // تطبيع يحفظ طول النص، ليُقتطع الموضع من الأصل
+    const norm = (s: string) => s.replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+    const bare = (s: string) => s.replace(/[\u064B-\u0652\u0640]/g, '');
+    type Row = [i: string, page: number, name: string, death: number];
+    let names: Promise<Row[]> | undefined, texts: Promise<string[]> | undefined;
+    const get = (f: string) => fetch(r.dataset.src + f).then((x) => { if (!x.ok) throw x; return x.json(); });
+    const MAX = 100;
+    let turn = 0;
+    async function run() {
+      const me = ++turn, v = norm(bare(q.value.trim())), inText = (document.querySelector('[name=gh-m]:checked') as HTMLInputElement).value === 't';
+      const num = latin(v);
+      rest.hidden = v.length > 1 || /^\d+$/.test(num);
+      if (!rest.hidden) { r.replaceChildren(); c.textContent = ''; return; }
+      c.textContent = 'جارٍ البحث';
+      try {
+        const N = await (names ??= get('names.json'));
+        const T = inText ? await (texts ??= get('text.json')) : [];
+        if (me !== turn) return;
+        const words = v.split(/\s+/), hits: [Row, string?][] = [];
+        N.forEach((x, k) => {
+          if (/^\d+$/.test(num)) { if (x[0] === num) hits.push([x]); return; }
+          if (!inText) { const h = norm(x[2]); if (words.every((w) => h.includes(w))) hits.push([x]); return; }
+          const at = norm(T[k]).indexOf(v);
+          if (at >= 0) hits.push([x, T[k].slice(Math.max(0, at - 70), at + v.length + 90)]);
+        });
+        c.textContent = hits.length ? `عدد التراجم: ${ar(hits.length)}${hits.length > MAX ? `، تظهر أول ${ar(MAX)}` : ''}` : 'لا نتائج';
+        r.replaceChildren(...hits.slice(0, MAX).map(([x, s]) => {
+          const li = document.createElement('li'), a = document.createElement('a');
+          a.href = `${r.dataset.base}${x[1]}/#t${x[0]}`; a.textContent = x[2]; li.append(a);
+          const m = document.createElement('span'); m.className = 'meta';
+          m.textContent = ` ${/^\d+$/.test(x[0]) ? ar(x[0]) : ''}${x[3] ? ` · ت ${ar(x[3])}هـ` : ''}`; li.append(m);
+          if (s) {
+            const p = document.createElement('p'), at = norm(s).indexOf(v), k = document.createElement('mark');
+            k.textContent = s.slice(at, at + v.length); p.append('…' + s.slice(0, at), k, s.slice(at + v.length) + '…'); li.append(p);
+          }
+          return li;
+        }));
+      } catch { names = texts = undefined; c.textContent = 'تعذّر تحميل بيانات البحث. تحقق من الاتصال وأعد المحاولة.'; }
+    }
+    let timer = 0;
+    q.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(run, 200); });
+    document.querySelectorAll('[name=gh-m]').forEach((x) => x.addEventListener('change', run));
+  </script>
+</Base>

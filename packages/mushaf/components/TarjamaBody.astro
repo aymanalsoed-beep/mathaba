@@ -1,0 +1,67 @@
+---
+// متن الترجمة الموسعة: أقسامها، وزيادات الكتب تحت كل قسم، وجدول الخلاف، ومصادرها. للترجمة المسبوكة (data/tarajim) والمرتبة آليًّا (lib/tartib.ts).
+import Para from './TarjamaPara.astro';
+import { shamela, loc, fromBase, orderedSources, additions, li, type Tarjama } from '../lib/tarajim';
+import { ar } from '../lib/data';
+const { t } = Astro.props as { t: Tarjama };
+---
+{t.base && <p class="meta">الأصل في هذه الترجمة «{t.sources[t.base].title}» {li(t.sources[t.base].author)}، وتحت كل قسم زيادات من كتب التراجم الأخرى مرتبة بوفاة مؤلفيها.</p>}
+{t.sections.map((s, i) => (
+  <section>
+    <h2>{ar(i + 1)}. {s.h}</h2>
+    {s.p.filter((x) => !t.base || fromBase(t, x)).map((x) => <Para t={t} x={x} />)}
+    {t.base && additions(t, s.p).map(([k, ps]) => (
+      <div class="zyd">
+        <p class="zyd-h">زيادة من «{t.sources[k].title}» {li(t.sources[k].author)} (ت {ar(t.sources[k].death)}هـ)</p>
+        {ps.map((x) => <Para t={t} x={x} />)}
+      </div>
+    ))}
+  </section>
+))}
+{t.khilaf && (
+  <section>
+    <h2>{ar(t.sections.length + 1)}. مواضع الخلاف بين المترجمين</h2>
+    {t.khilaf.map((k) => (
+      <>
+        <h3>{k.h}</h3>
+        <table class="khl">
+          <thead><tr><th>القول</th><th>من ذكره</th></tr></thead>
+          <tbody>
+            {k.rows.map((r) => (
+              <tr>
+                <td>{r.q}{r.n ? <small class="khl-n"> {r.n}</small> : null}</td>
+                <td>{[...r.c].sort((a, b) => t.sources[a[0]].death - t.sources[b[0]].death).map(([sk, l, pg], j) => (
+                  <>{j ? '، ' : ''}<a href={shamela(t.sources[sk], pg)} target="_blank" rel="noopener">{t.sources[sk].author} ({t.sources[sk].title} {loc(l)})</a></>
+                ))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </>
+    ))}
+  </section>
+)}
+{(
+  <section>
+    <h2>{ar(t.sections.length + (t.khilaf ? 2 : 1))}. مصادر الترجمة</h2>
+    <ul>
+      {orderedSources(t).map(([k, s]) => (
+        <li>{k === t.base ? <strong>الأصل: </strong> : null}<a href={`https://shamela.ws/book/${s.shamela}`} target="_blank" rel="noopener">{s.title}</a>{s.edition ? ` (${s.edition})` : ''}، {s.author} (ت {ar(s.death)}هـ)، {loc(s.where)}{s.link_note ? <small class="ln"> ({s.link_note})</small> : ''}</li>
+      ))}
+    </ul>
+  </section>
+)}
+<style is:global>
+  .tr h2 { font-size: 22px; margin: 28px 0 8px; }
+  .tr p { line-height: 2; margin: 8px 0 2px; }
+  .tr .cites { font-size: 14px; color: var(--ink-muted); margin: 0 0 10px; }
+  .tr .cites a { color: inherit; }
+  .tr h3 { font-size: 18px; margin: 18px 0 6px; }
+  .tr .khl { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .tr .khl th, .tr .khl td { border-bottom: 1px solid var(--line, #e3e3e3); padding: 6px 8px; text-align: start; vertical-align: top; line-height: 1.8; }
+  .tr .khl th { color: var(--ink-muted); font-weight: normal; }
+  .tr .khl td a { color: inherit; }
+  .tr .khl-n { color: var(--ink-muted); }
+  .tr .zyd { border-inline-start: 3px solid var(--line, #ddd); padding-inline-start: 12px; margin-top: 10px; }
+  .tr .zyd-h { font-size: 14px; color: var(--ink-muted); margin: 0; }
+</style>

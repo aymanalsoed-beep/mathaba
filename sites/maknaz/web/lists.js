@@ -73,5 +73,55 @@ const Lists = (() => {
       ${body}<div class="mt-pn">${go(n - 1)}${go(n + 1)}</div>`;
     $('#gnS').onchange = e => { location.hash = 'gn/' + e.target.value; };
   }
-  return { render, book, ghayth };
+  // «أثر القراءات»: ثلاثة أبواب (قصص الأنبياء، والسيرة، والأسرة)، وفي الباب مواضعه على مباحث البحث. at: رتبة موضع يُفتح عليه
+  const ATH = { anbiya: 'مشاهد القصة التي تعرضها كل قراءة، من آدم إلى عيسى عليهم السلام', sira: 'العناية بالنبي ﷺ، ومكائد الكفار، والغزوات، والعبادة، وسير الصحابة', usra: 'الوالدان، والزوجان، والأولاد، والإخوة والأرحام' };
+  async function athar(id, at) {
+    const box = $('#lists'), doors = META.athar?.doors || [];
+    document.title = 'أثر القراءات — مكنز';
+    const head = `<h2>أثر القراءات <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>
+      <p class="muted">ما تزيده القراءتان المتواترتان معًا في معنى الآية، من أبحاث معاصرة بنص أصحابها. والآيات برواية حفص، واضغط الكلمة لترى خلاف القراء فيها.</p>`;
+    if (!id) {
+      box.innerHTML = head + `<div class="mt-babs ath-doors">${doors.map(x => `<a class="mt-bab" href="#ath/${x.id}"><b>${esc(x.name)}</b><span class="muted">${ATH[x.id]}</span><small class="muted">${arS(x.n)} موضعًا</small></a>`).join('')}</div>`;
+      return;
+    }
+    box.innerHTML = head + '<p class="muted">جارٍ التحميل…</p>';
+    const d = await atharOf(id);
+    await Promise.all([...new Set(d.items.flatMap(it => it.keys.map(surahOfKey)))].map(ayatOf));
+    let topic = '', body = '';
+    for (const [i, it] of d.items.entries()) {
+      if (it.topic !== topic) { topic = it.topic; body += `<h3 class="lst-s">${esc(topic.replace(/^أثر القراءات (المتواترة )?في /, ''))}</h3>`; }
+      const [s, a] = it.keys[0].split(':').map(Number), ws = (await ayatOf(s))?.a.find(v => v.n === a)?.w || [];
+      const rest = [...new Set(it.keys.map(k => k.split(':').slice(0, 2).join(':')))].slice(1).map(x => x.split(':'));
+      body += `<article class="th ath-i" id="ath-${i + 1}">
+        <p class="qv">﴿${ws.map(w => it.keys.includes(w[0]) ? `<a href="#w/${w[0]}">${esc(w[1])}</a>` : esc(w[1])).join(' ')}﴾</p>
+        <p class="muted">${esc(surahName(s))} ${ar(a)}${rest.map(([s2, a2]) => ` · <a href="#w/${it.keys.find(k => k.startsWith(`${s2}:${a2}:`))}">${esc(surahName(+s2))} ${ar(a2)}</a>`).join('')}</p>
+        ${atharItem(it)}</article>`;
+    }
+    box.innerHTML = head + `<div class="lst-surahs">${doors.map(x => `<a href="#ath/${x.id}" class="${x.id === id ? 'on' : ''}">${esc(x.name)} (${arS(x.n)})</a>`).join('')}</div>
+      <p class="src">${atharSrc(d.source)}</p>${body}`;
+    if (at) { const e = $(`#ath-${at}`); if (e) { e.scrollIntoView(); e.classList.add('cur'); } }
+  }
+  // «التكبير عند الختم»: جدول العمل من الشاطبية والطيبة، ثم كلام القراء والمحدثين والفقهاء بنصوصهم، ثم رأي الباحث منسوبًا إليه
+  const MTN = { 2: 'الطيبة', 3: 'الشاطبية' };
+  async function takbir(at) {
+    const box = $('#lists'), d = await getJSON('data/takbir.json');
+    document.title = 'التكبير عند الختم — مكنز';
+    if (!d) { box.innerHTML = '<div class="loading">تعذّر التحميل.</div>'; return; }
+    const beyt = (m, n) => { const v = d.abyat.find(x => x.m === m && x.n === n); return `<a class="tkb-b" href="#m/${m}/${n}"><span>${esc(v.s)}</span> <span>${esc(v.a)}</span> <small class="muted">${MTN[m]} ${ar(n)}</small></a>`; };
+    const amal = d.amal.map(g => `<h4>${esc(g.t)}</h4>${g.rows.map(r => `<article class="th tkb-r"><b>${esc(r.who)}</b>
+      <dl><dt>الصيغة</dt><dd>${esc(r.lafz)}</dd><dt>يبدأ</dt><dd>${esc(r.bad)}</dd><dt>ينتهي</dt><dd>${esc(r.end)}</dd></dl>
+      <details class="rdx"><summary>الدليل من ${MTN[g.m]}</summary>${r.dal.map(n => beyt(g.m, n)).join('')}</details></article>`).join('')}`).join('');
+    const item = it => it.g ? `<h4>${esc(it.g)}</h4>` : `<div class="th tkb-q"><b>${esc(it.who)}</b><p>«${esc(it.x)}»</p>${it.src ? `<div class="src">${esc(it.src)}</div>` : ''}</div>`;
+    box.innerHTML = `<h2>التكبير عند الختم <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>
+      <p class="muted">ذكر يقوله القارئ بين سور آخر القرآن في رواية من رواه، وليس من القرآن. هنا من رواه وكيف يُؤدّى، ثم كلام القراء والمحدثين والفقهاء فيه بنصوصهم.</p>
+      <div class="lst-surahs"><a href="#takbir/amal">جدول العمل</a>${d.sections.map(s => `<a href="#takbir/${s.id}">${esc(s.t)}</a>`).join('')}<a href="#takbir/ray">رأي الباحث</a></div>
+      <h3 class="lst-s" id="tkb-amal">جدول العمل</h3>${amal}
+      <h4>كيف يوصل بالسورة والبسملة</h4>${d.wujuh.map(w => `<div class="th tkb-q"><p>${esc(w.x)}</p>${beyt(w.m, w.n)}</div>`).join('')}
+      ${d.sections.map(s => `<h3 class="lst-s" id="tkb-${s.id}">${esc(s.t)}</h3>${s.sum ? `<p>${esc(s.sum)}</p>` : ''}${s.items.map(item).join('')}`).join('')}
+      <h3 class="lst-s" id="tkb-ray">رأي الباحث</h3><p class="muted">خلاصة ${esc(d.source.author)} في بحثه، وليست ترجيحًا من مثابة.</p>
+      <div class="th tkb-q"><ul>${d.tarjih.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+      <p class="src">النقول وعزوها من ${atharSrc(d.source)}، وجدول العمل من متني الشاطبية والطيبة.</p>`;
+    if (at) document.getElementById(`tkb-${at}`)?.scrollIntoView();
+  }
+  return { render, book, ghayth, athar, takbir };
 })();

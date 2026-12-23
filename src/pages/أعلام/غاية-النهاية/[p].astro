@@ -1,0 +1,96 @@
+---
+// تراجم «غاية النهاية» بنصها على ترتيب الكتاب: /أعلام/غاية-النهاية/12/ فيها التراجم ١١٠١–١٢٠٠، ورابط الترجمة #t1159.
+import Base from '../../../layouts/Base.astro';
+import GhayaEntry from '../../../../packages/mushaf/components/GhayaEntry.astro';
+import MarifaEntry from '../../../../packages/mushaf/components/MarifaEntry.astro';
+import { pages, babs, personsOf, marifaOf, DIR, type Entry } from '../../../../packages/mushaf/lib/ghaya';
+import { ziyadatOf, KUTUB } from '../../../../packages/mushaf/lib/ziyadat';
+import { lahSafha, safha } from '../../../../packages/mushaf/lib/tartib';
+import { alam } from '../../../../packages/mushaf/lib/alam';
+import { ar } from '../../../../packages/mushaf/lib/data';
+export function getStaticPaths() {
+  return pages.map((list, j) => ({ params: { p: String(j + 1) }, props: { list, j } }));
+}
+const { list, j } = Astro.props as { list: Entry[]; j: number };
+const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const byId = new Map(alam.map((p) => [p.id, p]));
+const nums = list.filter((x) => x.n).map((x) => x.n!);
+const range = `${ar(nums[0])}–${ar(nums[nums.length - 1])}`;
+const prevB = j ? pages[j - 1][pages[j - 1].length - 1].b : -1;
+// صفحة ترجمته الموسعة: صفحته في أعلام مثابة إن كان من أعلامها، وإلا فالمرتبة من هذا الكتاب
+const wide = (x: Entry) => {
+  const p = (personsOf.get(x.i) ?? []).map((id) => byId.get(id)).find(Boolean);
+  return p ? `أعلام/${p.slug}/` : lahSafha(x) ? safha(x) : null;
+};
+---
+<Base title={`غاية النهاية: التراجم ${range}`} description={`تراجم القراء ${range} من «غاية النهاية» لابن الجزري بنصها.`}>
+  <style>
+    .gh-e { padding: 10px 0 12px; border-bottom: 1px solid var(--line, #e3e3e3); scroll-margin-top: 90px; }
+    .gh-e:target { background: var(--surface); box-shadow: 0 0 0 8px var(--surface); }
+    .gh-e h3 { font-size: 18px; margin: 4px 0; }
+    .gh-e h3 .no { color: var(--ink-muted); font-weight: normal; }
+    .gh-x { color: var(--ink-muted); font-size: 15px; }
+    .gh-d { margin: 6px 0; }
+    .gh-d summary { cursor: pointer; }
+    .gh-nav { display: flex; justify-content: space-between; margin: 16px 0; }
+  </style>
+  <div class="page-w">
+    <p class="meta"><a href={`${B}أعلام/`}>أعلام</a> · <a href={`${B}${DIR}`}>غاية النهاية</a></p>
+    <h1>التراجم {range}</h1>
+    <div data-no-alam>
+    {list.map((x, m) => (
+      <>
+        {x.b !== (m ? list[m - 1].b : prevB) && <h2>{babs[x.b]}</h2>}
+        {x.k === 't' ? (
+          <article class="gh-e" id={`t${x.i}`}>
+            <h3><span class="no">{x.n ? ar(x.n) : '—'}.</span> {x.h}{x.d ? <small class="meta"> ت {ar(x.d)}هـ</small> : null}</h3>
+            <GhayaEntry x={x} />
+            {marifaOf(x).length > 0 && (
+              <details class="gh-d">
+                <summary>ترجمته في «معرفة القراء الكبار» للذهبي (ت ٧٤٨هـ)</summary>
+                {marifaOf(x).map((m) => <MarifaEntry m={m} />)}
+              </details>
+            )}
+            {ziyadatOf(x.i).length > 0 && (
+              <details class="gh-d gh-z" data-i={x.i}>
+                <summary>ترجمته في كتب أخرى ({ar(ziyadatOf(x.i).length)}): {ziyadatOf(x.i).map((z) => KUTUB[z.k][0]).join('، ')}</summary>
+                <div data-no-alam></div>
+              </details>
+            )}
+            {wide(x) && <p class="gh-c"><a href={B + wide(x)}>ترجمته الموسعة</a></p>}
+          </article>
+        ) : (
+          <div class="gh-x" id={`t${x.i}`}><GhayaEntry x={x} /></div>
+        )}
+      </>
+    ))}
+    </div>
+    <nav class="gh-nav" id="gh-nav" data-src={`${B}data/ghaya/kutub/${j + 1}.json`}>
+      {j ? <a href={`${B}${DIR}${j}/`}>السابق</a> : <span />}
+      {j < pages.length - 1 ? <a href={`${B}${DIR}${j + 2}/`}>التالي</a> : <span />}
+    </nav>
+  </div>
+  <script>
+    // زيادات كتب التراجم تُحمَّل عند أول فتح، لأنها أطول من نص الصفحة
+    type Z = { title: string; loc: string; url: string; lines: string[]; note: string; more: boolean };
+    let data: Promise<Record<string, Z[]>> | undefined;
+    const src = document.getElementById('gh-nav')!.dataset.src!;
+    const el = (tag: string, text: string, cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+    document.querySelectorAll<HTMLDetailsElement>('.gh-z').forEach((d) => d.addEventListener('toggle', async () => {
+      const box = d.querySelector('div')!;
+      if (!d.open || box.dataset.done) return;
+      box.textContent = 'جارٍ التحميل';
+      try {
+        const all = await (data ??= fetch(src).then((r) => { if (!r.ok) throw r; return r.json(); }));
+        box.replaceChildren(...all[d.dataset.i!].flatMap((z) => {
+          const t = el('div', '', 'gh-t'), c = el('p', '', 'gh-c'), a = el('a', `${z.more ? 'بقية الترجمة في موضعها' : 'موضعها'} ${z.loc}`) as HTMLAnchorElement;
+          t.append(...z.lines.map((l) => el('p', l)));
+          a.href = z.url; a.target = '_blank'; a.rel = 'noopener';
+          c.append(a, z.note ? `. ${z.note}` : '');
+          return [el('h4', z.title), t, c];
+        }));
+        box.dataset.done = '1';
+      } catch { data = undefined; box.textContent = 'تعذّر تحميل الزيادات. تحقق من الاتصال، ثم أغلقها وافتحها.'; }
+    }));
+  </script>
+</Base>

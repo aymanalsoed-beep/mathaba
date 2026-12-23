@@ -638,6 +638,48 @@ function raddItem(it, d) {
       ${it.kind === 'ishkal' ? side('ورفع الإشكال', it.replies, it.rep_sum, 'نصوص التوجيه') : side('وردّ عليهم', it.replies, it.rep_sum, 'نصوص الرد')}
       <div class="src">من «${esc(s.title || '')}» لـ${esc(s.author || '')}، ${it.vol ? 'ج' + arS(it.vol) + ' ' : ''}ص ${arS(it.page)}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">المصدر</a>` : ''}</div></div>`;
 }
+// توجيه القراءات المتواترة: الخلاصة ظاهرة، ثم نصوص أهل التوجيه كلها على الوفيات. فهرس لكل سورة data/tawjih-mt/{s}.json،
+// ومسائلها في أجزاء {s}-{جزء}.json، وما تقدم توجيهه في سورة سابقة يحيل إليها («refs»)
+const tawjihMtOf = s => (META.tawjih_mt_surahs || []).includes(s) ? getJSON(`data/tawjih-mt/${s}.json`) : Promise.resolve(null);
+function tawjihMtText(e, d) {
+  const s = d.sources[e.src];
+  const at = `${e.vol ? `ج${arS(e.vol)} ` : ''}ص${arS(e.page)}${e.to ? `-${arS(e.to)}` : ''}`;
+  return `<details class="rdx tjm"><summary><b>${esc(s.short)}</b> (ت ${s.about ? 'نحو ' : ''}${arS(s.death)}هـ) <small>«${esc(s.title)}» ${at}</small></summary>
+    ${e.text.split('\n').map(p => `<p>${esc(p)}</p>`).join('')}
+    <div class="src">«${esc(s.title)}» لـ${esc(s.author)}${s.editor ? `، تحقيق ${esc(s.editor)}` : ''}، ${esc(s.edition)}، ${at} · <a href="${esc(s.url)}" target="_blank" rel="noopener">المصدر</a></div></details>`;
+}
+async function tawjihMtHTML(k) {
+  const item = async (d, s, k) => d?.keys[k] && (await getJSON(`data/tawjih-mt/${s}-${d.keys[k][0]}.json`))?.[d.keys[k][1]];
+  let s = surahOfKey(k), d = await tawjihMtOf(s), it = await item(d, s, k);
+  // «ref» في المسألة: خلاصتها في سورة سابقة، ولهم هنا كلام أيضًا فيُقدَّم
+  const to = d?.refs[k] || it?.ref, here = it?.ref ? it.texts.map(e => tawjihMtText(e, d)) : [];
+  if (to) { s = surahOfKey(to); d = await tawjihMtOf(s); it = await item(d, s, to); }
+  if (!it?.khulasa) return '';
+  return `<div class="lay"><h3>توجيه القراءات</h3><div class="rd"><div class="rds">${esc(it.khulasa)}</div>
+    ${to ? `<p class="muted">تكلم أهل التوجيه على هذا في <a href="#w/${to}">سورة ${esc(surahName(s))}، الآية ${ar(to.split(':')[1])}</a>.</p>` : ''}
+    <div class="rdh">نصوص أهل التوجيه (${arS(here.length + it.texts.length)})</div>${here.join('')}${it.texts.map(e => tawjihMtText(e, d)).join('')}</div></div>`;
+}
+// أثر القراءتين في المعنى من أبحاث المعاصرين (data/athar/{باب}.json)، بنص الباحث: الفقرة الأولى ظاهرة وتتمتها مطوية.
+// تستعمله قائمة #ath أيضًا (lists.js)
+const atharOf = id => getJSON(`data/athar/${id}.json`);
+const atharP = t => `<p>${esc(t).replace(/﴿[^﴾]*﴾/g, m => `<span class="qv">${m}</span>`)}</p>`;
+function atharItem(it) {
+  const [first, ...more] = it.p;
+  return `<div class="ath">${atharP(first)}
+    ${more.length ? `<details class="rdx"><summary>تتمة كلام الباحث</summary>${more.map(atharP).join('')}</details>` : ''}
+    ${it.note ? `<p class="muted"><b>تنبيه من مثابة:</b> ${esc(it.note)}</p>` : ''}</div>`;
+}
+const atharSrc = s => `«${esc(s.title)}» لـ${esc(s.author)}، بحث معاصر، من ${esc(s.kind)}`;
+async function atharHTML(k) {
+  const at = META.athar?.keys[k];
+  if (!at) return '';
+  let h = '';
+  for (const [id, i] of at) {
+    const d = await atharOf(id);
+    h += `<div class="rd">${atharItem(d.items[i])}<div class="src">${atharSrc(d.source)} · <a href="#ath/${id}/${i + 1}">باب ${esc(d.name)}</a></div></div>`;
+  }
+  return `<div class="lay"><h3>أثر القراءتين <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>${h}</div>`;
+}
 // القراءات الشاذة وما وافق المتواتر من غير العشرة (من «معجم القراءات» للخطيب): ملف لكل سورة data/shadh/{s}.json
 const shadhOf = s => (META.shadh_surahs || []).includes(s) ? getJSON(`data/shadh/${s}.json`) : Promise.resolve(null);
 const shWho = w => esc(w.qari ? `${w.p} عن ${w.qari}` : w.p) + (w.via ? ` <small class="muted">من رواية ${esc(w.via)}</small>` : '') + (w.khulf ? ' بخلف' : '') + (w.mode ? ` (${esc(w.mode)})` : '') + (w.note ? ` <small class="muted">(${esc(w.note)})</small>` : '');
@@ -732,6 +774,7 @@ async function openWord(k) {
       }
     }
   }
+  h += await tawjihMtHTML(k) + await atharHTML(k);
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
   if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
   const th = await tahriratHTML([[s, a]]) + await izwHTML([k]);
@@ -851,6 +894,7 @@ async function renderAyah(s, a) {
     <h1>سورة ${esc(surahName(s))}، الآية ${ar(a)}</h1>
     <div class="atext"${useRw ? ` style="font-family:'rw-${r.font}'"` : ''}>${x.w.map(w => { const t = useRw ? textOf({h: w[1], t: w[3]}, r) : w[1]; return t == null ? '' : `<button class="w${differs(w[0]) ? ' x' + (w[2] || 'f') : ''}${waqfDiffers(w[0]) ? ' wq' : ''}" data-k="${w[0]}">${esc(t)}</button>`; }).join(' ')} <span class="an">﴿${ar(a)}﴾</span></div>
     <p class="muted">${esc(mushafLabel())}. ورقم الآية هنا على العدّ الكوفي.</p>
+    ${s >= 93 && (a === 1 || a === total) ? '<p class="tkb-a">بين سور الختم تكبير عند من رواه: <a href="#takbir">التكبير عند الختم</a></p>' : ''}
     <section><h2>القراءات في الآية</h2>`;
   h += spans.length ? await khilafReport(keys, d, spans) : `<div class="none">لا خلاف مسجّلًا في هذه الآية بعد.</div>`;
   h += `</section>
@@ -1146,6 +1190,18 @@ async function route() {
     S.view = 'lists'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
     $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#lists').hidden = false;
     await Lists[m[1] === 'tn' ? 'book' : 'ghayth'](m[2] ? +m[2] : 0); scrollTo(0, 0);
+    return;
+  }
+  if ((m = h.match(/^ath(?:\/(anbiya|sira|usra)(?:\/(\d+))?)?$/))) {  // أثر القراءات في قصص الأنبياء والسيرة والأسرة (lists.js)
+    S.view = 'lists'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
+    $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#lists').hidden = false;
+    scrollTo(0, 0); await Lists.athar(m[1], m[2] ? +m[2] : 0);
+    return;
+  }
+  if ((m = h.match(/^takbir(?:\/([a-z]+))?$/))) {  // التكبير عند ختم المصحف (lists.js)
+    S.view = 'lists'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
+    $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#lists').hidden = false;
+    waiting('#lists'); scrollTo(0, 0); await Lists.takbir(m[1]);
     return;
   }
   if (/^isnad(\/|$)/.test(h)) {  // شجرة الأسانيد (asanid.js)

@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const ar = n => n == null ? '' : Number(n).toLocaleString('ar-EG', {useGrouping: false});
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const CS_COLOR = {1: '--c-m1', 2: '--c-m2', 3: '--c-mk', 4: '--c-sh', 5: '--c-ba', 6: '--c-ku'};
+const CS_COLOR = {1: '--c-m1', 2: '--c-m2', 3: '--c-mk', 4: '--c-sh', 5: '--c-ba', 6: '--c-ku', 7: '--c-hm'};
 const LAY_NAME = {v1: 'طبعة 1405هـ', v2: 'طبعة 1421هـ'};
 const store = {get(k) { try { return localStorage.getItem('marqum-' + k); } catch (e) { return null; } },
                set(k, v) { try { localStorage.setItem('marqum-' + k, v); } catch (e) {} }};
@@ -105,7 +105,7 @@ function lineHTML(L, glyph, rw) {
 }
 
 // رموز الأعداد في علامة الخلاف
-const CS_AB = {1: 'مد١', 2: 'مد٢', 3: 'مك', 4: 'دم', 5: 'بص', 6: 'كو'};
+const CS_AB = {1: 'مد١', 2: 'مد٢', 3: 'مك', 4: 'دم', 5: 'بص', 6: 'كو', 7: 'حم'};
 function kdMark(w, on) {
   const yes = [], no = [];
   for (const c of META.count_systems) if (c.id in w.d) (w.d[c.id] ? yes : no).push(c);
@@ -513,15 +513,22 @@ function dabtRow(m) {
 let HSN = null;
 function hsnCard(m) {
   const q = (lbl, t, cls) => t ? `<div class="${cls}"><b>${lbl}</b><p>«${esc(t)}»</p></div>` : '';
+  const img = m.img ? `<div class="hs-im">${m.img.map(i => `<figure><img src="img/dabt-hasanin/${i.f}" width="${i.w}" height="${i.h}" loading="lazy" alt=""><figcaption>${esc(i.cap)}</figcaption></figure>`).join('')}</div>` : '';
   const tag = m.sharq || m.gharb ? ' <span class="tag r">مختلف</span>' : ' <span class="tag g">متفق</span>';
   return `<details class="hs"><summary>${esc(m.name)}${m.nass ? '' : tag}</summary>
-    ${q('محل الاتفاق', m.ittifaq, 'hs-i')}${q('النص', m.nass, 'hs-i')}
+    ${q('محل الاتفاق', m.ittifaq, 'hs-i')}${q('النص', m.nass, 'hs-i')}${img}
     ${m.sharq || m.gharb ? `<div class="hs-g">${q('المشارقة', m.sharq, 'hs-s')}${q('المغاربة', m.gharb, 'hs-m')}</div>` : ''}
     ${m.wajh_sharq || m.wajh_gharb ? `<div class="hs-g">${q('توجيه المشارقة', m.wajh_sharq, 'hs-s')}${q('توجيه المغاربة', m.wajh_gharb, 'hs-m')}</div>` : ''}
     ${q('التوجيه', m.wajh, 'hs-i')}<p class="muted">${esc(m.loc)}</p>${SHW && SHW.dabt[m.name] ? shwHtml([['dh', SHW.dabt[m.name]]]) : ''}</details>`;
 }
+function hsnTarikh(T) {
+  const row = r => `${r.h ? `<b>${esc(r.h)}</b>` : ''}${r.p.map(t => `<p>«${esc(t)}»</p>`).join('')}`;
+  return T.map(s => `<details class="hs"><summary>${esc(s.t)}</summary><div class="hs-i">${s.list
+    ? `<ol>${s.list.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : s.rows.map(row).join('')}</div><p class="muted">${esc(s.loc)}</p></details>`).join('');
+}
 function hsnHtml(H) {
   let html = `<p>${esc(H.intro)}</p><p class="muted">المصدر: ${esc(H.book)}، ${esc(H.author)}، ${esc(H.parts)}.</p>`;
+  if (H.tarikh) html += `<h3>نشأة الضبط ومدارسه</h3>${hsnTarikh(H.tarikh)}`;
   let topic = '';
   for (const m of H.items) {
     if (m.topic !== topic) { topic = m.topic; html += `<h3>${esc(topic)}</h3>`; }

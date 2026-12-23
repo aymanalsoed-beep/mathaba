@@ -1,4 +1,26 @@
 import json,re,sys
+from pathlib import Path
+EXTRA=Path(__file__).resolve().parent.parent/'data'/'dabt_hasanin_extra.json'
+def merge_extra(D):
+    """يدمج زيادات الأبحاث: نشأة الضبط ومدارسه، والمسائل الزائدة، وصور الكلمات"""
+    E=json.loads(EXTRA.read_text(encoding='utf-8'))
+    new={d['name'] for d in E['items']}
+    items=[d for d in D['items'] if d['name'] not in new]
+    for d in E['items']:
+        d=dict(d); after=d.pop('after',None)
+        if after: i=next(i for i,x in enumerate(items) if x['name']==after)
+        else: i=max(i for i,x in enumerate(items) if x['topic']==d['topic'])
+        assert items[i]['topic']==d['topic'],d['name']
+        items.insert(i+1,d)
+    names={d['name']:d for d in items}
+    for d in items: d.pop('img',None)
+    for name,im in E['img'].items(): names[name]['img']=im
+    D['items']=items; D['tarikh']=E['tarikh']
+    return D
+# «--merge <الناتج>»: يعيد دمج الزيادات في الملف الموجود بلا حاجة إلى نص الأبحاث
+if len(sys.argv)==3 and sys.argv[1]=='--merge':
+    O=Path(sys.argv[2]); D=merge_extra(json.loads(O.read_text(encoding='utf-8')))
+    O.write_text(json.dumps(D,ensure_ascii=False,indent=1),encoding='utf-8'); print(len(D['items']),'items merged'); sys.exit()
 S=sys.argv[1]; OUT=sys.argv[2]
 P={'الأول':'القسم الأول','الثاني':'القسم الثاني','الثالث':'القسم الثالث'}
 T={k:open(f'{S}/hs/{k}.txt',encoding='utf-8').read().split('\n') for k in P}
@@ -114,5 +136,6 @@ D={'book':'علامات ضبط المصحف الشريف وتوجيهها عند
    'parts':'ثلاثة أقسام، نُشر الثاني والثالث في مجلة جامعة الإمام محمد بن سعود الإسلامية',
    'intro':'المصاحف المشرقية (ومنها مصحف المدينة برواية حفص) والمصاحف المغربية (برواية ورش وقالون) تتفق في أكثر علامات الضبط وتختلف في بعضها. هذه مواضع الاتفاق والاختلاف، مع توجيه كل مدرسة، بنص الباحث.',
    'items':items}
+merge_extra(D)
 json.dump(D,open(OUT,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
-print(len(items),'items ok')
+print(len(D['items']),'items ok')

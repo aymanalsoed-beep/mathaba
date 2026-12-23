@@ -36,7 +36,8 @@
       hook: (cb) => { const o = window.render; window.render = async function (...a) { const r = await o.apply(this, a); cb(); return r; }; },
     },
     maknaz: {
-      page: () => S.page, active: () => S.view === 'mushaf', marks: () => MUSHAF().glyph,
+      // قبل أن يبدأ سكربت القسم (S.view فارغة أو على أصلها) يُعرف العرض من الرابط: #p و#w وبلا # مصحف، وما عداها (المتون والأسانيد…) ليس مصحفًا
+      page: () => S.page, active: () => /^#?(p\/|w\/|$)/.test(location.hash), marks: () => MUSHAF().glyph,
       step: (d) => go(S.page + d * (twoExt() ? 2 : 1)),
       go: (n, k) => {
         if (!k) return go(n);
@@ -167,6 +168,13 @@
   }
   const fitAll = () => { if (!X) spread.querySelectorAll('.pg').forEach((pg) => { if (pg.offsetParent) fit(pg); }); };
   addEventListener('resize', fitAll);
+  // تغيّر عرض المصحف بلا تغيّر النافذة (لوحة الآية عمودًا تُفتح أو تُغلق): يعاد قياس الخط قبل الرسم، فلا تتداخل سطور الوجهين.
+  // ومرقوم يقيس صفحاته بدالته fit (app.js)، ومكنز عنده مثل هذا المراقب
+  // (العرض بلا الحاشية، لأن مرقوم يُضيَّق مصحفه بحاشيته padding)
+  if (spread) { let sw = 0; new ResizeObserver(([e]) => {
+    const w = Math.round(e.contentRect.width); if (!w || w === sw) return; sw = w;
+    if (!X) fitAll(); else if (typeof window.fit === 'function') spread.querySelectorAll('.pg').forEach((pg) => { if (pg.querySelector('.frame')) window.fit(pg); });
+  }).observe(spread); }
 
   // علامات الهامش: الربع (۞) عند أول كل ربع حزب، و«سجدة» في سطر آية السجدة
   function marks(pg) {
@@ -680,8 +688,14 @@
   // شريط القسم الثابت في الأسفل (مشغّل التلاوة في مكنز): يعلوه شريط الإطار
   const above = C.above && D.querySelector(C.above);
   if (above) new ResizeObserver(() => H.style.setProperty('--ms-bottom', `${above.getClientRects().length ? above.offsetHeight : 0}px`)).observe(above);
+  // خارج المصحف (تبويبات مكنز الأخرى) لا يظهر شريط المصحف ولا لوحة الآية (mushaf-tap.js يتبع mathaba:view)
+  const viewSync = () => {
+    const off = !X.active(); if (off === H.classList.contains('ms-off')) return;
+    H.classList.toggle('ms-off', off); dispatchEvent(new Event('mathaba:view'));
+  };
+  if (X) viewSync(); // عند فتح الصفحة أيضًا، لا عند الانتقال وحده
   if (X) X.hook(() => {
-    H.classList.toggle('ms-off', !X.active());
+    viewSync();
     const n = X.page();
     if (n !== p) { p = n; moved = true; remember(); changed(); } // changed: لمن يتبع الصفحة (لوحة الآية الثابتة، الشريط العلوي)
     label(); marksAll();

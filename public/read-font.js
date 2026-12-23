@@ -7,10 +7,22 @@
  * يُحمَّل في <head> (مثابة: Base.astro، والأقسام: scripts/sections/build.py)، ويبني زر «الخطوط والألوان»
  * في الشريط العلوي (لوحة الخط هنا، ولوحة الألوان من theme.js)، ولوحتاه تظهران أيضًا في صفحة /إعدادات/. */
 (function () {
+  // خانات الأرقام (type=number) لا تقبل في أكثر المتصفحات إلا 0-9، فتُحوَّل الأرقام العربية والفارسية عند كتابتها أو لصقها،
+  // في مثابة والأقسام كلها، ومنها الخانات التي تُبنى بعد فتح الصفحة
+  document.addEventListener('beforeinput', function (e) {
+    var t = e.target, s = e.data || (e.dataTransfer && e.dataTransfer.getData('text')) || '';
+    if (!t || t.type !== 'number' || !/[٠-٩۰-۹]/.test(s)) return;
+    e.preventDefault();
+    document.execCommand('insertText', false, s.replace(/[٠-٩۰-۹]/g, function (d) { return d.charCodeAt(0) & 15; }).replace(/[^\d]/g, ''));
+  }, true);
   // «المزيد» بعد خمسة أسطر لكل نص طويل (public/more.js)، يُحمَّل من هنا لأن هذا الملف في مثابة والأقسام كلها
   try { var me = document.currentScript; if (me && me.src && !document.querySelector('script[data-mth-more]')) {
     var ms = document.createElement('script'); ms.src = me.src.replace(/read-font\.js(\?.*)?$/, 'more.js'); ms.defer = true; ms.setAttribute('data-mth-more', '');
     (document.head || document.documentElement).appendChild(ms); } } catch (e) {}
+  // قوائم الأقسام المنسدلة (public/menus.js)
+  try { var me4 = document.currentScript; if (me4 && me4.src && !document.querySelector('script[data-mth-menus]')) {
+    var mn = document.createElement('script'); mn.src = me4.src.replace(/read-font\.js(\?.*)?$/, 'menus.js'); mn.defer = true; mn.setAttribute('data-mth-menus', '');
+    (document.head || document.documentElement).appendChild(mn); } } catch (e) {}
   // «شارك الفائدة» بطاقةً مصوّرة (public/share.js)، بزر بجانب كل نقل وبالتظليل، في مثابة والأقسام كلها
   try { var me2 = document.currentScript; if (me2 && me2.src && !document.querySelector('script[data-mth-share]')) {
     var sh = document.createElement('script'); sh.src = me2.src.replace(/read-font\.js(\?.*)?$/, 'share.js'); sh.defer = true; sh.setAttribute('data-mth-share', '');
@@ -55,6 +67,9 @@
         marqum: { paper: c.s, surface: c.r, page: c.p, ink: c.i, muted: c.m, line: c.l, brand: c.b, onbrand: c.bi, gold: c.a, goldb: c.f, hl: c.k, sel: c.k },
         maknaz: { paper: c.s, page: c.p, card: c.r, ink: c.i, muted: c.m, line: c.l, nili: c.a, nili2: c.a, 'on-nili': c.oa },
       }[sec];
+      // أسماء شريط المصحف السفلي وفهرسه (mushaf-shell.css)، وليست من متغيرات مكنز ومرقوم: بدونها يبقى الشريط أبيض في الليل
+      if (sec === 'maknaz' || sec === 'marqum') { MAP['surface-raised'] = c.r; MAP['ink-muted'] = c.m; MAP.mark = c.k; }
+      if (sec === 'maknaz') MAP.surface = c.s;
       MAP.accent = c.a; MAP['on-accent'] = c.oa;
       // هوية واحدة: رأس القسم ومصحفه بألوان مثابة (public/brand/yumn.css يقرأ --mth-*)
       MAP['mth-bg'] = c.s; MAP['mth-raised'] = c.r; MAP['mth-ink'] = c.i; MAP['mth-line'] = c.l;
@@ -183,7 +198,12 @@
     var css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
     // معاينة كل خط باسمه فقط: Google يرسل حروف الأسماء وحدها، فالتحميل صغير
     var names = FONTS.map(function (f) { return f[1]; }).join('');
-    link(gf(FONTS.filter(function (f) { return !f[4]; }).map(fam).join('&') + '&text=' + encodeURIComponent(names)));
+    // المعاينة باسم مستقل (mth-p …): لو حملت اسم الخط نفسه لغلبت الخط الكامل في الصفحة، وليس فيها إلا حروف الأسماء،
+    // فتأتي الصاد والضاد من خط آخر وينقطع اتصال الكلمة (كان يظهر على الآيفون)
+    fetch(gf(FONTS.filter(function (f) { return !f[4]; }).map(fam).join('&') + '&text=' + encodeURIComponent(names)))
+      .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+      .then(function (t) { var st = document.createElement('style'); st.textContent = t.replace(/font-family:\s*(['"])/g, 'font-family: $1mth-p '); document.head.appendChild(st); })
+      .catch(function () {}); // بلا معاينة: تظهر الأسماء بخط الواجهة
   };
   var markFonts = function () {
     document.querySelectorAll('.mth-pn button[data-f]').forEach(function (x) { x.setAttribute('aria-checked', String(x.dataset.f === cur[0])); });
@@ -216,7 +236,7 @@
       b.setAttribute('role', 'menuitemradio');
       b.dataset.f = f[0];
       var n = document.createElement('i'); n.textContent = arNum(i + 1);
-      var s = document.createElement('span'); s.textContent = f[1]; s.style.fontFamily = "'" + f[0] + "', serif";
+      var s = document.createElement('span'); s.textContent = f[1]; s.style.fontFamily = f[4] ? "'" + f[0] + "', serif" : "'mth-p " + f[0] + "', Zain, serif";
       b.appendChild(n); b.appendChild(s);
       grid.appendChild(b);
     });

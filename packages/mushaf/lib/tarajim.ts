@@ -3,7 +3,9 @@
 export type Cite = [src: string, loc: string, page: number];
 export type Source = { title: string; edition?: string; author: string; death: number; shamela: number; where: string; link_note?: string };
 export type Tarjama = {
-  id: string; slug: string; name: string; full_name: string; born: string; died: string; death: number;
+  id: string; slug: string; name: string; full_name: string; born?: string; died?: string; death?: number | null;
+  // أعلام القرآن: quran لمن ورد في القرآن (نبي أو مبهم أو غيرهما)، وmakan للمواضع. ayat: مواضع ذكره «سورة:آية».
+  kind?: 'quran' | 'makan'; ayat?: string[];
   roles: string[]; status: 'draft' | 'review' | 'published';
   // الأصل: مفتاح الكتاب الذي تُبنى عليه الترجمة (غاية النهاية للقراء). فقرة أول مواضعها من الأصل تُعرض نصًّا أصليًّا،
   // وغيرها يُعرض «زيادة» من كتب التراجم الأخرى.
@@ -19,7 +21,7 @@ export const orderedSources = (t: Tarjama) =>
   Object.entries(t.sources).sort(([a, x], [b, y]) => (a === t.base ? -1 : b === t.base ? 1 : x.death - y.death));
 
 const files = import.meta.glob<Tarjama>('../../../data/tarajim/*.json', { eager: true, import: 'default' });
-export const tarajim: Tarjama[] = Object.values(files).sort((a, b) => a.death - b.death);
+export const tarajim: Tarjama[] = Object.values(files).sort((a, b) => (a.death ?? -1) - (b.death ?? -1));
 
 export const shamela = (s: Source, page: number) => `https://shamela.ws/book/${s.shamela}/${page}`;
 // «ج14/ص267» ← «١٤/٢٦٧»

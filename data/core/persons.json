@@ -4792,6 +4792,24 @@
    "status": "draft"
   },
   {
+   "id": "p0390",
+   "name": "إبليس",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "إبليس",
+    "عزازيل"
+   ],
+   "sites": {
+    "alam": {
+     "name": "إبليس"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0028",
    "name": "إدريس",
    "full_name": "إدريس بن عبد الكريم الحداد",
@@ -5254,6 +5272,24 @@
    "sites": {
     "alam": {
      "name": "جالوت"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0387",
+   "name": "جبريل",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "جبريل",
+    "الروح الأمين"
+   ],
+   "sites": {
+    "alam": {
+     "name": "جبريل"
     }
    },
    "status": "draft"
@@ -6036,6 +6072,23 @@
    "status": "draft"
   },
   {
+   "id": "p0391",
+   "name": "ملك الموت",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "ملك الموت"
+   ],
+   "sites": {
+    "alam": {
+     "name": "ملك الموت"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0339",
    "name": "موسى",
    "death": null,
@@ -6064,6 +6117,24 @@
     "fasr": {
      "name": "ميسرة",
      "athar": 7
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0388",
+   "name": "ميكائيل",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "ميكائيل",
+    "ميكال"
+   ],
+   "sites": {
+    "alam": {
+     "name": "ميكائيل"
     }
    },
    "status": "draft"
@@ -6132,6 +6203,23 @@
    "sites": {
     "alam": {
      "name": "نوح"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0389",
+   "name": "هاروت وماروت",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "هاروت وماروت"
+   ],
+   "sites": {
+    "alam": {
+     "name": "هاروت وماروت"
     }
    },
    "status": "draft"

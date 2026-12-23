@@ -810,6 +810,52 @@
    "roles": [
     "quran"
    ]
+  },
+  {
+   "name": "جبريل",
+   "aliases": [
+    "الروح الأمين"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "ميكائيل",
+   "aliases": [
+    "ميكال"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "هاروت وماروت",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "إبليس",
+   "aliases": [
+    "عزازيل"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "ملك الموت",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
   }
  ]
 }

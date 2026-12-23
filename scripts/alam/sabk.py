@@ -204,7 +204,7 @@ def src(P, b, cites):
     if b == 'ghaya':
         g = P.g
         return {'title': 'غاية النهاية في أسماء رجال القراءات أولي الرواية', 'edition': 'ت أبي إبراهيم عمرو بن عبد الله، دار اللؤلؤة',
-                'author': 'ابن الجزري', 'death': 833, 'shamela': 12040, 'where': f"{rng()}، الترجمة {str(g['n']).translate(AR)}",
+                'author': 'ابن الجزري', 'death': 833, 'shamela': 12040, 'where': f"{rng()}، الترجمة {str(g.get('n') or int(str(g['i']).rstrip('abcd'))).translate(AR)}",
                 'link_note': f"الرابط إلى الترجمة في طبعة برجستراسر (الخانجي) في الشاملة ج{g['v']}/ص{g['p']}، لأن طبعة دار اللؤلؤة ليست فيها."}
     t, a, d = KUTUB[b[1:]]
     return {'title': t, 'author': a, 'death': d, 'shamela': int(b[1:]), 'where': rng()}

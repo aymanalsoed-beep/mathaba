@@ -19,7 +19,7 @@
 <body>
 <header class="site-h">
   <span class="mth-crumb"><a href="/" aria-label="مثابة"><img src="/brand/mathaba.svg" alt="" width="40" height="40"><span>مثابة</span></a><span class="sep" aria-hidden="true">›</span><a href="#" aria-label="مرقوم: الصفحة الأولى">مرقوم</a></span>
-  <nav class="sn" aria-label="أقسام الموقع"><a href="./" aria-current="page">المصحف</a><a href="mutun.html">المتون</a><a href="waqf.html">الوقف والابتداء</a><a href="abhath.html">الأبحاث</a><a href="../تعاهد/#متون" title="حفظ المتون في تعاهد">حفظ المتون</a></nav>
+  <nav class="sn" aria-label="صفحات مرقوم"><a class="mn-b" href="./" aria-current="page">المصحف</a><a class="mn-b" href="waqf.html">الوقف والابتداء</a><div class="mn"><button type="button" class="mn-b" popovertarget="mn-kutub">المتون والأبحاث</button><div class="mn-l" id="mn-kutub" popover><a href="mutun.html">المتون</a><a href="abhath.html">الأبحاث</a></div></div></nav>
   <div class="ctrls">
     <label class="fld"><span>الرواية</span><select id="riwaya"></select></label>
     <label class="fld"><span>الطبعة</span><select id="layout">
@@ -29,7 +29,6 @@
     <button class="ib" id="btn-search" type="button">بحث</button>
     <button class="ib" id="btn-index" type="button" aria-label="الفهرس">الفهرس</button>
     <button class="ib" id="btn-dabt" type="button">علامات الضبط</button>
-    <a class="ib" href="../عن/#مرقوم">عن مثابة</a>
     <button class="ib sq" id="btn-theme" type="button" aria-label="تبديل الوضع الليلي"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/></svg></button>
   </div>
 </header>

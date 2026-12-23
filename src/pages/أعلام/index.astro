@@ -1,12 +1,14 @@
 ---
-// «أعلام»: البحث في كل الأعلام أولًا (/data/alam-fihris.json)، ثم القراء العشرة ورواتهم، والتصفح بالفئة والقرن، وأعلام القرآن.
+// «أعلام»: فهرس واحد (packages/mushaf/lib/fihris.ts): بحث، وفئة، وقرن، وترتيب، والنتيجة قائمة واحدة تحتها.
+// أول القائمة مكتوب في الصفحة، وسائرها من /data/alam-fihris.json عند أول بحث أو تصفية أو «المزيد».
 import Base from '../../layouts/Base.astro';
 import { alam, inQuran } from '../../../packages/mushaf/lib/alam';
-import { DIR, tarajimCount } from '../../../packages/mushaf/lib/ghaya';
-import { groups, mawsiaCount, TASAFFUH } from '../../../packages/mushaf/lib/fihris';
+import { DIR } from '../../../packages/mushaf/lib/ghaya';
+import { fihris, mawsiaCount, ABWAB, QURANI } from '../../../packages/mushaf/lib/fihris';
 import { ar } from '../../../packages/mushaf/lib/data';
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const by = new Map(alam.map((p) => [p.id, p]));
+const u = (p: (typeof alam)[number]) => `أعلام/${p.slug}/`;
 // القارئ ثم راوياه، بمعرّفاتهم في data/core/persons.json
 const ASHARA = [['p0001', 'p0011', 'p0012'], ['p0002', 'p0013', 'p0014'], ['p0003', 'p0015', 'p0016'], ['p0004', 'p0017', 'p0018'], ['p0005', 'p0189', 'p0020'],
   ['p0006', 'p0010', 'p0021'], ['p0007', 'p0022', 'p0015'], ['p0008', 'p0023', 'p0024'], ['p0009', 'p0025', 'p0026'], ['p0010', 'p0027', 'p0028']].map((l) => l.map((id) => by.get(id)!));
@@ -14,92 +16,121 @@ const quran = alam.filter(inQuran);
 const makan = quran.filter((p) => p.roles!.includes('makan'));
 const nabi = quran.filter((p) => p.tarjama?.roles.some((r) => /^(?:نبي|خاتم النبيين|رسول)/.test(r)));
 const sair = quran.filter((p) => !makan.includes(p) && !nabi.includes(p));
-const fiat = groups.filter((g) => !g.qarn), qurun = groups.filter((g) => g.qarn);
+// فئتان لهما أبواب وترتيب غير القرون
+const khas = {
+  ع: ASHARA.map((l) => [`${l[0].name} وراوياه`, l.map(u)]),
+  ق: [['الأنبياء', nabi.map(u)], ['سائر من ورد', sair.map(u)], ['المواضع', makan.map(u)]],
+};
+const FIAT = [['', 'الكل'], ['ع', 'القراء العشرة ورواتهم'], ['ص', 'الصحابة'], ['ت', 'التابعون'], ['م', 'المفسرون وأصحاب الكتب'], ['ق', 'أعلام القرآن']];
+const qurun = [...new Set(fihris.map((x) => x.q))].filter((q) => q !== QURANI);
+const AWWAL = fihris.slice(0, 60);
 ---
 <Base title="أعلام" description="أعلام القرآن من القراء والمفسرين، وتراجمهم مسبوكة من كتب التراجم، وكل جملة معزوة إلى موضعها.">
   <style>
-    .al-q { width: 100%; font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
-    .al-r { list-style: none; padding: 0; }
+    .al-gh { margin-top: 24px; }
+    .al-q { margin-top: 12px; width: 100%; box-sizing: border-box; font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+    .al-s { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+    .al-s label { color: var(--ink-muted); font-size: .85rem; }
+    .al-s select, #al-m { font: inherit; padding: 6px 8px; min-height: 40px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+    .al-s select { display: block; width: 100%; font-size: 1rem; text-overflow: ellipsis; }
+    .al-s select:disabled { opacity: .5; }
+    #al-m { padding: 6px 20px; cursor: pointer; }
+    .al-r { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); column-gap: 32px; }
     .al-r :global(li) { padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .al-r :global(li.h) { grid-column: 1 / -1; border: 0; padding: 20px 0 4px; }
+    .al-r :global(h2) { margin: 0; font-size: 1.2rem; }
     .al-r :global(.meta) { display: block; }
-    .al-g { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-    .al-g a { display: block; height: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); text-decoration: none; }
-    .al-g .meta { display: block; }
-    .al-t { width: 100%; border-collapse: collapse; }
-    .al-t th, .al-t td { text-align: start; padding: 6px 4px; border-bottom: 1px solid var(--line); font-weight: 400; }
-    #al-rest h2 { margin-top: 28px; } #al-rest h3 { margin-top: 16px; }
-    .al-i { line-height: 2.2; }
+    [hidden] { display: none !important; }
   </style>
   <div class="page-w">
     <h1>أعلام</h1>
-    <p class="meta">من لهم صلة بالقرآن: القراء والرواة والمفسرون وأصحاب الكتب، من عهد النبي ﷺ إلى عصرنا. منهم {ar(mawsiaCount)} لهم تراجم موسعة مسبوكة من كتب التراجم، وكل جملة فيها معزوة إلى موضعها.</p>
+    <p class="meta">القراء والرواة والمفسرون ومن ورد في القرآن، منهم {ar(mawsiaCount)} لهم تراجم موسعة معزوة.</p>
     <input class="al-q" id="al-q" type="search" placeholder="ابحث بالاسم أو الصفة" aria-label="ابحث في الأعلام" />
-    <p class="meta" id="al-c" aria-live="polite"></p>
-    <ul class="al-r" id="al-r" data-base={B} data-src={`${B}data/alam-fihris.json`} data-no-alam></ul>
-    <div id="al-rest" data-no-alam>
-      <h2>القراء العشرة ورواتهم</h2>
-      <table class="al-t">
-        <thead><tr><th>القارئ</th><th colspan="2">راوياه</th></tr></thead>
-        <tbody>{ASHARA.map((l) => <tr>{l.map((p, i) => i ? <td><a href={`${B}أعلام/${p.slug}/`}>{p.name}</a></td> : <th scope="row"><a href={`${B}أعلام/${p.slug}/`}><strong>{p.name}</strong></a></th>)}</tr>)}</tbody>
-      </table>
-      <h2>تصفّح الأعلام</h2>
-      <ul class="al-g">
-        {fiat.map((g) => <li><a href={`${B}${TASAFFUH}${g.key}/`}>{g.title}<span class="meta">{ar(g.list.length)}</span></a></li>)}
-        <li><a href={B + DIR}>غاية النهاية<span class="meta">{ar(tarajimCount)} ترجمة بنصها</span></a></li>
-      </ul>
-      <h3>على القرون</h3>
-      <ul class="al-g">{qurun.map((g) => <li><a href={`${B}${TASAFFUH}${g.key}/`}>{g.title}<span class="meta">{ar(g.list.length)}</span></a></li>)}</ul>
-      <h2>أعلام القرآن</h2>
-      <p class="meta">من ورد في القرآن من الأنبياء والصالحين والمبهمين، والمواضع التي ذكرها، معرّفين من كتب المبهمات والتفسير والتاريخ والبلدان.</p>
-      {[['الأنبياء', nabi], ['سائر من ورد', sair], ['المواضع', makan]].map(([h, l]) => <>
-        <h3>{h as string}</h3>
-        <p class="al-i">{(l as typeof quran).map((p, i) => <>{i ? '، ' : ''}<a href={`${B}أعلام/${p.slug}/`}>{p.name}</a></>)}</p>
-      </>)}
+    <div class="al-s">
+      <label>الفئة <select id="al-f">{FIAT.map(([k, t]) => <option value={k}>{t}</option>)}</select></label>
+      <label>القرن <select id="al-n"><option value="">كل القرون</option>{qurun.map((q) => <option value={q}>{ABWAB[q].replace(/^القرن /, '')}</option>)}</select></label>
+      <label>الترتيب <select id="al-o"><option value="">الوفاة</option><option value="a">الهجاء</option></select></label>
     </div>
+    <p class="meta" id="al-c" aria-live="polite">عددهم {ar(fihris.length)} على ترتيب الوفاة</p>
+    <ul class="al-r" id="al-r" data-base={B} data-src={`${B}data/alam-fihris.json`} data-khas={JSON.stringify(khas)} data-abwab={JSON.stringify(ABWAB)} data-no-alam>
+      {AWWAL.map((x, i) => <>{x.q !== AWWAL[i - 1]?.q && <li class="h"><h2>{ABWAB[x.q]}</h2></li>}<li><a href={B + x.u}>{x.name}</a><span class="meta">{x.line}</span></li></>)}
+    </ul>
+    <button type="button" id="al-m">المزيد</button>
+    <p class="al-gh" data-no-alam><a href={B + DIR}>نص «غاية النهاية» كاملًا على ترتيب ابن الجزري</a></p>
   </div>
   <script>
-    const $ = (id: string) => document.getElementById(id)!;
-    const q = $('al-q') as HTMLInputElement, r = $('al-r'), c = $('al-c'), rest = $('al-rest');
-    const ar = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const q = $<HTMLInputElement>('al-q'), r = $('al-r'), c = $('al-c'), f = $<HTMLSelectElement>('al-f'), n = $<HTMLSelectElement>('al-n'), o = $<HTMLSelectElement>('al-o'), m = $('al-m');
+    const ar = (x: number) => String(x).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
     // «أبي بكر» و«أبا بكر» و«أبو بكر» سواء في البحث، وكذلك «ابن مجاهد» و«بن مجاهد»
     const norm = (s: string) => s.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
       .replace(/[^\u0621-\u064A\u0660-\u0669]+/g, ' ').replace(/(^| )اب[يا](?= )/g, '$1ابو').replace(/(^| )ابن(?= )/g, '$1بن').trim();
-    type Row = [name: string, u: string, line: string, alt: string, t: number];
+    type Row = [name: string, u: string, line: string, alt: string, t: number, q: number, f: string];
     type Idx = { x: Row; n: string[]; names: string; all: string };
+    const khas: Record<string, [string, string[]][]> = JSON.parse(r.dataset.khas!), abwab: Record<string, string> = JSON.parse(r.dataset.abwab!);
     let data: Promise<Idx[]> | undefined;
     const load = () => (data ??= fetch(r.dataset.src!).then((x) => { if (!x.ok) throw x; return x.json(); })
       .then((l: Row[]) => l.map((x) => { const n = [x[0], ...x[3].split(' | ')].filter(Boolean).map(norm); const names = ` ${n.join(' | ')} `; return { x, n, names, all: `${names}| ${norm(x[2])} ` }; })));
-    const MAX = 100;
-    let turn = 0;
-    async function run() {
-      const me = ++turn, v = norm(q.value);
-      rest.hidden = v.length > 1;
-      if (!rest.hidden) { r.replaceChildren(); c.textContent = ''; return; }
-      if (!r.childElementCount) c.textContent = 'جارٍ البحث';
+
+    const DUFA = 60;
+    let turn = 0, shown = 0, last = '', list: [bab: string, x: Row][] = [];
+
+    function search(D: Idx[], v: string): [string, Row][] {
+      const words = v.split(' '), hits: [number, Row][] = [];
+      for (const h of D) {
+        if (!words.every((w) => h.all.includes(w))) continue;
+        // الاسم نفسه، ثم ما بدأ به أو خُتم (الشهرة آخر الاسم)، ثم ما ورد في الاسم متصلًا، ثم متفرقًا، ثم ما ورد في الصفة؛ وصاحب الترجمة الموسعة مقدم في كل رتبة
+        const k = h.n.includes(v) ? 0 : h.n.some((n) => n.startsWith(`${v} `) || (n.endsWith(` ${v}`) && !/(?:غلام|صاحب) $/.test(n.slice(0, -v.length)))) ? 1 : h.names.includes(` ${v} `) ? 2
+          : words.every((w) => h.names.includes(` ${w} `)) ? 3 : h.all.includes(` ${v} `) ? 4 : 5;
+        hits.push([k * 2 + (h.x[4] ? 0 : 1), h.x]);
+      }
+      return hits.sort((a, b) => a[0] - b[0]).map(([, x]) => ['', x]);
+    }
+    function more() {
+      const add: HTMLElement[] = [];
+      for (const [bab, x] of list.slice(shown, shown + DUFA)) {
+        if (bab !== last) { const h = document.createElement('li'), t = document.createElement('h2'); h.className = 'h'; t.textContent = last = bab; h.append(t); add.push(h); }
+        const li = document.createElement('li'), a = document.createElement('a'), l = document.createElement('span');
+        a.href = r.dataset.base + x[1]; a.textContent = x[0]; l.className = 'meta'; l.textContent = x[2]; li.append(a, l); add.push(li);
+      }
+      shown += DUFA;
+      r.append(...add);
+      m.hidden = shown >= list.length;
+    }
+    async function run(keep = 0) {
+      const me = ++turn, v = norm(q.value), fia = f.value, own = khas[fia];
+      n.disabled = !!own;
+      o.disabled = !!own || v.length > 1; // نتائج البحث على ترتيب القرب من المطلوب
+      // حال الفهرس في الرابط، فيُحفظ عند الرجوع ويُشارك
+      const p = new URLSearchParams();
+      for (const [k, x] of [['b', q.value.trim()], ['f', fia], ['q', own ? '' : n.value], ['t', own ? '' : o.value]]) if (x) p.set(k, x);
+      history.replaceState(history.state, '', location.pathname + (p.size ? `?${p}` : ''));
       try {
         const D = await load();
         if (me !== turn) return;
-        const words = v.split(' ');
-        const hits: [number, Idx][] = [];
-        for (const h of D) {
-          if (!words.every((w) => h.all.includes(w))) continue;
-          // الاسم نفسه، ثم ما بدأ به أو خُتم (الشهرة آخر الاسم)، ثم ما ورد في الاسم متصلًا، ثم متفرقًا، ثم ما ورد في الصفة؛ وصاحب الترجمة الموسعة مقدم في كل رتبة
-          const s = h.n.includes(v) ? 0 : h.n.some((n) => n.startsWith(`${v} `) || (n.endsWith(` ${v}`) && !/(?:غلام|صاحب) $/.test(n.slice(0, -v.length)))) ? 1 : h.names.includes(` ${v} `) ? 2
-            : words.every((w) => h.names.includes(` ${w} `)) ? 3 : h.all.includes(` ${v} `) ? 4 : 5;
-          hits.push([s * 2 + (h.x[4] ? 0 : 1), h]);
-        }
-        hits.sort((a, b) => a[0] - b[0]);
-        c.textContent = hits.length ? `عدد النتائج: ${ar(hits.length)}${hits.length > MAX ? `، تظهر أول ${ar(MAX)}` : ''}` : 'لا نتائج';
-        r.replaceChildren(...hits.slice(0, MAX).map(([, { x }]) => {
-          const li = document.createElement('li'), a = document.createElement('a'), m = document.createElement('span');
-          a.href = r.dataset.base + x[1]; a.textContent = x[0]; m.className = 'meta'; m.textContent = x[2]; li.append(a, m);
-          return li;
-        }));
-      } catch { if (me === turn) { data = undefined; c.textContent = 'تعذّر تحميل بيانات البحث. تحقق من الاتصال وأعد المحاولة.'; } }
+        const set = own && new Set(own.flatMap(([, l]) => l));
+        const L = D.filter(({ x }) => (own ? set!.has(x[1]) : (!fia || x[6].includes(fia)) && (!n.value || x[5] === +n.value)));
+        let tartib = '';
+        if (v.length > 1) list = search(L, v);
+        else if (own) { const at = new Map(L.map(({ x }) => [x[1], x])); list = own.flatMap(([bab, l]) => l.map((u): [string, Row] => [bab, at.get(u)!])); }
+        else if (o.value) {
+          // «أبو» و«ابن» معتبران في الترتيب، و«ال» لا تُعتبر
+          const key = (x: Row) => norm(x[0]).replace(/^ال/, ''), l = L.map(({ x }): [string, Row] => [key(x), x]).sort((a, b) => a[0].localeCompare(b[0], 'ar'));
+          list = l.map(([k, x]) => [`حرف ${k[0] === 'ا' ? 'الألف' : k[0]}`, x]); tartib = ' على حروف الهجاء';
+        } else { list = L.map(({ x }) => [abwab[x[5]], x]); tartib = ' على ترتيب الوفاة'; }
+        const adad = own && v.length < 2 ? set!.size : list.length;
+        c.textContent = adad ? (v.length > 1 ? `عدد النتائج: ${ar(adad)}` : `عددهم ${ar(adad)}${tartib}`) : 'لا نتائج';
+        r.replaceChildren(); shown = 0; last = '';
+        do more(); while (shown < keep && shown < list.length);
+      } catch { if (me === turn) { data = undefined; c.textContent = 'تعذّر تحميل الفهرس. تحقق من الاتصال وأعد المحاولة.'; } }
     }
     let timer = 0;
     q.addEventListener('focus', () => { load().catch(() => { data = undefined; }); }, { once: true });
-    q.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(run, 150); });
-    if (q.value) run(); // الرجوع إلى الصفحة وفي المربع بحث سابق
+    q.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(() => run(), 150); });
+    for (const x of [f, n, o]) x.addEventListener('change', () => run());
+    m.addEventListener('click', () => (list.length ? more() : run(DUFA * 2)));
+    const p = new URLSearchParams(location.search);
+    q.value = p.get('b') ?? ''; f.value = p.get('f') ?? ''; n.value = p.get('q') ?? ''; o.value = p.get('t') ?? '';
+    if (p.size) run();
   </script>
 </Base>

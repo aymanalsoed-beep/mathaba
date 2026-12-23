@@ -13,11 +13,11 @@
   ~ لفظ الخانجي => لفظ اللؤلؤة
   # الشيوخ                عنوان قسم
   G أول النقل … آخره      نقل من الغاية (G) أو من كتاب برقمه في الشاملة، و++ بين نقلين متفرقين
-  G@572 أول … آخر         صفحة اللؤلؤة مثبتة باليد إن أخطأها الحساب (أو G@571-572)
+  G@572 أول … آخر         صفحة اللؤلؤة مثبتة باليد إن أخطأها الحساب (أو G@571-572، أو G@1/651 بالجزء إن خلت الترجمة من موضعها)
   G قال تلميذه: > أول … آخر   بتمهيد غير «قال فلان:»
   ? سنة المولد            مسألة خلاف، وتحتها سطورها:  - 9788 «سنة…» … » | تعليق
 """
-import glob, json, os, re, sys
+import glob, html, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_marifa as M  # noqa: E402
@@ -40,7 +40,7 @@ _b = {}
 
 
 def clean(t):
-    t = MARK.sub('', TK.sub('', re.sub(r'<[^>]+>', '', t)))
+    t = MARK.sub('', TK.sub('', html.unescape(re.sub(r'<[^>]+>', '', t))))
     return re.sub(r'(?<=[\u0600-\u06ff])\)(?=\s*(?:\n|$))', '', t) if t.count(')') != t.count('(') else t
 
 
@@ -80,7 +80,8 @@ def cut(t, a, z, who):
     for o, c in ('()', '«»', '[]'):  # قوس فُتح في النقل يُغلق معه
         if t[at[i]:e].count(o) > t[at[i]:e].count(c) and t[e:e + 1] == c:
             e += 1
-    return at[i], e
+    m = re.match('[ ]?(?:-[\ufd40-\ufd4f\ufdf0-\ufdfb]-|[\ufd40-\ufd4f\ufdf0-\ufdfb])', t[e:])  # صيغة الصلاة والترضي بعد آخر كلمة
+    return at[i], e + (m.end() if m else 0)
 
 
 def tidy(t):
@@ -135,7 +136,7 @@ class Person:
         for p in got:
             l = pr.get(p, '')
             v, _, n = l.partition(',')
-            out.append([b, (f'ج{v}/' if v and v.strip('0') and len(VOLS(b)) > 1 else '') + f'ص{n}', p])
+            out.append([b, ((f'ج{v}/' if v.isdigit() else f'{v}/') if v and v.strip('0') and len(VOLS(b)) > 1 else '') + f'ص{n}', p])
         return q, out
 
     def ghaya_cites(s, q, fa, fz):
@@ -229,7 +230,10 @@ def build(P, meta, secs, khil):
             except SystemExit as e:  # تُجمع الأخطاء كلها ثم يتوقف البناء
                 ERR.append(str(e)); q, c = '', [[k, 'ص0', 0]]
             if at:  # صفحة اللؤلؤة كما قُرئت على صورتها
+                v, _, at = at.rpartition('/')
                 p = [int(x) for x in at.split('-')]
+                if v:
+                    c = [[x[0], f'ج{v}/ص0', x[2]] for x in c]
                 c = [[c[0][0], re.sub(r'ص.*', f'ص{x}', c[0][1]), c[0 if x == p[0] else -1][2]] for x in range(p[0], p[-1] + 1)]
             qs.append(q); cs += [x for x in c if x not in cs]
         cs = [[k, *x[1:]] for x in cs]

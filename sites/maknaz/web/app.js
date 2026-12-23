@@ -1043,12 +1043,12 @@ function markMode() {
     if (inM && (b.dataset.mode === 'tj') === !!S.tajweed) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
 }
-// شريط المفتاح: علامات الخلاف في مصحف القراءات، ومفتاح الألوان في مصحف التجويد
+// مفتاح الألوان في مصحف التجويد وحده؛ ولا شريط في مصحف القراءات
 function renderLegend() {
   $('#legend').innerHTML = S.tajweed
     ? TJ_KEY.map(([c, t]) => `<span><i class="sw" style="background:${c}"></i>${t}</span>`).join('') +
       '<span class="muted">رواية حفص عن عاصم.</span><a class="muted" href="#j">أحكام التجويد ومواضعها</a>'
-    : `<span><i class="sw f"></i>خلاف فرش</span><span><i class="sw u"></i>خلاف في الأصول</span><span><i class="sw wq"></i>يتغير الوقف بالقراءة</span><span class="muted">${esc(META.cover || '')}</span>`;
+    : '';
 }
 function applyLens() {
   renderLegend();
@@ -1258,9 +1258,6 @@ async function init() {
   S.tajweed = !!localStorage.getItem('maknaz.tajweed');
   try { S.tjPicks = (JSON.parse(localStorage.getItem('maknaz.tjpicks')) || []).filter(i => META.riwayat.some(r => r.id === i)); } catch (e) { S.tjPicks = []; }
   document.querySelectorAll('.tops [data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode === 'tj'));
-  const fs = META.farsh_surahs || META.khilaf_surahs || [];
-  const where = fs.length >= 114 ? 'القرآن كله' : fs.length > 3 ? `${ar(fs.length)} سورة` : fs.map(x => 'سورة ' + surahName(x)).join('، ');
-  META.cover = `الخلاف المدخل: الفرش في ${where} (${ar(META.counts.spans)} موضعًا، ${ar(META.counts.wujuh)} وجهًا)${META.counts.usul ? `، والأصول في القرآن كله (${ar(META.counts.usul)} موضعًا)` : ''}`;
   document.addEventListener('click', e => {
     const mk = e.target.closest('#mushaf .mk');
     if (mk && typeof Player !== 'undefined' && Player.has()) {

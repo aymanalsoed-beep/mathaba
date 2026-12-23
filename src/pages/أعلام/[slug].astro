@@ -7,6 +7,7 @@ import { shamela, loc, fromBase, orderedSources, additions } from '../../../pack
 import { alam, tabaqaName, roleNames, type Alam } from '../../../packages/mushaf/lib/alam';
 import { ar, surahByNum } from '../../../packages/mushaf/lib/data';
 import isnad from '../../../data/isnad/nashr.json';
+import athar from '../../../sites/maknaz/data/athar/anbiya.json';
 export function getStaticPaths() {
   return alam.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 }
@@ -21,6 +22,8 @@ for (const q of isnad.qurra as { id: string; name: string; up: INode[][]; tree: 
   const walk = (x: INode) => { if (x.s === p.slug && !inTree.some((h) => h.q === q.id)) inTree.push({ q: q.id, name: q.name, node: x }); (x.k || []).forEach(walk); };
   q.up.flat().forEach(walk); q.tree.forEach(walk);
 }
+// مواضع قصته في باب «أثر القراءات» من مكنز (#ath/anbiya): رتبة الموضع هناك
+const inAthar = athar.items.flatMap((x, i) => (x.who.includes(p.name) ? [{ n: i + 1, k: x.keys[0].split(':') }] : []));
 const others = p.all.filter((n) => n !== p.name && n !== (t?.full_name ?? p.full_name));
 ---
 <Base title={p.name} description={t ? `ترجمة ${t.full_name}، مسبوكة من كتب التراجم ومعزوة.` : `${p.full_name ?? p.name} في أعلام مثابة.`}>
@@ -57,6 +60,7 @@ const others = p.all.filter((n) => n !== p.name && n !== (t?.full_name ?? p.full
     {inTree.map((h) => (
       <p class="meta">في <a href={`${B}مكنز/#isnad/${h.q}/${h.node.i}`}>شجرة أسانيد {h.name.replace(/^أبو /, "أبي ")}</a> من «النشر» لابن الجزري{h.node.c ? `، وله فيها ${ar(h.node.c)} طريقًا` : ''}.</p>
     ))}
+    {inAthar.length > 0 && <p class="meta">القراءات في قصته: {inAthar.map((x, j) => <>{j ? '، ' : ''}<a href={`${B}مكنز/#ath/anbiya/${x.n}`}>{surahByNum.get(+x.k[0])?.name} {ar(+x.k[1])}</a></>)}.</p>}
     {!t && <p class="meta">ترجمته الموسعة قيد الإعداد: تُسبك من كتب التراجم، وكل جملة فيها معزوة إلى موضعها.</p>}
     {t?.base && <p class="meta">الأصل في هذه الترجمة «{t.sources[t.base].title}» لـ{t.sources[t.base].author}، وتحت كل قسم زيادات من كتب التراجم الأخرى مرتبة بوفاة مؤلفيها.</p>}
     {t && t.sections.map((s, i) => (

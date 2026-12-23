@@ -659,6 +659,27 @@ async function tawjihMtHTML(k) {
     ${to ? `<p class="muted">تكلم أهل التوجيه على هذا في <a href="#w/${to}">سورة ${esc(surahName(s))}، الآية ${ar(to.split(':')[1])}</a>.</p>` : ''}
     <div class="rdh">نصوص أهل التوجيه (${arS(here.length + it.texts.length)})</div>${here.join('')}${it.texts.map(e => tawjihMtText(e, d)).join('')}</div></div>`;
 }
+// أثر القراءتين في المعنى من أبحاث المعاصرين (data/athar/{باب}.json)، بنص الباحث: الفقرة الأولى ظاهرة وتتمتها مطوية.
+// تستعمله قائمة #ath أيضًا (lists.js)
+const atharOf = id => getJSON(`data/athar/${id}.json`);
+const atharP = t => `<p>${esc(t).replace(/﴿[^﴾]*﴾/g, m => `<span class="qv">${m}</span>`)}</p>`;
+function atharItem(it) {
+  const [first, ...more] = it.p;
+  return `<div class="ath">${atharP(first)}
+    ${more.length ? `<details class="rdx"><summary>تتمة كلام الباحث</summary>${more.map(atharP).join('')}</details>` : ''}
+    ${it.note ? `<p class="muted"><b>تنبيه من مثابة:</b> ${esc(it.note)}</p>` : ''}</div>`;
+}
+const atharSrc = s => `«${esc(s.title)}» لـ${esc(s.author)}، بحث معاصر، من ${esc(s.kind)}`;
+async function atharHTML(k) {
+  const at = META.athar?.keys[k];
+  if (!at) return '';
+  let h = '';
+  for (const [id, i] of at) {
+    const d = await atharOf(id);
+    h += `<div class="rd">${atharItem(d.items[i])}<div class="src">${atharSrc(d.source)} · <a href="#ath/${id}/${i + 1}">باب ${esc(d.name)}</a></div></div>`;
+  }
+  return `<div class="lay"><h3>أثر القراءتين <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>${h}</div>`;
+}
 // القراءات الشاذة وما وافق المتواتر من غير العشرة (من «معجم القراءات» للخطيب): ملف لكل سورة data/shadh/{s}.json
 const shadhOf = s => (META.shadh_surahs || []).includes(s) ? getJSON(`data/shadh/${s}.json`) : Promise.resolve(null);
 const shWho = w => esc(w.qari ? `${w.p} عن ${w.qari}` : w.p) + (w.via ? ` <small class="muted">من رواية ${esc(w.via)}</small>` : '') + (w.khulf ? ' بخلف' : '') + (w.mode ? ` (${esc(w.mode)})` : '') + (w.note ? ` <small class="muted">(${esc(w.note)})</small>` : '');
@@ -753,7 +774,7 @@ async function openWord(k) {
       }
     }
   }
-  h += await tawjihMtHTML(k);
+  h += await tawjihMtHTML(k) + await atharHTML(k);
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
   if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
   const th = await tahriratHTML([[s, a]]) + await izwHTML([k]);
@@ -1168,6 +1189,12 @@ async function route() {
     S.view = 'lists'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
     $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#lists').hidden = false;
     await Lists[m[1] === 'tn' ? 'book' : 'ghayth'](m[2] ? +m[2] : 0); scrollTo(0, 0);
+    return;
+  }
+  if ((m = h.match(/^ath(?:\/(anbiya|sira|usra)(?:\/(\d+))?)?$/))) {  // أثر القراءات في قصص الأنبياء والسيرة والأسرة (lists.js)
+    S.view = 'lists'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
+    $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#lists').hidden = false;
+    scrollTo(0, 0); await Lists.athar(m[1], m[2] ? +m[2] : 0);
     return;
   }
   if (/^isnad(\/|$)/.test(h)) {  // شجرة الأسانيد (asanid.js)

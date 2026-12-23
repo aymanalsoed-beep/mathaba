@@ -73,5 +73,33 @@ const Lists = (() => {
       ${body}<div class="mt-pn">${go(n - 1)}${go(n + 1)}</div>`;
     $('#gnS').onchange = e => { location.hash = 'gn/' + e.target.value; };
   }
-  return { render, book, ghayth };
+  // «أثر القراءات»: ثلاثة أبواب (قصص الأنبياء، والسيرة، والأسرة)، وفي الباب مواضعه على مباحث البحث. at: رتبة موضع يُفتح عليه
+  const ATH = { anbiya: 'مشاهد القصة التي تعرضها كل قراءة، من آدم إلى عيسى عليهم السلام', sira: 'العناية بالنبي ﷺ، ومكائد الكفار، والغزوات، والعبادة، وسير الصحابة', usra: 'الوالدان، والزوجان، والأولاد، والإخوة والأرحام' };
+  async function athar(id, at) {
+    const box = $('#lists'), doors = META.athar?.doors || [];
+    document.title = 'أثر القراءات — مكنز';
+    const head = `<h2>أثر القراءات <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>
+      <p class="muted">ما تزيده القراءتان المتواترتان معًا في معنى الآية، من أبحاث معاصرة بنص أصحابها. والآيات برواية حفص، واضغط الكلمة لترى خلاف القراء فيها.</p>`;
+    if (!id) {
+      box.innerHTML = head + `<div class="mt-babs ath-doors">${doors.map(x => `<a class="mt-bab" href="#ath/${x.id}"><b>${esc(x.name)}</b><span class="muted">${ATH[x.id]}</span><small class="muted">${arS(x.n)} موضعًا</small></a>`).join('')}</div>`;
+      return;
+    }
+    box.innerHTML = head + '<p class="muted">جارٍ التحميل…</p>';
+    const d = await atharOf(id);
+    await Promise.all([...new Set(d.items.flatMap(it => it.keys.map(surahOfKey)))].map(ayatOf));
+    let topic = '', body = '';
+    for (const [i, it] of d.items.entries()) {
+      if (it.topic !== topic) { topic = it.topic; body += `<h3 class="lst-s">${esc(topic.replace(/^أثر القراءات (المتواترة )?في /, ''))}</h3>`; }
+      const [s, a] = it.keys[0].split(':').map(Number), ws = (await ayatOf(s))?.a.find(v => v.n === a)?.w || [];
+      const rest = [...new Set(it.keys.map(k => k.split(':').slice(0, 2).join(':')))].slice(1).map(x => x.split(':'));
+      body += `<article class="th ath-i" id="ath-${i + 1}">
+        <p class="qv">﴿${ws.map(w => it.keys.includes(w[0]) ? `<a href="#w/${w[0]}">${esc(w[1])}</a>` : esc(w[1])).join(' ')}﴾</p>
+        <p class="muted">${esc(surahName(s))} ${ar(a)}${rest.map(([s2, a2]) => ` · <a href="#w/${it.keys.find(k => k.startsWith(`${s2}:${a2}:`))}">${esc(surahName(+s2))} ${ar(a2)}</a>`).join('')}</p>
+        ${atharItem(it)}</article>`;
+    }
+    box.innerHTML = head + `<div class="lst-surahs">${doors.map(x => `<a href="#ath/${x.id}" class="${x.id === id ? 'on' : ''}">${esc(x.name)} (${arS(x.n)})</a>`).join('')}</div>
+      <p class="src">${atharSrc(d.source)}</p>${body}`;
+    if (at) { const e = $(`#ath-${at}`); if (e) { e.scrollIntoView(); e.classList.add('cur'); } }
+  }
+  return { render, book, ghayth, athar };
 })();

@@ -4923,6 +4923,23 @@
    "status": "draft"
   },
   {
+   "id": "p0375",
+   "name": "الأحقاف",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "الأحقاف"
+   ],
+   "sites": {
+    "alam": {
+     "name": "الأحقاف"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0013",
    "name": "البزي",
    "full_name": "أحمد بن محمد البزي",
@@ -4937,6 +4954,40 @@
    "sites": {
     "maknaz": {
      "name": "البزي"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0378",
+   "name": "الجودي",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "الجودي"
+   ],
+   "sites": {
+    "alam": {
+     "name": "الجودي"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0376",
+   "name": "الحجر",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "الحجر"
+   ],
+   "sites": {
+    "alam": {
+     "name": "الحجر"
     }
    },
    "status": "draft"
@@ -5318,6 +5369,23 @@
    "sites": {
     "alam": {
      "name": "زكريا"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0377",
+   "name": "سبأ",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "سبأ"
+   ],
+   "sites": {
+    "alam": {
+     "name": "سبأ"
     }
    },
    "status": "draft"
@@ -5759,6 +5827,23 @@
    "status": "draft"
   },
   {
+   "id": "p0374",
+   "name": "مدين",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "مدين"
+   ],
+   "sites": {
+    "alam": {
+     "name": "مدين"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0291",
    "name": "مركز الدراسات القرآنية بمجمع الملك فهد",
    "death": null,
@@ -5805,6 +5890,23 @@
    "sites": {
     "alam": {
      "name": "مسلمة بن محارب"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0373",
+   "name": "مصر",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "مصر"
+   ],
+   "sites": {
+    "alam": {
+     "name": "مصر"
     }
    },
    "status": "draft"

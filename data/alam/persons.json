@@ -694,6 +694,54 @@
    "roles": [
     "quran"
    ]
+  },
+  {
+   "name": "مصر",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "مدين",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "الأحقاف",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "الحجر",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "سبأ",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "الجودي",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
   }
  ]
 }

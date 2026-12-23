@@ -168,6 +168,13 @@
   }
   const fitAll = () => { if (!X) spread.querySelectorAll('.pg').forEach((pg) => { if (pg.offsetParent) fit(pg); }); };
   addEventListener('resize', fitAll);
+  // تغيّر عرض المصحف بلا تغيّر النافذة (لوحة الآية عمودًا تُفتح أو تُغلق): يعاد قياس الخط قبل الرسم، فلا تتداخل سطور الوجهين.
+  // ومرقوم يقيس صفحاته بدالته fit (app.js)، ومكنز عنده مثل هذا المراقب
+  // (العرض بلا الحاشية، لأن مرقوم يُضيَّق مصحفه بحاشيته padding)
+  if (spread) { let sw = 0; new ResizeObserver(([e]) => {
+    const w = Math.round(e.contentRect.width); if (!w || w === sw) return; sw = w;
+    if (!X) fitAll(); else if (typeof window.fit === 'function') spread.querySelectorAll('.pg').forEach((pg) => { if (pg.querySelector('.frame')) window.fit(pg); });
+  }).observe(spread); }
 
   // علامات الهامش: الربع (۞) عند أول كل ربع حزب، و«سجدة» في سطر آية السجدة
   function marks(pg) {

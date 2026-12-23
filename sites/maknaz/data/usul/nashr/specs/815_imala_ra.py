@@ -45,13 +45,14 @@ HIS = [k for k in JASHA + ['2:10:4'] + ZAD]
 assert len(JASHA) == 292 and len(JS) == 293 and len(ZAD) == 14, (len(JASHA), len(JS), len(ZAD))
 HIMAR = ['2:259:45', '62:5:9']
 W = 'ورش~:azraq'
+HT = {'9:40:15': 'ٱلۡغَارِ', '9:109:17': 'هَارࣲ', '4:36:13': 'وَٱلۡجَارِ', '4:36:16': 'وَٱلۡجَارِ', '5:22:6': 'جَبَّارِينَ', '26:130:4': 'جَبَّارِينَ'}    # صورة التقليل
 FATH, TAQ, IMA = 'بالفتح', 'بالتقليل (بين اللفظين)', 'بالإمالة الكبرى'
 def new(title, text, keys_, rule, tay, f, t, m):
     wj = [{'hafs': True, 'desc': FATH, 'tay': tay, 'who': f}]
-    if t: wj.append({'desc': TAQ, 'tay': tay, 'who': t})
+    if t: wj.append({'desc': TAQ, 'tay': tay, 'who': t, 'forms': {k: HT[k] for k in keys_}})
     wj.append({'desc': IMA, 'tay': tay, 'who': m})
     return {'title': title, 'bab': 'الفتح والإمالة وبين اللفظين', 'text': text,
-            'match': {'fn': 'ha_words', 'args': {'keys': keys_}}, 'rule': rule, 'wujuh': wj}
+            'match': {'fn': 'imala', 'args': {'keys': keys_}}, 'rule': rule, 'wujuh': wj}
 def R(i, text, rule, tay, *who):
     return {'base': ('705_imala_ra', i), 'text': text, 'rule': rule,
             'wujuh': [{'bw': j, 'tay': tay, 'who': w} for j, w in enumerate(who)]}

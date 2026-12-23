@@ -23,6 +23,10 @@
   try { var me4 = document.currentScript; if (me4 && me4.src && !document.querySelector('script[data-mth-menus]')) {
     var mn = document.createElement('script'); mn.src = me4.src.replace(/read-font\.js(\?.*)?$/, 'menus.js'); mn.defer = true; mn.setAttribute('data-mth-menus', '');
     (document.head || document.documentElement).appendChild(mn); } } catch (e) {}
+  // «أبلغ عن خطأ» (public/report.js): عند تحديد نص، وفي قائمة «⋯» بجانب «شارك»؛ البلاغات في صفحة المراجعة
+  try { var me5 = document.currentScript; if (me5 && me5.src && !document.querySelector('script[data-mth-report]')) {
+    var rp = document.createElement('script'); rp.src = me5.src.replace(/read-font\.js(\?.*)?$/, 'report.js'); rp.defer = true; rp.setAttribute('data-mth-report', '');
+    (document.head || document.documentElement).appendChild(rp); } } catch (e) {}
   // «شارك الفائدة» بطاقةً مصوّرة (public/share.js)، بزر بجانب كل نقل وبالتظليل، في مثابة والأقسام كلها
   try { var me2 = document.currentScript; if (me2 && me2.src && !document.querySelector('script[data-mth-share]')) {
     var sh = document.createElement('script'); sh.src = me2.src.replace(/read-font\.js(\?.*)?$/, 'share.js'); sh.defer = true; sh.setAttribute('data-mth-share', '');

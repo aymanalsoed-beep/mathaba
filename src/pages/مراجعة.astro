@@ -5,11 +5,16 @@ import Base from '../layouts/Base.astro';
 import { surahs, url } from '../../packages/mushaf/lib/data';
 const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
 ---
-<Base title="مراجعة لقط">
+<Base title="المراجعة">
   <div class="page-w" id="rev" data-names={JSON.stringify(names)}>
-    <h1>مراجعة لقط</h1>
+    <h1>المراجعة</h1>
     <p class="meta" id="rev-msg">…</p>
     <div id="rev-list"></div>
+    <section id="reps" hidden>
+      <h2>بلاغات القراء</h2>
+      <p class="meta">ما أرسله القراء من «أبلغ عن خطأ»، بنصه وموضعه. علّم ما صحّحته «تم»، أو احذفه.</p>
+      <div id="reps-list"></div>
+    </section>
     <section id="mods" hidden>
       <h2>المشرفون على الأقسام</h2>
       <p class="meta">اختر لكل صاحب حساب الأقسام التي يراجع لقطها. المشرف على قسم يرى فوائد قسمه فقط ويقبلها أو يطلب تعديلها. المدير الكامل يُضاف من لوحة Firebase.</p>
@@ -36,7 +41,7 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
         const secs = F.modSections();
         msg.textContent = (rows.length ? `${F.ar(rows.length)} فائدة تنتظر المراجعة.` : 'لا شيء ينتظر المراجعة.')
           + (secs ? ` أنت مشرف على: ${secs.map((x) => F.SITE_NAMES[x]).join('، ')}.` : '');
-        if (F.isFullAdmin()) loadMods();
+        if (F.isFullAdmin()) { loadMods(); loadReps(); }
         list.innerHTML = rows.map((f, i) => `
           <article class="card">
             <header><strong>${F.esc(f.title)}</strong><span class="badge">${F.SITE_NAMES[f.site]}</span></header>
@@ -67,6 +72,36 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
     });
     F.onUser(() => load());
 
+    // بلاغات القراء (للمدير الكامل): public/report.js يكتبها في reports
+    const reps = document.getElementById('reps')!, rlist = document.getElementById('reps-list')!;
+    const SEC: Record<string, string> = { hub: 'مثابة', ...F.SITE_NAMES };
+    let rs: F.Report[] = [];
+    async function loadReps() {
+      reps.hidden = false;
+      try {
+        rs = await F.reports();
+        const n = rs.filter((r) => r.status === 'new').length;
+        rlist.innerHTML = (rs.length ? `<p class="meta">${n ? F.ar(n) + ' بلاغ جديد' : 'لا بلاغ جديد'}.</p>` : '<p class="meta">لا بلاغات.</p>') + rs.map((r, i) => `
+          <article class="card rep${r.status === 'done' ? ' done' : ''}">
+            <header><span class="badge">${F.esc(SEC[r.site] ?? r.site)}</span>${r.ayah ? ` <span class="meta">الآية ${F.esc(r.ayah)}</span>` : ''} <a class="meta" href="${F.esc(r.url)}" target="_blank" rel="noopener">موضعه ←</a></header>
+            <blockquote>${F.esc(r.text)}</blockquote>
+            ${r.cite ? `<p class="meta">${F.esc(r.cite)}</p>` : ''}
+            <p><b>الخطأ:</b> ${F.esc(r.note)}</p>
+            ${r.fix ? `<p><b>الصواب:</b> ${F.esc(r.fix)}</p>` : ''}
+            <div class="row"><button class="btn${r.status === 'done' ? ' ghost' : ''}" data-rdone="${i}">${r.status === 'done' ? 'أعده جديدًا' : 'تم'}</button><button class="btn ghost" data-rdel="${i}">احذف</button></div>
+          </article>`).join('');
+      } catch (e) { rlist.textContent = F.errText(e); }
+    }
+    rlist.addEventListener('click', async (e) => {
+      const t = e.target as HTMLElement, d = t.dataset.rdone, x = t.dataset.rdel;
+      if (d == null && x == null) return;
+      try {
+        if (d != null) await F.reportDone(rs[+d].id, rs[+d].status !== 'done');
+        else await F.reportDelete(rs[+x!].id);
+        loadReps();
+      } catch (err) { F.alertMsg(F.errText(err)); }
+    });
+
     // المشرفون على الأقسام (للمدير الكامل)
     const mods = document.getElementById('mods')!, mlist = document.getElementById('mods-list')!, mq = document.getElementById('mods-q') as HTMLInputElement;
     let ppl: F.Person[] = [];
@@ -92,7 +127,9 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
     });
   </script>
   <style>
-    #mods { margin-top: 28px; }
+    #mods, #reps { margin-top: 28px; }
+    .rep blockquote { margin: 8px 0; padding: 8px 12px; border-inline-start: 3px solid var(--line); }
+    .rep.done { opacity: .6; }
     .mods-q { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; padding: 3px 10px; margin: 6px 0; }
     .mod { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; border-bottom: 1px solid var(--line); padding: 6px 0; }
     .mod .who { display: inline-flex; align-items: center; gap: 8px; min-width: 180px; font-weight: 700; }

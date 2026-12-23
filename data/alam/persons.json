@@ -318,6 +318,588 @@
    "roles": [
     "makan"
    ]
+  },
+  {
+   "name": "نوح",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "هود",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "صالح نبي ثمود",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "لقمان",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "عزير",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "إبراهيم",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "لوط",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "شعيب",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "أيوب",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "ذو الكفل",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "يونس",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "موسى",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "إلياس",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "اليسع",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "داود",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "آدم",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "إسماعيل",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "يوسف",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "سليمان",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "زكريا",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "يحيى",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "عيسى",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "مريم",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "إسحاق بن إبراهيم",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "يعقوب بن إسحاق",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "إدريس النبي",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "هارون بن عمران",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "محمد رسول الله",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "المسجد الأقصى",
+   "aliases": [
+    "بيت المقدس"
+   ],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "طور سيناء",
+   "aliases": [
+    "سيناء",
+    "طور سينين"
+   ],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "يثرب",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "بدر",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "بابل",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "يوشع بن نون",
+   "aliases": [
+    "فتى موسى"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "قارون",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "آسية امرأة فرعون",
+   "aliases": [
+    "آسية بنت مزاحم"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "مؤمن آل فرعون",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "نمروذ",
+   "aliases": [
+    "نمروذ بن كنعان"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "شمويل",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "فرعون",
+   "aliases": [
+    "الوليد بن مصعب"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "هامان",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "طالوت",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "جالوت",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "أصحاب الكهف",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "امرأة العزيز",
+   "aliases": [
+    "زليخا",
+    "راعيل"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "مصر",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "مدين",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "الأحقاف",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "الحجر",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "سبأ",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "الجودي",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "بلقيس",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "السامري",
+   "aliases": [
+    "موسى بن ظفر"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "آصف بن برخيا",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "أم موسى",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "أخت موسى",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "قدار بن سالف",
+   "aliases": [
+    "عاقر الناقة"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "هدهد سليمان",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "نملة سليمان",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "جبريل",
+   "aliases": [
+    "الروح الأمين"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "ميكائيل",
+   "aliases": [
+    "ميكال"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "هاروت وماروت",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "إبليس",
+   "aliases": [
+    "عزازيل"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "ملك الموت",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "عرفات",
+   "aliases": [
+    "عرفة"
+   ],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "الصفا والمروة",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "حنين",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "الرس",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "إرم ذات العماد",
+   "aliases": [
+    "إرم"
+   ],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
   }
  ]
 }

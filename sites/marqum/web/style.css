@@ -22,7 +22,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font-family:var(--ui);line-height:1.6;min-height:100vh}
+body{background:var(--paper);color:var(--ink);font-family:var(--ui);line-height:1.6;min-height:calc(100vh / var(--ui-z, 1))}
 a{color:var(--gold)}
 button,select,input{font:inherit;color:inherit}
 
@@ -109,7 +109,7 @@ a.ib{text-decoration:none;display:inline-flex;align-items:center}
 .loading{padding:60px;color:var(--muted);text-align:center}
 
 /* لوحة الكلمة */
-.panel{position:fixed;inset-block:0;inset-inline-start:0;width:min(420px,100vw);background:var(--surface);border-inline-end:1px solid var(--line);box-shadow:8px 0 30px rgba(0,0,0,.12);overflow:auto;padding:20px 20px 40px;z-index:20}
+.panel{position:fixed;inset-block:0;inset-inline-start:0;width:min(420px,calc(100vw / var(--ui-z, 1)));background:var(--surface);border-inline-end:1px solid var(--line);box-shadow:8px 0 30px rgba(0,0,0,.12);overflow:auto;padding:20px 20px 40px;z-index:20}
 .panel .x,.drawer .x{position:sticky;top:0;float:left;margin:-10px -8px 0 0;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.12);width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-size:20px;line-height:1}
 .panel h2{font-family:var(--serif);font-size:24px;margin:0 0 2px}
 .panel .loc{color:var(--muted);font-size:13px;margin:0 0 14px}
@@ -131,7 +131,7 @@ table.rw tr.cur td{background:var(--hl)}
 /* الفهرس وعن */
 .drawer{position:fixed;inset:0;background:rgba(7,11,22,.45);z-index:30;display:flex;justify-content:flex-start}
 .drawer[hidden]{display:none}
-.dr-in{background:var(--surface);width:min(760px,100vw);height:100%;overflow:auto;padding:18px 20px 40px;position:relative}
+.dr-in{background:var(--surface);width:min(760px,calc(100vw / var(--ui-z, 1)));height:100%;overflow:auto;padding:18px 20px 40px;position:relative}
 .dr-h{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-18px;z-index:3;background:var(--surface);margin:-18px -20px 8px;padding:12px 20px 8px;border-bottom:1px solid var(--line)}
 .dr-h h2{font-family:var(--serif);margin:0}
 .dr-h .x{position:static;float:none;margin:0;box-shadow:none}
@@ -160,7 +160,7 @@ table.rw tr.cur td{background:var(--hl)}
   .mg{inset-inline-end:calc(100% + 6px);gap:2px}
   .dm{min-width:0} .dm b{font-size:20px} .dm small{font-size:8px;padding:0 2px;white-space:normal;text-align:center;max-width:30px;line-height:1.15} .dots i{font-size:11px}
   .frame{padding:4px 4px}
-  .panel{inset-block:auto 0;inset-inline:0;width:100%;max-height:72vh;border-radius:14px 14px 0 0;border:none;border-top:1px solid var(--line)}
+  .panel{inset-block:auto 0;inset-inline:0;width:100%;max-height:calc(72vh / var(--ui-z, 1));border-radius:14px 14px 0 0;border:none;border-top:1px solid var(--line)}
 }
 
 /* أقسام الموقع */
@@ -261,13 +261,13 @@ details.hs p{margin:4px 0}
 
 /* شريط التنقل السفلي */
 .bnav{position:fixed;inset-inline:0;bottom:0;z-index:30;display:flex;align-items:center;gap:8px;padding:8px clamp(10px,3vw,24px) calc(8px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(20,33,61,.08)}
-.bnav select{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:inherit;font:inherit;max-width:38vw}
+.bnav select{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:inherit;font:inherit;max-width:calc(38vw / var(--ui-z, 1))}
 .bnav #bn-ayah{width:5.5em}
 .bnav input[type=range]{flex:1;min-width:60px;accent-color:var(--gold)}
 .bn-p{min-width:2.4em;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
 body{padding-bottom:64px}
 .spread.pre .frame{opacity:.97}
-@media (max-width:640px){.bnav{gap:6px}.bnav select{max-width:34vw}.bnav input[type=range]{display:none}}
+@media (max-width:640px){.bnav{gap:6px}.bnav select{max-width:calc(34vw / var(--ui-z, 1))}.bnav input[type=range]{display:none}}
 
 /* شواهد الخلاف */
 .shw{margin:6px 0 12px;border:1px solid var(--line);border-inline-start:3px solid var(--gold);border-radius:8px;padding:6px 10px;background:var(--surface)}
@@ -359,7 +359,7 @@ table.wq td:last-child{font-size:13.5px}
 .mt-list button.on{border-color:var(--gold);background:var(--hl)}
 @media (max-width:760px){.mt-va{grid-template-columns:1fr}.mt-list{padding:0 0 8px}.mt-open{grid-template-columns:1fr!important}}
 .mt-open,.mt-cols{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:10px;margin:2px 0 12px}
-.mt-cols{grid-auto-flow:column;grid-auto-columns:minmax(min(290px,82vw),1fr);grid-template-columns:none;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.mt-cols{grid-auto-flow:column;grid-auto-columns:minmax(min(290px,calc(82vw / var(--ui-z, 1))),1fr);grid-template-columns:none;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
 .mt-cols .mt-col{scroll-snap-align:start}
 .doc .wrap:has(.mt-view-a),.doc .wrap:has(.mt-view-c){max-width:1180px}
 .mt-col{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:10px;padding:6px 12px;font-size:16px;min-width:0}

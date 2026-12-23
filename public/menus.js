@@ -8,7 +8,7 @@
     var parts = groups.map(function (g) { return { b: g.querySelector('.mn-b'), l: g.querySelector('.mn-l') }; });
     var isOpen = function (p) { try { return p.l.matches(':popover-open'); } catch (e) { return false; } };
     function place(p) {
-      var r = p.b.getBoundingClientRect(), w = p.l.offsetWidth, W = document.documentElement.clientWidth;
+      var r = mthBox(p.b), w = p.l.offsetWidth, W = r.W;
       p.l.style.top = r.bottom + 4 + 'px';
       p.l.style.left = Math.max(8, Math.min(r.right - w, W - w - 8)) + 'px';
     }

@@ -122,7 +122,7 @@ function label() {
   menu.querySelectorAll('[data-m]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.m === mode())));
   menu.querySelector('.mt-hv input').checked = hoverOn();
 }
-tbtn.addEventListener('click', (e) => { e.stopPropagation(); if (sel) return endSel(); menu.hidden = !menu.hidden; if (!menu.hidden) { const r = tbtn.getBoundingClientRect(); menu.style.bottom = `${innerHeight - r.top + 8}px`; menu.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - 120, innerWidth - 248))}px`; } });
+tbtn.addEventListener('click', (e) => { e.stopPropagation(); if (sel) return endSel(); menu.hidden = !menu.hidden; if (!menu.hidden) { const r = mthBox(tbtn); menu.style.bottom = `${r.H - r.top + 8}px`; menu.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - 120, r.W - 248))}px`; } });
 menu.addEventListener('click', (e) => {
   const m = e.target.closest('[data-m]');
   if (m) { localStorage.setItem(KEY, m.dataset.m); say(m.dataset.m === 'w' ? 'الضغط الآن على الكلمة' : 'الضغط الآن على الآية كاملة'); }
@@ -182,11 +182,11 @@ let cardFor = null;
 function place(box, el) {
   if (matchMedia('(max-width: 640px)').matches) { box.classList.add('mt-bottom'); box.style.cssText = ''; return; }
   box.classList.remove('mt-bottom');
-  const r = el.getBoundingClientRect(), w = Math.min(380, innerWidth - 16);
+  const r = mthBox(el), w = Math.min(380, r.W - 16);
   box.style.width = `${w}px`;
-  box.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8))}px`;
-  const below = r.bottom + 8, h = Math.min(box.offsetHeight || 260, innerHeight * 0.6);
-  box.style.top = `${below + h < innerHeight - 70 ? below : Math.max(8, r.top - h - 8)}px`;
+  box.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - w / 2, r.W - w - 8))}px`;
+  const below = r.bottom + 8, h = Math.min(box.offsetHeight || 260, r.H * 0.6);
+  box.style.top = `${below + h < r.H - 70 ? below : Math.max(8, r.top - h - 8)}px`;
 }
 async function openCard(h, key) {
   cardFor = { ...h, key };
@@ -344,9 +344,9 @@ D.addEventListener('mouseover', (e) => {
     const html = await (await lenses()).wordBrief(key, SEC, h.p); // في مثابة الأقسام كلها، وفي القسم ما يخصه
     if (!html || hvEl !== el) return;
     tip.innerHTML = html; tip.hidden = false;
-    const r = el.getBoundingClientRect(), w = Math.min(320, innerWidth - 16);
+    const r = mthBox(el), w = Math.min(320, r.W - 16);
     tip.style.width = `${w}px`;
-    tip.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8))}px`;
+    tip.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - w / 2, r.W - w - 8))}px`;
     tip.style.top = `${r.top - tip.offsetHeight - 8 > 8 ? r.top - tip.offsetHeight - 8 : r.bottom + 8}px`;
   }, 450);
 });

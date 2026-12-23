@@ -385,7 +385,7 @@
   let raf = 0;
   // header.hdr لا .hdr وحدها: سطر رأس الصفحة في المصحف (div.ln.hdr) يحمل الصنف نفسه، فكان الفهرس يبدأ تحته
   // في أول الصفحة (فيظهر قصيرًا قرب الأسفل) وتحت رأس الموقع بعد التمرير.
-  const hdrH = () => { raf = 0; const b = [...D.querySelectorAll('header.hdr, [data-ms-top]')].map(h => h.getBoundingClientRect().bottom); H.style.setProperty('--ms-top', `${Math.max(0, ...b)}px`); };
+  const hdrH = () => { raf = 0; const b = [...D.querySelectorAll('header.hdr, [data-ms-top]')].map(h => mthBox(h).bottom); H.style.setProperty('--ms-top', `${Math.max(0, ...b)}px`); };
   hdrH(); addEventListener('resize', hdrH); addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(hdrH); }, { passive: true });
   function openFx() {
     fx.classList.add('open'); fx.setAttribute('aria-hidden', 'false'); lbl.setAttribute('aria-expanded', 'true');

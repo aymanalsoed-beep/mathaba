@@ -73,6 +73,13 @@ service cloud.firestore {
         || (signedIn() && get(/databases/$(database)/documents/submissions/$(id)).data.uid == request.auth.uid);
     }
 
+    // مفاتيح «وضع المعاينة» (public/preview.js): config/flags = { <الميزة>: 'admin' | 'all' }،
+    // يقرؤها الجميع ويكتبها المدير الكامل من صفحة المراجعة
+    match /config/{id} {
+      allow read: if true;
+      allow write: if isAdmin() && id == 'flags' && request.resource.data.size() <= 100;
+    }
+
     match /users/{uid} {
       // صاحب الصفحة العامة (public) يقرؤها الجميع
       allow read: if (signedIn() && (request.auth.uid == uid || isAdmin())) || resource.data.public == true;

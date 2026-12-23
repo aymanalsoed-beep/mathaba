@@ -48,6 +48,10 @@
     if ('serviceWorker' in navigator && !navigator.serviceWorker.controller)
       addEventListener('load', function () { navigator.serviceWorker.register(B + 'sw.js').catch(function () {}); });
   } catch (e) {}
+  // «وضع المعاينة» (public/preview.js): الميزات الجديدة تظهر للمدير وحده حتى يفتحها للجميع. يُحمَّل قبل الرسم ليخفيها
+  try { var me6 = document.currentScript; if (me6 && me6.src && !document.querySelector('script[data-mth-preview]')) {
+    var pv = document.createElement('script'); pv.src = me6.src.replace(/read-font\.js(\?.*)?$/, 'preview.js'); pv.async = false; pv.setAttribute('data-mth-preview', '');
+    (document.head || document.documentElement).appendChild(pv); } } catch (e) {}
   // هوية مثابة الواحدة (طلب صاحب المستودع): لا ألوان خاصة للأقسام. كل قسم يأخذ لون مثابة كاملًا: الأرضية والورق والحبر
   // والخطوط والإطار والتمييز من الطراز الذي اختاره القارئ (theme.js يحفظه في mathaba-skin-v)، أو «لون ١» لمن لم يختر.
   // الشعار وألوان البيانات (القراءات والرسم) على أصلها. لكل قسم أسماء متغيراته:

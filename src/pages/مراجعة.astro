@@ -15,6 +15,13 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
       <p class="meta">ما أرسله القراء من «أبلغ عن خطأ»، بنصه وموضعه. علّم ما صحّحته «تم»، أو احذفه.</p>
       <div id="reps-list"></div>
     </section>
+    <section id="flags" hidden>
+      <h2>وضع المعاينة</h2>
+      <p class="meta">الميزة الجديدة تظهر لك وحدك (بإطار متقطع) حتى تفتحها هنا للجميع. اسمها يضعه المطوّر في الكود، فإن لم تجدها هنا فهي لك وحدك.</p>
+      <label class="fl-me"><input type="checkbox" id="fl-off" /> أرني الموقع كما يراه القارئ (أخفِ عني ما لم يُفتح)</label>
+      <div id="flags-list"></div>
+      <form id="fl-add" class="row"><input id="fl-name" placeholder="اسم ميزة" dir="ltr" pattern="[a-z0-9\-]+" required /><button class="btn ghost">أضفها</button></form>
+    </section>
     <section id="mods" hidden>
       <h2>المشرفون على الأقسام</h2>
       <p class="meta">اختر لكل صاحب حساب الأقسام التي يراجع لقطها. المشرف على قسم يرى فوائد قسمه فقط ويقبلها أو يطلب تعديلها. المدير الكامل يُضاف من لوحة Firebase.</p>
@@ -41,7 +48,7 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
         const secs = F.modSections();
         msg.textContent = (rows.length ? `${F.ar(rows.length)} فائدة تنتظر المراجعة.` : 'لا شيء ينتظر المراجعة.')
           + (secs ? ` أنت مشرف على: ${secs.map((x) => F.SITE_NAMES[x]).join('، ')}.` : '');
-        if (F.isFullAdmin()) { loadMods(); loadReps(); }
+        if (F.isFullAdmin()) { loadMods(); loadReps(); loadFlags(); }
         list.innerHTML = rows.map((f, i) => `
           <article class="card">
             <header><strong>${F.esc(f.title)}</strong><span class="badge">${F.SITE_NAMES[f.site]}</span></header>
@@ -102,6 +109,44 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
       } catch (err) { F.alertMsg(F.errText(err)); }
     });
 
+    // «وضع المعاينة» (للمدير الكامل): public/preview.js يقرأ config/flags
+    const fsec = document.getElementById('flags')!, flist = document.getElementById('flags-list')!;
+    const off = document.getElementById('fl-off') as HTMLInputElement;
+    let fl: Record<string, string> = {};
+    function drawFlags() {
+      const ks = Object.keys(fl).sort();
+      flist.innerHTML = ks.length ? ks.map((k) => `<div class="mod" data-k="${F.esc(k)}"><span class="who" dir="ltr">${F.esc(k)}</span>
+        <label><input type="radio" name="f-${F.esc(k)}" value="admin" ${fl[k] !== 'all' ? 'checked' : ''}/> لي وحدي</label>
+        <label><input type="radio" name="f-${F.esc(k)}" value="all" ${fl[k] === 'all' ? 'checked' : ''}/> للجميع</label>
+        <button class="btn ghost" type="button" data-fdel>احذف</button></div>`).join('') : '<p class="meta">لا ميزات في المعاينة الآن.</p>';
+    }
+    async function loadFlags() {
+      fsec.hidden = false;
+      off.checked = localStorage.getItem('mathaba-preview-off') === '1';
+      try { fl = await F.flags(); drawFlags(); } catch (e) { flist.textContent = F.errText(e); }
+    }
+    async function saveFlags() {
+      try { await F.setFlags(fl); sessionStorage.removeItem('mathaba-flags'); } catch (err) { F.alertMsg(F.errText(err)); loadFlags(); }
+    }
+    off.addEventListener('change', () => {
+      if (off.checked) localStorage.setItem('mathaba-preview-off', '1'); else localStorage.removeItem('mathaba-preview-off');
+      dispatchEvent(new Event('mathaba:admin'));
+    });
+    flist.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement, k = t.closest<HTMLElement>('.mod')?.dataset.k;
+      if (k && t.type === 'radio') { fl[k] = t.value; saveFlags(); }
+    });
+    flist.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement, k = t.closest<HTMLElement>('.mod')?.dataset.k;
+      if (k && t.hasAttribute('data-fdel')) { delete fl[k]; drawFlags(); saveFlags(); }
+    });
+    document.getElementById('fl-add')!.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const i = document.getElementById('fl-name') as HTMLInputElement, k = i.value.trim();
+      if (!k || k in fl) return;
+      fl[k] = 'admin'; i.value = ''; drawFlags(); saveFlags();
+    });
+
     // المشرفون على الأقسام (للمدير الكامل)
     const mods = document.getElementById('mods')!, mlist = document.getElementById('mods-list')!, mq = document.getElementById('mods-q') as HTMLInputElement;
     let ppl: F.Person[] = [];
@@ -127,7 +172,9 @@ const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
     });
   </script>
   <style>
-    #mods, #reps { margin-top: 28px; }
+    #mods, #reps, #flags { margin-top: 28px; }
+    .fl-me { display: block; margin: 8px 0 12px; }
+    #fl-add input { flex: 1; max-width: 220px; }
     .rep blockquote { margin: 8px 0; padding: 8px 12px; border-inline-start: 3px solid var(--line); }
     .rep.done { opacity: .6; }
     .mods-q { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; padding: 3px 10px; margin: 6px 0; }

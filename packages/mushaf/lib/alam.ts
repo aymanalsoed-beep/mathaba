@@ -36,6 +36,8 @@ export const alam: Alam[] = list.map((p) => {
 export function nameIndex() {
   const m: Record<string, [string, string][]> = {};
   for (const p of alam) {
+    // أعلام القرآن لا تُربط تلقائيًّا: أسماؤهم أسماء سور أيضًا (نوح، هود، لقمان…) وتكثر في الواجهة.
+    if (inQuran(p)) continue;
     const k = p.roles?.some((r) => r === 'qari' || r === 'rawi') ? 'q' : p.roles?.includes('muallif') ? 'a' : '-';
     for (const n of p.all) (m[n] ??= []).push([p.slug, k]);
   }

@@ -4,6 +4,7 @@ import Base from '../../../layouts/Base.astro';
 import GhayaEntry from '../../../../packages/mushaf/components/GhayaEntry.astro';
 import MarifaEntry from '../../../../packages/mushaf/components/MarifaEntry.astro';
 import { pages, babs, personsOf, marifaOf, DIR, type Entry } from '../../../../packages/mushaf/lib/ghaya';
+import { ziyadatOf, KUTUB } from '../../../../packages/mushaf/lib/ziyadat';
 import { alam } from '../../../../packages/mushaf/lib/alam';
 import { ar } from '../../../../packages/mushaf/lib/data';
 export function getStaticPaths() {
@@ -45,6 +46,12 @@ const wide = (x: Entry) => (personsOf.get(x.i) ?? []).map((id) => byId.get(id)).
                 {marifaOf(x).map((m) => <MarifaEntry m={m} />)}
               </details>
             )}
+            {ziyadatOf(x.i).length > 0 && (
+              <details class="gh-d gh-z" data-i={x.i}>
+                <summary>ترجمته في كتب أخرى ({ar(ziyadatOf(x.i).length)}): {ziyadatOf(x.i).map((z) => KUTUB[z.k][0]).join('، ')}</summary>
+                <div data-no-alam></div>
+              </details>
+            )}
             {wide(x) && <p class="gh-c"><a href={`${B}أعلام/${wide(x)!.slug}/`}>ترجمته الموسعة في مثابة</a></p>}
           </article>
         ) : (
@@ -53,9 +60,32 @@ const wide = (x: Entry) => (personsOf.get(x.i) ?? []).map((id) => byId.get(id)).
       </>
     ))}
     </div>
-    <nav class="gh-nav">
+    <nav class="gh-nav" id="gh-nav" data-src={`${B}data/ghaya/kutub/${j + 1}.json`}>
       {j ? <a href={`${B}${DIR}${j}/`}>السابق</a> : <span />}
       {j < pages.length - 1 ? <a href={`${B}${DIR}${j + 2}/`}>التالي</a> : <span />}
     </nav>
   </div>
+  <script>
+    // زيادات كتب التراجم تُحمَّل عند أول فتح، لأنها أطول من نص الصفحة
+    type Z = { title: string; loc: string; url: string; lines: string[]; note: string; more: boolean };
+    let data: Promise<Record<string, Z[]>> | undefined;
+    const src = document.getElementById('gh-nav')!.dataset.src!;
+    const el = (tag: string, text: string, cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+    document.querySelectorAll<HTMLDetailsElement>('.gh-z').forEach((d) => d.addEventListener('toggle', async () => {
+      const box = d.querySelector('div')!;
+      if (!d.open || box.dataset.done) return;
+      box.textContent = 'جارٍ التحميل';
+      try {
+        const all = await (data ??= fetch(src).then((r) => { if (!r.ok) throw r; return r.json(); }));
+        box.replaceChildren(...all[d.dataset.i!].flatMap((z) => {
+          const t = el('div', '', 'gh-t'), c = el('p', '', 'gh-c'), a = el('a', `${z.more ? 'بقية الترجمة في موضعها' : 'موضعها'} ${z.loc}`) as HTMLAnchorElement;
+          t.append(...z.lines.map((l) => el('p', l)));
+          a.href = z.url; a.target = '_blank'; a.rel = 'noopener';
+          c.append(a, z.note ? `. ${z.note}` : '');
+          return [el('h4', z.title), t, c];
+        }));
+        box.dataset.done = '1';
+      } catch { data = undefined; box.textContent = 'تعذّر تحميل الزيادات. تحقق من الاتصال، ثم أغلقها وافتحها.'; }
+    }));
+  </script>
 </Base>

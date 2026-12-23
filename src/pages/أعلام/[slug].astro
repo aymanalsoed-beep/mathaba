@@ -7,6 +7,8 @@ import { shamela, loc, fromBase, orderedSources, additions } from '../../../pack
 import { alam, tabaqaName, roleNames, type Alam } from '../../../packages/mushaf/lib/alam';
 import GhayaEntry from '../../../packages/mushaf/components/GhayaEntry.astro';
 import MarifaEntry from '../../../packages/mushaf/components/MarifaEntry.astro';
+import ZiyadaEntry from '../../../packages/mushaf/components/ZiyadaEntry.astro';
+import { ziyadatOf } from '../../../packages/mushaf/lib/ziyadat';
 import { entryOf, href, marifaOf } from '../../../packages/mushaf/lib/ghaya';
 import { ar, surahByNum } from '../../../packages/mushaf/lib/data';
 import isnad from '../../../data/isnad/nashr.json';
@@ -69,6 +71,8 @@ const others = p.all.filter((n) => n !== p.name && n !== (t?.full_name ?? p.full
         <p class="gh-c"><a href={B + href(gh)}>موضعها في الكتاب، الترجمة {ar(gh.n!)}</a></p>
         {marifaOf(gh).length > 0 && <h2>ترجمته في «معرفة القراء الكبار» للذهبي</h2>}
         {marifaOf(gh).map((m) => <MarifaEntry m={m} />)}
+        {ziyadatOf(gh.i).length > 0 && <h2>ترجمته في كتب أخرى</h2>}
+        {ziyadatOf(gh.i).map((z) => <ZiyadaEntry z={z} death={gh.d} />)}
       </section>
     )}
     {!t && !gh && <p class="meta">ترجمته الموسعة قيد الإعداد: تُسبك من كتب التراجم، وكل جملة فيها معزوة إلى موضعها.</p>}

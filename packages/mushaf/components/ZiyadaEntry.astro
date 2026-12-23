@@ -1,0 +1,9 @@
+---
+// ترجمة من كتاب آخر زيادةً على «غاية النهاية» (packages/mushaf/lib/ziyadat.ts). يرسم مثلها متصفحُ القارئ في صفحات الغاية.
+import { show, type Ziyada } from '../lib/ziyadat';
+const { z, death } = Astro.props as { z: Ziyada; death?: number };
+const x = show(z, death);
+---
+<h3>{x.title}</h3>
+<div class="gh-t" data-no-alam>{x.lines.map((l) => <p>{l}</p>)}</div>
+<p class="gh-c"><a href={x.url} target="_blank" rel="noopener">{x.more ? 'بقية الترجمة في موضعها' : 'موضعها'} {x.loc}</a>{x.note && <>. {x.note}</>}</p>

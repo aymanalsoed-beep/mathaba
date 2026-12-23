@@ -18,7 +18,7 @@ const { p } = Astro.props as { p: Alam };
 const gh = entryOf(p.id); // ترجمته في «غاية النهاية» بنصها
 const t = p.tarjama ?? (gh && masbuka.get(gh.i));
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const roles = t ? t.roles : roleNames(p);
+const roles = t ? t.roles : roleNames(p), tabaqa = tabaqaName(p);
 // موضعه في شجرة الأسانيد (data/isnad/nashr.json، وتُعرض كاملة في مكنز #isnad)
 type INode = { i: string; n?: string; s?: string; c?: number; k?: INode[] };
 const inTree: { q: string; name: string; node: INode }[] = [];
@@ -39,15 +39,15 @@ const others = p.all.filter((n) => n !== p.name && n !== (t?.full_name ?? p.full
     <p class="meta"><a href={`${B}أعلام/`}>أعلام</a></p>
     <h1>{p.name}</h1>
     <dl class="card tr-card">
-      <dt>الاسم</dt><dd>{t?.full_name ?? p.full_name ?? p.name}</dd>
+      <dt>الاسم</dt><dd data-no-alam>{t?.full_name ?? p.full_name ?? p.name}</dd>
       {others.length > 0 && <><dt>ويُعرف بـ</dt><dd>{others.join('، ')}</dd></>}
       {t?.ayat?.length ? <><dt>في القرآن</dt><dd>{t.ayat.map((k, j) => { const [s, a] = k.split(':'); return <>{j ? '، ' : ''}<a href={`${B}${s}/${a}/`}>{surahByNum.get(+s)?.name} {ar(+a)}</a></>; })}</dd></> : null}
       {t?.born || t?.died ? <>{t.born && <><dt>المولد</dt><dd>{t.born}</dd></>}{t.died && <><dt>الوفاة</dt><dd>{t.died}</dd></>}</>
          : p.death ? <><dt>الوفاة</dt><dd>{ar(p.death)}هـ</dd></> : null}
-      {tabaqaName(p.tabaqa) && <><dt>الطبقة</dt><dd>{tabaqaName(p.tabaqa)}</dd></>}
+      {tabaqa && <><dt>الطبقة</dt><dd>{tabaqa}</dd></>}
       {roles.length > 0 && <><dt>الصفة</dt><dd>{roles.join('، ')}</dd></>}
       {p.bookTitles.length > 0 && <><dt>من كتبه في مثابة</dt><dd>{p.bookTitles.join('، ')}</dd></>}
-      {p.sites?.fasr?.athar ? <><dt>آثاره في فسر</dt><dd>{ar(p.sites.fasr.athar)} أثرًا</dd></> : null}
+      {p.sites?.fasr?.athar ? <><dt>{tabaqa === 'صحابية' ? 'آثارها' : 'آثاره'} في فسر</dt><dd>{ar(p.sites.fasr.athar)} أثرًا</dd></> : null}
     </dl>
     {inTree.map((h) => (
       <p class="meta">في <a href={`${B}مكنز/#isnad/${h.q}/${h.node.i}`}>شجرة أسانيد {h.name.replace(/^أبو /, "أبي ")}</a> من «النشر» لابن الجزري{h.node.c ? `، وله فيها ${ar(h.node.c)} طريقًا` : ''}.</p>

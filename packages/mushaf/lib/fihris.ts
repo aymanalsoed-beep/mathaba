@@ -43,7 +43,7 @@ const sijill: Sat[] = alam.map((p) => {
   const roles = t?.roles ?? roleNames(p), d = p.death ?? t?.death ?? undefined;
   return {
     name: p.name, u: `أعلام/${p.slug}/`, alt: [...new Set([...p.all, t?.full_name ?? ''])].filter((n) => n && n !== p.name), d, t: !!t,
-    line: join([p.death ? `ت ${ar(p.death)}هـ` : t ? wafat(t) : '', tabaqaName(p.tabaqa), ...roles]),
+    line: join([p.death ? `ت ${ar(p.death)}هـ` : t ? wafat(t) : '', tabaqaName(p), ...roles]),
     ...(inQuran(p) ? { q: QURANI, f: '' } : { q: qarn(d), f: fiat([...roles, ...roleNames(p)], p.tabaqa) }),
   };
 });

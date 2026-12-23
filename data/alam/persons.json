@@ -856,6 +856,50 @@
    "roles": [
     "quran"
    ]
+  },
+  {
+   "name": "عرفات",
+   "aliases": [
+    "عرفة"
+   ],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "الصفا والمروة",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "حنين",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "الرس",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "إرم ذات العماد",
+   "aliases": [
+    "إرم"
+   ],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
   }
  ]
 }

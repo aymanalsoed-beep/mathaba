@@ -4846,6 +4846,24 @@
    "status": "draft"
   },
   {
+   "id": "p0396",
+   "name": "إرم ذات العماد",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "إرم ذات العماد",
+    "إرم"
+   ],
+   "sites": {
+    "alam": {
+     "name": "إرم ذات العماد"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0027",
    "name": "إسحاق",
    "full_name": "إسحاق بن إبراهيم الوراق",
@@ -5098,6 +5116,23 @@
    "status": "draft"
   },
   {
+   "id": "p0395",
+   "name": "الرس",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "الرس"
+   ],
+   "sites": {
+    "alam": {
+     "name": "الرس"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0380",
    "name": "السامري",
    "death": null,
@@ -5130,6 +5165,23 @@
    "sites": {
     "maknaz": {
      "name": "السوسي"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0393",
+   "name": "الصفا والمروة",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "الصفا والمروة"
+   ],
+   "sites": {
+    "alam": {
+     "name": "الصفا والمروة"
     }
    },
    "status": "draft"
@@ -5309,6 +5361,23 @@
    "sites": {
     "maknaz": {
      "name": "حفص"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0394",
+   "name": "حنين",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "حنين"
+   ],
+   "sites": {
+    "alam": {
+     "name": "حنين"
     }
    },
    "status": "draft"
@@ -5692,6 +5761,24 @@
     "fasr": {
      "name": "عبيد بن سليمان",
      "athar": 10
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0392",
+   "name": "عرفات",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "عرفات",
+    "عرفة"
+   ],
+   "sites": {
+    "alam": {
+     "name": "عرفات"
     }
    },
    "status": "draft"

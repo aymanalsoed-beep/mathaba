@@ -641,6 +641,59 @@
    "roles": [
     "quran"
    ]
+  },
+  {
+   "name": "فرعون",
+   "aliases": [
+    "الوليد بن مصعب"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "هامان",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "طالوت",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "جالوت",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "أصحاب الكهف",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "امرأة العزيز",
+   "aliases": [
+    "زليخا",
+    "راعيل"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
   }
  ]
 }

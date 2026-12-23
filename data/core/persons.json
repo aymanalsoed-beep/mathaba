@@ -4690,6 +4690,23 @@
    "status": "draft"
   },
   {
+   "id": "p0371",
+   "name": "أصحاب الكهف",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "أصحاب الكهف"
+   ],
+   "sites": {
+    "alam": {
+     "name": "أصحاب الكهف"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0336",
    "name": "أيوب",
    "death": null,
@@ -5035,6 +5052,25 @@
    "status": "draft"
   },
   {
+   "id": "p0372",
+   "name": "امرأة العزيز",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "امرأة العزيز",
+    "زليخا",
+    "راعيل"
+   ],
+   "sites": {
+    "alam": {
+     "name": "امرأة العزيز"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0360",
    "name": "بابل",
    "death": null,
@@ -5064,6 +5100,23 @@
    "sites": {
     "alam": {
      "name": "بدر"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0370",
+   "name": "جالوت",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "جالوت"
+   ],
+   "sites": {
+    "alam": {
+     "name": "جالوت"
     }
    },
    "status": "draft"
@@ -5370,6 +5423,23 @@
    "status": "draft"
   },
   {
+   "id": "p0369",
+   "name": "طالوت",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "طالوت"
+   ],
+   "sites": {
+    "alam": {
+     "name": "طالوت"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0357",
    "name": "طور سيناء",
    "death": null,
@@ -5466,6 +5536,24 @@
    "sites": {
     "alam": {
      "name": "عيسى"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0367",
+   "name": "فرعون",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "فرعون",
+    "الوليد بن مصعب"
+   ],
+   "sites": {
+    "alam": {
+     "name": "فرعون"
     }
    },
    "status": "draft"
@@ -5854,6 +5942,23 @@
    "sites": {
     "alam": {
      "name": "هارون بن عمران"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0368",
+   "name": "هامان",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "هامان"
+   ],
+   "sites": {
+    "alam": {
+     "name": "هامان"
     }
    },
    "status": "draft"

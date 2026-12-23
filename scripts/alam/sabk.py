@@ -9,7 +9,7 @@
 
 المواصفة، ولكل ترجمة:
   @p0254 2091            معرّف العلم ورقم ترجمته في الغاية (وبعده صفحته في كل كتاب لم يلحقه build_ziyadat: 10906=13185)
-  slug: / name: / full: / born: / died: / death: / roles: (بينها |)
+  slug: / name: (وإن تُركا فاسم السجل) / full: / born: / died: / death: / roles: (بينها |)
   ~ لفظ الخانجي => لفظ اللؤلؤة
   # الشيوخ                عنوان قسم
   G أول النقل … آخره      نقل من الغاية (G) أو من كتاب برقمه في الشاملة، و++ بين نقلين متفرقين
@@ -117,7 +117,7 @@ class Person:
         if b not in s.at:
             raise SystemExit(f'{s.pid}: صفحة الكتاب {b} غير معروفة')
         o, off = '', []
-        for i in range(s.at[b], min(s.at[b] + 25, len(P) + 1)):
+        for i in range(s.at[b], min(s.at[b] + 40, len(P) + 1)):
             off.append((len(o), i)); o += P[i - 1] + '\n'
         return o, off
 
@@ -209,20 +209,29 @@ def src(P, b, cites):
     return {'title': t, 'author': a, 'death': d, 'shamela': int(b[1:]), 'where': rng()}
 
 
+ERR = []
+NAMES = {p['id']: p['name'] for p in json.load(open(os.path.join(M.ROOT, 'data', 'core', 'persons.json'), encoding='utf-8'))['persons']}
+
+
 def build(P, meta, secs, khil):
+    meta.setdefault('name', NAMES.get(P.pid, ''))
+    meta.setdefault('slug', meta['name'].replace(' ', '-'))
     used = {}
     def cites(body):
         b, rest = body.split(None, 1)
         b, _, at = b.partition('@')
+        k = 'ghaya' if b == 'G' else 'k' + b  # مفتاح يبدأ بحرف حتى يحفظ JSON ترتيبه
         qs, cs = [], []
         for seg in rest.split('++'):
             a, _, z = seg.partition('…')
-            q, c = P.quote(b, a.strip(), z.strip())
+            try:
+                q, c = P.quote(b, a.strip(), z.strip())
+            except SystemExit as e:  # تُجمع الأخطاء كلها ثم يتوقف البناء
+                ERR.append(str(e)); q, c = '', [[k, 'ص0', 0]]
             if at:  # صفحة اللؤلؤة كما قُرئت على صورتها
                 p = [int(x) for x in at.split('-')]
                 c = [[c[0][0], re.sub(r'ص.*', f'ص{x}', c[0][1]), c[0 if x == p[0] else -1][2]] for x in range(p[0], p[-1] + 1)]
             qs.append(q); cs += [x for x in c if x not in cs]
-        k = 'ghaya' if b == 'G' else 'k' + b  # مفتاح يبدأ بحرف حتى يحفظ JSON ترتيبه
         cs = [[k, *x[1:]] for x in cs]
         used.setdefault(k, []).extend(cs)
         return b, qs, cs
@@ -250,6 +259,8 @@ def build(P, meta, secs, khil):
                 r['n'] = n.strip()
             rows.append({**r, 'c': cs})
         kh.append({'h': h, 'rows': rows})
+    if ERR:
+        return
     d = {'_note': NOTE, 'id': P.pid, 'slug': meta['slug'], 'name': meta['name'], 'full_name': meta['full']}
     for k in ('born', 'died'):
         if meta.get(k):
@@ -288,6 +299,8 @@ def main(path):
             k, _, v = ln.partition(':'); meta[k] = v.strip()
         else:
             secs[-1][1].append(ln)
+    if ERR:
+        raise SystemExit('\n'.join(ERR))
 
 
 if __name__ == '__main__':

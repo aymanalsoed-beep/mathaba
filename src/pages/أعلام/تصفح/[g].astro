@@ -1,0 +1,31 @@
+---
+// تصفح أعلام فئةً فئة أو قرنًا قرنًا: /أعلام/تصفح/القرن-الثالث/، على ترتيب الوفاة (packages/mushaf/lib/fihris.ts).
+import Base from '../../../layouts/Base.astro';
+import { groups, TASAFFUH } from '../../../../packages/mushaf/lib/fihris';
+import { ar } from '../../../../packages/mushaf/lib/data';
+export function getStaticPaths() {
+  return groups.map((g, i) => ({ params: { g: g.key }, props: { g, prev: g.qarn && groups[i - 1]?.qarn ? groups[i - 1] : undefined, next: g.qarn ? groups[i + 1] : undefined } }));
+}
+const { g, prev, next } = Astro.props as { g: (typeof groups)[number]; prev?: (typeof groups)[number]; next?: (typeof groups)[number] };
+const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base title={`${g.title} · أعلام`} description={`${g.title} في أعلام مثابة: ${ar(g.list.length)} علمًا على ترتيب الوفاة.`}>
+  <style>
+    .fh { list-style: none; padding: 0; columns: 2 300px; column-gap: 28px; }
+    .fh li { break-inside: avoid; padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .fh .meta { display: block; }
+    .fh-n { display: flex; justify-content: space-between; gap: 12px; }
+  </style>
+  <div class="page-w">
+    <p class="meta"><a href={`${B}أعلام/`}>أعلام</a></p>
+    <h1>{g.title}</h1>
+    <p class="meta">عددهم هنا {ar(g.list.length)}، على ترتيب الوفاة. ومن لم تُضبط سنة وفاته فموضعه في الترتيب تقريبيّ، ولا تُكتب بجانبه سنة.</p>
+    <ul class="fh" data-no-alam>
+      {g.list.map((x) => <li><a href={B + x.u}>{x.name}</a><span class="meta">{x.line}</span></li>)}
+    </ul>
+    {(prev || next) && <nav class="fh-n" aria-label="القرون">
+      <span>{prev && <a href={`${B}${TASAFFUH}${prev.key}/`}>السابق: {prev.title}</a>}</span>
+      <span>{next && <a href={`${B}${TASAFFUH}${next.key}/`}>التالي: {next.title}</a>}</span>
+    </nav>}
+  </div>
+</Base>

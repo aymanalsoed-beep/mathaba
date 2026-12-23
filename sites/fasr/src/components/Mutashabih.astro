@@ -1,0 +1,60 @@
+---
+// «المتشابه اللفظي» في صفحة الآية: قواعد الكليات التي تدخل فيها الآية، ثم توجيه الفرق بينها وبين أخواتها من كتب المتشابه.
+import { mut, mutFor, MUT_NOTE } from '../lib/mutashabih';
+import { hqsaHtml } from '../lib/hqsa';
+import { ar, url } from '../lib/data';
+interface Props { s: number; a: number }
+const { s, a } = Astro.props;
+const { rules, tawjih } = mutFor(s, a);
+const place = (x: number, y: number) => `${mut.names[x]} ${ar(y)}`;
+const here = (x: number, y: number) => x === s && y === a;
+const sides = (r: (typeof rules)[number]) => [['الموضع المخالف', r.an.filter((x) => x.m)], ['المواضع الأخرى', r.an.filter((x) => !x.m)]] as const;
+const count = [rules.length && `القواعد: ${ar(rules.length)}`, tawjih.length && `التوجيه: ${ar(tawjih.length)}`].filter(Boolean).join(' · ');
+---
+{(rules.length > 0 || tawjih.length > 0) && (
+  <details class="card" id="mut">
+    <summary><h3>المتشابه اللفظي</h3><span class="meta">{count}</span></summary>
+    <p class="meta">{MUT_NOTE}</p>
+    {tawjih.map((e) => (
+      <details class="mu">
+        <summary><b>{e.t}</b> <span class="meta">{[...new Set(e.ev.map((v) => mut.books[v.b]?.t ?? v.b))].join('، ')}</span></summary>
+        {e.an.length > 1 && <p class="meta">الآيات: {e.an.map(([x, y], i) => <>{i ? '، ' : ''}{here(x, y) ? place(x, y) : <a href={`${url.ayah(x, y)}#mut`}>{place(x, y)}</a>}</>)}</p>}
+        {e.ev.map((v) => (
+          <blockquote>
+            {v.x.split('\n').map((p) => <p set:html={hqsaHtml(p)} />)}
+            <cite class="meta">{mut.books[v.b]?.t ?? v.b}{mut.books[v.b]?.a && `، ${mut.books[v.b].a}`}{v.l && `، ${ar(v.l)}`}</cite>
+          </blockquote>
+        ))}
+        {e.s && <p class="meta">الخلاصة: {e.s}</p>}
+      </details>
+    ))}
+    {rules.map((r) => (
+      <details class="mu">
+        <summary><b>قاعدة {ar(r.n)}</b> <span>{r.t}</span></summary>
+        {sides(r).map(([name, list]) => list.length > 0 && (
+          <>
+            <p class="meta">{name}</p>
+            <ul>{list.map((x) => (
+              <li>{here(x.s, x.a) ? <b>{place(x.s, x.a)}</b> : <a href={`${url.ayah(x.s, x.a)}#mut`}>{place(x.s, x.a)}</a>}
+                <span class="ayah mu-q">{x.x.split(' ').map((w, i) => <>{i ? ' ' : ''}{x.f.includes(i) ? <mark>{w}</mark> : w}</>)}</span></li>
+            ))}</ul>
+          </>
+        ))}
+        {r.many && <p class="meta">والمواضع الأخرى كثيرة في القرآن.</p>}
+        {(r.notes ?? []).map((n) => <p class="meta">{n}</p>)}
+      </details>
+    ))}
+    {rules.length > 0 && <p class="meta">القواعد من «{mut.src.title}» لـ{mut.src.author}، {mut.src.publisher}، {mut.src.edition}. {mut.src.permission}</p>}
+  </details>
+)}
+<style>
+  .mu { border-top: 1px solid var(--line, #e5e7eb); padding: var(--space-2, .5rem) 0; }
+  .mu > summary { cursor: pointer; line-height: 1.8; }
+  .mu blockquote { margin: var(--space-2, .5rem) 0; padding-inline-start: var(--space-3, .75rem); border-inline-start: 3px solid var(--line, #e5e7eb); }
+  .mu blockquote p { margin: .3em 0; line-height: 1.9; }
+  .mu cite { font-style: normal; }
+  .mu :global(.hq-ayah) { font-family: var(--font-quran, inherit); }
+  .mu-q { display: block; font-size: 20px; line-height: 1.9; }
+  .mu-q mark { background: color-mix(in srgb, var(--accent, #b45309) 16%, transparent); color: inherit; border-radius: 4px; }
+</style>
+<script is:inline>if (location.hash === '#mut') document.getElementById('mut')?.setAttribute('open', '');</script>

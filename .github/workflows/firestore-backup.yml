@@ -1,0 +1,60 @@
+# نسخة احتياطية ليلية من Firestore لمثابة (الحسابات والإعدادات المزامنة والفوائد والبلاغات).
+# المستودع عام، فتُشفَّر النسخة بكلمة سر قبل حفظها، وتُحفظ ملفًا مرفقًا بالتشغيل (Artifact) ٩٠ يومًا.
+# يحتاج سرّين في إعدادات المستودع:
+#   FIREBASE_SERVICE_ACCOUNT  (الموجود لنشر القواعد)، ويُضاف لحسابه دور «Cloud Datastore Viewer» ليقرأ البيانات.
+#   BACKUP_PASSPHRASE         كلمة سر طويلة تحفظها عندك؛ بدونها لا تُفتح النسخة.
+# الاستعادة والفك: scripts/backup/README.md.
+name: نسخة Firestore الليلية
+on:
+  schedule:
+    - cron: '30 0 * * *' # ٣:٣٠ فجرًا بتوقيت الرياض
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: firestore-backup
+  cancel-in-progress: false
+env:
+  PROJECT: mathaba-78f48
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/backup
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: مفتاح حساب الخدمة
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::السرّ FIREBASE_SERVICE_ACCOUNT غير موجود"; exit 1; fi
+          if [ -z "$PASS" ]; then echo "::error::السرّ BACKUP_PASSPHRASE غير موجود"; exit 1; fi
+          printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: تصدير البيانات
+        run: |
+          cd "$RUNNER_TEMP" && npm init -y >/dev/null && npm i --no-audit --no-fund firebase-admin@13 >/dev/null
+          cp "$GITHUB_WORKSPACE/scripts/backup/firestore.mjs" .
+          node firestore.mjs backup.json
+      - name: التشفير
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          cd "$RUNNER_TEMP"
+          D=$(date -u +%Y-%m-%d)
+          gzip -9 backup.json
+          printf '%s' "$PASS" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 -o "mathaba-firestore-$D.json.gz.gpg" backup.json.gz
+          rm -f backup.json.gz
+          echo "OUT=$RUNNER_TEMP/mathaba-firestore-$D.json.gz.gpg" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firestore-backup
+          path: ${{ env.OUT }}
+          retention-days: 90
+      - name: حذف المفتاح والنسخ غير المشفرة
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json" "$RUNNER_TEMP/backup.json" "$RUNNER_TEMP/backup.json.gz"

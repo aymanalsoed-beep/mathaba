@@ -11,6 +11,9 @@
 2. أن مجموع كل سورة في كل عدّ يوافق ما نص عليه الداني (data/count/dani_totals.tsv)،
    وأن مجموع الدمشقي يوافق مصحف هشام (data/count/shami_mushaf_totals.tsv).
 
+والحمصي يُبنى من الشامي عند الداني بتطبيق data/count/homsi_overrides.tsv، ويُتحقق من مجموعه (6232).
+(وscripts/add_homsi.py يضيفه إلى بيانات الموقع المبنية في web/data دون إعادة بناء القاعدة.)
+
 الاستعمال: python3 count_from_dani.py <مجلد الاستيراد> [--check]
 ويكتب في مجلد الاستيراد ayah_ends_dani.tsv (رمز العدّ، الكلمة، السورة، رقم الآية) وload_dani.sql،
 ويخرج برمز 1 إن وجد مشكلة.
@@ -24,7 +27,9 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SYSTEMS = ['M1', 'M2', 'MK', 'SH', 'KF', 'BS']
 FROM_EDITION = {'KF': 'hafs', 'M2': 'qalun', 'MK': 'bazzi'}
 BUILD = ['M1', 'SH', 'BS']  # تُبنى من الداني
-NAMES = {'M1': 'المدني الأول', 'SH': 'الدمشقي', 'BS': 'البصري'}  # كما في db/seed/001_reference.sql
+OUT = BUILD + ['HM']  # والحمصي من الشامي عند الداني مع data/count/homsi_overrides.tsv
+NAMES = {'M1': 'المدني الأول', 'SH': 'الدمشقي', 'BS': 'البصري', 'HM': 'الحمصي'}  # كما في db/seed/001_reference.sql
+HOMSI_TOTAL = 6232  # الفرائد الحسان للقاضي ص26
 
 def skel(s):
     """صورة مجردة للمطابقة بين إملاء الكتاب ورسم المصحف: بلا ألف ولا همز."""
@@ -109,6 +114,15 @@ def main(imp, check_only=False):
             if n != t[s]:
                 problems.append(f'السورة {surah}: مجموع {s} عندنا {n} والداني {t[s]}')
 
+    # الحمصي: الشامي عند الداني مع ما خالفه فيه الحمصي (قبل تطبيق مصحف هشام على الدمشقي)
+    ends['HM'] = set(ends['SH'])
+    for surah, phrase, occ, counted, source in rows(os.path.join(ROOT, 'data/count/homsi_overrides.tsv')):
+        w = find(int(surah), phrase, int(occ))
+        if w is not None:
+            (ends['HM'].add if counted == '1' else ends['HM'].discard)(w)
+    if len(ends['HM']) != HOMSI_TOTAL:
+        problems.append(f'مجموع الحمصي عندنا {len(ends["HM"])} والمنصوص {HOMSI_TOTAL}')
+
     # الدمشقي: الشامي عند الداني مع ما خالفه فيه مصحف هشام
     for surah, phrase, occ, counted, source in rows(os.path.join(ROOT, 'data/count/damascene_overrides.tsv')):
         w = find(int(surah), phrase, int(occ))
@@ -122,7 +136,7 @@ def main(imp, check_only=False):
             notes.append(f'الدمشقي، السورة {surah}: مجموعه عندنا {n} ومصحف هشام (ص{page}) {total}')
     covered = sorted(totals)
     print(f'السور المنقولة: {len(covered)} (حتى {covered[-1] if covered else 0})، ومواضع الخلاف: {len(disputes)}')
-    print('المجاميع:', '، '.join(f'{s} {len(ends[s])}' for s in SYSTEMS))
+    print('المجاميع:', '، '.join(f'{s} {len(ends[s])}' for s in SYSTEMS + ['HM']))
     if notes:
         print('ملاحظات:')
         for p in notes: print(' -', p)
@@ -131,7 +145,7 @@ def main(imp, check_only=False):
     if check_only or problems:
         return 1 if problems else 0
     with open(os.path.join(imp, 'ayah_ends_dani.tsv'), 'w', encoding='utf8') as f:
-        for s in BUILD:
+        for s in OUT:
             for surah in range(1, 115):
                 n = 0
                 for w in by_surah[surah]:

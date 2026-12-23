@@ -30,21 +30,56 @@ def hafs_words():
 # ——— المطابقات ———
 HAMZ = 'أإآءؤئ'
 # ميم الجمع الساكنة في آخر الكلمة: هُمْ وهِمْ، وكُمْ، وتُمْ (وقد تُشدَّد التاء: مِتُّمْ). والكاف والتاء المكسورتان
-# ليستا ضميرًا (يَخۡتِمۡ)
-MIM = re.compile('(?:\u0647[\u064F\u0650]|[\u0643\u062A]\u0651?\u064F)\u0645\u06E1$')
+# ليستا ضميرًا (يَخۡتِمۡ). والمصحف يعرّي الميم من السكون قبل الباء والميم (هُم بِمُؤۡمِنِينَ) للإخفاء والإدغام،
+# وقد تليها علامة وقف (عَلَيۡهِمۡۖ).
+MIM = re.compile('(?:\u0647[\u064F\u0650]|[\u0643\u062A]\u0651?\u064F)\u0645\u06E1?[\u06D6-\u06DC]*$')
+MIM_ASL = re.compile('حۡكُم')       # والميم من أصل الكلمة: يحكم، احكم
+
+
+def is_mim(t):
+    return bool(MIM.search(t)) and not MIM_ASL.search(t)
 
 
 def mim_jam(words, nxt):
-    """ميم الجمع الساكنة قبل متحرك في الآية نفسها. nxt: 'harf' قبل غير الهمز، 'hamz' قبل همز القطع.
+    """ميم الجمع الساكنة قبل متحرك في الآية نفسها. nxt: 'harf' قبل غير الهمز، 'hamz' قبل همز القطع،
+    'sakt' مواضع همز القطع نفسها بصورة السكت على الميم.
     ما كان في آخر الآية لا يُعدّ: الوقف عليه بالسكون للجميع، والصلة لا تكون إلا وصلًا."""
     out = []
     for i, (k, t) in enumerate(words[:-1]):
-        if not MIM.search(t): continue
+        if not is_mim(t): continue
         k2, t2 = words[i + 1]
         if k.split(':')[:2] != k2.split(':')[:2]: continue        # آخر الآية
         if t2[0] == 'ٱ': continue                                   # قبل ساكن (همزة وصل)
-        if (t2[0] in HAMZ) != (nxt == 'hamz'): continue
-        out.append((k, k2, t[:-1] + 'ُو' + ' ' + t2))    # عَلَيۡهِمۡ ← عَلَيۡهِمُو
+        if (t2[0] in HAMZ) != (nxt != 'harf'): continue
+        b = re.sub('\u06E1?[\u06D6-\u06DC]*$', '', t)
+        if nxt == 'sakt': out.append((k, k2, b + '\u06E1\u06DC ' + t2)); continue
+        if t2[:2] == 'م\u0651': t2 = t2[0] + t2[2:]                 # تشديد الميم من إدغام الميم فيها، ولا إدغام مع الصلة
+        out.append((k, k2, b + 'ُو' + ' ' + t2))    # عَلَيۡهِمۡ ← عَلَيۡهِمُو
+    return out
+
+
+def mim_sakin(words):
+    """ميم الجمع قبل ساكن (همزة وصل) بعد هاء مكسورة: بِهِمُ ٱلۡأَسۡبَابُ، عَلَيۡهِمُ ٱلۡقِتَالُ. موضع كلمتين لأنه في الوصل وحده؛
+    والصورة المخالفة بكسر الميم، والصورة الأخرى (ضم الهاء) بـ "form": "damm"."""
+    return [(k, NEXT[k], t[:-1] + '\u0650 ' + W[NEXT[k]]) for k, t in words
+            if t.endswith('هِمُ') and k in NEXT and W[NEXT[k]][0] == 'ٱ']
+
+
+# هاء ضمير الجمع والمثنى المكسورة بعد ياء ساكنة: عليهم، فيهما، أيديهنّ
+HA_YA = re.compile('يۡ?هِ(?=مَا|م|نّ)')
+HA_THALATH = re.compile('(?:عَلَي|إِلَي|لَدَي)ۡهِم(?!َ)')
+
+
+def ha_damir(words, kind, keys=()):
+    """ضم هاء الضمير: 'thalath' عليهم وإليهم ولديهم، 'ya' سائر ما بعد ياء ساكنة، 'keys' كلمات معدودة (ما زالت ياؤه).
+    ويخرج ما بعده ساكن (عليهمُ القتال): له قاعدته (mim_sakin)."""
+    out = []
+    for k, t in words:
+        if t.endswith('مُ'): continue
+        if kind == 'keys':
+            if k in keys: out.append((k, k, re.sub('هِ(?=مۡ?[\u06D6-\u06DC]*$)', 'هُ', t)))
+        elif HA_YA.search(t) and bool(HA_THALATH.search(t)) == (kind == 'thalath'):
+            out.append((k, k, HA_YA.sub(lambda m: m.group(0)[:-1] + '\u064F', t)))
     return out
 
 
@@ -224,6 +259,33 @@ def ha_words(words, keys=()):
     return [(k, k, t) for k, t in words if k in keys]
 
 
+def hadhf(words, keys=()):
+    """حذف أبي جعفر الهمزة في الكلمات المسماة: المضمومة بعد كسر ويُضم ما قبلها (مستهزُون)، والمكسورة بعد كسر (متكِين)،
+    والمضمومة بعد فتح (يطَون)، والمفتوحة بعد فتح (متكًا)."""
+    H = '(?:\u0621{0}|\u0640\u0654{0}|\u0640{0}\u0654)'
+    out = []
+    for k, t in words:
+        if k not in keys: continue
+        f = re.sub('\u0650' + H.format('\u064F') + '(?=و)', '\u064F', t)
+        f = re.sub('\u0650' + H.format('\u0650') + '(?=ي)', '\u0650', f)
+        f = re.sub('\u064E' + H.format('\u064F') + 'و', '\u064Eو\u06E1', f)
+        f = re.sub('\u064E' + H.format('\u08F0') + '(?=ا)', '\u08F0', f)
+        assert f != t, (k, t)
+        out.append((k, k, f))
+    return out
+
+
+def imala(words, keys=()):
+    """إمالة أول ألف في الكلمات المسماة غير ألف البدل، بعلامة الإمالة تحت الحرف قبلها: طُغۡيٰ۪نِهِمۡ، ءَاذ۪انِهِم."""
+    out = []
+    for k, t in words:
+        if k not in keys: continue
+        m = [x for x in re.finditer('\u064E(?=ا(?!\u06DF|\u0652)|\u0670)', t) if t[:x.start()] != 'ء'][0]
+        a = t[m.end()]
+        out.append((k, k, t[:m.start()] + ('\u0670\u06EA' if a == '\u0670' else '\u06EAا') + t[m.end() + 1:]))
+    return out
+
+
 # ——— المد والقصر ———
 MADD_L = 'اىويٰۥۦ'
 HAMZA_C = 'ءأإؤئ\u0654\u0655'
@@ -337,7 +399,7 @@ def hamz_sakin(words, exclude=(), forms=None):
 
 
 # ——— النقل والسكت ———
-NAQL_END = re.compile('(?:[^\u0627\u0648\u064A\u0649 ]\u06E1|[\u064C\u064D\u08F1\u08F2]|\u064B\u0627?|\u08F0\u0627?|\u064E[يو]\u06E1)$')
+NAQL_END = re.compile('(?:\u064Eو\u06E1اْ|[^\u0627\u0648\u064A\u0649 ]\u06E1|[\u064C\u064D\u08F1\u08F2]|\u064B\u0627?|\u08F0\u0627?|\u064E[يو]\u06E1)$')
 NAQL_START = re.compile('^(?:[أإآ]|ءَا)')
 LAM_HAMZ = re.compile('(ٱ|لِ)لۡ(أ|إ|ـ)([\u064E\u064F\u0650]?)(\u0670?)(\u0654?)([\u064E\u064F\u0650]?)\u0653?')
 SHAY = re.compile('شَيۡ(?=ء|ـ)')
@@ -360,9 +422,10 @@ def naql(words, kind, exclude=(), only=()):
             if last: continue
             k2, t2 = words[i + 1]
             b = re.sub('[\u06D6-\u06DC]+$', '', t)
-            if MIM.search(b) or not NAQL_END.search(b) or not NAQL_START.match(t2): continue
+            if is_mim(b) or not NAQL_END.search(b) or not NAQL_START.match(t2): continue
             h, rest = _haraka(t2)
             if b.endswith('\u06E1'): w1 = b[:-1] + h
+            elif b.endswith('وۡاْ'): w1 = b[:-3] + h + 'اْ'            # واو اللين بعدها ألف الفرق (خلوا إلى)
             else: w1, rest = b, 'ا' + h + rest[1:]    # التنوين: تُكتب الحركة على الألف
             out.append((k, k2, w1 + ' ' + rest))
         elif kind == 'lam':
@@ -495,9 +558,9 @@ def fixed(words, occ):
     return [tuple(o) for o in occ]
 
 
-MATCH = {'fixed': fixed, 'mim_jam': mim_jam, 'ha_huwa': ha_huwa, 'mithlayn': mithlayn, 'mithlayn_kalima': mithlayn_kalima,
+MATCH = {'fixed': fixed, 'mim_jam': mim_jam, 'mim_sakin': mim_sakin, 'ha_damir': ha_damir, 'ha_huwa': ha_huwa, 'mithlayn': mithlayn, 'mithlayn_kalima': mithlayn_kalima,
          'mutaqaribayn': mutaqaribayn, 'mim_ba': mim_ba, 'qaf_kaf': qaf_kaf,
-         'ha_sila': ha_sila, 'ha_words': ha_words, 'madd': madd, 'hamzatan2': hamzatan2, 'hamz_sakin': hamz_sakin, 'naql': naql, 'waqf_hamza': waqf_hamza, 'idgham_saghir': idgham_saghir}
+         'ha_sila': ha_sila, 'ha_words': ha_words, 'hadhf': hadhf, 'imala': imala, 'madd': madd, 'hamzatan2': hamzatan2, 'hamz_sakin': hamz_sakin, 'naql': naql, 'waqf_hamza': waqf_hamza, 'idgham_saghir': idgham_saghir}
 
 words = hafs_words()
 W = dict(words)
@@ -579,6 +642,7 @@ for ru in spec['rules']:
             for a, _, _ in occ:
                 if a in w.get('forms', {}): fx[a] = w['forms'][a]
                 elif w.get('form') in ('sakt', 'sakt2'): fx[a] = sakt_form(a, w['form'] == 'sakt2')
+                elif w.get('form') == 'damm': fx[a] = W[a].replace('هِمُ', 'هُمُ') + ' ' + W[NEXT[a]]
                 elif w.get('form') == 'hisham': fx[a] = hamza_waqf(a, W[a], True, WH_ZAID)[0]
                 elif w.get('form'): fx[a] = ha_form(W[a], w['form'], W.get(NEXT.get(a), ''))
             text = ("COALESCE((SELECT x.f FROM (VALUES " + ", ".join(f"({q(a)}, {q(f)})" for a, f in fx.items())

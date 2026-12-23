@@ -2,6 +2,7 @@
 // وربط أعلام مثابة بتراجمهم فيه: data/ghaya/links.json. يُعرض في /أعلام/غاية-النهاية/ على صفحات، في كل صفحة مئة رقم.
 import book from '../../../data/ghaya/ghaya.json';
 import linksFile from '../../../data/ghaya/links.json';
+import marifaFile from '../../../data/ghaya/marifa.json';
 
 export type Entry = {
   i: string; k: 't' | 'x' | 'l'; n?: number; b: number; v: number; p: number; s: number;
@@ -18,6 +19,15 @@ export const entryOf = (pid: string): Entry | undefined => byI.get(links[pid]);
 /** رقم الترجمة ← معرّفات أعلام مثابة */
 export const personsOf = new Map<string, string[]>();
 for (const [pid, i] of Object.entries(links)) if (byI.has(i)) personsOf.set(i, [...(personsOf.get(i) ?? []), pid]);
+
+/** ترجمة من «معرفة القراء الكبار» للذهبي: data/ghaya/marifa.json (يولّده scripts/alam/build_marifa.py)، وg ترجمة صاحبها في الغاية */
+export type Marifa = { i: string; b: number; n: number; p: number; s: number; t: string; g?: string };
+export const MARIFA = 8349;
+export const marifa: Marifa[] = (marifaFile as any).items;
+export const tabaqat: string[] = (marifaFile as any).tabaqat;
+const marifaByG = new Map<string, Marifa[]>();
+for (const m of marifa) if (m.g) marifaByG.set(m.g, [...(marifaByG.get(m.g) ?? []), m]);
+export const marifaOf = (x: Entry): Marifa[] => marifaByG.get(x.i) ?? [];
 
 const PER = 100;
 export const pageOf = (x: Entry) => Math.floor((Math.max(1, parseInt(x.i, 10) || 1) - 1) / PER) + 1;

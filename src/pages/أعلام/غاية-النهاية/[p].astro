@@ -2,7 +2,8 @@
 // تراجم «غاية النهاية» بنصها على ترتيب الكتاب: /أعلام/غاية-النهاية/12/ فيها التراجم ١١٠١–١٢٠٠، ورابط الترجمة #t1159.
 import Base from '../../../layouts/Base.astro';
 import GhayaEntry from '../../../../packages/mushaf/components/GhayaEntry.astro';
-import { pages, babs, personsOf, DIR, type Entry } from '../../../../packages/mushaf/lib/ghaya';
+import MarifaEntry from '../../../../packages/mushaf/components/MarifaEntry.astro';
+import { pages, babs, personsOf, marifaOf, DIR, type Entry } from '../../../../packages/mushaf/lib/ghaya';
 import { alam } from '../../../../packages/mushaf/lib/alam';
 import { ar } from '../../../../packages/mushaf/lib/data';
 export function getStaticPaths() {
@@ -23,6 +24,8 @@ const wide = (x: Entry) => (personsOf.get(x.i) ?? []).map((id) => byId.get(id)).
     .gh-e h3 { font-size: 18px; margin: 4px 0; }
     .gh-e h3 .no { color: var(--ink-muted); font-weight: normal; }
     .gh-x { color: var(--ink-muted); font-size: 15px; }
+    .gh-d { margin: 6px 0; }
+    .gh-d summary { cursor: pointer; }
     .gh-nav { display: flex; justify-content: space-between; margin: 16px 0; }
   </style>
   <div class="page-w">
@@ -36,6 +39,12 @@ const wide = (x: Entry) => (personsOf.get(x.i) ?? []).map((id) => byId.get(id)).
           <article class="gh-e" id={`t${x.i}`}>
             <h3><span class="no">{x.n ? ar(x.n) : '—'}.</span> {x.h}{x.d ? <small class="meta"> ت {ar(x.d)}هـ</small> : null}</h3>
             <GhayaEntry x={x} />
+            {marifaOf(x).length > 0 && (
+              <details class="gh-d">
+                <summary>ترجمته في «معرفة القراء الكبار» للذهبي (ت ٧٤٨هـ)</summary>
+                {marifaOf(x).map((m) => <MarifaEntry m={m} />)}
+              </details>
+            )}
             {wide(x) && <p class="gh-c"><a href={`${B}أعلام/${wide(x)!.slug}/`}>ترجمته الموسعة في مثابة</a></p>}
           </article>
         ) : (

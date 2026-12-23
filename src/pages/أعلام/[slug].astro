@@ -6,7 +6,8 @@ import Para from '../../../packages/mushaf/components/TarjamaPara.astro';
 import { shamela, loc, fromBase, orderedSources, additions } from '../../../packages/mushaf/lib/tarajim';
 import { alam, tabaqaName, roleNames, type Alam } from '../../../packages/mushaf/lib/alam';
 import GhayaEntry from '../../../packages/mushaf/components/GhayaEntry.astro';
-import { entryOf, href } from '../../../packages/mushaf/lib/ghaya';
+import MarifaEntry from '../../../packages/mushaf/components/MarifaEntry.astro';
+import { entryOf, href, marifaOf } from '../../../packages/mushaf/lib/ghaya';
 import { ar, surahByNum } from '../../../packages/mushaf/lib/data';
 import isnad from '../../../data/isnad/nashr.json';
 export function getStaticPaths() {
@@ -66,6 +67,8 @@ const others = p.all.filter((n) => n !== p.name && n !== (t?.full_name ?? p.full
         <h2>ترجمته في «غاية النهاية» لابن الجزري</h2>
         <GhayaEntry x={gh} />
         <p class="gh-c"><a href={B + href(gh)}>موضعها في الكتاب، الترجمة {ar(gh.n!)}</a></p>
+        {marifaOf(gh).length > 0 && <h2>ترجمته في «معرفة القراء الكبار» للذهبي</h2>}
+        {marifaOf(gh).map((m) => <MarifaEntry m={m} />)}
       </section>
     )}
     {!t && !gh && <p class="meta">ترجمته الموسعة قيد الإعداد: تُسبك من كتب التراجم، وكل جملة فيها معزوة إلى موضعها.</p>}

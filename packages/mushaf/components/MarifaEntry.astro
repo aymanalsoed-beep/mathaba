@@ -1,0 +1,8 @@
+---
+// ترجمة من «معرفة القراء الكبار» للذهبي بنصها، تحت ترجمة صاحبها في «غاية النهاية».
+import { tabaqat, MARIFA, type Marifa } from '../lib/ghaya';
+import { ar } from '../lib/data';
+const { m } = Astro.props as { m: Marifa };
+---
+<div class="gh-t" data-no-alam>{m.t.split('\n').map((l) => <p>{l}</p>)}</div>
+<p class="gh-c"><a href={`https://shamela.ws/book/${MARIFA}/${m.s}`} target="_blank" rel="noopener">معرفة القراء الكبار ص{ar(m.p)}</a>، {tabaqat[m.b]}</p>

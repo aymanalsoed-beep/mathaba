@@ -1,13 +1,15 @@
 ---
 // «غاية النهاية» لابن الجزري: التعريف بالكتاب ورموزه، والبحث في أسماء المترجمين وفي نص التراجم، وأبواب الكتاب.
 import Base from '../../../layouts/Base.astro';
-import { babs, items, pages, SIGLA, DIR, href, tarajimCount, BOOK } from '../../../../packages/mushaf/lib/ghaya';
+import MarifaEntry from '../../../../packages/mushaf/components/MarifaEntry.astro';
+import { marifa, babs, items, pages, SIGLA, DIR, href, tarajimCount, BOOK } from '../../../../packages/mushaf/lib/ghaya';
 import { ar } from '../../../../packages/mushaf/lib/data';
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const bab = babs.map((name, b) => {
   const l = items.filter((x) => x.b === b);
   return { name, n: l.filter((x) => x.k === 't').length, first: l[0] };
 }).filter((b) => b.first);
+const only = marifa.filter((m) => !m.g);
 ---
 <Base title="غاية النهاية" description="«غاية النهاية في أسماء رجال القراءات أولي الرواية والدراية» لابن الجزري: تراجم القراء كلها بنصها، مع البحث في الأسماء والنص.">
   <style>
@@ -38,6 +40,9 @@ const bab = babs.map((name, b) => {
       <ul class="gh-b">{bab.map((b) => <li><a href={B + href(b.first)}>{b.name}</a>{b.n > 0 && <span class="meta"> {ar(b.n)}</span>}</li>)}</ul>
       <h2>بأرقام التراجم</h2>
       <p class="gh-p">{pages.map((l, j) => { const n = l.filter((x) => x.n); return <a href={`${B}${DIR}${j + 1}/`}>{ar(n[0].n!)}–{ar(n[n.length - 1].n!)}</a>; })}</p>
+      <h2>تراجم «معرفة القراء الكبار»</h2>
+      <p>تحت كل ترجمة ترجمةُ صاحبها في «معرفة القراء الكبار» لشمس الدين الذهبي (ت ٧٤٨هـ) إن كان فيه. وعدد تراجمه {ar(marifa.length)}، وُجد أصحابها كلهم في «غاية النهاية» إلا {ar(only.length)}:</p>
+      <details><summary>التراجم التي ليست في «غاية النهاية»</summary>{only.map((m) => <MarifaEntry m={m} />)}</details>
       <h2>رموز ابن الجزري</h2>
       <p class="meta">يضع ابن الجزري قبل الاسم رمز الكتاب الذي ورد فيه من كتب القراءات، كما بيّن في مقدمته:</p>
       <dl class="gh-s">{SIGLA.map(([s, t]) => <><dt>{s}</dt><dd>{t}</dd></>)}</dl>

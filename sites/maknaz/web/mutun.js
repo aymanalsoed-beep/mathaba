@@ -42,7 +42,7 @@ const Mutun = (() => {
     if (!m || !d) { $('#mutun').innerHTML = '<div class="loading">لم يوجد المتن.</div>'; return; }
     document.title = `${m.short} — مكنز`;
     const src = Object.fromEntries(m.shuruh.map(s => [s.id, s]));
-    const withText = m.shuruh.filter(s => s.segs);
+    const withText = m.shuruh.filter(s => s.segs > (s.on || 0));  // والحاشية على شرح تظهر تحته
     const shown = new Set(st.shown[id] || withText.map(s => s.id));
     const secs = d.sections.filter(s => !s.p);
     const nIn = s => d.verses.filter(v => v.n >= s.f && v.n <= s.to).length;
@@ -51,7 +51,19 @@ const Mutun = (() => {
     if (d.split && sec) d.segs = await getJSON(`data/mutun/${id}/${sec.f}.json`) || [];  // شروح الباب وحده
     const kids = {};
     for (const g of d.segs) if (g.par) (kids[g.par] ||= []).push(g);
-    kidsOf = g => (kids[g.id] || []).map(k => `<div class="mt-hash"><b>${esc(src[k.src]?.short || '')}</b> ${para(k.x)}</div>`).join('');
+    bodyOf = g => {  // نص الشرح وفيه أرقام حواشيه في مواضعها، ثم الحواشي مطويةً كل محشٍّ على حدة
+      const ks = kids[g.id] || [], at = [];
+      if (!ks.length) return para(g.x);
+      ks.forEach((k, i) => { const l = k.l?.startsWith('= ') ? k.l.slice(2) : '', p = l ? g.x.indexOf(l) : -1; if (p >= 0) at.push([p + l.length, i]); });
+      let t = '', from = 0;
+      for (const [p, i] of at.sort((x, y) => x[0] - y[0] || x[1] - y[1])) { t += g.x.slice(from, p) + `\u0001${i}\u0002`; from = p; }
+      t = para(t + g.x.slice(from)).replace(/\u0001(\d+)\u0002/g, (_, i) => `<button class="mt-fn" data-fn="${ks[i].id}" aria-label="الحاشية ${ar(+i + 1)}">${ar(+i + 1)}</button>`);
+      const by = {};
+      ks.forEach((k, i) => (by[k.src] ||= []).push([k, i]));
+      return t + Object.entries(by).map(([s, xs]) => `<details class="mt-hash"><summary><b>${esc(src[s]?.short || '')}</b> (${ar(xs.length)})</summary>${
+        src[s]?.author ? `<div class="muted">${who(src[s])}، «${esc(src[s].title)}»</div>` : ''}${xs.map(([k, i]) =>
+        `<div class="mt-note" data-note="${k.id}"><span class="mt-note-i">${ar(i + 1)}</span>${k.l ? `<b class="mt-note-l">${esc(lafzTail(k.l))}:</b>` : ''}${para(k.x)}<div class="mt-pg">${pgTxt(k.pg)}</div></div>`).join('')}</details>`).join('');
+    };
 
     let h = `<div class="mt-wrap"><div class="crumb"><a href="#m">المتون</a><span>·</span><span>${SCI[m.science] || ''}</span>${sec ? `<span>·</span><a href="#m/${id}">${esc(m.short)}</a>` : ''}</div>`;
     if (!sec) {
@@ -118,7 +130,7 @@ const Mutun = (() => {
       const gs = segs.filter(g => !isHead(g) && g.t >= lo && g.t <= hi).sort((x, y) => rank[x.src] - rank[y.src] || x.f - y.f);
       const per = groupBySrc(gs), verses = b.vs.map(r => r.h).join(''), k = bi++;
       const label = (g) => (g.f !== lo || g.t !== hi) ? `<div class="mt-on">${g.f === g.t ? `على البيت ${ar(g.f)}` : `على الأبيات ${ar(g.f)}–${ar(g.t)}`}</div>` : '';
-      const txt = list => list.map(g => label(g) + para(g.x) + kidsOf(g) + `<div class="mt-pg">${pgTxt(g.pg)}</div>`).join('');
+      const txt = list => list.map(g => label(g) + bodyOf(g) + `<div class="mt-pg">${pgTxt(g.pg)}</div>`).join('');
       if (view === 'a') return pre + `<div class="mt-blk mt-va"><div class="mt-vv">${verses}</div><aside class="mt-list" aria-label="شروح ${lo === hi ? 'البيت' : 'الأبيات'}">${
           per.length ? per.map(([s]) => `<button data-blk="${k}" data-s="${s.id}"><b>${esc(s.short)}</b><small>${s.death ? `ت ${ar(s.death)}هـ` : ''}</small></button>`).join('') : '<span class="muted">لا شرح هنا</span>'}</aside></div>
         <div class="mt-open" id="mo${k}">${per.map(([s, x]) => `<section class="mt-col" data-s="${s.id}" hidden><h4>${esc(s.short)} <small>${who(s)}</small></h4>${txt(x)}</section>`).join('')}</div>`;
@@ -147,6 +159,12 @@ const Mutun = (() => {
     });
     const sel = $('#mutun').querySelector('[data-one]');
     if (sel) sel.onchange = () => { st.one[id] = +sel.value; save('mutun.one', st.one); re(); };
+    $('#mutun').querySelectorAll('.mt-fn').forEach(bt => bt.onclick = () => {  // رقم الحاشية يفتحها
+      const n = $('#mutun').querySelector(`[data-note="${bt.dataset.fn}"]`);
+      n.closest('details').open = true;
+      $('#mutun').querySelectorAll('.mt-note.on').forEach(x => x.classList.remove('on'));
+      n.classList.add('on'); n.scrollIntoView({block: 'center'});
+    });
     $('#mutun').querySelectorAll('.mt-list button').forEach(bt => bt.onclick = () => {  // أ: كل اسم يفتح شرحه أو يطويه، وما فُتح منها يتجاور للمقارنة
       const box = document.getElementById(`mo${bt.dataset.blk}`), col = box.querySelector(`.mt-col[data-s="${bt.dataset.s}"]`);
       col.hidden = !col.hidden; bt.classList.toggle('on', !col.hidden);
@@ -166,15 +184,18 @@ const Mutun = (() => {
   // الصفحة: «45» أو «1/283» أو «1/220-1/221» → ص٤٥، ج١ ص٢٨٣، ج١ ص٢٢٠–٢٢١
   function pgTxt(pg) {
     if (!pg) return '';
+    if (/^حاشية /.test(pg)) return pg.replace(/^حاشية (\S+) (\d+)$/, (_, v, n) => `حاشية ${ar(n)}، ${v}`);
     const [a, b] = String(pg).split('-').map(x => x.split('/'));
     const one = p => p.length > 1 ? `ج${ar(p[0])} ص${ar(p[1])}` : `ص${ar(p[0])}`;
     if (!b) return one(a);
     return a.length > 1 && b.length > 1 && a[0] === b[0] ? `${one(a)}–${ar(b[1])}` : `${one(a)}–${b.length > 1 ? one(b) : ar(b[0])}`;
   }
-  let kidsOf = () => '';
+  let bodyOf = g => para(g.x);
+  // الموضع المحشّى عليه: آخر كلماته تكفي للدلالة عليه
+  const lafzTail = l => { const w = l.replace(/^[=~] /, '').replace(/[\s.،:؛]+$/, '').split(/\s+/); return w.length > 5 ? '…' + w.slice(-4).join(' ') : w.join(' '); };
   function headHTML(per, src) {  // كلام الشراح على عنوان الباب، مطويًّا
     return `<details class="mt-headsh"><summary>كلام الشراح على عنوان الباب (${ar(per.length)})</summary>${per.map(([s, x]) =>
-      `<section><h4>${esc(s.short)} <small>${who(s)}</small></h4>${x.map(g => para(g.x) + `<div class="mt-pg">${pgTxt(g.pg)}</div>`).join('')}</section>`).join('')}</details>`;
+      `<section><h4>${esc(s.short)} <small>${who(s)}</small></h4>${x.map(g => bodyOf(g) + `<div class="mt-pg">${pgTxt(g.pg)}</div>`).join('')}</section>`).join('')}</details>`;
   }
   // أبيات الباب (أو المتن) صفوفًا: عنوان باب فرعي، أو فجوة، أو بيت
   function versesOf(d, sec, secs, at, id) {

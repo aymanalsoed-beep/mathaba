@@ -87,9 +87,34 @@ def parse_file(sh):
         g['src_pages'] = ps
     return segs
 
+def parse_hashiya(sh, segments):
+    """حاشية على شرح في ملف نصي: @n مقطع الشرح (أبياته «من-إلى»، أو h يليه رقم البيت لعنوان الباب) | المجلد والرقم | الموضع؛ ثم نصها.
+    الموضع «= لفظ» ينتهي عنده موضع الحاشية في نص الشرح بحروفه، و«~ لفظ» موضع لا يطابق نص الشرح (كعنوان باب أو فرق طبعة)."""
+    where = {}
+    for i, g in enumerate(segments, 1):
+        if g['sharh'] == sh['parent']:
+            r = str(g['from']) if g['from'] == g['to'] else f"{g['from']}-{g['to']}"
+            where[('h' if g.get('lafz') == 'عنوان الباب' else '') + r] = i
+    notes = []
+    for line in (root / sh['file']).read_text(encoding='utf-8').rstrip('\n').split('\n'):
+        if line.startswith('@n '):
+            key, no, lafz = [x.strip() for x in line[3:].split(' | ', 2)]
+            i, lafz = where[key], lafz.replace('⏎', '\n')
+            g = segments[i - 1]
+            assert lafz[0] == '~' or lafz[2:] in g['text'], (no, lafz)
+            notes.append({'sharh': sh['key'], 'from': g['from'], 'to': g['to'], 'page': f'حاشية {no}', 'lafz': lafz,
+                          'parent': i, 'lines': []})
+        elif notes:
+            notes[-1]['lines'].append(line)
+    for g in notes:
+        g['text'] = '\n'.join(g.pop('lines')).strip()
+    return notes
+
 S = {}
 for s in spec.get('shuruh', []):
-    if s.get('file'):
+    if s.get('file') and s.get('parent'):
+        spec['segments'].extend(parse_hashiya(s, spec['segments']))
+    elif s.get('file'):
         spec.setdefault('segments', []).extend(parse_file(s))
     parent = S[s['parent']] if s.get('parent') else M
     source(s, s.get('kind', 'sharh'), parent)
@@ -101,6 +126,8 @@ pages = {}
 for blk in spec.get('verses', []):
     pages.setdefault((M, blk['page']), []).extend(blk['lines'])
 for seg in spec.get('segments', []):
+    if (seg['page'] or '').startswith('حاشية '):  # حاشية مرقمة بلا صفحات: نصها في sharh_segments وحده
+        continue
     pages.setdefault((S[seg['sharh']], seg['page']), []).append(seg['text'])
 # (المقطع الممتد على صفحات تُحفظ عبارته كاملة في source_texts بمدى صفحاته)
 for (src, pg), lines in pages.items():

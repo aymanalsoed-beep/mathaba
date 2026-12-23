@@ -372,6 +372,13 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .mt-seg summary{cursor:pointer;color:var(--nili2)}
 .mt-seg p{margin:6px 0}
 .mt-hash{margin:8px 1em 0 0;padding:6px 10px;background:var(--paper);border-radius:6px;font-size:15px}
+.mt-hash summary{cursor:pointer;color:var(--nili2)}
+.mt-note{padding:8px 4px;border-top:1px dashed var(--line)}
+.mt-note.on{background:var(--card,#fff);border-radius:6px}
+.mt-note p{margin:4px 0}
+.mt-note-i{display:inline-block;min-width:1.8em;color:var(--fay);font-weight:700}
+.mt-note-l{color:var(--nili)}
+.mt-fn{border:0;background:none;color:var(--fay);font:inherit;font-size:.72em;line-height:1;vertical-align:super;padding:2px 3px;cursor:pointer}
 .mt-gap{text-align:center;color:var(--muted)}
 /* طرق عرض الشروح الأربع والمقارنة */
 .mt-views{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px;padding:4px;background:var(--paper);border-radius:12px}

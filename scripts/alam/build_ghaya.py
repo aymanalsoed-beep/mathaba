@@ -84,6 +84,7 @@ def lines(pages):
         raw = pages[pg - 1]
         body, _, foot = raw.partition('_________')
         fn = notes(foot)
+        body = body.replace('أخذ القراءة عرضًا عن\n', 'أخذ القراءة عرضًا عن ')  # سطر انقطع وسط ترجمة مالك (٢٦٤٢)
         first = True
         for ln in body.split('\n'):
             sp = re.findall(r'<span[^>]*>(.*?)</span>', ln)

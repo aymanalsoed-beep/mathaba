@@ -118,7 +118,7 @@ class Person:
         if b not in s.at:
             raise SystemExit(f'{s.pid}: صفحة الكتاب {b} غير معروفة')
         o, off = '', []
-        for i in range(s.at[b], min(s.at[b] + 40, len(P) + 1)):
+        for i in range(s.at[b], min(s.at[b] + 60, len(P) + 1)):
             off.append((len(o), i)); o += P[i - 1] + '\n'
         return o, off
 

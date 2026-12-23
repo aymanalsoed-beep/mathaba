@@ -96,7 +96,7 @@
    نص بلا إطار ولا خلفية، وغير المختار باهت قليلًا، والمختار عريض تحته خط مستدير الطرفين.
    تُطبَّق هنا لأن هذا الملف يُحمَّل في مثابة وكل الأقسام. لون الخط --tab-line من لون القارئ (--accent)، وفي الشريط العلوي بلون كتابته. */
 :root { --tab-line: var(--accent, #E9B44C); }
-.ymn-top { --tab-line: var(--ymn-t); }
+.ymn-top { --tab-line: var(--ymn-tab, var(--ymn-t)); }
 :is(.vbar .seg, .lenses, .levels, .subtabs, .srch-tabs, .ms-tabs, .mp-tabs, .ts-tabs) {
   background: none !important; border-color: transparent !important; box-shadow: none !important; border-radius: 0 !important;
   display: flex; flex-wrap: wrap; gap: 2px 6px; padding: 0 !important; overflow: visible !important; }
@@ -187,11 +187,17 @@
 /* الفاصل الزخرفي: رأس آية صغير بين خطين، كما يفصل بين الآيات في المصحف */
 .mth-sep { display: flex; align-items: center; gap: 12px; margin: 18px 0; }
 .mth-sep::before, .mth-sep::after { content: ""; flex: 1; height: 1px; background: var(--mth-line, var(--line, #ddd)); }
-.mth-sep i { width: 22px; height: 22px; flex: none; border-radius: 5px; background: url("/brand/mathaba.svg") center / cover; }
+.mth-sep i { width: 22px; height: 22px; flex: none; border-radius: 5px; background: url("/brand/mathaba-mark.svg") center / cover var(--mth-logo, #14213D); }
 .site.all > .body > .all-sec + .all-sec { position: relative; margin-top: 44px !important; }
 .site.all > .body > .all-sec + .all-sec::before { content: ""; position: absolute; top: -32px; inset-inline: 0; height: 22px;
-  background: url("/brand/mathaba.svg") center / 22px 22px no-repeat, linear-gradient(var(--mth-line, var(--line)), var(--mth-line, var(--line))) center / 100% 1px no-repeat;
+  background: url("/brand/mathaba-mark.svg") center / 22px 22px no-repeat, linear-gradient(var(--mth-logo, #14213D), var(--mth-logo, #14213D)) center / 22px 22px no-repeat, linear-gradient(var(--mth-line, var(--line)), var(--mth-line, var(--line))) center / 100% 1px no-repeat;
   -webkit-mask: none; }
 .notes .na + .na { position: relative; margin-top: 40px; }
 .notes .na + .na::before { content: ""; position: absolute; top: -30px; inset-inline: 0; height: 22px;
-  background: url("/brand/mathaba.svg") center / 22px 22px no-repeat, linear-gradient(var(--mth-line, var(--line)), var(--mth-line, var(--line))) center / 100% 1px no-repeat; }
+  background: url("/brand/mathaba-mark.svg") center / 22px 22px no-repeat, linear-gradient(var(--mth-logo, #14213D), var(--mth-logo, #14213D)) center / 22px 22px no-repeat, linear-gradient(var(--mth-line, var(--line)), var(--mth-line, var(--line))) center / 100% 1px no-repeat; }
+
+/* خلفية الشعار تتبع لون القارئ (--mth-logo من theme.js وread-font.js)، والأصل كحلي #14213D. رسم الشعار وألوانه وحجم الميم كما هي:
+   mathaba-mark.svg هو mathaba.svg نفسه بلا المربع الكحلي. أيقونة التطبيق والمتصفح والبطاقات المصوّرة تبقى كحلية. */
+img[src$="brand/mathaba.svg"] { content: url("/brand/mathaba-mark.svg"); background: var(--mth-logo, #14213D); }
+:is(.mth-ring, .mth-load, .ms-ring-b) svg { background: var(--mth-logo, #14213D); }
+:is(.mth-ring, .mth-load, .ms-ring-b) svg > rect:first-child { fill: none; }

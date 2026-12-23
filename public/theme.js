@@ -1,8 +1,8 @@
 /* طُرُز الألوان في مثابة.
- * يختار القارئ لونًا من ١٨ (مرقّمة: لون ١ … لون ١٨، بلا أسماء في الواجهة) وشكل إطار المصحف،
+ * يختار القارئ لونًا من ٢٠ (مرقّمة: لون ١ … لون ٢٠، بلا أسماء في الواجهة) وشكل إطار المصحف،
  * ويُحفظ اختياره في المتصفح (mathaba-skin و mathaba-frame). الطراز والإطار مستقلان عن طريقة العرض
  * (mathaba-view) وعن خط القراءة (read-font.js)، فكلها تجتمع.
- * لا يتغير به: الشعار، وألوان الأقسام الأربعة، ونص المصحف وخطه. ولا يمس البيانات.
+ * خلفية شعار مثابة تتبع الطراز (--mth-logo، وأصلها كحلي)، أما رسمه وألوانه فلا تتغير، ولا نص المصحف وخطه. ولا يمس البيانات.
  * يضبط متغيرات CSS على <html> (انظر src/styles/global.css)، و data-theme=dark للطرز الليلية.
  * يُحمَّل في <head> من Base.astro، ولوحته في قائمة «الخطوط والألوان» (read-font.js) وفي صفحة /إعدادات/. */
 (function () {
@@ -11,7 +11,11 @@
   // مفاتيح المتغيرات: s الأرضية، r السطوح، p الورقة، i الحبر، m الرمادي، l الخطوط، f الإطار، a التمييز،
   // oa لون الكتابة على التمييز، k التظليل، b الشريط العلوي، bi كتابته، n أرقام الآي، h اسم السورة، hb خلفيته،
   // br الشعار، fw/fs/ow/fr سمك الإطار ونوعه وخطه الخارجي واستدارته، pr استدارة الورقة، rd استدارة العناصر، ps ظل الورقة
+  // t خط التبويب المختار في الشريط العلوي
+  // أول لونين من ألوان الشعار نفسه (كحلي وذهبي وكريمي): الافتراضي نهارًا وليلًا، وقيمهما مكررة في read-font.js لمن لم يختر لونًا
   var S = [
+    ['midad', 'ليل ومداد', 'o', 0, {s:'#F5EEDC',r:'#FBF7EC',p:'#FBF7EC',i:'#14213D',m:'#5a5646',l:'#e5dabd',f:'#C9A24A',a:'#14213D',oa:'#F3EBD3',k:'rgba(233,180,76,.22)',b:'#14213D',bi:'#F3EBD3',n:'#B8862B',h:'#14213D',t:'#E9B44C',fw:'2px',ow:'1px',fr:'8px',rd:'10px'}],
+    ['midad-layl', 'ليل ومداد (ليلي)', 'o', 1, {s:'#14213D',r:'#1B2A4A',p:'#1B2A4A',i:'#F3EBD3',m:'#b9b3a0',l:'#2c3b5e',f:'#8a7440',a:'#E9B44C',oa:'#14213D',k:'rgba(233,180,76,.16)',b:'#0E1830',bi:'#F3EBD3',n:'#E9B44C',h:'#E9B44C',t:'#E9B44C',fw:'2px',ow:'1px',fr:'8px',rd:'10px'}],
     ['sahar', 'السَّحَر', 's', 0, {s:'#eef3f9',r:'#fafcff',p:'#ffffff',i:'#0d2a47',m:'#4b6584',l:'#d8e2ee',f:'#86a6c8',a:'#1f4e7a',oa:'#fff',k:'rgba(214,112,128,.16)',b:'linear-gradient(90deg,#1f4e7a,#7a4e7a)',bi:'#fff',n:'#c0566a',h:'#1f4e7a',fw:'1px',ow:'1px',fr:'8px',pr:'12px',rd:'12px'}],
     ['ghasaq', 'الغسق', 's', 0, {s:'#f2eff7',r:'#fbfaff',p:'#ffffff',i:'#2a1f45',m:'#665a82',l:'#e0daeb',f:'#a597c4',a:'#4b3a78',oa:'#fff',k:'rgba(232,140,100,.18)',b:'linear-gradient(90deg,#4b3a78,#c56f5a)',bi:'#fff',n:'#c56f5a',h:'#4b3a78',fw:'1px',ow:'1px',fr:'8px',pr:'12px',rd:'12px'}],
     ['duha', 'الضحى', 's', 0, {s:'#f3f7fb',r:'#ffffff',p:'#fffefa',i:'#0b2b4c',m:'#4a6a8a',l:'#dbe6f1',f:'#6f9fd0',a:'#1d5fa3',oa:'#fff',k:'rgba(233,178,60,.22)',b:'linear-gradient(90deg,#1d5fa3,#3b8fd6)',bi:'#fff',n:'#c58a12',h:'#1d5fa3',fw:'1px',ow:'1px',fr:'8px',pr:'12px',rd:'12px'}],
@@ -31,18 +35,18 @@
     ['siraj', 'السراج', 'o', 1, {s:'#1a1612',r:'#241e18',p:'#211b15',i:'#ece2cf',m:'#b3a68f',l:'#3a3027',f:'#8a7350',a:'#d9a85b',oa:'#1a1612',k:'rgba(217,168,91,.16)',b:'#120f0c',bi:'#ece2cf',n:'#d9a85b',h:'#d9a85b',fw:'3px',fs:'double',ow:'0px',rd:'10px'}],
     ['tabayun', 'التباين العالي', 'o', 0, {s:'#ffffff',r:'#ffffff',p:'#ffffff',i:'#000000',m:'#222222',l:'#000000',f:'#000000',a:'#000000',oa:'#ffffff',k:'rgba(255,214,0,.55)',b:'#000000',bi:'#ffffff',fw:'2px',ow:'0px',rd:'4px'}]
   ];
-  var VARS = { s:'surface', r:'surface-raised', p:'page', i:'ink', m:'ink-muted', l:'line', f:'frame', a:'accent', oa:'on-accent', k:'mark', b:'bar', bi:'bar-ink', n:'num', h:'sn', hb:'snbg', br:'brand', fw:'fw', fs:'fs', ow:'ow', fr:'fr', pr:'pr', rd:'radius', ps:'pshadow' };
+  var VARS = { s:'surface', r:'surface-raised', p:'page', i:'ink', m:'ink-muted', l:'line', f:'frame', a:'accent', oa:'on-accent', k:'mark', b:'bar', bi:'bar-ink', n:'num', h:'sn', hb:'snbg', br:'brand', fw:'fw', fs:'fs', ow:'ow', fr:'fr', pr:'pr', rd:'radius', ps:'pshadow', t:'ymn-tab' };
   var FRAMES = [['', 'حسب الطراز'], ['d', 'مزدوج', {fw:'3px',fs:'double',ow:'1px',fr:'0'}], ['s', 'مفرد', {fw:'1px',fs:'solid',ow:'0px',fr:'0'}], ['r', 'مستدير', {fw:'2px',fs:'solid',ow:'0px',fr:'16px'}], ['n', 'بلا إطار', {fw:'0px',fs:'solid',ow:'0px',fr:'0'}]];
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var put = function (k, v) { try { if (v == null || v === '') localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var find = function (id) { for (var i = 0; i < S.length; i++) if (S[i][0] === id) return S[i]; return null; };
   var frameOf = function (id) { for (var i = 0; i < FRAMES.length; i++) if (FRAMES[i][0] === id) return FRAMES[i]; return FRAMES[0]; };
-  // الطراز الافتراضي «لون ١» (أول القائمة)، والليلي «الليل» لمن جهازه على الوضع الليلي
-  var DEF = S[0][0];
+  // الطراز الافتراضي «لون ١» (أول القائمة)، والليلي «لون ٢» لمن جهازه على الوضع الليلي
+  var DEF = S[0][0], DEFN = S[1][0];
   var root = document.documentElement;
   // من اختار الوضع الليلي أو النهاري قبل الطرز يبقى على اختياره
   var skin = get(KEY), old = get(OLD);
-  if (!find(skin)) skin = old === 'dark' ? 'layl' : old === 'light' ? 'asl' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'layl' : DEF);
+  if (!find(skin)) skin = old === 'dark' ? 'layl' : old === 'light' ? 'asl' : (matchMedia('(prefers-color-scheme: dark)').matches ? DEFN : DEF);
   var frame = get(FKEY) || '';
 
   function apply() {
@@ -54,6 +58,8 @@
     // شريطا يُمن بلون شريط الطراز، ويُحفظ لونه لصفحات الأقسام التي لا تحمّل هذا الملف (read-font.js يطبّقه)
     var yb = v.b || (t[3] ? '#0a1020' : '#0F172A'), yi = v.bi || '#f8f7f4';
     root.style.setProperty('--ymn-bg', yb); root.style.setProperty('--ymn-ink', yi);
+    // خلفية الشعار: لون الشريط، وإن كان متدرجًا فأول ألوانه (أغمقها) ليبقى رسم الشعار واضحًا
+    root.style.setProperty('--mth-logo', yb.match(/#[0-9a-f]{3,8}/i)[0]);
     put('mathaba-bar', yb + '|' + yi);
     root.dataset.skin = t[0];
     // الأقسام تأخذ لون القارئ كاملًا (read-font.js يطبّقه فيها، و«لون ١» لمن لم يختر): هوية مثابة الواحدة بلا ألوان للأقسام.
@@ -63,7 +69,7 @@
         : {s:'#f8f7f4',r:'#ffffff',p:'#ffffff',i:'#0f172a',m:'#475569',l:'#e2e0da',f:'#94a3b8',a:'#0f172a',oa:'#ffffff',k:'rgba(15,23,42,.09)'};
       var sv = {};
       for (k in base) sv[k] = v[k] != null ? v[k] : base[k];
-      sv.p = v.p || sv.r; sv.b = yb; sv.bi = yi; sv.n = v.n || sv.a; sv.h = v.h || sv.a;
+      sv.p = v.p || sv.r; sv.b = yb; sv.bi = yi; sv.n = v.n || sv.a; sv.h = v.h || sv.a; if (v.t) sv.t = v.t;
       put('mathaba-skin-v', JSON.stringify({ d: t[3] ? 1 : 0, v: sv }));
     }
     var m = document.querySelector('meta[name=theme-color]');
@@ -77,7 +83,7 @@
   // زر القمر: ينقل بين آخر طراز نهاري وآخر طراز ليلي
   window.mathabaToggleNight = function () {
     var dark = cur[3];
-    var to = dark ? (get('mathaba-skin-day') || DEF) : (get('mathaba-skin-night') || 'layl');
+    var to = dark ? (get('mathaba-skin-day') || DEF) : (get('mathaba-skin-night') || DEFN);
     put(dark ? 'mathaba-skin-night' : 'mathaba-skin-day', skin);
     choose(to);
   };
@@ -123,7 +129,7 @@
     if (!styled) { styled = true; var css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css); }
     el.classList.add('mth-cp');
     var p = document.createElement('p');
-    p.textContent = 'يُحفظ اختيارك في متصفحك. الشعار وألوان الأقسام ونص المصحف لا تتغير.';
+    p.textContent = 'يُحفظ اختيارك في متصفحك. تتبعه خلفية الشعار، ولا يتغير رسم الشعار ولا نص المصحف.';
     el.appendChild(p);
     var digits = '٠١٢٣٤٥٦٧٨٩';
     var grid = document.createElement('div'); grid.className = 'g'; grid.setAttribute('role', 'menu');

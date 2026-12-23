@@ -44,17 +44,21 @@
     if ('serviceWorker' in navigator && !navigator.serviceWorker.controller)
       addEventListener('load', function () { navigator.serviceWorker.register(B + 'sw.js').catch(function () {}); });
   } catch (e) {}
-  // شريطا يُمن بلون طراز القارئ في صفحات الأقسام (theme.js يحفظه في mathaba-bar)
-  try { var yb = (localStorage.getItem('mathaba-bar') || '').split('|'), rs = document.documentElement.style;
-    if (yb[1] && !rs.getPropertyValue('--ymn-bg')) { rs.setProperty('--ymn-bg', yb[0]); rs.setProperty('--ymn-ink', yb[1]); } } catch (e) {}
   // هوية مثابة الواحدة (طلب صاحب المستودع): لا ألوان خاصة للأقسام. كل قسم يأخذ لون مثابة كاملًا: الأرضية والورق والحبر
   // والخطوط والإطار والتمييز من الطراز الذي اختاره القارئ (theme.js يحفظه في mathaba-skin-v)، أو «لون ١» لمن لم يختر.
   // الشعار وألوان البيانات (القراءات والرسم) على أصلها. لكل قسم أسماء متغيراته:
   try {
     var DARK = matchMedia('(prefers-color-scheme: dark)').matches;
-    var SK = JSON.parse(localStorage.getItem('mathaba-skin-v') || 'null') || { d: DARK ? 1 : 0, v: DARK
-      ? { s:'#0f172a', r:'#16213a', p:'#16213a', i:'#f8f7f4', m:'#b6c0cf', l:'#26344f', f:'#475569', a:'#f8f7f4', oa:'#0f172a', k:'rgba(248,247,244,.13)', b:'#0a1020', bi:'#f8f7f4' }
-      : { s:'#f8f7f4', r:'#ffffff', p:'#ffffff', i:'#0f172a', m:'#475569', l:'#e2e0da', f:'#94a3b8', a:'#0f172a', oa:'#ffffff', k:'rgba(15,23,42,.09)', b:'#0F172A', bi:'#f8f7f4' } };
+    // من لم يختر لونًا فله الافتراضي (نسخة من أول لونين في theme.js)، لا آخر ما حُفظ من افتراضي قديم
+    var CH = localStorage.getItem('mathaba-skin') || localStorage.getItem('mathaba-theme');
+    var SK = (CH && JSON.parse(localStorage.getItem('mathaba-skin-v') || 'null')) || { d: DARK ? 1 : 0, v: DARK
+      ? {s:'#14213D',r:'#1B2A4A',p:'#1B2A4A',i:'#F3EBD3',m:'#b9b3a0',l:'#2c3b5e',f:'#8a7440',a:'#E9B44C',oa:'#14213D',k:'rgba(233,180,76,.16)',b:'#0E1830',bi:'#F3EBD3',n:'#E9B44C',h:'#E9B44C',t:'#E9B44C'}
+      : {s:'#F5EEDC',r:'#FBF7EC',p:'#FBF7EC',i:'#14213D',m:'#5a5646',l:'#e5dabd',f:'#C9A24A',a:'#14213D',oa:'#F3EBD3',k:'rgba(233,180,76,.22)',b:'#14213D',bi:'#F3EBD3',n:'#B8862B',h:'#14213D',t:'#E9B44C'} };
+    // الشريطان وخلفية الشعار (في مثابة يعيد theme.js ضبطها)
+    var RS = document.documentElement.style;
+    RS.setProperty('--ymn-bg', SK.v.b); RS.setProperty('--ymn-ink', SK.v.bi);
+    RS.setProperty('--mth-logo', SK.v.b.match(/#[0-9a-f]{3,8}/i)[0]);
+    if (SK.v.t) RS.setProperty('--ymn-tab', SK.v.t);
     var P = decodeURIComponent(location.pathname);
     var sec = /\/مرقوم\//.test(P) ? 'marqum' : /\/فسر\//.test(P) ? 'fasr' : /\/مكنز\//.test(P) ? 'maknaz' : /\/أفنان\//.test(P) ? 'afnan' : '';
     if (SK && sec) {

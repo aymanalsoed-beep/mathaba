@@ -407,7 +407,8 @@ TAWJIH_MT_PART = 250_000  # بايت تقريبًا لكل جزء، ليحمّل
 def tawjih_mt(out):
     """توجيه القراءات المتواترة (data/tawjih-mt/{سورة}.json، من scripts/tawjih/mutawatir.py): خلاصة كل موضع
     ثم نصوص أهل التوجيه كاملة. فهرس لكل سورة data/tawjih-mt/{s}.json: المصادر، و«keys» كلمة ← [جزء، رتبة]،
-    و«refs» كلمة ← كلمة تقدم توجيهها في سورة سابقة، و«ref» في المسألة مثلها ومعها نصوص هذا الموضع؛ والمسائل في أجزاء data/tawjih-mt/{s}-{جزء}.json."""
+    و«refs» كلمة ← كلمة تقدم توجيهها في سورة سابقة، و«ref» في المسألة مثلها ومعها نصوص هذا الموضع؛ والمسائل في أجزاء data/tawjih-mt/{s}-{جزء}.json.
+    والأصول في usul.json: مفتاحها اسم القاعدة أو الباب كما في لوح الكلمة، أو كلمة بعينها، ولكل مفتاح مسائل [[جزء، رتبة]…]."""
     src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'tawjih-mt')
     dst = os.path.join(out, 'data', 'tawjih-mt')
     done = []
@@ -418,12 +419,15 @@ def tawjih_mt(out):
         for it in d['items']:
             n = len(json.dumps(it, ensure_ascii=False).encode())
             if parts[-1] and size + n > TAWJIH_MT_PART: parts.append([]); size = 0
-            keys |= {k: [len(parts) - 1, len(parts[-1])] for k in it['keys']}
+            at = [len(parts) - 1, len(parts[-1])]
+            for k in it['keys']:
+                if d['surah'] == 'usul': keys.setdefault(k, []).append(at)
+                else: keys[k] = at
             parts[-1].append({k: it[k] for k in ('khulasa', 'ref', 'texts') if k in it}); size += n
         for i, p in enumerate(parts): dump(os.path.join(dst, f"{d['surah']}-{i}.json"), p)
         dump(os.path.join(dst, f"{d['surah']}.json"), {'sources': d['sources'], 'keys': keys, 'refs': d.get('refs', {})})
         done.append(d['surah'])
-    return done
+    return [s for s in done if s != 'usul'], 'usul' in done
 
 
 def athar(out):
@@ -668,7 +672,7 @@ def main(db, marqum, out):
     meta['shadh_surahs'] = shawadh(out)
     meta['radd_surahs'] = radd(out)
     meta['tawjih_surahs'] = tawjih(out)
-    meta['tawjih_mt_surahs'] = tawjih_mt(out)
+    meta['tawjih_mt_surahs'], meta['tawjih_mt_usul'] = tawjih_mt(out)
     meta['athar'] = athar(out)
     takbir(out)
     meta['tahrirat_surahs'] = tahrirat(out)

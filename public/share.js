@@ -19,8 +19,10 @@
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var put = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
 
-  // ألوان مثابة الثمانية عشر بترتيب theme.js ومعرّفاتها: s الأرضية، p الورقة، i الحبر، m الرمادي، l الخطوط، a التمييز، n الأرقام
+  // ألوان مثابة العشرون بترتيب theme.js ومعرّفاتها: s الأرضية، p الورقة، i الحبر، m الرمادي، l الخطوط، a التمييز، n الأرقام
   var P = [
+    ['midad', { s: '#F5EEDC', p: '#FBF7EC', i: '#14213D', m: '#5a5646', l: '#e5dabd', a: '#14213D', n: '#B8862B' }],
+    ['midad-layl', { s: '#14213D', p: '#1B2A4A', i: '#F3EBD3', m: '#b9b3a0', l: '#2c3b5e', a: '#E9B44C', n: '#E9B44C' }],
     ['sahar', { s: '#eef3f9', p: '#ffffff', i: '#0d2a47', m: '#4b6584', l: '#d8e2ee', a: '#1f4e7a', n: '#c0566a' }],
     ['ghasaq', { s: '#f2eff7', p: '#ffffff', i: '#2a1f45', m: '#665a82', l: '#e0daeb', a: '#4b3a78', n: '#c56f5a' }],
     ['duha', { s: '#f3f7fb', p: '#fffefa', i: '#0b2b4c', m: '#4a6a8a', l: '#dbe6f1', a: '#1d5fa3', n: '#c58a12' }],

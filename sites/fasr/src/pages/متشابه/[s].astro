@@ -1,0 +1,26 @@
+---
+// متشابه السورة: كل آية لها متشابه، وعناوين توجيهها وأرقام قواعدها، ورابط موضعها في صفحة الآية.
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import { mutRows, MUT_NOTE } from '../../lib/mutashabih';
+import { surahs, surahByNum, ayahText, url, ar } from '../../lib/data';
+export function getStaticPaths() {
+  return surahs.filter((s) => mutRows(s.n).length).map((s) => ({ params: { s: String(s.n) } }));
+}
+const n = Number(Astro.params.s);
+const surah = surahByNum.get(n)!;
+const rows = mutRows(n);
+---
+<Base title={`متشابه سورة ${surah.name}`} section="mut" description={`المتشابه اللفظي في سورة ${surah.name} وتوجيهه.`}>
+  <Crumbs items={[['المتشابه اللفظي', url.page('متشابه')], [`سورة ${surah.name}`]]} />
+  <h1>متشابه سورة {surah.name}</h1>
+  <p class="meta">{MUT_NOTE}</p>
+  {rows.map(({ x, rules, tawjih }) => (
+    <section class="card" id={`a${x.a}`} style="margin-top:var(--space-4)">
+      <p class="ayah" style="font-size:22px;line-height:1.9;margin:0">{ayahText(x)} <span class="num">({ar(x.a)})</span></p>
+      {tawjih.length > 0 && <ul>{tawjih.map((e) => <li>{e.t}</li>)}</ul>}
+      {rules.length > 0 && <p class="meta">من قواعد الكليات: {rules.map((r) => ar(r.n)).join('، ')}</p>}
+      <p style="margin:0"><a href={`${url.ayah(x.s, x.a)}#mut`}>المتشابه وتوجيهه في صفحة الآية ←</a></p>
+    </section>
+  ))}
+</Base>

@@ -7,6 +7,7 @@ import Tafseel from '../../../components/Tafseel.astro';
 import Balagha from '../../../components/Balagha.astro';
 import Uslub from '../../../components/Uslub.astro';
 import Hqsa from '../../../components/Hqsa.astro';
+import Mutashabih from '../../../components/Mutashabih.astro';
 import { hqsaFor } from '../../../lib/hqsa';
 import { uslubByAyah } from '../../../lib/uslub';
 import Athar from '../../../components/Athar.astro';
@@ -69,6 +70,8 @@ const pg = (p: [number, number]) => p[0] === p[1] ? `ص${ar(p[0])}` : `ص${ar(p[
       <Uslub entries={uslub} />
 
       <Hqsa s={s} a={n} />
+
+      <Mutashabih s={s} a={n} />
 
       {(irab?.balagha?.length || !hqsa) && <details class="card" open={!!irab?.balagha?.length}>
         <summary><h3>البلاغة</h3><span class="meta">{irab?.balagha?.length ? `${ar(irab.balagha.length)} نكات` : 'لم تُدخل لهذه الآية بعد'}</span></summary>

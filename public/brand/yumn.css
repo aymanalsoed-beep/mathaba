@@ -29,6 +29,10 @@
 .ymn-foot .ymn-lg img { height: 56px; border-radius: 13px; padding: 6px; }
 .ymn-foot .ymn-home img { width: 56px; height: 56px; border-radius: 13px; }
 .ymn-foot .ymn-src { flex-basis: 100%; margin: 0; }
+/* «عن مثابة»: مكانها الواحد أسفل كل صفحة، لا في قوائم الأقسام */
+.ymn-about { display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border: 1px solid color-mix(in srgb, var(--ymn-t) 45%, transparent); border-radius: 99px; font-size: 16px; font-weight: 700; }
+.ymn-about:hover, .ymn-about:focus-visible { background: var(--ymn-t); outline: none; }
+.ymn-foot.ymn-foot .ymn-about:hover, .ymn-foot.ymn-foot .ymn-about:focus-visible { color: var(--ymn-bg, #0F172A); }
 .ymn-soc { flex-basis: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .ymn-soc span { margin-inline-end: 4px; }
 .ymn-soc a { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ymn-t) 40%, transparent); }
@@ -98,23 +102,39 @@
   display: flex; flex-wrap: wrap; gap: 2px 6px; padding: 0 !important; overflow: visible !important; }
 .ts-tabs { border-bottom: 0 !important; }
 :is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .ms-tabs button, .mp-tabs button:not(.mp-x),
-    .ts-tabs .ts-tab, .hdr .nav a, .sn a, .ymn-top .ymn-s a, .tops .tah-b) {
+    .ts-tabs .ts-tab, .mn-b, .ymn-top .ymn-s a) {
   position: relative; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
   padding: 6px 12px 10px !important; opacity: .78; font-weight: 500; cursor: pointer; text-decoration: none; flex: none; }
 :is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .ms-tabs button, .mp-tabs button:not(.mp-x),
-    .ts-tabs .ts-tab, .hdr .nav a, .sn a, .ymn-top .ymn-s a, .tops .tah-b):hover { opacity: 1; }
+    .ts-tabs .ts-tab, .mn-b, .ymn-top .ymn-s a):hover { opacity: 1; }
 :is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .ms-tabs button, .mp-tabs button,
     .ts-tabs .ts-tab):is([aria-selected="true"], [aria-pressed="true"]),
-:is(.hdr .nav a, .sn a, .ymn-top .ymn-s a, .tops .tah-b)[aria-current] {
+:is(.mn-b, .ymn-top .ymn-s a)[aria-current] {
   opacity: 1; font-weight: 700; color: inherit !important; }
 :is(.vbar .seg button, .levels .level, .srch-tabs button, .ms-tabs button, .mp-tabs button, .ts-tabs .ts-tab):is([aria-selected="true"], [aria-pressed="true"]) { color: var(--ink, inherit) !important; }
 .lenses .lens[aria-selected="true"], .subtabs .lens[aria-selected="true"] { color: var(--ink, inherit) !important; }
 /* الخط الذهبي تحت المختار: مستدير الطرفين كالقوس */
 :is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .ms-tabs button, .mp-tabs button,
     .ts-tabs .ts-tab):is([aria-selected="true"], [aria-pressed="true"])::after,
-:is(.hdr .nav a, .sn a, .ymn-top .ymn-s a, .tops .tah-b)[aria-current]::after {
+:is(.mn-b, .ymn-top .ymn-s a)[aria-current]::after {
   content: ""; position: absolute; inset-inline: 4px; bottom: 0; height: 10px; pointer-events: none;
   border: 2.5px solid var(--tab-line); border-top: 0; border-radius: 0 0 14px 14px; }
+/* قوائم الأقسام: عنوان (.mn-b) تحته صفحاته (.mn-l) تنسدل فوق الصفحة فلا تأخذ من المصحف سطرًا.
+   الفتح والإغلاق من المتصفح (popover)، والموضع تحت العنوان من public/menus.js */
+.mn { display: contents; }
+.mn-b.mn-b.mn-b.mn-b { background: none !important; border: 0 !important; min-height: 0; color: inherit !important; font-family: inherit; font-size: 17px; line-height: 1.6; height: auto; white-space: nowrap; }
+.mn button.mn-b::before { content: ""; float: inline-end; width: 7px; height: 7px; margin: .5em 8px 0 0; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+@media (max-width: 520px) {
+  :is(.nav, .sn, .tops):has(> .mn) { gap: 0 2px !important; justify-content: space-between; }
+  .mn-b.mn-b.mn-b.mn-b { font-size: 15px; padding: 6px 5px 10px !important; }
+  .mn button.mn-b.mn-b::before { width: 6px; height: 6px; margin-right: 5px; }
+}
+.mn-l[popover] { position: fixed; inset: auto; margin: 0; min-width: 190px; max-width: calc(100vw - 16px); max-height: 75vh; overflow: auto; padding: 6px; box-sizing: border-box;
+  background: var(--mth-raised); color: var(--mth-ink); border: 1px solid var(--mth-line); border-radius: 12px; box-shadow: 0 12px 30px rgb(0 0 0 / .18); }
+.mn-l.mn-l.mn-l.mn-l > :is(a, button) { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 9px 12px !important; min-height: 44px; text-align: start; text-decoration: none; white-space: nowrap; cursor: pointer;
+  font-family: inherit; font-size: 17px; font-weight: 500; line-height: 1.5; color: var(--mth-ink) !important; background: none !important; border: 0 !important; border-radius: 8px; box-shadow: none !important; opacity: 1; }
+.mn-l.mn-l.mn-l.mn-l > :is(a, button):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent, #E9B44C) 14%, transparent) !important; outline: none; }
+.mn-l.mn-l.mn-l.mn-l > [aria-current] { font-weight: 700; box-shadow: inset -3px 0 0 var(--tab-line) !important; }
 .ymn-top .ymn-s a { padding: 3px 8px 9px !important; }
 .ymn-top .ymn-s a[aria-current] { background: none !important; }
 

@@ -643,6 +643,11 @@ function raddItem(it, d) {
 const tawjihMtOf = s => (META.tawjih_mt_surahs || []).includes(s) ? getJSON(`data/tawjih-mt/${s}.json`) : Promise.resolve(null);
 function tawjihMtText(e, d) {
   const s = d.sources[e.src];
+  if (e.note) { // تعليقة من الحاشية، عزوها برقمها
+    const at = `${e.part === 'farsh' ? 'الفرش' : 'الأصول'}، التعليقة ${arS(e.note)}`;
+    return `<details class="rdx tjm"><summary><b>${esc(s.short)}</b> <small>«${esc(s.title)}» ${at}</small></summary>
+    <p>${esc(e.text)}</p><div class="src">«${esc(s.title)}» لـ${esc(s.author)}، ${at}</div></details>`;
+  }
   const at = `${e.vol ? `ج${arS(e.vol)} ` : ''}ص${arS(e.page)}${e.to ? `-${arS(e.to)}` : ''}`;
   return `<details class="rdx tjm"><summary><b>${esc(s.short)}</b> (ت ${s.about ? 'نحو ' : ''}${arS(s.death)}هـ) <small>«${esc(s.title)}» ${at}</small></summary>
     ${e.text.split('\n').map(p => `<p>${esc(p)}</p>`).join('')}
@@ -658,6 +663,26 @@ async function tawjihMtHTML(k) {
   return `<div class="lay"><h3>توجيه القراءات</h3><div class="rd"><div class="rds">${esc(it.khulasa)}</div>
     ${to ? `<p class="muted">تكلم أهل التوجيه على هذا في <a href="#w/${to}">سورة ${esc(surahName(s))}، الآية ${ar(to.split(':')[1])}</a>.</p>` : ''}
     <div class="rdh">نصوص أهل التوجيه (${arS(here.length + it.texts.length)})</div>${here.join('')}${it.texts.map(e => tawjihMtText(e, d)).join('')}</div></div>`;
+}
+// توجيه الأصول (data/tawjih-mt/usul.json): مسائل قواعد الكلمة بأسمائها، وما لكلمة بعينها يتقدم. القاعدة الواحدة تظهر خلاصتها، وإن تعددت طُويت كل قاعدة تحت اسمها
+async function tawjihUsulHTML(k, spans, d) {
+  const u = META.tawjih_mt_usul ? await getJSON('data/tawjih-mt/usul.json') : null;
+  if (!u) return '';
+  const seen = new Set(), by = new Map();
+  for (const t of [k, ...spans.map(sp => spanTitle(sp, d))]) for (const [p, n] of u.keys[t] || []) {
+    if (seen.has(`${p}-${n}`)) continue;
+    seen.add(`${p}-${n}`);
+    const it = (await getJSON(`data/tawjih-mt/usul-${p}.json`))?.[n];
+    if (it && it.ref !== k) by.set(t, [...(by.get(t) || []), it]);
+  }
+  const body = it => `<div class="rds">${esc(it.khulasa)}</div>
+    ${it.ref ? `<p class="muted">وتكلموا على هذا أيضًا في <a href="#w/${it.ref}">سورة ${esc(surahName(surahOfKey(it.ref)))}، الآية ${ar(it.ref.split(':')[1])}</a>.</p>` : ''}
+    <div class="rdh">نصوص أهل التوجيه (${arS(it.texts.length)})</div>${it.texts.map(e => tawjihMtText(e, u)).join('')}`;
+  const out = [...by].map(([t, its]) => [t === k ? 'هذه الكلمة' : t, its.map(body).join('')]);
+  if (!out.length) return '';
+  return `<div class="lay"><h3>توجيه الأصول</h3><div class="rd">${out.length === 1
+    ? `${out[0][0] === 'هذه الكلمة' ? '' : `<div class="rdh">${esc(out[0][0])}</div>`}${out[0][1]}`
+    : out.map(([t, b]) => `<details class="rdx"><summary><b>${esc(t)}</b></summary>${b}</details>`).join('')}</div></div>`;
 }
 // أثر القراءتين في المعنى من أبحاث المعاصرين (data/athar/{باب}.json)، بنص الباحث: الفقرة الأولى ظاهرة وتتمتها مطوية.
 // تستعمله قائمة #ath أيضًا (lists.js)
@@ -774,7 +799,7 @@ async function openWord(k) {
       }
     }
   }
-  h += await tawjihMtHTML(k) + await atharHTML(k);
+  h += await tawjihMtHTML(k) + await tawjihUsulHTML(k, spans.filter(sp => !isFarsh(sp)), d) + await atharHTML(k);
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
   if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
   const th = await tahriratHTML([[s, a]]) + await izwHTML([k]);

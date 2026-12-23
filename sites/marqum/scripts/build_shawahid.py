@@ -5,6 +5,7 @@
 - الرسم: من «عقيلة أتراب القصائد» للشاطبي. يُبحث أولًا في باب السور الذي يشمل السورة، ثم في الأبواب
   الموضوعية بشرط تطابق هيكل الكلمة تمامًا (أربعة أحرف فأكثر).
 - ونص الداني في «البيان في عد آي القرآن» عند كل موضع خلاف في العدّ (data/count/bayan_dani.tsv)، يُعرض بعد أبيات الناظمة.
+- ونص «المقنع» للداني عند الكلمات المختلف في رسمها (data/muqni.json، مربوط بالكلمة)، يُعرض بعد أبيات العقيلة.
 - الضبط: من «ذيل مورد الظمآن» للخراز، بربط يدوي بين مسائل الحسنين وأبيات الذيل (DABT أدناه).
 
 الاستعمال: python3 scripts/build_shawahid.py
@@ -188,6 +189,13 @@ def main():
         'v': {'nz': pack(NZ, used['nz'], nz_m), 'fr': pack(FR, used['fr'], fr_m), 'aq': pack(AQ, used['aq'], aq_m), 'dh': pack(DH, used['dh'], dh_m)},
         'count': count, 'rasm': rasm, 'dabt': DABT,
     }
+    # «المقنع» للداني: نص لكل كلمة مختلف في رسمها (mq: الكلمة ← المقطع، mqp: المقطع ← [الصفحة، النص])
+    MQ = json.load(open(os.path.join(ROOT, 'data', 'muqni.json'), encoding='utf8'))
+    ids = {w['i'] for w in words if w.get('r')}
+    out['mq'] = {int(k): v for k, v in MQ['words'].items() if int(k) in ids}
+    out['mqp'] = {k: MQ['passages'][k] for k in sorted(set(out['mq'].values()))}
+    out['src']['mq'] = {'t': 'المقنع في رسم مصاحف الأمصار', 'by': 'أبو عمرو الداني (ت 444هـ)', 'ref': 'تحقيق محمد الصادق قمحاوي، خزانة المعارف 10918'}
+    st['mq'] = len(out['mq'])
     json.dump(out, open(os.path.join(WEB, 'shawahid.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     print(st, 'count entries', len(count), 'rasm entries', len(rasm), 'dabt', len(DABT))
 

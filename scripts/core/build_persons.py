@@ -26,7 +26,11 @@ P = lambda *a: os.path.join(ROOT, *a)
 OUT = P('data', 'core', 'persons.json')
 
 # أسماء متحقَّق أنها لعَلَم واحد، ولا يلتقطها التطابق الآلي: كل مجموعة عَلَم واحد.
-SAME = []
+SAME = [
+    ('ابن كثير المكي', 'عبد الله بن كثير المكي'),  # القارئ، ت ١٢٠
+    ('مجد الدين الفيروزآبادي', 'الفيروزآبادي'),  # صاحب البصائر والقاموس، ت ٨١٧
+    ('أبو مالك غزوان الغفاري', 'أبو مالك الغفاري'),  # «أبو مالك الذي روى عنه السدي هو صاحب التفسير اسمه غزوان»: التاريخ وأسماء المحدثين للمقدمي ص١٢٥
+]
 
 
 def norm(s):
@@ -119,7 +123,13 @@ def main():
             if 'muallif' not in p['roles']:
                 p['roles'].append('muallif')
         elif site == 'fasr':
-            p['sites']['fasr'] = {'name': key, 'athar': rec['athar']}
+            # إن كان له في فسر اسمان جُمعت آثاره، وأُخذ الاسم والطبقة من أكثرهما ورودًا
+            f = p['sites'].get('fasr')
+            if f and f['athar'] >= rec['athar']:
+                f['athar'] += rec['athar']
+            else:
+                p['sites']['fasr'] = {'name': key, 'athar': rec['athar'] + (f['athar'] if f else 0)}
+                p['tabaqa'] = rec.get('tabaqa') or p['tabaqa']
         else:
             p['sites'][site] = {'name': key}
 

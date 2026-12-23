@@ -12,7 +12,7 @@ const TABAQA: Record<string, string> = { sahabi: 'صحابي', tabii: 'تابع�
 const ROLE: Record<string, string> = { qari: 'قارئ', rawi: 'راوٍ', muallif: 'مؤلف', quran: 'ورد في القرآن', makan: 'موضع ورد في القرآن' };
 /** أعلام القرآن أنفسهم (أشخاص ومواضع)، لا علماؤه. */
 export const inQuran = (p: { roles?: string[] }) => !!p.roles?.some((r) => r === 'quran' || r === 'makan');
-export const tabaqaName = (t?: string | null) => (t ? TABAQA[t] ?? '' : '');
+export const tabaqaName = (p: P & { tarjama?: Tarjama }) => (!p.tabaqa ? '' : p.tabaqa === 'sahabi' && p.tarjama?.roles.some((r) => /^صحابية(?= |$)/.test(r)) ? 'صحابية' : TABAQA[p.tabaqa] ?? '');
 export const roleNames = (p: P) => (p.roles ?? []).map((r) => ROLE[r]).filter(Boolean);
 
 const al = aliases as unknown as Record<string, string[]>;

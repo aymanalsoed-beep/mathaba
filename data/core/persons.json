@@ -2141,37 +2141,22 @@
    "name": "ابن كثير",
    "full_name": "عبد الله بن كثير المكي",
    "death": 120,
-   "tabaqa": "atba",
+   "tabaqa": "tabii",
    "roles": [
     "qari"
    ],
    "names": [
     "ابن كثير",
-    "عبد الله بن كثير المكي"
+    "عبد الله بن كثير المكي",
+    "ابن كثير المكي"
    ],
    "sites": {
     "maknaz": {
      "name": "ابن كثير"
     },
     "fasr": {
-     "name": "ابن كثير",
-     "athar": 2
-    }
-   },
-   "status": "draft"
-  },
-  {
-   "id": "p0063",
-   "name": "ابن كثير المكي",
-   "death": 120,
-   "tabaqa": "tabii",
-   "names": [
-    "ابن كثير المكي"
-   ],
-   "sites": {
-    "fasr": {
      "name": "ابن كثير المكي",
-     "athar": 39
+     "athar": 41
     }
    },
    "status": "draft"
@@ -4260,21 +4245,6 @@
    "status": "draft"
   },
   {
-   "id": "p0275",
-   "name": "الفيروزآبادي",
-   "death": 817,
-   "roles": [
-    "muallif"
-   ],
-   "names": [
-    "الفيروزآبادي"
-   ],
-   "books": [
-    "firuzabadi_qamus"
-   ],
-   "status": "draft"
-  },
-  {
    "id": "p0274",
    "name": "مجد الدين الفيروزآبادي",
    "death": 817,
@@ -4282,10 +4252,12 @@
     "muallif"
    ],
    "names": [
-    "مجد الدين الفيروزآبادي"
+    "مجد الدين الفيروزآبادي",
+    "الفيروزآبادي"
    ],
    "books": [
-    "basair"
+    "basair",
+    "firuzabadi_qamus"
    ],
    "status": "draft"
   },
@@ -4644,33 +4616,18 @@
    "status": "draft"
   },
   {
-   "id": "p0214",
-   "name": "أبو مالك الغفاري",
-   "death": null,
-   "tabaqa": "tabii",
-   "names": [
-    "أبو مالك الغفاري"
-   ],
-   "sites": {
-    "fasr": {
-     "name": "أبو مالك الغفاري",
-     "athar": 42
-    }
-   },
-   "status": "draft"
-  },
-  {
    "id": "p0080",
    "name": "أبو مالك غزوان الغفاري",
    "death": null,
    "tabaqa": "tabii",
    "names": [
-    "أبو مالك غزوان الغفاري"
+    "أبو مالك غزوان الغفاري",
+    "أبو مالك الغفاري"
    ],
    "sites": {
     "fasr": {
      "name": "أبو مالك غزوان الغفاري",
-     "athar": 287
+     "athar": 329
     }
    },
    "status": "draft"

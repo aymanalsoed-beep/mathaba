@@ -172,7 +172,7 @@ export const WORD = {
     const bk = Object.fromEntries(W.books.map((b) => [b.key, b]));
     const n = W.books.filter((b) => W.counts?.[b.key]).length;
     const es = (d?.w?.[d?.k?.[key]] || []).slice().sort((x, y) => (bk[x.b]?.death || 1e4) - (bk[y.b]?.death || 1e4));
-    const more = `<a class="more" href="${site.marqum.home}waqf.html">جدول المقارنة في مرقوم ←</a>`;
+    const more = `<a class="more" href="${site.marqum.home}waqf.html#${s}:${String(key).split(':')[1]}">قارن الآية كلها في جميع كتب الوقف ←</a>`;
     if (!es.length) return muted(`لم يُنقل في هذه الكلمة حكم من كتب الوقف والابتداء المدخلة (${ar(n)} كتب).`) + more;
     const neg = (g) => /قبيح|لا يوقف|ليس ب|غير جائز/.test(g);
     const by = new Set(es.map((e) => e.b));

@@ -290,6 +290,34 @@
    "roles": [
     "shaykh_isnad"
    ]
+  },
+  {
+   "name": "ذو القرنين",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "الخضر",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "مكة",
+   "aliases": [
+    "بكة",
+    "أم القرى",
+    "البلد الأمين"
+   ],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
   }
  ]
 }

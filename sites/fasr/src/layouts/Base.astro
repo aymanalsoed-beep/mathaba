@@ -5,16 +5,14 @@ import { url } from '../lib/data';
 interface Props { title?: string; description?: string; section?: string; wide?: boolean }
 const { title, description = 'فسر: موسوعة وقفية في لغة القرآن وتفسيره، تبدأ من الكلمة وتصلها بجذرها وشاهدها وإعرابها وأقوال أهل اللغة والتفسير فيها.', section, wide = false } = Astro.props;
 const fullTitle = title ? `${title} · فسر` : 'فسر · لغة القرآن وتفسيره';
-const nav = [
-  ['mushaf', 'المصحف', url.mushaf(1)],
-  ['surahs', 'السور', url.home()],
-  ['gharib', 'معاني الكلمات', url.page('غريب')],
-  ['roots', 'الجذور', url.page('الجذور')],
-  ['uslub', 'الأسلوب', url.page('أسلوب')],
-  ['library', 'المكتبة', url.page('المكتبة')],
+// القائمة: عنوان وصفحاته [معرّف، اسم، رابط]. العنوان ذو الصفحة الواحدة رابط، وغيره قائمة منسدلة (yumn.css وmenus.js).
+const nav: [string, [string, string, string][]][] = [
+  ['المصحف', [['mushaf', 'المصحف', url.mushaf(1)], ['surahs', 'السور', url.home()]]],
+  ['الألفاظ', [['gharib', 'معاني الكلمات', url.page('غريب')], ['roots', 'الجذور', url.page('الجذور')]]],
+  ['الأساليب', [['uslub', 'الأسلوب', url.page('أسلوب')], ['mut', 'المتشابه اللفظي', url.page('متشابه')]]],
+  ['المكتبة', [['library', 'المكتبة', url.page('المكتبة')]]],
   // «لقط» صفحة في مثابة نفسها (فوائد أصحاب الحسابات)، فرابطها خارج مسار فسر
-  ['laqt', 'لقط', url.home() + '../لقط/'],
-  ['about', 'عن مثابة', url.home() + '../عن/#فسر'],
+  ['لقط', [['laqt', 'لقط', url.home() + '../لقط/']]],
 ];
 ---
 <!doctype html>
@@ -44,7 +42,14 @@ const nav = [
     <div class="hdr-in">
       <span class="mth-crumb"><a href="/" aria-label="مثابة"><img src="/brand/mathaba.svg" alt="" width="40" height="40"><span>مثابة</span></a><span class="sep" aria-hidden="true">›</span><a href={url.home()} aria-label="فسر: الصفحة الأولى">فسر</a></span>
       <nav class="nav" aria-label="أقسام الموقع">
-        {nav.map(([id, label, href]) => <a href={href} aria-current={section === id ? 'page' : undefined}>{label}</a>)}
+        {nav.map(([label, items], i) => items.length === 1
+          ? <a class="mn-b" href={items[0][2]} aria-current={section === items[0][0] ? 'page' : undefined}>{label}</a>
+          : <div class="mn">
+              <button type="button" class="mn-b" popovertarget={`mn-${i}`} aria-current={items.some(([id]) => id === section) ? 'true' : undefined}>{label}</button>
+              <div class="mn-l" id={`mn-${i}`} popover>
+                {items.map(([id, name, href]) => <a href={href} aria-current={section === id ? 'page' : undefined}>{name}</a>)}
+              </div>
+            </div>)}
       </nav>
       <div class="hdr-tools">
         <form class="search-mini" action={url.page('بحث')} role="search">
@@ -62,7 +67,6 @@ const nav = [
   </main>
   <footer class="ftr">
     <div class="ftr-in">
-      <span>فسر وقفٌ لوجه الله، مجاني بلا إعلانات.</span>
       <span>نص القرآن وخطه من مجمع الملك فهد · التحليل الصرفي من <a href="https://corpus.quran.com">Quranic Arabic Corpus</a> · <a href={url.home() + '../عن/#المصادر'}>المصادر</a></span>
     </div>
   </footer>

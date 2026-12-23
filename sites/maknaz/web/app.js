@@ -69,7 +69,7 @@ const tariqOk = (a, r) => !(r.m === 'tayyiba' && S.tariq && oneRid() && a.tid) |
 const forRiwaya = (a, r) => (a.rid === r.id || (a.level === 'qari' && a.who === r.qari)) && tariqOk(a, r);
 // مصادر النسبة بحسب المتن (المرجع): «البدور الزاهرة» للشاطبية والدرة في الفرش، وفي الأصول شرحاهما «الوافي» و«البهجة المرضية»،
 // و«النشر» للطيبة. فيُعرف من مصدر النسبة أي مرجع تتبعه
-const MATN_SRC = {shatibiyya: ['البدور الزاهرة', 'الوافي'], durra: ['البدور الزاهرة', 'البهجة المرضية'], tayyiba: ['النشر', 'شرح النويري على الطيبة']};
+const MATN_SRC = {shatibiyya: ['البدور الزاهرة', 'الوافي', 'غيث النفع'], durra: ['البدور الزاهرة', 'البهجة المرضية'], tayyiba: ['النشر', 'شرح النويري على الطيبة']};
 const srcIds = m => m === 'sd' ? [...new Set([...srcIds('shatibiyya'), ...srcIds('durra')])]
   : Object.entries(META.sources).filter(([, x]) => MATN_SRC[m].some(n => (x.short || '').startsWith(n) || x.title.startsWith(n))).map(([i]) => +i);
 // مرجع لوحة الكلمة: «الشاطبية والدرة» (sd) أو «الطيبة»، يختاره القارئ من أعلى اللوحة ويُحفظ له

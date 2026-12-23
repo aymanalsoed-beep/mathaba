@@ -12,8 +12,9 @@ const full = ulama.filter((p) => p.tarjama), rest = ulama.filter((p) => !p.tarja
 const line = (p: (typeof alam)[number]) => [p.death ? `ت ${ar(p.death)}هـ` : '', tabaqaName(p.tabaqa), ...roleNames(p)].filter(Boolean).join(' · ');
 // من لم تُضبط سنة وفاته يُذكر بلفظ التقريب الذي في ترجمته (قبل، بعد، في حدود، بضع)
 const wafat = (t: { death?: number | null; died?: string }) => {
-  const taqrib = t.died?.split('، وقيل')[0].match(/(?:في حدود|قبل|بعد) سنة [٠-٩]+هـ|سنة (?:بضع|نيف) [^،]+/);
-  return taqrib ? `ت ${taqrib[0]}` : t.death ? `ت ${ar(t.death)}هـ` : '';
+  const taqrib = t.died?.split('، وقيل')[0].match(/(?:في حدود|قبل|قبيل|بعد) سنة [٠-٩]+هـ|سنة (?:بضع|نيف) [^،]+/);
+  // رقم death للترتيب وحده، فلا يظهر إلا إن صرّحت الترجمة بالسنة نفسها
+  return taqrib ? `ت ${taqrib[0]}` : t.death && t.died?.includes(`${ar(t.death)}هـ`) ? `ت ${ar(t.death)}هـ` : '';
 };
 // رجال من «غاية النهاية» سُبكت تراجمهم وليسوا في السجل، مع أصحاب التراجم الموسعة على ترتيب الوفاة
 const wasi = [...full.map((p) => ({ d: p.death, name: p.name, u: `أعلام/${p.slug}/`, l: line(p) })),

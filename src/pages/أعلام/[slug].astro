@@ -4,6 +4,7 @@
 // على الأقسام نفسها (lib/tartib.ts)، ومن ليس فيها فبطاقته من السجل.
 import Base from '../../layouts/Base.astro';
 import Body from '../../../packages/mushaf/components/TarjamaBody.astro';
+import Share from '../../../packages/mushaf/components/TarjamaShare.astro';
 import { alam, tabaqaName, roleNames, type Alam } from '../../../packages/mushaf/lib/alam';
 import { murattaba, MURATTABA } from '../../../packages/mushaf/lib/tartib';
 import { masbuka } from '../../../packages/mushaf/lib/tarajim';
@@ -49,6 +50,7 @@ const others = p.all.filter((n) => n !== p.name && n !== (t?.full_name ?? p.full
       {p.bookTitles.length > 0 && <><dt>من كتبه في مثابة</dt><dd>{p.bookTitles.join('، ')}</dd></>}
       {p.sites?.fasr?.athar ? <><dt>آثاره في فسر</dt><dd>{ar(p.sites.fasr.athar)} أثرًا</dd></> : null}
     </dl>
+    {(t || gh) && <Share />}
     {inTree.map((h) => (
       <p class="meta">في <a href={`${B}مكنز/#isnad/${h.q}/${h.node.i}`}>شجرة أسانيد {h.name.replace(/^أبو /, "أبي ")}</a> من «النشر» لابن الجزري{h.node.c ? `، وله فيها ${ar(h.node.c)} طريقًا` : ''}.</p>
     ))}

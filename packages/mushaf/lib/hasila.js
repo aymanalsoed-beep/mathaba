@@ -172,6 +172,23 @@ export async function ayahHasila(s, a, p, openPick) {
   return picker('ayah').replace('<details', openPick ? '<details open' : '<details') +
     (body || muted(L.length ? 'لا شيء مما اخترته مدخل في هذه الآية بعد.' : 'أخفيت الأبواب كلها. اختر ما يظهر لك من «ما يظهر لي».'));
 }
+// أبواب الآية لملف PDF (public/malaf/malaf.js): كل باب، وكل مصدر فيه وحده، ليختار القارئ منها. المختار ابتداءً أبواب القسم المفتوح، من كل باب مصدره الأول، لا الآثار كلها، لئلا يطول الملف
+export async function ayahParts(s, a, p, lens) {
+  const off = offOf('ayah'), hs = await Promise.all(AYAH.map(([, , , f]) => f(s, a, p).catch(() => '')));
+  return AYAH.flatMap(([id, n, sec], i) => {
+    if (!hs[i]) return [];
+    const on = site[lens] ? sec === lens && id !== 'athar' : !off.has(id), t = document.createElement('template'), out = [];
+    t.innerHTML = hs[i];
+    const box = t.content.querySelector('.srcs');
+    if (box) {
+      const names = [...box.querySelectorAll(':scope > .src-chips [data-src]')].map((x) => x.textContent);
+      box.querySelectorAll(':scope > .src-pane').forEach((el, j) => out.push({ t: `${n}: ${names[j]}`, note: site[sec].name, html: el.innerHTML, on: on && !j }));
+      box.remove();
+    }
+    if (t.content.textContent.trim()) out.push({ t: n, note: site[sec].name, html: t.innerHTML, on });
+    return out;
+  });
+}
 // حصيلة الكلمة: تبويبات الكلمة كلها بعضها تحت بعض
 export async function wordHasila(key, p, openPick) {
   const [s, a] = key.split(':').map(Number);

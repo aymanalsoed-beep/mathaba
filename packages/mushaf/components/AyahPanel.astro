@@ -37,6 +37,7 @@ const base = url.home();
     <button type="button" class="tool" data-tool="hl">ظلّل</button>
     <button type="button" class="tool" data-tool="coll">أضف إلى مجموعة</button>
     <button type="button" class="tool" data-tool="card">بطاقة الآية</button>
+    <button type="button" class="tool" data-tool="malaf">ملف PDF</button>
     <button type="button" class="tool" data-tool="tajwid">الآية ملوّنة بالتجويد</button>
     <div class="tool-box" id="tool-box" hidden></div>
   </div>
@@ -66,7 +67,7 @@ const base = url.home();
   import * as CARD from '../lib/card.js';
   import * as VOC from '../lib/vocab.js'; // مستويات اللوحة: الكلمة والصفحة وعلوم السورة
   import { marqumFull } from '../lib/marqum-full.js'; // صفحة الآية داخل مصحف مرقوم: ما فيه كله عنها
-  import { ayahHasila, wordHasila } from '../lib/hasila.js'; // «حصيلة مثابة»: آخر لوح للآية وآخر تبويب للكلمة
+  import { ayahHasila, wordHasila, ayahParts } from '../lib/hasila.js'; // «حصيلة مثابة»: آخر لوح للآية وآخر تبويب للكلمة
   const HASILA = ['hasila', 'حصيلة مثابة'];
   const LAQT = 'laqt';
   let surahSel = 0; // السورة المختارة في «علوم السورة» حين تكون في الصفحة أكثر من سورة
@@ -388,6 +389,15 @@ const base = url.home();
     }
     const tool = e.target.closest('button[data-tool]');
     if (tool && cur && ['note', 'hl', 'coll', 'card', 'tajwid'].includes(tool.dataset.tool)) { toolBox(tool.dataset.tool); return; }
+    if (tool && cur && tool.dataset.tool === 'malaf') { // ما في مثابة عن الآية ملفًّا، يختار القارئ أبوابه (public/malaf/malaf.js)
+      const { s, a, p } = cur, was = tool.textContent; tool.disabled = true; tool.textContent = 'يُجمع…';
+      try {
+        const parts = await ayahParts(s, a, p, lens);
+        if (parts.length && !parts.some((x) => x.on)) parts.forEach((x) => { x.on = true; });
+        if (parts.length) await window.mathabaMalaf({ title: `سورة ${names[s]}، الآية ${ar(a)}`, ay: { s, a }, parts });
+      } catch { tool.textContent = 'تعذّر، أعد المحاولة'; await new Promise((r) => setTimeout(r, 2500)); }
+      tool.disabled = false; tool.textContent = was; return;
+    }
     const tbtn = e.target.closest('#tool-box button');
     if (tbtn && cur) { toolAct(tbtn); return; }
     if (tool && cur && window.mathabaListen) {

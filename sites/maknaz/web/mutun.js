@@ -82,10 +82,12 @@ const Mutun = (() => {
       return;
     }
     const nav = () => sec ? `<nav class="mt-pn">${si > 0 ? `<a class="btn o" href="#m/${id}/${secs[si - 1].f}">→ ${esc(secs[si - 1].t)}</a>` : '<span></span>'}<a class="btn o" href="#m/${id}">كل الأبواب</a>${secs[si + 1] ? `<a class="btn o" href="#m/${id}/${secs[si + 1].f}">${esc(secs[si + 1].t)} ←</a>` : '<span></span>'}</nav>` : '';
-    if (sec) h += `<h1 class="mt-h mt-h-bab">${esc(sec.t)}</h1><div class="muted">${esc(m.title)} · ${sec.f === sec.to ? `البيت ${ar(sec.f)}` : `الأبيات ${ar(sec.f)}–${ar(sec.to)}`}</div>`;
+    if (sec) h += `<h1 class="mt-h mt-h-bab">${esc(sec.t)}</h1><div class="muted">${esc(m.title)} · ${sec.f === sec.to ? `البيت ${ar(sec.f)}` : `الأبيات ${ar(sec.f)}–${ar(sec.to)}`}</div>
+      <p><button class="btn o" data-malaf>صدّر الأبيات وشروحها ملف PDF</button></p>`;
     if (!withText.length) {  // متن بلا شروح منصوصة: الأبيات وحدها
       h += '<div class="mt-verses">' + versesOf(d, sec, secs, at, id).map(x => x.h).join('') + '</div>';
       $('#mutun').innerHTML = h + nav() + '</div>';
+      malafBtn(m, d, sec, at, withText);
       return afterRender(at, sec);
     }
     // الشروح مرتبة بوفاة مؤلفيها، الأقدم فالأقدم
@@ -142,6 +144,7 @@ const Mutun = (() => {
     }).join('');
     h += `<div class="mt-verses mt-view-${view}">${body}</div>`;
     $('#mutun').innerHTML = h + nav() + '</div>';
+    malafBtn(m, d, sec, at, order.length ? order : byDeath.slice(0, 1), byDeath);
     const re = () => renderMatn(id, at);
     $('#mutun').querySelectorAll('[data-view]').forEach(bt => bt.onclick = () => { st.view = bt.dataset.view; localStorage.setItem('mutun.view', st.view); re(); });
     $('#mutun').querySelectorAll('.mt-shs input').forEach(c => c.onchange = () => {
@@ -171,6 +174,62 @@ const Mutun = (() => {
       box.style.setProperty('--n', Math.min(3, box.querySelectorAll('.mt-col:not([hidden])').length) || 1);
     });
     afterRender(at, sec);
+  }
+
+  // ملف PDF لأبيات يختار القارئ أولها وآخرها، ومعها ما يختاره من شروحها كاملًا (public/malaf/malaf.js)
+  function malafBtn(m, d, sec, at, shown, all = shown) {
+    const bt = $('#mutun').querySelector('[data-malaf]');
+    if (!bt) return;
+    if (!window.mathabaMalaf) return void (bt.hidden = true);
+    const secs = d.sections.filter(s => !s.p), src = Object.fromEntries(m.shuruh.map(s => [s.id, s]));
+    const one = at && at !== sec.f;  // فتح بيتًا بعينه: الملف له وحده
+    const notes = m.shuruh.filter(s => s.on && all.some(x => x.id === s.id || x.id === s.parent));
+    bt.onclick = () => {
+      // المختار ابتداءً ما فتحه القارئ أو قارن به أو يقرأ به، وإلا فأول شرح وحده، لأن شروح الباب كلها مئات الصفحات
+      const ids = [...$('#mutun').querySelectorAll('.mt-open .mt-col:not([hidden])')].map(x => +x.dataset.s);
+      const on = 'cd'.includes(st.view) ? shown : ids.length ? all.filter(s => ids.includes(s.id)) : shown.slice(0, 1);
+      window.mathabaMalaf({
+      title: m.short, src: [], parts: [],
+      pick: {from: one ? at : sec.f, to: one ? at : sec.to, min: 1, max: Math.max(...d.verses.map(v => v.n)), unit: 'الأبيات', label: 'الشروح',
+        items: [...all.map(s => ({id: s.id, name: s.short, note: s.death ? `ت ${ar(s.death)}هـ` : '', on: on.includes(s)})),
+          ...(notes.length ? [{id: 'fn', name: 'الحواشي على الشروح المختارة', on: false}] : [])]},
+      build: async pk => {
+        const ids = pk.items.filter(x => x.on && x.id !== 'fn').map(x => x.id), fn = pk.items.some(x => x.on && x.id === 'fn');
+        const hit = secs.filter(s => s.f <= pk.to && s.to >= pk.from);
+        const segs = d.split ? (await Promise.all(hit.map(s => getJSON(`data/mutun/${m.id}/${s.f}.json`)))).flatMap(x => x || []) : d.segs;
+        const main = segs.filter(g => !g.par && g.l !== 'عنوان الباب' && ids.includes(g.src) && g.f <= pk.to && g.t >= pk.from);
+        const rank = Object.fromEntries(ids.map((s, i) => [s, i])), vs = d.verses.filter(v => v.n >= pk.from && v.n <= pk.to), used = new Set();
+        const secAt = Object.fromEntries(d.sections.map(s => [s.f, s]));
+        const note = g => fn ? segs.filter(k => k.par === g.id).map((k, i) => { used.add(k.src);
+          return `<p class="muted">(${ar(i + 1)}) ${k.l ? `<b>${esc(lafzTail(k.l))}:</b> ` : ''}${esc(k.x)} — ${esc(src[k.src]?.short || '')}${k.pg ? `، ${pgTxt(k.pg)}` : ''}</p>`; }).join('') : '';
+        let html = '', blk = [];
+        const flush = () => {
+          if (!blk.length) return;
+          const lo = blk[0].n, hi = blk[blk.length - 1].n;
+          html += `<div data-vv>${blk.map(v => `<div class="mt-b"><span>${ar(v.n)}. ${esc(v.s)}</span><span>${esc(v.a)}</span></div>`).join('')}</div>`;
+          let was = 0;
+          for (const g of main.filter(g => g.t >= lo && g.t <= hi || (g.t > hi && hi === pk.to && g.f <= hi)).sort((x, y) => rank[x.src] - rank[y.src] || x.f - y.f)) {
+            used.add(g.src);
+            const s = src[g.src], more = g.f !== lo || g.t !== hi ? `<small>${g.f === g.t ? `على البيت ${ar(g.f)}` : `على الأبيات ${ar(g.f)}–${ar(g.t)}`}</small>` : '';
+            if (g.src !== was || more) html += `<h4>${esc(s.short)} ${more}</h4>`;
+            was = g.src;
+            html += para(g.x) + (g.pg ? `<p class="muted">${esc(s.short)}، ${pgTxt(g.pg)}</p>` : '') + note(g);
+          }
+          blk = [];
+        };
+        for (const v of vs) {
+          if (secAt[v.n] && (v.n !== pk.from || hit.length > 1)) { flush(); html += `<h3>${esc(secAt[v.n].t)}</h3>`; }
+          blk.push(v);
+          if (!main.some(g => g.f <= v.n && g.t > v.n)) flush();  // لا تنقطع الأبيات وسط مقطع يعمّها
+        }
+        flush();
+        const rng = pk.from === pk.to ? `البيت ${ar(pk.from)}` : `الأبيات ${ar(pk.from)}–${ar(pk.to)}`;
+        const line = s => `${esc(s.title)}${s.author ? `، ${s.author}${s.death ? ` (ت ${ar(s.death)}هـ)` : ''}` : ''}`;
+        return {title: hit.length === 1 ? hit[0].t : m.title, sub: `${m.title}، ${m.author || ''}${m.death ? ` (ت ${ar(m.death)}هـ)` : ''}. ${rng}`, file: `${m.short} ${rng}`,
+          url: `${location.origin}/مكنز/#m/${m.id}/${pk.from}`, parts: [{html}],
+          src: [`المتن: ${line(m)}`, ...m.shuruh.filter(s => used.has(s.id)).map(line)]};
+      }});
+    };
   }
 
   const VIEWS = [

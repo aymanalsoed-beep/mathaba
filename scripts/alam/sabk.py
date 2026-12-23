@@ -252,7 +252,8 @@ def build(P, meta, secs, khil):
             b = b.split('@')[0]
             who = 'ابن الجزري' if b == 'G' else KUTUB[b][1]
             ps.append({'t': (lead if lead is not None else f'قال {who}:') + ' «' + '»، «'.join(qs) + '».', 'c': cs})
-        out.append({'h': h, 'p': ps})
+        if ps:  # ما كان كله خلافًا يظهر في جدول الخلاف وحده
+            out.append({'h': h, 'p': ps})
     kh = []
     for h, ls in khil:
         rows = []

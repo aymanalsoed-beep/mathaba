@@ -1,0 +1,14 @@
+# توجيه القراءات المتواترة: سورة الإخلاص. الصيغة مشروحة في scripts/tawjih/mutawatir.py
+@ azhari 865 866
+@ ibnkh 370 371
+@ irab 1062 1067
+@ farisi 2730 2742
+@ zanjala 699 700
+
+[112:4:4]
+> 2:67:13
+azhari 0
+ibnkh 0 |  | ومن سورة الفلق
+irab 1
+farisi 1
+zanjala 0

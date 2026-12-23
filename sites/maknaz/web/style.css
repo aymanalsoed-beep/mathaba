@@ -662,3 +662,11 @@ details.rwm[open]>summary{margin-bottom:8px}
 .is-card .x{float:left;background:none;border:0;font-size:22px;min-width:44px;min-height:44px;cursor:pointer;color:var(--muted)}
 .is-q{font-family:var(--quran,serif);font-size:18px;line-height:1.9}
 @media(max-width:600px){.is-tree ul{padding-right:14px;margin-right:8px}.is-tree ul ul>li::before{right:-14px;width:10px}}
+/* أثر القراءات (#ath) وموضعه في لوح الكلمة */
+.qv{font-family:var(--quran);font-size:1.12em;line-height:2}
+.ath p{margin:0 0 8px;line-height:1.9}
+.ath-i{scroll-margin-top:170px}
+.ath-i>p.qv{font-size:24px;margin:0;color:var(--nili)}
+.ath-i>p.qv a{color:var(--fay-d,var(--nili2));text-decoration:underline;text-underline-offset:8px}
+.ath-i.cur{border-color:var(--fay);box-shadow:0 0 0 2px var(--fay-l)}
+.ath-doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}

@@ -426,6 +426,20 @@ def tawjih_mt(out):
     return done
 
 
+def athar(out):
+    """أثر القراءتين من أبحاث المعاصرين (data/athar/{باب}.json، بنص الباحث): تُنسخ الأبواب كما هي، ومعها في meta
+    أسماؤها وأعدادها، وكلمة ← [[باب، رتبة]…] ليعرف لوح الكلمة موضعه بلا تحميل."""
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'athar')
+    doors, keys = [], {}
+    for id in ('anbiya', 'sira', 'usra'):
+        d = json.load(open(os.path.join(src, f'{id}.json'), encoding='utf-8'))
+        dump(os.path.join(out, 'data', 'athar', f'{id}.json'), d)
+        doors.append({'id': id, 'name': d['name'], 'n': len(d['items'])})
+        for i, it in enumerate(d['items']):
+            for k in it['keys']: keys.setdefault(k, []).append([id, i])
+    return {'doors': doors, 'keys': keys}
+
+
 def tawjih(out):
     """توجيه القراءات الشاذة (data/tawjih/*.json، ملف لكل مصدر، من scripts/tawjih):
     تُفرَّق مواضعه على السور data/tawjih/{s}.json، ولكل موضع مصدره، و«items» فيه مواقع
@@ -649,6 +663,7 @@ def main(db, marqum, out):
     meta['radd_surahs'] = radd(out)
     meta['tawjih_surahs'] = tawjih(out)
     meta['tawjih_mt_surahs'] = tawjih_mt(out)
+    meta['athar'] = athar(out)
     meta['tahrirat_surahs'] = tahrirat(out)
     meta['tahrir_nashr_surahs'] = tahrir_nashr(out)
     meta['ghayth_surahs'] = ghayth(out)

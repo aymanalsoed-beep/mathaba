@@ -5,15 +5,30 @@
 //   pick وbuild لما يُجمع عند الطلب (أبيات من متن وشروح مختارة): {from, to, min, max, unit, items: [{id, name, note, on}], label} وbuild(pick) يرجع مستندًا.
 // الصفّ في المتصفح بخطوط مثابة، والكتابة في pdf.js، وتعيين الآيات الواردة في ayat.js.
 // لا يُغيَّر حرف من النص المنقول: يُحذف منه أزرار الموقع وروابطه وحدها.
-import { FONTS, fontUrl, collect, write } from './pdf.js';
+import { FONTS, fontUrl, googleFont, collect, write } from './pdf.js';
 import { findAyat } from './ayat.js';
 
 const KIT = window.mathabaShareKit, { P, esc, ar } = KIT;
 const SIZES = { a4: { t: 'صفحة A4', w: 794, h: 1123, mx: 76, my: 84, fs: 18 }, jawwal: { t: 'صفحة الجوال', w: 420, h: 746, mx: 30, my: 54, fs: 17 } };
 const SCALE = [['صغير', 0.88], ['متوسط', 1], ['كبير', 1.18]];
+// أشكال الملف. page: ما يُرسم على كل صفحة تحت النص، tint: أرضية ملوّنة حول الورق
+const box = (st) => `<div style="position:absolute;${st}"></div>`;
+const SHAPES = [
+  { n: 'المتن' },
+  { n: 'الكتاب', page: (S) => { const a = S.mx * 0.42, b = a + 4; return box(`inset:${a}px;border:1.5px solid var(--a)`) + box(`inset:${b}px;border:.7px solid var(--n)`); } },
+  { n: 'الورقة', tint: 0.13, page: (S) => box(`inset:${S.mx * 0.42}px;background:var(--p);border:1px solid var(--l)`) },
+  { n: 'الترويسة', page: (S, i) => box(`left:0;right:0;top:0;height:${i ? 7 : S.my + 2}px;background:var(--a)`) + (i ? '' : box(`left:0;right:0;top:0;height:5px;background:var(--n)`)) },
+  { n: 'الشريط', page: (S) => box(`top:0;bottom:0;right:0;width:${S.mx * 0.3}px;background:var(--a)`) + box(`top:0;bottom:0;right:${S.mx * 0.3}px;width:3px;background:var(--n)`) },
+  { n: 'القوالب', tint: 0.1 },
+];
+// ضبط لكل خط: [مضاعف الحجم، ارتفاع السطر]، لأن الخطوط تختلف أحجام حروفها في المقاس الواحد
+const TUNE = { Lateef: [1.36, 1.6], 'Scheherazade New': [1.14, 1.8], 'Markazi Text': [1.2, 1.6], 'Aref Ruqaa': [1.1, 1.8], 'Aref Ruqaa Ink': [1.1, 1.8], Gulzar: [0.95, 2.5], 'Noto Nastaliq Urdu': [0.82, 2.7],
+  'Noto Naskh Arabic': [0.97, 1.95], 'Noto Kufi Arabic': [0.86, 1.95], 'Readex Pro': [0.9, 1.9], Alexandria: [0.88, 1.9], Kufam: [0.92, 1.9] };
+const FLIST = window.mathabaFonts || [], DEF = 'Thmanyah Serif Text';
 const KEY = 'mathaba-malaf';
-const opt = { size: 'jawwal', fs: 1, white: false, who: 'first', src: 'last', ayat: 'none' };
+const opt = { shape: 0, font: DEF, size: 'jawwal', fs: 1, white: false, who: 'first', src: 'last', ayat: 'none' };
 try { Object.assign(opt, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
+if (!SHAPES[opt.shape]) opt.shape = 0; if (!FLIST.some((f) => f[0] === opt.font)) opt.font = DEF;
 if (!SIZES[opt.size]) opt.size = 'jawwal'; if (!SCALE[opt.fs]) opt.fs = 1;
 
 // ---------- تنقية النص المأخوذ من الصفحة ----------
@@ -70,17 +85,17 @@ const plain = (h) => { const d = document.createElement('div'); d.innerHTML = h.
 const FACES = () => Object.entries(FONTS).flatMap(([f, ws]) => Object.entries(ws).flatMap(([w, files]) => files.map((u) =>
   `@font-face{font-family:${f};src:url(${fontUrl(u)}) format('woff2');font-weight:${Object.keys(ws).length > 1 ? w : '100 900'}${/-latin-/.test(u) ? ';unicode-range:U+0000-02FF,U+2000-206F' : /malaf/.test(u) ? ';unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+25CC,U+FB50-FDFF,U+FE70-FEFC' : ''}}`))).join('');
 const CSS = `:host{all:initial;display:block}
-.ml-x{direction:rtl;text-align:right;font-family:ml-serif,ml-amiri,ml-q;font-synthesis:none;color:var(--i);line-height:1.85;box-sizing:border-box}
+.ml-x{direction:rtl;text-align:right;font-family:var(--f),ml-amiri,ml-q;font-synthesis:none;color:var(--i);line-height:var(--lh);box-sizing:border-box}
 .ml-x *{box-sizing:border-box;margin:0;padding:0}
 .ml-x p,.ml-x li,.ml-x dd{text-align:justify;margin-bottom:.45em}
 .ml-x .q{font-family:ml-q,ml-amiri;font-weight:400;color:var(--a);line-height:1.9}
-.ml-x .c{color:var(--m);font-family:ml-sans,ml-amiri,ml-q;font-size:.8em;line-height:1.7;text-align:right;font-weight:400}.ml-x .c .c{font-size:1em}
+.ml-x .c{color:var(--m);font-family:ml-sans,ml-amiri,ml-q;font-size:calc(.8em/var(--k));line-height:1.7;text-align:right;font-weight:400}.ml-x .c .c{font-size:1em}
 .ml-x b,.ml-x strong,.ml-x th{font-weight:700}.ml-x i{font-style:normal}.ml-x sup{font-size:.65em;color:var(--a);vertical-align:super;line-height:1}
 .ml-x small{font-size:.85em;color:var(--m);font-weight:400}
 .ml-x .kn{font:400 .8em/1.6 ml-sans,ml-amiri;color:var(--n)}
-.ml-x h2{font:700 1.7em/1.5 ml-serif,ml-amiri;color:var(--a);margin-bottom:.1em;text-align:right}
-.ml-x h3{font:700 1.22em/1.6 ml-serif,ml-amiri;color:var(--a);margin:1em 0 .35em;padding-bottom:.15em;border-bottom:1px solid var(--l)}
-.ml-x h4{font:700 1.02em/1.7 ml-serif,ml-amiri;margin:.8em 0 .2em}
+.ml-x h2{font-weight:700;font-size:1.7em;line-height:calc(var(--lh)*.82);color:var(--a);margin-bottom:.1em;text-align:right}
+.ml-x h3{font-weight:700;font-size:1.22em;line-height:calc(var(--lh)*.88);color:var(--a);margin:1em 0 .35em;padding-bottom:.15em;border-bottom:1px solid var(--l)}
+.ml-x h4{font-weight:700;font-size:1.02em;margin:.8em 0 .2em}
 .ml-x .sm{font-weight:700;margin-top:.4em}.ml-x .sm .q{font-size:1.2em}
 .ml-x blockquote{border-right:2px solid var(--n);padding-right:.8em;margin:.4em 0;text-align:justify}
 .ml-x ul{margin:.2em 0 .5em}.ml-x li{display:block;position:relative;padding-right:1.6em}.ml-x .mk{position:absolute;right:0;color:var(--n)}
@@ -89,23 +104,38 @@ const CSS = `:host{all:initial;display:block}
 .ml-x .tb{border-bottom:2px solid var(--a);padding-bottom:.5em;margin-bottom:1em}
 .ml-x .bx{background:color-mix(in srgb,var(--a) 7%,var(--pg));padding:.7em 1em;margin:0 0 1em}
 .ml-x .bx h4{margin:0 0 .2em;color:var(--a)}.ml-x .bx p{text-align:right;margin-bottom:.15em}
-.ml-x .ay{text-align:center;font-family:ml-q,ml-amiri;color:var(--a);font-size:1.4em;line-height:2;margin:.1em 0 .7em}
+.ml-x .ay{text-align:center;font-family:ml-q,ml-amiri;color:var(--a);font-size:calc(1.4em/var(--k));line-height:2;margin:.1em 0 .7em}
 .ml-x .ay small{display:block;font:400 .52em/1.6 ml-sans,ml-amiri;color:var(--m)}
-.ml-x .ls .ay{font-size:1.15em;text-align:right;margin:0 0 .35em}.ml-x .ls .ay small{display:inline}
-.ml-x .v{display:grid;grid-template-columns:1fr 1fr;gap:0 1.4em;font-family:ml-amiri,ml-q;font-size:1.12em;line-height:2;color:var(--a);margin:.1em 0}
+.ml-x .ls .ay{font-size:calc(1.15em/var(--k));text-align:right;margin:0 0 .35em}.ml-x .ls .ay small{display:inline}
+.ml-x .v{display:grid;grid-template-columns:1fr 1fr;gap:0 1.4em;font-family:ml-amiri,ml-q;font-size:calc(1.12em/var(--k));line-height:2;color:var(--a);margin:.1em 0}
 .ml-x .v span:last-child{text-align:left}.ml-x .v span:only-child{grid-column:1/-1;text-align:center}
 .ml-x.sz-jawwal .v{grid-template-columns:1fr}.ml-x.sz-jawwal .v span:only-child{text-align:center}
 .ml-x .vv{background:color-mix(in srgb,var(--a) 7%,var(--pg));padding:.35em .9em;margin:1.1em 0 .6em}
 .ml-x .end{display:flex;align-items:center;gap:.6em;border-top:1px solid var(--l);margin-top:1.4em;padding-top:.8em}
 .ml-x .end b{font:400 1.7em/1.4 ml-ruqaa;color:var(--i)}.ml-x .end [data-draw=logo]{width:42px;height:42px}
 .ml-x .end .qb{margin-right:auto;background:#fff;padding:5px}.ml-x .end [data-draw=qr]{display:block;width:58px;height:58px}
+/* ٢ الكتاب */
+.sh-1 .tb{border:0;text-align:center}.sh-1 h2,.sh-1 h3,.sh-1 .tb .c{text-align:center}.sh-1 .tb .c{border-top:1px solid var(--n);padding-top:.5em;margin-top:.5em}
+.sh-1 h3{border-top:1px solid var(--n);border-bottom:1px solid var(--n);padding:.15em 0;margin:1.1em 18% .6em}.sh-1 .bx,.sh-1 .vv{background:none;border:1px solid var(--n)}.sh-1 .end{border-top-color:var(--n)}
+/* ٣ الورقة */
+.sh-2 .tb{border-bottom:1px solid var(--n);text-align:center}.sh-2 h2,.sh-2 .tb .c{text-align:center}.sh-2 h3{border:0;color:var(--n);margin-bottom:.1em}.sh-2 .vv{background:none;border-right:3px solid var(--n)}
+/* ٤ الترويسة */
+.sh-3 .tb{background:var(--a);margin:0 calc(var(--mx)*-1) 1.2em;padding:0 var(--mx) 1.1em;border:0}.sh-3 .tb h2,.sh-3 .tb .c,.sh-3 .tb .kn{color:var(--pg)}
+.sh-3 h3{border:0;border-right:5px solid var(--n);background:color-mix(in srgb,var(--a) 9%,var(--pg));padding:.12em .6em}.sh-3 .tb+.ay{margin-top:0}
+/* ٥ الشريط */
+.sh-4 .tb{border:0;margin-bottom:.6em}.sh-4 h2{font-size:2em}.sh-4 h3{border:0;color:var(--n);font-size:1.3em;margin-bottom:.05em}.sh-4 .bx{background:none;border-top:1px solid var(--a);border-bottom:1px solid var(--a);padding:.6em 0}.sh-4 .vv{background:none;border-top:1px solid var(--l);border-bottom:1px solid var(--l);padding:.35em 0}
+/* ٦ القوالب */
+.sh-5 .pt,.sh-5 .bx{background:var(--p);border:1px solid var(--l);padding:.8em 1em;margin:0 0 .9em}.sh-5 .pt h3:first-child{margin-top:0}.sh-5 .tb{border:0;text-align:center;margin-bottom:.8em}.sh-5 h2,.sh-5 .tb .c{text-align:center}
+.sh-5 .vv{margin-top:.5em}.sh-5 .end{border:0}
 .ml-pg{position:relative;overflow:hidden;direction:rtl}
 .ml-pg .hd,.ml-pg .fo{position:absolute;font:400 11px/18px ml-sans,ml-amiri;color:var(--m);display:flex;justify-content:space-between;align-items:center}
 .ml-pg .hd span{white-space:nowrap;overflow:hidden}
 .ml-pg .fo b{font:400 15px/20px ml-ruqaa;color:var(--i)}
 `;
 const UI = `.ml-host{position:fixed;left:-20000px;top:0;visibility:hidden}
+.msh-pv:has(.ml-pv){place-items:start center}@media (min-width:721px){.msh-pv:has(.ml-pv)>div{position:sticky;top:14px}}
 .ml-pv{overflow:hidden;border-radius:6px;box-shadow:0 2px 14px #0002;direction:ltr}
+.ml-fnts{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto;padding:2px}.ml-fnts button{font:inherit;font-size:14px;min-height:40px;padding:2px 12px;border:1px solid #ddd;border-radius:20px;background:none;color:inherit;cursor:pointer}.ml-fnts button[aria-pressed=true]{border-color:#1b1b1b;box-shadow:inset 0 0 0 1px #1b1b1b;font-weight:700}
 .ml-nav{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px;font-size:14px}.ml-nav button{min-width:44px;min-height:40px;border:1px solid #ddd;border-radius:10px;background:#fff;font:inherit;cursor:pointer}
 .ml-list{display:flex;flex-direction:column;gap:2px;max-height:210px;overflow:auto;border:1px solid #e3e3e3;border-radius:12px;padding:6px 10px}
 .ml-list label{display:flex;gap:8px;align-items:center;min-height:36px;font-size:15px;cursor:pointer}.ml-list input{width:18px;height:18px;flex:none}.ml-list small{color:#666}
@@ -122,14 +152,14 @@ const ayHTML = (x) => `<div class="ay">﴿${esc(x.text)}﴾ <small>${esc(x.surah
 function flowHTML(d) {
   const parts = d.parts.filter((p) => p.on !== false), many = parts.length > 1 || (parts[0]?.t && parts[0].t !== d.title);
   const head = !d.who || opt.who === 'first';
-  const list = d.cited?.length && opt.ayat !== 'none' ? `<h3>الآيات الواردة</h3><div class="ls">${d.cited.map(ayHTML).join('')}</div>` : '';
+  const list = d.cited?.length && opt.ayat !== 'none' ? `<div class="pt"><h3>الآيات الواردة</h3><div class="ls">${d.cited.map(ayHTML).join('')}</div></div>` : '';
   let h = '';
   if (head && (d.title || d.sub)) h += `<div class="tb nb">${d.kicker ? `<div class="kn">${esc(d.kicker)}</div>` : ''}${d.title ? `<h2>${text(d.title)}</h2>` : ''}${d.sub ? `<div class="c">${text(d.sub)}</div>` : ''}</div>`;
   if (d.ayt) h += ayHTML({ ...d.ayt, a: d.ay.a });
   if (d.who && opt.who === 'first' && d.who.rows.length) h += whoBox(d).replace(/<h4>.*?<\/h4>/, '');
   if (opt.src === 'first') h += srcBox(d);
   if (opt.ayat === 'first') h += list;
-  h += parts.map((p) => `${many && p.t ? `<h3>${text(p.t)}</h3>` : ''}${partHTML(p)}`).join('');
+  h += parts.map((p) => `<div class="pt">${many && p.t ? `<h3>${text(p.t)}</h3>` : ''}${partHTML(p)}</div>`).join('');
   if (opt.ayat === 'last') h += list;
   if (d.who && opt.who === 'last') h += whoBox(d);
   if (opt.src !== 'first') h += srcBox(d);
@@ -138,9 +168,11 @@ function flowHTML(d) {
 
 const theme = () => { const v = P[KIT.colour()][1]; return { ...v, pg: opt.white ? '#ffffff' : v.p }; };
 const varsOf = (v) => { // الورق الأبيض يحتاج حبرًا داكنًا
-  const dark = opt.white && lum(v.i) > 0.5; const x = dark ? { ...P[0][1], pg: '#ffffff' } : v;
+  const dark = opt.white && lum(v.i) > 0.5; const x = { ...(dark ? { ...P[0][1], pg: '#ffffff' } : v) };
+  if (opt.white) x.p = '#ffffff';
   return Object.entries(x).map(([k, c]) => `--${k}:${c}`).join(';');
 };
+const mix = (a, b, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * k + parseInt(b.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join('')}`;
 const lum = (h) => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; };
 
 function paginate(c, H) {
@@ -165,12 +197,14 @@ function paginate(c, H) {
     if (j + 1 < rows.length) { let k = j; while (k > i && j - k < 14 && bad(k)) k--; if (k > i && !bad(k)) j = k; }
     out.push({ y0: rows[i].top, y1: rows[j].bot, rows: rows.slice(i, j + 1) }); i = j + 1;
   }
+  if (out.length) out[0].y0 = 0;
   return out;
 }
 const chrome = (d, S, i, n) => {
+  const e = S.my / 2 - 12 + (/^[12]$/.test(opt.shape) ? S.mx * 0.21 : 0); // داخل الإطار
   const run = opt.who === 'last' && d.who ? '' : d.title || '';
-  return `${i ? `<div class="hd" style="left:${S.mx}px;right:${S.mx}px;top:${S.my / 2 - 12}px"><span>${esc(run)}</span></div>` : ''}
-  <div class="fo" style="left:${S.mx}px;right:${S.mx}px;bottom:${S.my / 2 - 12}px"><b>مثابة</b><span>${n > 1 ? `${ar(i + 1)} / ${ar(n)}` : ''}</span></div>`;
+  return `${SHAPES[opt.shape].page?.(S, i) || ''}${i ? `<div class="hd" style="left:${S.mx}px;right:${S.mx}px;top:${e}px"><span>${esc(run)}</span></div>` : ''}
+  <div class="fo" style="left:${S.mx}px;right:${S.mx}px;bottom:${e}px"><b>مثابة</b><span>${n > 1 ? `${ar(i + 1)} / ${ar(n)}` : ''}</span></div>`;
 };
 
 // ---------- النافذة ----------
@@ -189,6 +223,8 @@ export async function open(d) {
       ${pk.items.length ? `<section><h3>${esc(pk.label)}</h3><div class="ml-list">${pk.items.map((x, i) => `<label><input type="checkbox" data-it="${i}"${x.on ? ' checked' : ''}><span>${esc(x.name)} <small>${esc(x.note || '')}</small></span></label>`).join('')}</div></section>` : ''}` : ''}
     ${parts ? `<section><h3>ما يدخل في الملف</h3><div class="ml-list">${d.parts.map((x, i) => `<label><input type="checkbox" data-pt="${i}"${x.on !== false ? ' checked' : ''}><span>${esc(x.t || `القسم ${ar(i + 1)}`)}${x.note ? ` <small>${esc(x.note)}</small>` : ''}</span></label>`).join('')}</div></section>` : ''}
     <section><h3>الصفحة</h3><div class="msh-sz">${Object.entries(SIZES).map(([k, s]) => seg('size', k, s.t)).join('')}</div></section>
+    <section><h3>الشكل</h3><div class="msh-mods">${SHAPES.map((x, i) => `<button type="button" data-o="shape" data-v="${i}"><b>${ar(i + 1)}</b> ${x.n}</button>`).join('')}</div></section>
+    <section><h3>الخط</h3><div class="ml-fnts">${[...FLIST].sort((x, y) => (y[0] === DEF) - (x[0] === DEF)).map((f) => seg('font', f[0], f[1])).join('')}</div></section>
     <section><h3>حجم الخط</h3><div class="msh-sz">${SCALE.map(([t], i) => seg('fs', i, t)).join('')}</div></section>
     ${d.who ? `<section><h3>صاحب الترجمة</h3><div class="msh-sz">${seg('who', 'first', 'في أول الملف')}${seg('who', 'last', 'في آخره')}</div></section>` : ''}
     ${d.src?.length || pk ? `<section><h3>المصدر</h3><div class="msh-sz">${seg('src', 'first', 'في أول الملف')}${seg('src', 'last', 'في آخره')}</div></section>` : ''}
@@ -224,17 +260,31 @@ async function relay(rebuild) {
       }
       note = !doc.cited.length ? 'لا آيات بين ﴿ ﴾ في هذا النص ثبت موضعها.' : doc.unknown ? `${ar(doc.unknown)} من المواضع لم تُذكر سورته لأن لفظه تكرر في القرآن أو لم يطابق.` : '';
     }
-    const S = SIZES[opt.size], v = theme(), flow = document.createElement('div');
-    flow.className = `ml-x sz-${opt.size}`; flow.style.cssText = `${varsOf(v)};width:${S.w - 2 * S.mx}px;font-size:${S.fs * SCALE[opt.fs][1]}px`;
+    const fam = await family(); if (me !== seq) return;
+    const S = SIZES[opt.size], v = theme(), sh = SHAPES[opt.shape], [k, lh] = TUNE[opt.font] || [1, 1.85], flow = document.createElement('div');
+    flow.className = `ml-x sz-${opt.size} sh-${opt.shape}`;
+    flow.style.cssText = `${varsOf(v)};--f:${fam};--lh:${lh};--k:${k};--mx:${S.mx}px;width:${S.w - 2 * S.mx}px;font-size:${S.fs * SCALE[opt.fs][1] * k}px`;
     flow.lang = 'ar'; flow.innerHTML = flowHTML(doc);
     extraFonts(flow);
     shade(host).append(flow);
-    await Promise.all([KIT.libs(), ...['400 16px ml-serif', '700 16px ml-serif', '400 16px ml-sans', '400 16px ml-q', '400 16px ml-amiri', '400 16px ml-ruqaa', ...Object.keys(rw).map((f) => `400 16px "${f}"`)].map((f) => document.fonts.load(f, 'اب ﴿1a'))]);
+    await Promise.all([KIT.libs(), ...[`400 16px ${fam}`, `700 16px ${fam}`, '400 16px ml-sans', '400 16px ml-q', '400 16px ml-amiri', '400 16px ml-ruqaa', ...Object.keys(rw).map((f) => `400 16px "${f}"`)].map((f) => document.fonts.load(f, 'اب ﴿1a'))]);
     if (me !== seq) return;
     const c = collect(flow), pages = paginate(c, S.h - 2 * S.my);
-    L = { S, c, pages, flow, bg: opt.white ? '#ffffff' : v.p, css: varsOf(v) };
+    L = { S, c, pages, flow, paper: opt.white ? '#ffffff' : v.p, css: varsOf(v) };
+    L.bg = sh.tint ? mix(opt.white ? '#8a8a8a' : v.a, L.paper, sh.tint) : L.paper;
     page = Math.min(page, pages.length - 1); show(); say(note);
   } catch (e) { console.error(e); if (me === seq) say('تعذّر ترتيب الملف. تحقق من الاتصال ثم أعد المحاولة.'); }
+}
+// خط الملف: ثمانية وأميري من مثابة، وسائر خطوط القراءة من Google
+const extra = {};
+async function family() {
+  const f = FLIST.find((x) => x[0] === opt.font), own = { 'Thmanyah Serif Text': 'ml-serif', 'Thmanyah Sans': 'ml-sans' }[opt.font];
+  if (own || !f) return own || 'ml-serif';
+  if (!extra[f[0]]) {
+    const g = await googleFont(f[0], f[3]), s = document.createElement('style'); s.textContent = g.css; document.head.append(s);
+    extra[f[0]] = g.files;
+  }
+  return `'${f[0]}'`;
 }
 const rw = {}; // خطوط مصاحف الروايات من مرقوم، حين يكون في الملف رسم منها
 function extraFonts(flow) {
@@ -244,7 +294,7 @@ function pageEl(i, withFlow) {
   const { S, pages, flow, bg, css } = L, p = pages[i], el = document.createElement('div');
   el.className = 'ml-pg'; el.style.cssText = `${css};width:${S.w}px;height:${S.h}px;background:${bg}`; el.innerHTML = chrome(doc, S, i, pages.length);
   if (withFlow) {
-    const w = document.createElement('div'); w.style.cssText = `position:absolute;left:${S.mx}px;top:${S.my}px;width:${S.w - 2 * S.mx}px;height:${p.y1 - p.y0}px;overflow:hidden`;
+    const w = document.createElement('div'); w.style.cssText = `position:absolute;left:0;top:${S.my}px;width:${S.w}px;padding:0 ${S.mx}px;box-sizing:border-box;height:${p.y1 - p.y0}px;overflow:hidden`;
     const f = flow.cloneNode(true); f.style.marginTop = `${-p.y0}px`; w.append(f); el.append(w);
     f.querySelectorAll('[data-draw=logo]').forEach((x) => { x.style.background = `url(${KIT.logo}) center/contain no-repeat`; });
     f.querySelectorAll('[data-draw=qr]').forEach((x) => { x.innerHTML = KIT.qrURL(link()); });
@@ -268,18 +318,18 @@ async function logoJPEG(bg) {
 }
 /** يصنع الملف مما رُتِّب في النافذة. */
 export async function make() {
-  const { S, c, pages, bg } = L, jpeg = await logoJPEG(bg).catch(() => null), q = KIT.qrRects(link());
+  const { S, c, pages, bg, paper } = L, jpeg = await logoJPEG(opt.shape === 5 ? bg : paper).catch(() => null), q = KIT.qrRects(link());
   const out = pages.map((p, i) => {
-    const el = pageEl(i, false); host.shadowRoot.append(el); const ch = collect(el); ch.boxes = []; el.remove();
+    const el = pageEl(i, false); host.shadowRoot.append(el); const ch = collect(el); ch.boxes.shift(); /* أرضية الصفحة تُرسم وحدها */ el.remove();
     const dx = S.mx, dy = S.my - p.y0, boxes = [];
     for (const b of c.boxes) { // خلفية تمتد على صفحتين تُقسم بينهما
-      const a = Math.max(b.y, i ? p.y0 : b.y), z = Math.min(b.y + b.h, i === pages.length - 1 ? 1e9 : p.y1);
-      if (z > a && b.y < (pages[i + 1]?.y0 ?? 1e9)) boxes.push({ ...b, y: a, h: z - a });
+      const thin = b.h < 6, a = Math.max(b.y, i ? p.y0 - (thin ? 4 : 10) : b.y), z = Math.min(b.y + b.h, i === pages.length - 1 ? 1e9 : p.y1 + 10);
+      if (z > a && b.y < (pages[i + 1]?.y0 ?? 1e9) - (thin ? 4 : 0) && b.y + b.h > p.y0 - 4) boxes.push({ ...b, y: a, h: z - a });
     }
     return { w: S.w, h: S.h, bg: `rgb(${[1, 3, 5].map((k) => parseInt(bg.slice(k, k + 2), 16)).join(',')})`,
       parts: [{ ...ch, dx: 0, dy: 0 }, { words: p.rows.flatMap((r) => r.it.filter((x) => x.w).map((x) => x.w)), marks: p.rows.flatMap((r) => r.it.filter((x) => x.m).map((x) => x.m)), boxes, dx, dy }] };
   });
-  return write(out, { title: doc.title || doc.src?.[0] || 'مثابة', families: rw, link: link(), onStep: (n, t) => say(`يُصنع الملف… ${ar(n)} من ${ar(t)}`),
+  return write(out, { title: doc.title || doc.src?.[0] || 'مثابة', families: { ...rw, ...extra }, link: link(), onStep: (n, t) => say(`يُصنع الملف… ${ar(n)} من ${ar(t)}`),
     draw: { logo: () => jpeg && { jpeg, pw: 256, ph: 256, link: true }, qr: () => ({ rects: q.rects, n: q.n, color: 'rgb(20,33,61)', link: true }) } });
 }
 const fileName = () => `${(doc.file || doc.title || (doc.ayt ? `${doc.ayt.surah} ${doc.ay.a}` : 'مثابة')).replace(/[\\/:*?"<>|\n]+/g, ' ').trim().slice(0, 80)}.pdf`;
@@ -304,7 +354,7 @@ function click(e) {
   if (e.target === dlg) return close();
   const b = e.target.closest('button'); if (!b) return;
   if (b.classList.contains('msh-x')) return close();
-  if (b.dataset.pg) { page += +b.dataset.pg; show(); } else if (b.dataset.o) { opt[b.dataset.o] = b.dataset.o === 'fs' ? +b.dataset.v : b.dataset.v; marks(); relay(); } else if (b.dataset.c != null) { KIT.colour(+b.dataset.c); marks(); relay(); } else if (b.dataset.go) go(b.dataset.go);
+  if (b.dataset.pg) { page += +b.dataset.pg; show(); } else if (b.dataset.o) { opt[b.dataset.o] = /^(fs|shape)$/.test(b.dataset.o) ? +b.dataset.v : b.dataset.v; marks(); relay(); } else if (b.dataset.c != null) { KIT.colour(+b.dataset.c); marks(); relay(); } else if (b.dataset.go) go(b.dataset.go);
 }
 function change(e) {
   const t = e.target, d = t.dataset;

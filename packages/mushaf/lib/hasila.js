@@ -150,7 +150,8 @@ function picker(lv) {
   const body = lv === 'word' ? `<div class="hs-g">${chips(L)}</div>`
     : ['marqum', 'maknaz', 'fasr', 'afnan'].map((sec) => `<div class="hs-g"><b>${esc(site[sec].name)}</b>${chips(L.filter((x) => x[2] === sec))}</div>`).join('');
   return `<details class="hs-pick"><summary>ما يظهر لي <span class="muted">(${ar(on)} من ${ar(L.length)})</span></summary>${body}
-    <div class="hs-g"><button type="button" class="btn ghost" data-hs-all="${lv}">أظهرها كلها</button><button type="button" class="btn ghost" data-hs-none="${lv}">أخفها كلها</button></div></details>`;
+    <div class="hs-g"><button type="button" class="btn ghost" data-hs-all="${lv}">أظهرها كلها</button><button type="button" class="btn ghost" data-hs-none="${lv}">أخفها كلها</button></div></details>
+    <p class="hs-x"><button type="button" class="btn" data-hs-pdf="${lv}">صدّر الحصيلة PDF</button></p>`;
 }
 if (typeof document !== 'undefined') document.addEventListener('click', (e) => {
   const c = e.target.closest?.('[data-hs], [data-hs-all], [data-hs-none]');
@@ -172,22 +173,28 @@ export async function ayahHasila(s, a, p, openPick) {
   return picker('ayah').replace('<details', openPick ? '<details open' : '<details') +
     (body || muted(L.length ? 'لا شيء مما اخترته مدخل في هذه الآية بعد.' : 'أخفيت الأبواب كلها. اختر ما يظهر لك من «ما يظهر لي».'));
 }
-// أبواب الآية لملف PDF (public/malaf/malaf.js): كل باب، وكل مصدر فيه وحده، ليختار القارئ منها. المختار ابتداءً أبواب القسم المفتوح، من كل باب مصدره الأول، لا الآثار كلها، لئلا يطول الملف
+// أبواب الحصيلة لملف PDF (public/malaf/malaf.js): كل باب، وكل مصدر فيه وحده، ليختار القارئ منها.
+// المختار ابتداءً ما يظهر له من الحصيلة، أو أبواب القسم المفتوح؛ من كل باب مصدره الأول، لئلا يطول الملف
+const isEmpty = /^<p class="muted">[^<]*<\/p>$/;
+function partsOf(n, note, h, on) {
+  const t = document.createElement('template'), out = []; t.innerHTML = h;
+  const box = t.content.querySelector('.srcs');
+  if (box) {
+    const names = [...box.querySelectorAll(':scope > .src-chips [data-src]')].map((x) => x.textContent);
+    box.querySelectorAll(':scope > .src-pane').forEach((el, j) => out.push({ t: `${n}: ${names[j]}`, note, html: el.innerHTML, on: on && !j }));
+    box.remove();
+  }
+  if (t.content.textContent.trim()) out.push({ t: n, note, html: t.innerHTML, on });
+  return out;
+}
 export async function ayahParts(s, a, p, lens) {
   const off = offOf('ayah'), hs = await Promise.all(AYAH.map(([, , , f]) => f(s, a, p).catch(() => '')));
-  return AYAH.flatMap(([id, n, sec], i) => {
-    if (!hs[i]) return [];
-    const on = site[lens] ? sec === lens && id !== 'athar' : !off.has(id), t = document.createElement('template'), out = [];
-    t.innerHTML = hs[i];
-    const box = t.content.querySelector('.srcs');
-    if (box) {
-      const names = [...box.querySelectorAll(':scope > .src-chips [data-src]')].map((x) => x.textContent);
-      box.querySelectorAll(':scope > .src-pane').forEach((el, j) => out.push({ t: `${n}: ${names[j]}`, note: site[sec].name, html: el.innerHTML, on: on && !j }));
-      box.remove();
-    }
-    if (t.content.textContent.trim()) out.push({ t: n, note: site[sec].name, html: t.innerHTML, on });
-    return out;
-  });
+  return AYAH.flatMap(([id, n, sec], i) => (hs[i] ? partsOf(n, site[sec].name, hs[i], site[lens] ? sec === lens && id !== 'athar' : !off.has(id)) : []));
+}
+export async function wordParts(key, p) {
+  const [s, a] = key.split(':').map(Number), w = (await fasrData(s))?.words?.[key] || {}, off = offOf('word');
+  const hs = await Promise.all(WORDS.map(([id]) => Promise.resolve(WORD[id]?.(key, s, a, p, w)).catch(() => '')));
+  return { word: w.t || '', parts: WORDS.flatMap(([id, n], i) => { const h = bare(hs[i]).trim(); return h && !isEmpty.test(h) ? partsOf(n, '', h, !off.has(id)) : []; }) };
 }
 // حصيلة الكلمة: تبويبات الكلمة كلها بعضها تحت بعض
 export async function wordHasila(key, p, openPick) {

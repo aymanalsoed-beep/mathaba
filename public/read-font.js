@@ -107,6 +107,7 @@
     ['Thmanyah Serif Text', 'ثمانية نسخ', 'ثمانية', '', 'thmanyahseriftext'],
     ['Thmanyah Sans', 'ثمانية', 'ثمانية', '', 'thmanyahsans']
   ];
+  window.mathabaFonts = FONTS; // وتختار منها ملفات PDF (public/malaf/malaf.js)
   var SELF = (document.currentScript && document.currentScript.src || '').replace(/read-font\.js.*$/, '');
   // المشغّل الثابت (player-shell.js): لا تنقطع التلاوة بالتنقل بين صفحات مثابة وأقسامها
   if (!window.MSH) { var ps = document.createElement('script'); ps.src = (SELF || '/') + 'player-shell.js'; document.head.appendChild(ps); }

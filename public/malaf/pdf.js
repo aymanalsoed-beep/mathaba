@@ -12,6 +12,18 @@ export const FONTS = {
   'ml-amiri': { 400: [`${ML}amiri-arabic-400-normal.woff2`, `${ML}amiri-latin-400-normal.woff2`] },
   'ml-ruqaa': { 400: [`${ML}aref-ruqaa-arabic-700-normal.woff2`] },
 };
+/** خط من Google Fonts: نصّ تعريفه للصفحة، وملفاته بأوزانها للكتابة. */
+const gf = {};
+export const googleFont = (name, weights) => (gf[name] ??= fetch(`https://fonts.googleapis.com/css2?family=${name.replace(/ /g, '+')}${weights ? `:wght@${weights}` : ''}&display=swap`).then(async (r) => {
+  if (!r.ok) throw new Error(`خط: ${r.status}`);
+  const css = await r.text(), files = {};
+  for (const m of css.matchAll(/(?:\/\*\s*([\w-]+)\s*\*\/\s*)?@font-face\s*\{([^}]*)\}/g)) {
+    if (m[1] && !/^(arabic|latin)$/.test(m[1])) continue;
+    const w = /font-weight:\s*(\d+)/.exec(m[2])?.[1] || '400', u = /url\(([^)]+)\)/.exec(m[2])[1].replace(/["']/g, '');
+    (files[w] ||= []).push(`${u}#${w}`);
+  }
+  return { css, files };
+}).catch((e) => { delete gf[name]; throw e; }));
 export const fontUrl = (f) => (/^(https?:|\/)/.test(f) ? f : ROOT + f);
 
 let HB = null;
@@ -20,11 +32,13 @@ const loaded = {};
 function loadFont(file) {
   return (loaded[file] ??= (async () => {
     const { hb, unwoff } = await engine();
-    const res = await fetch(fontUrl(file)); if (!res.ok) throw new Error(`خط: ${res.status}`);
+    const [src, wght] = file.split('#'); // خط متغيّر الوزن: ملف واحد لأوزانه، والوزن بعد #
+    const res = await fetch(fontUrl(src)); if (!res.ok) throw new Error(`خط: ${res.status}`);
     let b = new Uint8Array(await res.arrayBuffer());
     if (b[0] === 0x77 && b[1] === 0x4f && b[2] === 0x46 && b[3] === 0x32) b = await unwoff(b);
-    const face = new hb.Face(new hb.Blob(b.slice().buffer));
-    return { file, hb, bytes: b, cff: b[0] === 0x4f, upem: face.upem, font: new hb.Font(face), has: new Set(face.collectUnicodes()), shapes: new Map() };
+    const face = new hb.Face(new hb.Blob(b.slice().buffer)), font = new hb.Font(face), vf = !!table(b, 'fvar');
+    if (vf && wght) font.setVariations([new hb.Variation('wght', +wght)]);
+    return { file, wght: vf ? +wght || 400 : 0, hb, bytes: b, cff: b[0] === 0x4f, upem: face.upem, font, has: new Set(face.collectUnicodes()), shapes: new Map() };
   })().catch((e) => { delete loaded[file]; throw e; }));
 }
 
@@ -74,10 +88,18 @@ export function collect(root) {
     }
     // كلمة كلمة، وفي الكلمة: الأرقام وحدها، واللاتيني وحده، لأن اتجاهها غير اتجاه العربي
     const re = /[0-9٠-٩۰-۹]+|[A-Za-z\u00C0-\u024F]+|[^\s0-9٠-٩۰-۹A-Za-z\u00C0-\u024F]+/g;
-    for (let m; (m = re.exec(n.data));) {
+    for (let m, cut = 0; (m = re.exec(n.data));) {
+      if (cut > m.index && cut < m.index + m[0].length) { m[0] = m[0].slice(0, cut - m.index); re.lastIndex = cut; }
       range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length);
-      const rs = range.getClientRects(); if (!rs.length) continue;
-      const r = rs[0]; if (!r.width) continue;
+      // قد تتجزأ الكلمة مستطيلات: على السطر الواحد تُضم، وإن انكسرت على سطرين كُتب كل جزء في سطره
+      const all = [...range.getClientRects()].filter((q) => q.width); if (!all.length) continue;
+      if (m[0].length > 1 && all.some((q) => Math.abs(q.top - all[0].top) > st.size * 0.6)) {
+        let k = 1; const top = (i) => { range.setStart(n, m.index + i); range.setEnd(n, m.index + i + 1); return range.getClientRects()[0]?.top; }, t0 = top(0);
+        while (k < m[0].length && Math.abs((top(k) ?? t0) - t0) <= st.size * 0.6) k++;
+        if (k < m[0].length) { cut = m.index + k; re.lastIndex = m.index; continue; }
+      }
+      cut = 0;
+      const L = Math.min(...all.map((q) => q.left)), r = { left: L, width: Math.max(...all.map((q) => q.right)) - L, top: all[0].top, height: all[0].height };
       // إن خالف ارتفاع المستطيل ارتفاع الخط (اختلاف المتصفحات) وُسِّط
       const base = r.top - o.top + st.up + (r.height - st.up - st.dn) / 2;
       words.push({ t: m[0], x: r.left - o.left, w: r.width, base, st, sp: /\s/.test(n.data[m.index + m[0].length] || ' '), ltr: !/[^0-9٠-٩۰-۹A-Za-z\u00C0-\u024F]/.test(m[0]) });
@@ -97,11 +119,12 @@ const subsetter = () => (SUB ??= fetch(new URL('vendor/harfbuzz/harfbuzz-subset.
   .then(({ instance }) => { instance.exports._initialize?.(); return instance.exports; }).catch((e) => { SUB = null; throw e; }));
 const tag = (t) => [...t].reduce((n, c) => (n << 8) | c.charCodeAt(0), 0) >>> 0;
 /** الخط مقتصرًا على الحروف المستعملة، بأرقامها فيه. */
-function subset(X, bytes, gids) {
+function subset(X, bytes, gids, wght) {
   const n = bytes.length, at = X.malloc(n); new Uint8Array(X.memory.buffer).set(bytes, at);
   const blob = X.hb_blob_create(at, n, 2, 0, 0), face = X.hb_face_create(blob, 0), input = X.hb_subset_input_create_or_fail();
   const set = X.hb_subset_input_glyph_set(input); gids.forEach((g) => X.hb_set_add(set, g));
   const drop = X.hb_subset_input_set(input, 3); ['GSUB', 'GPOS', 'GDEF', 'DSIG', 'STAT'].forEach((t) => X.hb_set_add(drop, tag(t)));
+  if (wght) { X.hb_subset_input_pin_all_axes_to_default(input, face); X.hb_subset_input_pin_axis_location(input, face, tag('wght'), wght); }
   X.hb_subset_input_set_flags(input, 3); // بلا تلميحات، وبأرقام الحروف كما هي
   const out = X.hb_subset_or_fail(face, input); if (!out) throw new Error('subset');
   const ob = X.hb_face_reference_blob(out), p = X.hb_blob_get_data(ob, 0), len = X.hb_blob_get_length(ob), res = new Uint8Array(X.memory.buffer).slice(p, p + len);
@@ -205,9 +228,9 @@ export async function write(pages, { title = '', families = {}, link = '', draw 
 
   const fontRefs = [], X = await subsetter();
   for (const [f, u] of used) {
-    const k = 1000 / f.upem, sub = subset(X, f.bytes, [...new Set(u.list.map((c) => c.gid))]), hx = (n) => n.toString(16).padStart(4, '0');
+    const k = 1000 / f.upem, sub = subset(X, f.bytes, [...new Set(u.list.map((c) => c.gid))], f.wght), hx = (n) => n.toString(16).padStart(4, '0');
     const file = add(await stream(u.cff ? '/Subtype /CIDFontType0C' : `/Length1 ${sub.length}`, u.cff ? table(sub, 'CFF ') : sub));
-    const e = f.font.hExtents(), name = `AAAAA${String.fromCharCode(65 + u.i % 26)}+${/([^/]+)\.\w+$/.exec(f.file)[1].replace(/[^A-Za-z0-9-]/g, '')}`;
+    const e = f.font.hExtents(), name = `AAAAA${String.fromCharCode(65 + u.i % 26)}+${/([^/]+)\.\w+$/.exec(f.file.split('#')[0])[1].replace(/[^A-Za-z0-9-]/g, '')}`;
     const desc = add(`<</Type /FontDescriptor /FontName /${name} /Flags 4 /FontBBox [-1000 -1000 3000 2000] /ItalicAngle 0 /Ascent ${F2(e.ascender * k)} /Descent ${F2(e.descender * k)} /CapHeight 700 /StemV 80 /${u.cff ? 'FontFile3' : 'FontFile2'} ${file} 0 R>>`);
     let map = '';
     if (!u.cff) { const m = new Uint8Array((u.list.length + 1) * 2); u.list.forEach((c) => { m[c.n * 2] = c.gid >> 8; m[c.n * 2 + 1] = c.gid & 255; }); map = ` /CIDToGIDMap ${add(await stream('', m))} 0 R`; }

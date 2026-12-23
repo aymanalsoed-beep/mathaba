@@ -505,6 +505,9 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .rds{margin:2px 0}
 .rdx summary{cursor:pointer;color:var(--muted);font-size:15px}
 .rq{margin-inline-start:10px}
+.tjm{margin:6px 0}
+.tjm summary b{color:var(--ink)}
+.tjm p{margin:6px 0;line-height:2}
 .th{background:var(--paper);border-radius:12px;padding:10px 14px;margin-bottom:8px;line-height:1.9}
 .th>summary{cursor:pointer}
 .thr{margin:6px 0;padding-inline-start:18px}

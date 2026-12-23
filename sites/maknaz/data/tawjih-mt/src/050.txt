@@ -18,6 +18,7 @@ zanjala 2
 kashf 0
 ithaf 0
 hadi 861
+hasanin f1157
 
 [50:32:3]
 > 38:53:3
@@ -33,6 +34,7 @@ zanjala 4
 kashf 2 |  | وقد ذكرنا (تشقق)
 ithaf 1
 hadi 862
+hasanin f1158
 
 [50:44:2]
 > 25:25:2

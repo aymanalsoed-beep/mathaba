@@ -742,6 +742,74 @@
    "roles": [
     "makan"
    ]
+  },
+  {
+   "name": "بلقيس",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "السامري",
+   "aliases": [
+    "موسى بن ظفر"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "آصف بن برخيا",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "أم موسى",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "أخت موسى",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "قدار بن سالف",
+   "aliases": [
+    "عاقر الناقة"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "هدهد سليمان",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "نملة سليمان",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
   }
  ]
 }

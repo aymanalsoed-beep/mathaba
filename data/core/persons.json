@@ -4525,6 +4525,23 @@
    "status": "draft"
   },
   {
+   "id": "p0381",
+   "name": "آصف بن برخيا",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "آصف بن برخيا"
+   ],
+   "sites": {
+    "alam": {
+     "name": "آصف بن برخيا"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0022",
    "name": "أبو الحارث",
    "full_name": "الليث بن خالد",
@@ -4674,6 +4691,23 @@
    "status": "draft"
   },
   {
+   "id": "p0383",
+   "name": "أخت موسى",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "أخت موسى"
+   ],
+   "sites": {
+    "alam": {
+     "name": "أخت موسى"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0108",
    "name": "أسماء بنت يزيد",
    "death": null,
@@ -4702,6 +4736,23 @@
    "sites": {
     "alam": {
      "name": "أصحاب الكهف"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0382",
+   "name": "أم موسى",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "أم موسى"
+   ],
+   "sites": {
+    "alam": {
+     "name": "أم موسى"
     }
    },
    "status": "draft"
@@ -5029,6 +5080,24 @@
    "status": "draft"
   },
   {
+   "id": "p0380",
+   "name": "السامري",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "السامري",
+    "موسى بن ظفر"
+   ],
+   "sites": {
+    "alam": {
+     "name": "السامري"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0016",
    "name": "السوسي",
    "full_name": "صالح بن زياد السوسي",
@@ -5151,6 +5220,23 @@
    "sites": {
     "alam": {
      "name": "بدر"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0379",
+   "name": "بلقيس",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "بلقيس"
+   ],
+   "sites": {
+    "alam": {
+     "name": "بلقيس"
     }
    },
    "status": "draft"
@@ -5663,6 +5749,24 @@
    "status": "draft"
   },
   {
+   "id": "p0384",
+   "name": "قدار بن سالف",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "قدار بن سالف",
+    "عاقر الناقة"
+   ],
+   "sites": {
+    "alam": {
+     "name": "قدار بن سالف"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0014",
    "name": "قنبل",
    "full_name": "محمد بن عبد الرحمن المخزومي",
@@ -5999,6 +6103,23 @@
    "status": "draft"
   },
   {
+   "id": "p0386",
+   "name": "نملة سليمان",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "نملة سليمان"
+   ],
+   "sites": {
+    "alam": {
+     "name": "نملة سليمان"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0328",
    "name": "نوح",
    "death": null,
@@ -6061,6 +6182,23 @@
    "sites": {
     "alam": {
      "name": "هامان"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0385",
+   "name": "هدهد سليمان",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "هدهد سليمان"
+   ],
+   "sites": {
+    "alam": {
+     "name": "هدهد سليمان"
     }
    },
    "status": "draft"

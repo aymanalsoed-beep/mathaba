@@ -4725,6 +4725,23 @@
    "status": "draft"
   },
   {
+   "id": "p0353",
+   "name": "إدريس النبي",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "إدريس النبي"
+   ],
+   "sites": {
+    "alam": {
+     "name": "إدريس النبي"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0027",
    "name": "إسحاق",
    "full_name": "إسحاق بن إبراهيم الوراق",
@@ -5497,6 +5514,23 @@
    "status": "draft"
   },
   {
+   "id": "p0355",
+   "name": "محمد رسول الله",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "محمد رسول الله"
+   ],
+   "sites": {
+    "alam": {
+     "name": "محمد رسول الله"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0291",
    "name": "مركز الدراسات القرآنية بمجمع الملك فهد",
    "death": null,
@@ -5645,6 +5679,23 @@
     "fasr": {
      "name": "هارون",
      "athar": 40
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0354",
+   "name": "هارون بن عمران",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "هارون بن عمران"
+   ],
+   "sites": {
+    "alam": {
+     "name": "هارون بن عمران"
     }
    },
    "status": "draft"

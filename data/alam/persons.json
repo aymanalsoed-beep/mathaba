@@ -518,6 +518,30 @@
    "roles": [
     "quran"
    ]
+  },
+  {
+   "name": "إدريس النبي",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "هارون بن عمران",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "محمد رسول الله",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
   }
  ]
 }

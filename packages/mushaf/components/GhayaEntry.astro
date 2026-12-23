@@ -1,0 +1,40 @@
+---
+// ترجمة من «غاية النهاية» بنصها، وتحتها موضعها في الطبعتين وحواشي المحقق. data-no-alam: لا يربط public/alam.js
+// أسماء المترجمين داخل النص، لأن الاسم المختصر فيه يحتمل أكثر من علم.
+import { html, BOOK, type Entry } from '../lib/ghaya';
+import { ar } from '../lib/data';
+const { x } = Astro.props as { x: Entry };
+const notes = Object.entries(x.f ?? {});
+const [lv, lp] = (x.q ?? '').split('/');
+---
+<div class="gh-t" data-no-alam set:html={html(x)} />
+{x.k === 't' && (
+  <p class="gh-c">
+    <a href={`https://shamela.ws/book/${BOOK}/${x.s}`} target="_blank" rel="noopener">ط الخانجي {ar(x.v)}/{ar(x.p)}</a>{x.q && <>، ط دار اللؤلؤة {ar(+lv)}/{ar(+lp)}</>}{x.e && <>. {x.e}</>}
+  </p>
+)}
+{notes.length > 0 && (
+  <details class="gh-n">
+    <summary>حواشي المحقق ({ar(notes.length)})</summary>
+    <ol>{notes.map(([n, t]) => <li id={`f${x.i}-${n}`}>{t}</li>)}</ol>
+  </details>
+)}
+<style is:global>
+  .gh-t p { line-height: 2; margin: 4px 0; }
+  .gh-t .bt { text-align: center; }
+  .gh-t .bt span { color: var(--ink-muted); font-size: .8em; margin: 0 10px; }
+  .gh-t .rm { font-weight: normal; font-size: .82em; color: var(--ink-muted); border: 1px solid var(--line, #ddd); border-radius: 5px; padding: 0 4px; white-space: nowrap; }
+  .gh-t sup a { text-decoration: none; color: var(--ink-muted); }
+  .gh-c, .gh-n { font-size: 14px; color: var(--ink-muted); margin: 2px 0; }
+  .gh-c a { color: inherit; }
+  .gh-n summary { cursor: pointer; }
+  .gh-n ol { margin: 4px 0; padding-inline-start: 24px; }
+</style>
+<script>
+  // رقم الحاشية يفتح حواشي ترجمته
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest?.('.gh-t sup a');
+    const li = a && document.getElementById(a.getAttribute('href')!.slice(1));
+    if (li) li.closest('details')!.open = true;
+  });
+</script>

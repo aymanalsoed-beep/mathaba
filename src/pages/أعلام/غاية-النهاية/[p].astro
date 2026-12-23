@@ -1,0 +1,52 @@
+---
+// تراجم «غاية النهاية» بنصها على ترتيب الكتاب: /أعلام/غاية-النهاية/12/ فيها التراجم ١١٠١–١٢٠٠، ورابط الترجمة #t1159.
+import Base from '../../../layouts/Base.astro';
+import GhayaEntry from '../../../../packages/mushaf/components/GhayaEntry.astro';
+import { pages, babs, personsOf, DIR, type Entry } from '../../../../packages/mushaf/lib/ghaya';
+import { alam } from '../../../../packages/mushaf/lib/alam';
+import { ar } from '../../../../packages/mushaf/lib/data';
+export function getStaticPaths() {
+  return pages.map((list, j) => ({ params: { p: String(j + 1) }, props: { list, j } }));
+}
+const { list, j } = Astro.props as { list: Entry[]; j: number };
+const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const byId = new Map(alam.map((p) => [p.id, p]));
+const nums = list.filter((x) => x.n).map((x) => x.n!);
+const range = `${ar(nums[0])}–${ar(nums[nums.length - 1])}`;
+const prevB = j ? pages[j - 1][pages[j - 1].length - 1].b : -1;
+const wide = (x: Entry) => (personsOf.get(x.i) ?? []).map((id) => byId.get(id)).find((p) => p?.tarjama);
+---
+<Base title={`غاية النهاية: التراجم ${range}`} description={`تراجم القراء ${range} من «غاية النهاية» لابن الجزري بنصها.`}>
+  <style>
+    .gh-e { padding: 10px 0 12px; border-bottom: 1px solid var(--line, #e3e3e3); scroll-margin-top: 90px; }
+    .gh-e:target { background: var(--surface); box-shadow: 0 0 0 8px var(--surface); }
+    .gh-e h3 { font-size: 18px; margin: 4px 0; }
+    .gh-e h3 .no { color: var(--ink-muted); font-weight: normal; }
+    .gh-x { color: var(--ink-muted); font-size: 15px; }
+    .gh-nav { display: flex; justify-content: space-between; margin: 16px 0; }
+  </style>
+  <div class="page-w">
+    <p class="meta"><a href={`${B}أعلام/`}>أعلام</a> · <a href={`${B}${DIR}`}>غاية النهاية</a></p>
+    <h1>التراجم {range}</h1>
+    <div data-no-alam>
+    {list.map((x, m) => (
+      <>
+        {x.b !== (m ? list[m - 1].b : prevB) && <h2>{babs[x.b]}</h2>}
+        {x.k === 't' ? (
+          <article class="gh-e" id={`t${x.i}`}>
+            <h3><span class="no">{x.n ? ar(x.n) : '—'}.</span> {x.h}{x.d ? <small class="meta"> ت {ar(x.d)}هـ</small> : null}</h3>
+            <GhayaEntry x={x} />
+            {wide(x) && <p class="gh-c"><a href={`${B}أعلام/${wide(x)!.slug}/`}>ترجمته الموسعة في مثابة</a></p>}
+          </article>
+        ) : (
+          <div class="gh-x" id={`t${x.i}`}><GhayaEntry x={x} /></div>
+        )}
+      </>
+    ))}
+    </div>
+    <nav class="gh-nav">
+      {j ? <a href={`${B}${DIR}${j}/`}>السابق</a> : <span />}
+      {j < pages.length - 1 ? <a href={`${B}${DIR}${j + 2}/`}>التالي</a> : <span />}
+    </nav>
+  </div>
+</Base>

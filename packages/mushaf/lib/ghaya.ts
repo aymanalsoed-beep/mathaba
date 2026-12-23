@@ -1,0 +1,45 @@
+// «غاية النهاية» لابن الجزري كاملًا: data/ghaya/ghaya.json (يولّده scripts/alam/build_ghaya.py)،
+// وربط أعلام مثابة بتراجمهم فيه: data/ghaya/links.json. يُعرض في /أعلام/غاية-النهاية/ على صفحات، في كل صفحة مئة رقم.
+import book from '../../../data/ghaya/ghaya.json';
+import linksFile from '../../../data/ghaya/links.json';
+
+export type Entry = {
+  i: string; k: 't' | 'x' | 'l'; n?: number; b: number; v: number; p: number; s: number;
+  h?: string; d?: number; t: string; f?: Record<string, string>; q?: string; e?: string;
+};
+export const babs: string[] = (book as any).babs;
+export const items: Entry[] = (book as any).items;
+export const BOOK = 12040;
+export const DIR = 'أعلام/غاية-النهاية/';
+
+const byI = new Map(items.map((x) => [x.i, x]));
+const links = linksFile as Record<string, string>;
+export const entryOf = (pid: string): Entry | undefined => byI.get(links[pid]);
+/** رقم الترجمة ← معرّفات أعلام مثابة */
+export const personsOf = new Map<string, string[]>();
+for (const [pid, i] of Object.entries(links)) if (byI.has(i)) personsOf.set(i, [...(personsOf.get(i) ?? []), pid]);
+
+const PER = 100;
+export const pageOf = (x: Entry) => Math.floor((Math.max(1, parseInt(x.i, 10) || 1) - 1) / PER) + 1;
+export const pages: Entry[][] = [];
+for (const x of items) (pages[pageOf(x) - 1] ??= []).push(x);
+export const href = (x: Entry) => `${DIR}${pageOf(x)}/#t${x.i}`;
+export const tarajimCount = items.filter((x) => x.k === 't').length;
+
+/** رموز ابن الجزري لكتب القراءات، من مقدمته */
+export const SIGLA: [string, string][] = [
+  ['ن', 'النشر لابن الجزري'], ['ت', 'التيسير للداني'], ['ج', 'جامع البيان للداني'], ['ك', 'الكامل للهذلي'], ['مب', 'المبهج لسبط الخياط'],
+  ['س', 'المستنير لابن سوار'], ['ف', 'الكفاية الكبرى للقلانسي'], ['غا', 'الغاية لأبي العلاء'], ['ع', 'الجماعة، أي هذه الكتب كلها'],
+];
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const TOK = '(?:مب|غا|ن|ت|ج|ك|س|ف|ع|ص)';
+const RUMUZ = new RegExp(`"(${TOK}(?: ${TOK})*)"`, 'g');
+const digits = (s: string) => s.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+/** نص الترجمة: الفقرات والأبيات، والرموز مميزة، وأرقام الحواشي روابط إلى حواشي المحقق تحتها. */
+export function html(x: Entry): string {
+  return x.t.split('\n').map((l) => {
+    const h = esc(l).replace(RUMUZ, '<b class="rm">$1</b> ')
+      .replace(/\[\^(\d+)\]/g, (_, n) => `<sup><a href="#f${x.i}-${n}">${digits(n)}</a></sup>`).replace(/  +/g, ' ');
+    return / \.\.\. /.test(l) && l.length < 160 ? `<p class="bt">${h.replace(' ... ', ' <span>۞</span> ')}</p>` : `<p>${h}</p>`;
+  }).join('');
+}

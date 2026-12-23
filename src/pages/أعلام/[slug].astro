@@ -5,6 +5,8 @@ import Base from '../../layouts/Base.astro';
 import Para from '../../../packages/mushaf/components/TarjamaPara.astro';
 import { shamela, loc, fromBase, orderedSources, additions } from '../../../packages/mushaf/lib/tarajim';
 import { alam, tabaqaName, roleNames, type Alam } from '../../../packages/mushaf/lib/alam';
+import GhayaEntry from '../../../packages/mushaf/components/GhayaEntry.astro';
+import { entryOf, href } from '../../../packages/mushaf/lib/ghaya';
 import { ar, surahByNum } from '../../../packages/mushaf/lib/data';
 import isnad from '../../../data/isnad/nashr.json';
 export function getStaticPaths() {
@@ -12,6 +14,7 @@ export function getStaticPaths() {
 }
 const { p } = Astro.props as { p: Alam };
 const t = p.tarjama;
+const gh = entryOf(p.id); // ترجمته في «غاية النهاية» بنصها
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const roles = t ? t.roles : roleNames(p);
 // موضعه في شجرة الأسانيد (data/isnad/nashr.json، وتُعرض كاملة في مكنز #isnad)
@@ -57,7 +60,15 @@ const others = p.all.filter((n) => n !== p.name && n !== (t?.full_name ?? p.full
     {inTree.map((h) => (
       <p class="meta">في <a href={`${B}مكنز/#isnad/${h.q}/${h.node.i}`}>شجرة أسانيد {h.name.replace(/^أبو /, "أبي ")}</a> من «النشر» لابن الجزري{h.node.c ? `، وله فيها ${ar(h.node.c)} طريقًا` : ''}.</p>
     ))}
-    {!t && <p class="meta">ترجمته الموسعة قيد الإعداد: تُسبك من كتب التراجم، وكل جملة فيها معزوة إلى موضعها.</p>}
+    {t && gh && <p class="meta">نص ترجمته كاملًا في <a href={B + href(gh)}>«غاية النهاية»، الترجمة {ar(gh.n!)}</a>.</p>}
+    {!t && gh && (
+      <section>
+        <h2>ترجمته في «غاية النهاية» لابن الجزري</h2>
+        <GhayaEntry x={gh} />
+        <p class="gh-c"><a href={B + href(gh)}>موضعها في الكتاب، الترجمة {ar(gh.n!)}</a></p>
+      </section>
+    )}
+    {!t && !gh && <p class="meta">ترجمته الموسعة قيد الإعداد: تُسبك من كتب التراجم، وكل جملة فيها معزوة إلى موضعها.</p>}
     {t?.base && <p class="meta">الأصل في هذه الترجمة «{t.sources[t.base].title}» لـ{t.sources[t.base].author}، وتحت كل قسم زيادات من كتب التراجم الأخرى مرتبة بوفاة مؤلفيها.</p>}
     {t && t.sections.map((s, i) => (
       <section>

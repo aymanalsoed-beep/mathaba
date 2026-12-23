@@ -29,6 +29,10 @@
 .ymn-foot .ymn-lg img { height: 56px; border-radius: 13px; padding: 6px; }
 .ymn-foot .ymn-home img { width: 56px; height: 56px; border-radius: 13px; }
 .ymn-foot .ymn-src { flex-basis: 100%; margin: 0; }
+/* «عن مثابة»: مكانها الواحد أسفل كل صفحة، لا في قوائم الأقسام */
+.ymn-about { display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border: 1px solid color-mix(in srgb, var(--ymn-t) 45%, transparent); border-radius: 99px; font-size: 16px; font-weight: 700; }
+.ymn-about:hover, .ymn-about:focus-visible { background: var(--ymn-t); outline: none; }
+.ymn-foot.ymn-foot .ymn-about:hover, .ymn-foot.ymn-foot .ymn-about:focus-visible { color: var(--ymn-bg, #0F172A); }
 .ymn-soc { flex-basis: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .ymn-soc span { margin-inline-end: 4px; }
 .ymn-soc a { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ymn-t) 40%, transparent); }

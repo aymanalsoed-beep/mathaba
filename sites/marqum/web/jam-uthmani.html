@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مرقوم · الجمع العثماني</title>
+<meta name="description" content="الجمع العثماني: الفرق بينه وبين جمع أبي بكر، وكتّاب المصاحف، والمصاحف التي أُرسلت، وما اشتملت عليه من الأحرف السبعة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="مرقوم">
+<meta name="theme-color" content="#14213D">
+<style>
+.jm-toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.jm-toc a{border:1px solid var(--line);border-radius:99px;padding:4px 14px;font-size:14px;color:inherit;text-decoration:none;background:var(--surface)}
+.jm-toc a:hover{border-color:var(--gold)}
+.jm{scroll-margin-top:90px}
+.jm-n{color:var(--muted);font-size:15px;margin:4px 0 12px}
+.jm-t{border-collapse:collapse;width:100%;background:var(--surface);font-size:15px;margin-bottom:14px}
+.jm-t th,.jm-t td{border:1px solid var(--line);padding:7px 10px;text-align:start;vertical-align:top;line-height:1.7}
+.jm-t th{font-weight:500;color:var(--muted)}
+.jm-t.mk{min-width:560px}
+.jm-t.mk td,.jm-t.mk th:not(:first-child){text-align:center}
+.jm-q{border-inline-start:3px solid var(--line);padding:2px 14px;margin:0 0 14px}
+.jm-q b{font-size:14.5px;color:var(--gold)}
+.jm-q p{font-family:var(--serif);font-size:19px;line-height:1.95;margin:2px 0}
+.jm-q cite{font-style:normal;font-size:13px;color:var(--muted)}
+.jm-k{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:0 0 16px}
+.jm-k h3{font-family:var(--serif);font-size:20px;margin:0}
+.jm-k h4{font-size:14.5px;margin:14px 0 8px;color:var(--muted)}
+</style>
+</head>
+<body class="doc">
+<header class="site-h">
+  <span class="mth-crumb"><a href="/" aria-label="مثابة"><img src="/brand/mathaba.svg" alt="" width="40" height="40"><span>مثابة</span></a><span class="sep" aria-hidden="true">›</span><a href="./" aria-label="مرقوم: الصفحة الأولى">مرقوم</a></span>
+  <nav class="sn" aria-label="صفحات مرقوم"><a class="mn-b" href="./">المصحف</a><a class="mn-b" href="waqf.html">الوقف والابتداء</a><div class="mn"><button type="button" class="mn-b" popovertarget="mn-kutub" aria-current="true">المتون والأبحاث</button><div class="mn-l" id="mn-kutub" popover><a href="mutun.html">المتون</a><a href="abhath.html" aria-current="true">الأبحاث</a></div></div></nav>
+  <div class="ctrls">
+    <button class="ib sq" id="btn-theme" type="button" aria-label="تبديل الوضع الليلي"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/></svg></button>
+  </div>
+</header>
+<main class="wrap" id="main">
+<div id="jam"></div>
+</main>
+<script src="common.js"></script>
+<script>
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+drawLogo(); initTheme();
+const quote = i => `<blockquote class="jm-q"><b>${esc(i.who)}</b><p>${esc(i.x)}</p>${i.src ? `<cite>${esc(i.src)}</cite>` : ''}</blockquote>`;
+const quotes = (l = []) => l.map(quote).join('');
+const table = t => {
+  const marks = t.r.some(r => r.includes('✓'));
+  return `<div class="tw"><table class="jm-t${marks ? ' mk' : ''}"><thead><tr>${t.h.map(x => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${t.r.map(r => `<tr>${r.map((c, n) => n ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+};
+const qawl = q => `<section class="jm-k"><h3>${esc(q.t)}</h3><p class="jm-n">${esc(q.by)}</p>${quotes(q.items)}<h4>ما اعتُرض به عليه</h4>${quotes(q.rad)}</section>`;
+fetch('data/jam_uthmani.json').then(r => r.json()).then(d => {
+  document.getElementById('jam').innerHTML = `<h1>${esc(d.title)}</h1><p class="lead">${esc(d.lead)}.</p>
+<p class="jm-n">مستخلص من بحث «${esc(d.src.t)}»، ${esc(d.src.by)}. وما نُسب إلى «الباحث» فهو من كلامه.</p>
+<nav class="jm-toc" aria-label="أقسام الصفحة">${d.sec.map(s => `<a href="#${s.id}">${esc(s.t)}</a>`).join('')}</nav>
+${d.sec.map(s => `<section class="jm" id="${s.id}"><h2 class="sec-h">${esc(s.t)}</h2>${s.note ? `<p class="jm-n">${esc(s.note)}</p>` : ''}${s.table ? table(s.table) : ''}${quotes(s.items)}${(s.aqwal || []).map(qawl).join('')}</section>`).join('')}`;
+  const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (el) el.scrollIntoView();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{
+ "title": "شروح الطيبة كاملة: ابن الناظم، والنويري، ومحيسن (نصوص تراث)",
+ "matn": {
+  "title": "طيبة النشر في القراءات العشر",
+  "short_title": "الطيبة",
+  "author": "ابن الجزري",
+  "author_death_hijri": 833,
+  "science": "qiraat",
+  "khizana_book_id": "7795"
+ },
+ "shuruh": [
+  {
+   "key": "nazim",
+   "title": "شرح طيبة النشر في القراءات العشر",
+   "short_title": "شرح ابن الناظم على الطيبة",
+   "author": "أبو بكر أحمد بن محمد ابن الجزري (ابن الناظم)",
+   "author_death_hijri": 835,
+   "kind": "sharh",
+   "khizana_book_id": "29596",
+   "url": "https://app.turath.io/book/29596",
+   "notes": "تراث 29596، ضبط أنس مهرة، دار الكتب العلمية، ط2، 1420هـ. وفاته نحو سنة 835هـ على التقريب. والكتاب منسوب في بطاقة تراث إلى الناظم نفسه، وهو لابنه كما في مقدمته.",
+   "file": "data/mutun/src/shuruh/tayyiba_nazim_29596.txt"
+  },
+  {
+   "key": "nuwayri",
+   "title": "شرح طيبة النشر في القراءات العشر",
+   "short_title": "شرح النويري على الطيبة",
+   "author": "محب الدين النويري",
+   "author_death_hijri": 857,
+   "kind": "sharh",
+   "khizana_book_id": "38740",
+   "url": "https://app.turath.io/book/38740",
+   "file": "data/mutun/src/shuruh/tayyiba_nuwayri_38740.txt"
+  },
+  {
+   "key": "hadi",
+   "title": "الهادي شرح طيبة النشر في القراءات العشر",
+   "short_title": "الهادي لمحيسن",
+   "author": "محمد سالم محيسن",
+   "author_death_hijri": 1422,
+   "kind": "sharh",
+   "khizana_book_id": "8650",
+   "url": "https://app.turath.io/book/8650",
+   "notes": "تراث 8650، دار الجيل، بيروت. وشرح الفاتحة فيه في أول الفرش، ورُدّ هنا إلى موضعه من ترتيب الأبيات.",
+   "file": "data/mutun/src/shuruh/tayyiba_hadi_8650.txt"
+  }
+ ]
+}

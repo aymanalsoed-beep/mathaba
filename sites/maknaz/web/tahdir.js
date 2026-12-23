@@ -386,10 +386,14 @@ function segMds(p, mawadi, words) {
     if (bab === B_IMALA && !last) {
       const t = words.get(ks[0]) || '', nx = words.get(p[p.indexOf(ks[ks.length - 1]) + 1]) || '';
       if (/[\u064B\u08F0]\u0649/.test(t)) continue;                          // «هدًى للمتقين»: لا إمالة في المنوّن وصلًا
-      if (/[ىا]$/.test(plain(t)) && nx[0] === 'ٱ') {                         // قبل الساكن: لا إمالة إلا ذوات الراء للسوسي بخلفه
+      if (/[ىا]$/.test(plain(t)) && nx[0] === 'ٱ' && !/قبل ساكن|تراءى/.test(title)) {                         // قبل الساكن: لا إمالة إلا ذوات الراء للسوسي بخلفه
         if (!/بعد الراء/.test(title)) continue;
         fix = (r, ws) => r.rawi === 'السوسي' ? [...new Set([...ws, jNone(md)])].filter(Boolean) : [jNone(md)].filter(Boolean);
       }
+    }
+    if (bab === B_MADD && !last && /البدل/.test(title) && /ء[او]$/.test(plain(words.get(ks[0]) || '')) && (words.get(p[p.indexOf(ks[ks.length - 1]) + 1]) || '')[0] === 'ٱ') {
+      if (!/المتصل/.test(title)) continue;                                   // «رءا القمر»: حذف المد وصلًا فلا بدل
+      fix = (r, ws) => ws.length > 1 ? [ws.find(w => /قصر البدل/.test(wLabel(w))) || ws[0]] : ws;   // «تراءا الجمعان»: يبقى المتصل وحده
     }
     if (bab === B_MADD && /المنفصل/.test(title)) {                           // من فتح ياء «إنيَ أعلم» أو قصر الهاء فلا مد له
       const by = here.filter(m => m.sp.keys[0] === ks[0] && [B_IDAFA, B_HA].includes(m.kind.bab));

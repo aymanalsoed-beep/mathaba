@@ -18,6 +18,7 @@ zanjala 0
 kashf 0
 ithaf 0
 hadi 919
+hasanin f1256
 
 [66:4:9]
 > 2:85:11
@@ -44,6 +45,7 @@ zanjala 2
 kashf 1
 ithaf 1
 hadi 921
+hasanin f1258
 
 [66:12:14]
 > 2:285:13
@@ -54,3 +56,4 @@ farisi 4
 zanjala 3
 kashf 2
 hadi 920
+hasanin f169

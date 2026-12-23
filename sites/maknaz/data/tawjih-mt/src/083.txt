@@ -25,6 +25,7 @@ zanjala 1 |  | ﴿وإذا انقلبوا إلى أهلهم
 kashf 0
 ithaf 1
 hadi 983
+hasanin f1341
 
 [83:31:6]
 > 36:55:7
@@ -35,3 +36,4 @@ farisi 4
 zanjala 1 | ﴿وإذا انقلبوا إلى أهلهم | 
 kashf 1 |  | وقد ذكرنا ﴿بل ران
 hadi 755
+hasanin f1340

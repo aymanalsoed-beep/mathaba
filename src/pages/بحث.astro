@@ -37,7 +37,8 @@ const PARTS = [
     const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
     // التطبيع: بلا تشكيل ولا علامات المصحف ولا تطويل، وتوحيد الألفات والياء والتاء المربوطة والهمزات
     const norm = (t: string) => String(t).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
-      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, ' ').trim();
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/[٠-٩]/g, (d) => String(AR.indexOf(d))).replace(/\s+/g, ' ').trim(); // الأرقام العربية والإنجليزية سواء
     const loose = (t: string) => t.replace(/[اء]/g, '');
     type Hit = { t: string; s: string; u: string; g: string; html?: boolean };
     const cache: Record<string, Promise<{ rows: Hit[]; n: string[]; nt: string[] }>> = {};

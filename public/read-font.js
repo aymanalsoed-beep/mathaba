@@ -7,10 +7,22 @@
  * يُحمَّل في <head> (مثابة: Base.astro، والأقسام: scripts/sections/build.py)، ويبني زر «الخطوط والألوان»
  * في الشريط العلوي (لوحة الخط هنا، ولوحة الألوان من theme.js)، ولوحتاه تظهران أيضًا في صفحة /إعدادات/. */
 (function () {
+  // خانات الأرقام (type=number) لا تقبل في أكثر المتصفحات إلا 0-9، فتُحوَّل الأرقام العربية والفارسية عند كتابتها أو لصقها،
+  // في مثابة والأقسام كلها، ومنها الخانات التي تُبنى بعد فتح الصفحة
+  document.addEventListener('beforeinput', function (e) {
+    var t = e.target, s = e.data || (e.dataTransfer && e.dataTransfer.getData('text')) || '';
+    if (!t || t.type !== 'number' || !/[٠-٩۰-۹]/.test(s)) return;
+    e.preventDefault();
+    document.execCommand('insertText', false, s.replace(/[٠-٩۰-۹]/g, function (d) { return d.charCodeAt(0) & 15; }).replace(/[^\d]/g, ''));
+  }, true);
   // «المزيد» بعد خمسة أسطر لكل نص طويل (public/more.js)، يُحمَّل من هنا لأن هذا الملف في مثابة والأقسام كلها
   try { var me = document.currentScript; if (me && me.src && !document.querySelector('script[data-mth-more]')) {
     var ms = document.createElement('script'); ms.src = me.src.replace(/read-font\.js(\?.*)?$/, 'more.js'); ms.defer = true; ms.setAttribute('data-mth-more', '');
     (document.head || document.documentElement).appendChild(ms); } } catch (e) {}
+  // قوائم الأقسام المنسدلة (public/menus.js)
+  try { var me4 = document.currentScript; if (me4 && me4.src && !document.querySelector('script[data-mth-menus]')) {
+    var mn = document.createElement('script'); mn.src = me4.src.replace(/read-font\.js(\?.*)?$/, 'menus.js'); mn.defer = true; mn.setAttribute('data-mth-menus', '');
+    (document.head || document.documentElement).appendChild(mn); } } catch (e) {}
   // «شارك الفائدة» بطاقةً مصوّرة (public/share.js)، بزر بجانب كل نقل وبالتظليل، في مثابة والأقسام كلها
   try { var me2 = document.currentScript; if (me2 && me2.src && !document.querySelector('script[data-mth-share]')) {
     var sh = document.createElement('script'); sh.src = me2.src.replace(/read-font\.js(\?.*)?$/, 'share.js'); sh.defer = true; sh.setAttribute('data-mth-share', '');

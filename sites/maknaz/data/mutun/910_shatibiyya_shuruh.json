@@ -128,6 +128,16 @@
    "kind": "sharh",
    "khizana_book_id": "38075",
    "file": "data/mutun/src/shuruh/shatibiyya_wafi_38075.txt"
+  },
+  {
+   "key": "tahbir_wafi",
+   "parent": "wafi",
+   "title": "تحبير الوافي في شرح الشاطبية",
+   "short_title": "حاشية الحسانين على الوافي",
+   "author": "د. محمد بن عبد الله بن إبراهيم الحسانين",
+   "kind": "hashiya",
+   "notes": "حواشيه على شرح القاضي في الأصول والفرش، بأرقامها في كتابه. ولم تدخل حواشي مقدمته قبل البيت الأول.",
+   "file": "data/mutun/src/shuruh/shatibiyya_hashiyat_wafi.txt"
   }
  ]
 }

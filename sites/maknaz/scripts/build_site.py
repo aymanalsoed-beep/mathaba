@@ -254,6 +254,8 @@ def mutun(db, out):
          for i, t, st, a, d, k, sc, pa, j, u, n in q(db, 'SELECT id, title, short_title, author, author_death_hijri, kind, science, '
                                                        'parent_source_id, is_jami, url, notes FROM maknaz.sources')}
     nseg = {int(s): int(c) for s, c in q(db, 'SELECT source_id, count(*) FROM maknaz.sharh_segments GROUP BY 1')}
+    # ما كان من مقاطعه حاشيةً على مقطع شرح: يظهر تحت الشرح لا شرحًا مستقلًّا
+    non = {int(s): int(c) for s, c in q(db, 'SELECT source_id, count(*) FROM maknaz.sharh_segments WHERE parent_segment_id IS NOT NULL GROUP BY 1')}
     nver = {int(s): int(c) for s, c in q(db, 'SELECT source_id, count(*) FROM maknaz.matn_verses GROUP BY 1')}
 
     def root(i):  # المتن الذي يرجع إليه الشرح أو الحاشية
@@ -262,7 +264,7 @@ def mutun(db, out):
     idx = []
     for i, m in sorted(S.items()):
         if m['kind'] != 'matn' or not nver.get(i): continue
-        sh = [dict(x, segs=nseg.get(x['id'], 0)) for j, x in sorted(S.items())
+        sh = [dict(x, segs=nseg.get(x['id'], 0), on=non.get(x['id'], 0)) for j, x in sorted(S.items())
               if x['kind'] in ('sharh', 'hashiya') and x['parent'] and root(j) == i]
         idx.append(dict(m, verses=nver[i], shuruh=sh))
     sec_order = {'tajwid': 0, 'qiraat': 1}

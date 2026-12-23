@@ -10,9 +10,14 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const quran = alam.filter(inQuran), ulama = alam.filter((p) => !inQuran(p));
 const full = ulama.filter((p) => p.tarjama), rest = ulama.filter((p) => !p.tarjama);
 const line = (p: (typeof alam)[number]) => [p.death ? `ت ${ar(p.death)}هـ` : '', tabaqaName(p.tabaqa), ...roleNames(p)].filter(Boolean).join(' · ');
+// من لم تُضبط سنة وفاته يُذكر بلفظ التقريب الذي في ترجمته (قبل، بعد، في حدود، بضع)
+const wafat = (t: { death?: number | null; died?: string }) => {
+  const taqrib = t.died?.split('، وقيل')[0].match(/(?:في حدود|قبل|بعد) سنة [٠-٩]+هـ|سنة (?:بضع|نيف) [^،]+/);
+  return taqrib ? `ت ${taqrib[0]}` : t.death ? `ت ${ar(t.death)}هـ` : '';
+};
 // رجال من «غاية النهاية» سُبكت تراجمهم وليسوا في السجل، مع أصحاب التراجم الموسعة على ترتيب الوفاة
 const wasi = [...full.map((p) => ({ d: p.death, name: p.name, u: `أعلام/${p.slug}/`, l: line(p) })),
-  ...items.filter((x) => masbuka.has(x.i) && !personsOf.has(x.i)).map((x) => { const t = masbuka.get(x.i)!; return { d: t.death, name: t.name, u: safha(x), l: [t.death ? `ت ${ar(t.death)}هـ` : '', ...t.roles].filter(Boolean).join(' · ') }; })]
+  ...items.filter((x) => masbuka.has(x.i) && !personsOf.has(x.i)).map((x) => { const t = masbuka.get(x.i)!; return { d: t.death, name: t.name, u: safha(x), l: [wafat(t), ...t.roles].filter(Boolean).join(' · ') }; })]
   .sort((a, b) => (a.d || 9999) - (b.d || 9999));
 ---
 <Base title="أعلام" description="أعلام القرآن من القراء والمفسرين، وتراجمهم مسبوكة من كتب التراجم، وكل جملة معزوة إلى موضعها.">

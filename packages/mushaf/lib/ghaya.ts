@@ -2,14 +2,36 @@
 // وربط أعلام مثابة بتراجمهم فيه: data/ghaya/links.json. يُعرض في /أعلام/غاية-النهاية/ على صفحات، في كل صفحة مئة رقم.
 import book from '../../../data/ghaya/ghaya.json';
 import linksFile from '../../../data/ghaya/links.json';
+import tashihFile from '../../../data/ghaya/tashih.json';
 import marifaFile from '../../../data/ghaya/marifa.json';
 
 export type Entry = {
   i: string; k: 't' | 'x' | 'l'; n?: number; b: number; v: number; p: number; s: number;
   h?: string; d?: number; t: string; f?: Record<string, string>; q?: string; e?: string;
+  /** النص بعلامات ما صُحح فيه، وقائمته [الجديد، لفظ الخانجي، الكلمة قبله] */
+  m?: string; c?: [string, string, string][];
 };
 export const babs: string[] = (book as any).babs;
 export const items: Entry[] = (book as any).items;
+// ما صُحّح على صور طبعة دار اللؤلؤة (يولّده scripts/alam/ghaya_tashih.py): [الموضع، الطول، الجديد، لفظ الخانجي]
+type Tashih = { n: number; c: [number, number, string, string][]; h?: string; d?: number };
+const [M1, M2] = ['\uE000', '\uE001'];
+for (const x of items) {
+  const z = (tashihFile as unknown as Record<string, Tashih>)[x.i];
+  if (!z) continue;
+  if (z.n !== x.t.length) throw new Error(`تغيّر نص الترجمة ${x.i} في ghaya.json: أعد تشغيل scripts/alam/ghaya_tashih.py`);
+  let t = '', m = '', at = 0;
+  x.c = z.c.map(([a, l, yes, no]) => {
+    const w = yes.replace(/\[\^\d+\]/g, '').trim(), s = x.t.slice(at, a);
+    t += s + yes; m += s + (w ? yes.replace(w, M1 + w + M2) : yes); at = a + l;
+    return [w, no, (t.slice(0, t.length - yes.length).replace(/\[\^\d+\]|"[^"\n]{1,14}"/g, '').trim().split(/\s+/).pop() ?? '')];
+  });
+  const rest = x.t.slice(at);
+  // ما حُذف يترك فراغين متتاليين
+  x.t = (t + rest).replace(/ {2,}/g, ' '); x.m = m + rest;
+  if (z.h) x.h = z.h;
+  if (z.d !== undefined) x.d = z.d || undefined;
+}
 export const BOOK = 12040;
 export const DIR = 'أعلام/غاية-النهاية/';
 
@@ -47,9 +69,9 @@ const RUMUZ = new RegExp(`"(${TOK}(?: ${TOK})*)"`, 'g');
 const digits = (s: string) => s.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
 /** نص الترجمة: الفقرات والأبيات، والرموز مميزة، وأرقام الحواشي روابط إلى حواشي المحقق تحتها. */
 export function html(x: Entry): string {
-  return x.t.split('\n').map((l) => {
+  return (x.m ?? x.t).split('\n').map((l) => {
     const h = esc(l).replace(RUMUZ, '<b class="rm">$1</b> ')
-      .replace(/\[\^(\d+)\]/g, (_, n) => `<sup><a href="#f${x.i}-${n}">${digits(n)}</a></sup>`).replace(/  +/g, ' ');
+      .replace(/\[\^(\d+)\]/g, (_, n) => `<sup><a href="#f${x.i}-${n}">${digits(n)}</a></sup>`).replaceAll(M1, '<span class="ts">').replaceAll(M2, '</span>').replace(/  +/g, ' ');
     return / \.\.\. /.test(l) && l.length < 160 ? `<p class="bt">${h.replace(' ... ', ' <span>۞</span> ')}</p>` : `<p>${h}</p>`;
   }).join('');
 }

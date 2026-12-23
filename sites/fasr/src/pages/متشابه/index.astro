@@ -21,6 +21,6 @@ const books = Object.values(mut.books);
   <h2 style="margin-top:var(--space-6)">المصادر</h2>
   <ul>
     {books.map((b) => <li>«{b.t}»{b.a && `، ${b.a}`}{b.d && ` (ت ${ar(b.d)}هـ)`}</li>)}
-    <li>«{mut.src.title}»، {mut.src.author}، {mut.src.publisher}، {mut.src.edition}. {mut.src.permission}</li>
+    <li>«{mut.src.title}»، {mut.src.author}، {mut.src.publisher}، {mut.src.edition}.</li>
   </ul>
 </Base>

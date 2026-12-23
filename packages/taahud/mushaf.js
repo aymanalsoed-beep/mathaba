@@ -80,7 +80,7 @@ function showMut(M, key) {
       ${r.many ? '<p class="meta">والمواضع الأخرى كثيرة في القرآن.</p>' : ''}
       ${(r.notes || []).map((n) => `<p class="meta">${esc(n)}</p>`).join('')}
     </section>`).join('')}
-    ${rules.length ? `<p class="tm-src">من «${esc(M.src.title)}» لـ${esc(M.src.author)}، ${esc(M.src.publisher)}، ${esc(M.src.edition)}. ${esc(M.src.permission)}</p>` : ''}
+    ${rules.length ? `<p class="tm-src">من «${esc(M.src.title)}» لـ${esc(M.src.author)}، ${esc(M.src.publisher)}، ${esc(M.src.edition)}.</p>` : ''}
     ${tw.length ? `<h3 class="tm-tw" id="tm-tw">التوجيه</h3>${tw.map((e) => `<section class="tm-rule">
       <h4>${esc(e.t)}</h4>
       <p class="meta">${e.an.map(([x, y]) => place(x, y)).join('، ')}</p>

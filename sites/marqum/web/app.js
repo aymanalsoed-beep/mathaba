@@ -511,15 +511,22 @@ function dabtRow(m) {
 let HSN = null;
 function hsnCard(m) {
   const q = (lbl, t, cls) => t ? `<div class="${cls}"><b>${lbl}</b><p>«${esc(t)}»</p></div>` : '';
+  const img = m.img ? `<div class="hs-im">${m.img.map(i => `<figure><img src="img/dabt-hasanin/${i.f}" width="${i.w}" height="${i.h}" loading="lazy" alt=""><figcaption>${esc(i.cap)}</figcaption></figure>`).join('')}</div>` : '';
   const tag = m.sharq || m.gharb ? ' <span class="tag r">مختلف</span>' : ' <span class="tag g">متفق</span>';
   return `<details class="hs"><summary>${esc(m.name)}${m.nass ? '' : tag}</summary>
-    ${q('محل الاتفاق', m.ittifaq, 'hs-i')}${q('النص', m.nass, 'hs-i')}
+    ${q('محل الاتفاق', m.ittifaq, 'hs-i')}${q('النص', m.nass, 'hs-i')}${img}
     ${m.sharq || m.gharb ? `<div class="hs-g">${q('المشارقة', m.sharq, 'hs-s')}${q('المغاربة', m.gharb, 'hs-m')}</div>` : ''}
     ${m.wajh_sharq || m.wajh_gharb ? `<div class="hs-g">${q('توجيه المشارقة', m.wajh_sharq, 'hs-s')}${q('توجيه المغاربة', m.wajh_gharb, 'hs-m')}</div>` : ''}
     ${q('التوجيه', m.wajh, 'hs-i')}<p class="muted">${esc(m.loc)}</p>${SHW && SHW.dabt[m.name] ? shwHtml([['dh', SHW.dabt[m.name]]]) : ''}</details>`;
 }
+function hsnTarikh(T) {
+  const row = r => `${r.h ? `<b>${esc(r.h)}</b>` : ''}${r.p.map(t => `<p>«${esc(t)}»</p>`).join('')}`;
+  return T.map(s => `<details class="hs"><summary>${esc(s.t)}</summary><div class="hs-i">${s.list
+    ? `<ol>${s.list.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : s.rows.map(row).join('')}</div><p class="muted">${esc(s.loc)}</p></details>`).join('');
+}
 function hsnHtml(H) {
   let html = `<p>${esc(H.intro)}</p><p class="muted">المصدر: ${esc(H.book)}، ${esc(H.author)}، ${esc(H.parts)}.</p>`;
+  if (H.tarikh) html += `<h3>نشأة الضبط ومدارسه</h3>${hsnTarikh(H.tarikh)}`;
   let topic = '';
   for (const m of H.items) {
     if (m.topic !== topic) { topic = m.topic; html += `<h3>${esc(topic)}</h3>`; }

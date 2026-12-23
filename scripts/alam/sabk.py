@@ -9,6 +9,7 @@
 
 المواصفة، ولكل ترجمة:
   @p0254 2091            معرّف العلم ورقم ترجمته في الغاية (وبعده صفحته في كل كتاب لم يلحقه build_ziyadat: 10906=13185)
+                         ومن ليس في الغاية فمكان رقمه «-»: @p0156 - 10906=1931
   slug: / name: (وإن تُركا فاسم السجل) / full: / born: / died: / death: / roles: (بينها |)
   ~ لفظ الخانجي => لفظ اللؤلؤة
   # الشيوخ                عنوان قسم
@@ -17,7 +18,7 @@
   G قال تلميذه: > أول … آخر   بتمهيد غير «قال فلان:»
   ? سنة المولد            مسألة خلاف، وتحتها سطورها:  - 9788 «سنة…» … » | تعليق
 """
-import glob, html, json, os, re, sys
+import functools, glob, html, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_marifa as M  # noqa: E402
@@ -30,7 +31,8 @@ NOTE = ('ترجمة مسبوكة: كل فقرة معها مواضعها في ك�
         'استخرجه scripts/alam/sabk.py من نص الكتاب نفسه. ما اختلفت فيه الكتب يُذكر بأقواله. لا يُكتب شيء بلا مصدر.')
 KUTUB = {m[1]: (m[2], m[3], int(m[4])) for m in re.finditer(
     r"(\d+): \['([^']+)', '([^']+)', (\d+)\]", open(os.path.join(M.ROOT, 'packages/mushaf/lib/ziyadat.ts'), encoding='utf-8').read())}
-KUTUB['8349'] = ('معرفة القراء الكبار', 'الذهبي', 748)
+KUTUB.update({'8349': ('معرفة القراء الكبار', 'الذهبي', 748), '12288': ('الاستيعاب في معرفة الأصحاب', 'ابن عبد البر', 463),
+              '1110': ('أسد الغابة في معرفة الصحابة', 'عز الدين ابن الأثير', 630)})
 GH = '12040'
 AR = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
 TK = re.compile('[\u064b-\u0652\u0640]')
@@ -50,13 +52,15 @@ def pages(b):
         raw = json.load(open(os.path.join(SRC, b + '.json'), encoding='utf-8'))
         pr = next((v for d in raw.values() if isinstance(d, dict) for v in d.values()
                    if isinstance(v, dict) and v and re.match(r'.*,\S', str(next(iter(v))))), {})
-        _b[b] = ([clean(p['text'].split('_________')[0]) for p in raw['pages']], {v: k for k, v in pr.items()})
+        at = {i: f"{p['vol']},{p['page']}" for i, p in enumerate(raw['pages'], 1) if p.get('vol') and p.get('page')}  # لصفحات خلا منها الفهرس
+        _b[b] = ([clean(p['text'].split('_________')[0]) for p in raw['pages']], {**at, **{v: k for k, v in pr.items()}})
     return _b[b]
 
 
 fold = lambda s: re.sub('[^\u0621-\u064a٠-٩]', '', TK.sub('', s)).translate(str.maketrans('أإآىةؤئ', 'ااايهوي'))
 
 
+@functools.lru_cache(maxsize=16)
 def index(t):
     """حروف النص وحدها ومع كل حرف موضعه"""
     s, at = [], []
@@ -77,7 +81,7 @@ def cut(t, a, z, who):
         raise SystemExit(f'{who}: لا يوجد آخره «{z}» بعد «{a}»')
     e = j + len(fold(z or a)) - 1
     e = at[e] + 1
-    for o, c in ('()', '«»', '[]'):  # قوس فُتح في النقل يُغلق معه
+    for o, c in ('()', '«»', '[]', '﴿﴾'):  # قوس فُتح في النقل يُغلق معه
         if t[at[i]:e].count(o) > t[at[i]:e].count(c) and t[e:e + 1] == c:
             e += 1
     m = re.match('[ ]?(?:-[\ufd40-\ufd4f\ufdf0-\ufdfb]-|[\ufd40-\ufd4f\ufdf0-\ufdfb])', t[e:])  # صيغة الصلاة والترضي بعد آخر كلمة
@@ -85,7 +89,7 @@ def cut(t, a, z, who):
 
 
 def tidy(t):
-    lines = [re.sub(r'\s+', ' ', x).strip() for x in t.split('\n')]
+    lines = [re.sub(r'\s+', ' ', re.sub(r'\[\s*\]', '', x)).strip() for x in t.split('\n')]  # [] موضع رقم حاشية محذوف
     out = ''
     for x in filter(None, lines):
         v = re.search(r'\.\.\.|…', x)
@@ -97,8 +101,10 @@ def tidy(t):
 
 class Person:
     def __init__(s, pid, gid, extra):
-        s.pid, s.g, s.at = pid, GHAYA[gid], extra
+        s.pid, s.g, s.at = pid, None if gid == '-' else GHAYA[gid], extra
         s.fix = []
+        if gid == '-':  # ليس من أهل الغاية، فتراجمه من غيرها ولا أصل لها
+            return
         for m in MARIFA:
             if m.get('g') == gid:
                 s.at.setdefault('8349', m['s'])
@@ -273,7 +279,7 @@ def build(P, meta, secs, khil):
             d[k] = meta[k]
     d['death'] = int(meta['death']) if meta.get('death') else None
     d['roles'] = [x.strip() for x in meta['roles'].split('|')]
-    d.update(status='draft', base='ghaya', sources={k: src(P, k, c) for k, c in used.items()}, sections=out)
+    d.update(status='draft', **({'base': 'ghaya'} if P.g else {}), sources={k: src(P, k, c) for k, c in used.items()}, sections=out)
     if kh:
         d['khilaf'] = kh
     f = os.path.join(OUT, P.pid + '.json') if sijill else os.path.join(OUT, 'ghaya', P.pid[1:] + '.json')

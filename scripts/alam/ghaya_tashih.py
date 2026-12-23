@@ -6,6 +6,7 @@
 الاستعمال: python3 -I scripts/alam/ghaya_tashih.py <مجلد المواصفات> [--fahs]
 
 الناتج {معرّف الترجمة: {c: [[الموضع في النص الخام، طول ما يُستبدل، اللفظ الجديد، لفظ الخانجي]…]، h: الاسم إن تغير، d: سنة الوفاة إن تغيرت}}،
+وعلامة ¶ في اللفظ الجديد أول ترجمة سقطت من طبعة الخانجي كلها، تُعرض فقرة مستقلة.
 ومع كل ترجمة n طول نصها الخام، فيتوقف البناء إن أُعيد توليد ghaya.json وتغيّر النص ولم يُعد تشغيل هذا الملف.
 """
 import difflib, glob, json, os, re, sys
@@ -126,12 +127,12 @@ def edits(raw, fixes, who):
         if a == z and new:
             if a and not raw[a - 1].isspace(): ins = ' ' + ins
             elif a < len(raw) and not raw[a].isspace(): ins += ' '
-        out.append([a, z - a, ins, old])
+        out.append([a, z - a, ins.replace(' ¶', '\n').replace('¶', '\n'), old])
     # تحقق: النص الخام بعد التصحيح إذا نُظّف وافق النص المنظف بعد التصحيح
     r = raw
     for a, l, new, _ in reversed(out): r = r[:a] + new + r[a + l:]
     sq = lambda x: re.sub(r'\s+', ' ', x).strip()
-    x, y = sq(clean(r)[0]), sq(want)
+    x, y = sq(clean(r)[0]), sq(want.replace('¶', ' '))
     if x != y:
         k = next((k for k, (p, q) in enumerate(zip(x, y)) if p != q), min(len(x), len(y)))
         print(f'{who}: خالف التحقق «{x[max(0, k - 30):k + 30]}» «{y[max(0, k - 30):k + 30]}»')
@@ -146,21 +147,24 @@ def main():
         E = edits(x['t'], S[x['i']], x['i'])
         if not E: continue
         t, off = x['t'], 0
-        for a, l, new, _ in reversed(E): t = t[:a] + new + t[a + l:]
+        for a, l, new, _ in reversed(E): t = t[:a] + new.split('\n')[0] + t[a + l:]  # بلا ما زيد من تراجم
         r = {'n': len(x['t']), 'c': E}
         # الاسم في العنوان: ما صُحح من ألفاظه في أول الترجمة
-        h = x['h']
+        h = x.get('h', '')
         for a, l, new, old in E:
             o, w = TK.sub('', old).strip('،. '), NOTE.sub('', new).strip('،. ')
-            if a < 160 and o and w and not FN & {*o.split(), *w.split()} and w[0] != 'و' and len(re.findall(rf'(?<!\S){re.escape(o)}(?!\S)', h)) == 1:
+            w = w.split(':')[0]
+            m = re.search(rf'(?<!\S){re.escape(o)}(?![\u0621-\u064a])', TK.sub('', x['t'])) if o else None
+            first = m and m.start() == len(TK.sub('', x['t'][:a]))  # أول ورود اللفظ، لا «وقيل: …» بعده
+            if a < 160 and first and o and w and not FN & {*o.split(), *w.split()} and w[0] != 'و' and len(re.findall(rf'(?<!\S){re.escape(o)}(?!\S)', h)) == 1:
                 h = re.sub(rf'(?<!\S){re.escape(o)}(?!\S)', w, h)
-        if h != x['h']: r['h'] = h
+        if h != x.get('h', ''): r['h'] = h
         d = death(t)
         if d != death(x['t']) and x['k'] == 't': r['d'] = d or 0
         out[x['i']] = r; n += len(E)
         if '--fahs' in sys.argv:
             for a, l, new, old in E: print(x['i'], '|', x['t'][max(0, a - 25):a].replace('\n', '/'), f'⟦{old} ⇐ {new}⟧', x['t'][a + l:a + l + 20].replace('\n', '/'))
-            if 'h' in r: print('  اسم', x['h'], '⇐', h)
+            if 'h' in r: print('  اسم', x.get('h'), '⇐', h)
             if 'd' in r: print('  وفاة', x.get('d'), '⇐', d)
     for i in S:
         if i not in by: print('ليس في الغاية', i)

@@ -4962,6 +4962,24 @@
    "status": "draft"
   },
   {
+   "id": "p0356",
+   "name": "المسجد الأقصى",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "المسجد الأقصى",
+    "بيت المقدس"
+   ],
+   "sites": {
+    "alam": {
+     "name": "المسجد الأقصى"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0316",
    "name": "الوليد بن بشار",
    "full_name": "الوليد بن بشار، أبو بشار البصري",
@@ -4994,6 +5012,40 @@
    "sites": {
     "alam": {
      "name": "اليسع"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0360",
+   "name": "بابل",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "بابل"
+   ],
+   "sites": {
+    "alam": {
+     "name": "بابل"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0359",
+   "name": "بدر",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "بدر"
+   ],
+   "sites": {
+    "alam": {
+     "name": "بدر"
     }
    },
    "status": "draft"
@@ -5278,6 +5330,25 @@
    "sites": {
     "alam": {
      "name": "صالح نبي ثمود"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0357",
+   "name": "طور سيناء",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "طور سيناء",
+    "سيناء",
+    "طور سينين"
+   ],
+   "sites": {
+    "alam": {
+     "name": "طور سيناء"
     }
    },
    "status": "draft"
@@ -5751,6 +5822,23 @@
    "sites": {
     "maknaz": {
      "name": "ورش"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0358",
+   "name": "يثرب",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "يثرب"
+   ],
+   "sites": {
+    "alam": {
+     "name": "يثرب"
     }
    },
    "status": "draft"

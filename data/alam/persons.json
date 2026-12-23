@@ -542,6 +542,51 @@
    "roles": [
     "quran"
    ]
+  },
+  {
+   "name": "المسجد الأقصى",
+   "aliases": [
+    "بيت المقدس"
+   ],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "طور سيناء",
+   "aliases": [
+    "سيناء",
+    "طور سينين"
+   ],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "يثرب",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "بدر",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
+  },
+  {
+   "name": "بابل",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "makan"
+   ]
   }
  ]
 }

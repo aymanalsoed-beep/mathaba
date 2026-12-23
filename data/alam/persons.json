@@ -587,6 +587,60 @@
    "roles": [
     "makan"
    ]
+  },
+  {
+   "name": "يوشع بن نون",
+   "aliases": [
+    "فتى موسى"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "قارون",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "آسية امرأة فرعون",
+   "aliases": [
+    "آسية بنت مزاحم"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "مؤمن آل فرعون",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "نمروذ",
+   "aliases": [
+    "نمروذ بن كنعان"
+   ],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
+  },
+  {
+   "name": "شمويل",
+   "aliases": [],
+   "death": null,
+   "roles": [
+    "quran"
+   ]
   }
  ]
 }

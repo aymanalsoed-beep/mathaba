@@ -4507,6 +4507,24 @@
    "status": "draft"
   },
   {
+   "id": "p0363",
+   "name": "آسية امرأة فرعون",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "آسية امرأة فرعون",
+    "آسية بنت مزاحم"
+   ],
+   "sites": {
+    "alam": {
+     "name": "آسية امرأة فرعون"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0022",
    "name": "أبو الحارث",
    "full_name": "الليث بن خالد",
@@ -5318,6 +5336,23 @@
    "status": "draft"
   },
   {
+   "id": "p0366",
+   "name": "شمويل",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "شمويل"
+   ],
+   "sites": {
+    "alam": {
+     "name": "شمويل"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0330",
    "name": "صالح نبي ثمود",
    "death": null,
@@ -5436,6 +5471,23 @@
    "status": "draft"
   },
   {
+   "id": "p0362",
+   "name": "قارون",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "قارون"
+   ],
+   "sites": {
+    "alam": {
+     "name": "قارون"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0011",
    "name": "قالون",
    "full_name": "عيسى بن مينا",
@@ -5520,6 +5572,23 @@
    "books": [
     "dorar"
    ],
+   "status": "draft"
+  },
+  {
+   "id": "p0364",
+   "name": "مؤمن آل فرعون",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "مؤمن آل فرعون"
+   ],
+   "sites": {
+    "alam": {
+     "name": "مؤمن آل فرعون"
+    }
+   },
    "status": "draft"
   },
   {
@@ -5717,6 +5786,24 @@
     "fasr": {
      "name": "مِحْجَن بن الأدْرَع",
      "athar": 2
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0365",
+   "name": "نمروذ",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "نمروذ",
+    "نمروذ بن كنعان"
+   ],
+   "sites": {
+    "alam": {
+     "name": "نمروذ"
     }
    },
    "status": "draft"
@@ -5928,6 +6015,24 @@
    "sites": {
     "alam": {
      "name": "يوسف"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0361",
+   "name": "يوشع بن نون",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "يوشع بن نون",
+    "فتى موسى"
+   ],
+   "sites": {
+    "alam": {
+     "name": "يوشع بن نون"
     }
    },
    "status": "draft"

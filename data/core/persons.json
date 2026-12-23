@@ -4490,6 +4490,58 @@
    "status": "draft"
   },
   {
+   "id": "p0343",
+   "name": "آدم",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "آدم"
+   ],
+   "sites": {
+    "alam": {
+     "name": "آدم"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0363",
+   "name": "آسية امرأة فرعون",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "آسية امرأة فرعون",
+    "آسية بنت مزاحم"
+   ],
+   "sites": {
+    "alam": {
+     "name": "آسية امرأة فرعون"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0381",
+   "name": "آصف بن برخيا",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "آصف بن برخيا"
+   ],
+   "sites": {
+    "alam": {
+     "name": "آصف بن برخيا"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0022",
    "name": "أبو الحارث",
    "full_name": "الليث بن خالد",
@@ -4639,6 +4691,23 @@
    "status": "draft"
   },
   {
+   "id": "p0383",
+   "name": "أخت موسى",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "أخت موسى"
+   ],
+   "sites": {
+    "alam": {
+     "name": "أخت موسى"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0108",
    "name": "أسماء بنت يزيد",
    "death": null,
@@ -4650,6 +4719,92 @@
     "fasr": {
      "name": "أسماء بنت يزيد",
      "athar": 15
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0371",
+   "name": "أصحاب الكهف",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "أصحاب الكهف"
+   ],
+   "sites": {
+    "alam": {
+     "name": "أصحاب الكهف"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0382",
+   "name": "أم موسى",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "أم موسى"
+   ],
+   "sites": {
+    "alam": {
+     "name": "أم موسى"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0336",
+   "name": "أيوب",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "أيوب"
+   ],
+   "sites": {
+    "alam": {
+     "name": "أيوب"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0333",
+   "name": "إبراهيم",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "إبراهيم"
+   ],
+   "sites": {
+    "alam": {
+     "name": "إبراهيم"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0390",
+   "name": "إبليس",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "إبليس",
+    "عزازيل"
+   ],
+   "sites": {
+    "alam": {
+     "name": "إبليس"
     }
    },
    "status": "draft"
@@ -4674,6 +4829,41 @@
    "status": "draft"
   },
   {
+   "id": "p0353",
+   "name": "إدريس النبي",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "إدريس النبي"
+   ],
+   "sites": {
+    "alam": {
+     "name": "إدريس النبي"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0396",
+   "name": "إرم ذات العماد",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "إرم ذات العماد",
+    "إرم"
+   ],
+   "sites": {
+    "alam": {
+     "name": "إرم ذات العماد"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0027",
    "name": "إسحاق",
    "full_name": "إسحاق بن إبراهيم الوراق",
@@ -4688,6 +4878,57 @@
    "sites": {
     "maknaz": {
      "name": "إسحاق"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0351",
+   "name": "إسحاق بن إبراهيم",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "إسحاق بن إبراهيم"
+   ],
+   "sites": {
+    "alam": {
+     "name": "إسحاق بن إبراهيم"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0344",
+   "name": "إسماعيل",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "إسماعيل"
+   ],
+   "sites": {
+    "alam": {
+     "name": "إسماعيل"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0340",
+   "name": "إلياس",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "إلياس"
+   ],
+   "sites": {
+    "alam": {
+     "name": "إلياس"
     }
    },
    "status": "draft"
@@ -4769,6 +5010,23 @@
    "status": "draft"
   },
   {
+   "id": "p0375",
+   "name": "الأحقاف",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "الأحقاف"
+   ],
+   "sites": {
+    "alam": {
+     "name": "الأحقاف"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0013",
    "name": "البزي",
    "full_name": "أحمد بن محمد البزي",
@@ -4783,6 +5041,40 @@
    "sites": {
     "maknaz": {
      "name": "البزي"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0378",
+   "name": "الجودي",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "الجودي"
+   ],
+   "sites": {
+    "alam": {
+     "name": "الجودي"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0376",
+   "name": "الحجر",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "الحجر"
+   ],
+   "sites": {
+    "alam": {
+     "name": "الحجر"
     }
    },
    "status": "draft"
@@ -4824,6 +5116,41 @@
    "status": "draft"
   },
   {
+   "id": "p0395",
+   "name": "الرس",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "الرس"
+   ],
+   "sites": {
+    "alam": {
+     "name": "الرس"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0380",
+   "name": "السامري",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "السامري",
+    "موسى بن ظفر"
+   ],
+   "sites": {
+    "alam": {
+     "name": "السامري"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0016",
    "name": "السوسي",
    "full_name": "صالح بن زياد السوسي",
@@ -4838,6 +5165,41 @@
    "sites": {
     "maknaz": {
      "name": "السوسي"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0393",
+   "name": "الصفا والمروة",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "الصفا والمروة"
+   ],
+   "sites": {
+    "alam": {
+     "name": "الصفا والمروة"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0356",
+   "name": "المسجد الأقصى",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "المسجد الأقصى",
+    "بيت المقدس"
+   ],
+   "sites": {
+    "alam": {
+     "name": "المسجد الأقصى"
     }
    },
    "status": "draft"
@@ -4863,6 +5225,128 @@
    "status": "draft"
   },
   {
+   "id": "p0341",
+   "name": "اليسع",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "اليسع"
+   ],
+   "sites": {
+    "alam": {
+     "name": "اليسع"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0372",
+   "name": "امرأة العزيز",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "امرأة العزيز",
+    "زليخا",
+    "راعيل"
+   ],
+   "sites": {
+    "alam": {
+     "name": "امرأة العزيز"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0360",
+   "name": "بابل",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "بابل"
+   ],
+   "sites": {
+    "alam": {
+     "name": "بابل"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0359",
+   "name": "بدر",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "بدر"
+   ],
+   "sites": {
+    "alam": {
+     "name": "بدر"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0379",
+   "name": "بلقيس",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "بلقيس"
+   ],
+   "sites": {
+    "alam": {
+     "name": "بلقيس"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0370",
+   "name": "جالوت",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "جالوت"
+   ],
+   "sites": {
+    "alam": {
+     "name": "جالوت"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0387",
+   "name": "جبريل",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "جبريل",
+    "الروح الأمين"
+   ],
+   "sites": {
+    "alam": {
+     "name": "جبريل"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0020",
    "name": "حفص",
    "full_name": "حفص بن سليمان",
@@ -4877,6 +5361,23 @@
    "sites": {
     "maknaz": {
      "name": "حفص"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0394",
+   "name": "حنين",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "حنين"
+   ],
+   "sites": {
+    "alam": {
+     "name": "حنين"
     }
    },
    "status": "draft"
@@ -4938,6 +5439,23 @@
    "status": "draft"
   },
   {
+   "id": "p0342",
+   "name": "داود",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "داود"
+   ],
+   "sites": {
+    "alam": {
+     "name": "داود"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0301",
    "name": "درباس المكي",
    "full_name": "درباس المكي مولى ابن عباس",
@@ -4970,6 +5488,23 @@
    "sites": {
     "alam": {
      "name": "ذو القرنين"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0337",
+   "name": "ذو الكفل",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "ذو الكفل"
+   ],
+   "sites": {
+    "alam": {
+     "name": "ذو الكفل"
     }
    },
    "status": "draft"
@@ -5013,6 +5548,40 @@
    "status": "draft"
   },
   {
+   "id": "p0347",
+   "name": "زكريا",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "زكريا"
+   ],
+   "sites": {
+    "alam": {
+     "name": "زكريا"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0377",
+   "name": "سبأ",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "سبأ"
+   ],
+   "sites": {
+    "alam": {
+     "name": "سبأ"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0206",
    "name": "سفيان بن حسين",
    "death": null,
@@ -5029,6 +5598,40 @@
    "status": "draft"
   },
   {
+   "id": "p0346",
+   "name": "سليمان",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "سليمان"
+   ],
+   "sites": {
+    "alam": {
+     "name": "سليمان"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0335",
+   "name": "شعيب",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "شعيب"
+   ],
+   "sites": {
+    "alam": {
+     "name": "شعيب"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0150",
    "name": "شمر بن عطية",
    "death": null,
@@ -5040,6 +5643,76 @@
     "fasr": {
      "name": "شمر بن عطية",
      "athar": 31
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0366",
+   "name": "شمويل",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "شمويل"
+   ],
+   "sites": {
+    "alam": {
+     "name": "شمويل"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0330",
+   "name": "صالح نبي ثمود",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "صالح نبي ثمود"
+   ],
+   "sites": {
+    "alam": {
+     "name": "صالح نبي ثمود"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0369",
+   "name": "طالوت",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "طالوت"
+   ],
+   "sites": {
+    "alam": {
+     "name": "طالوت"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0357",
+   "name": "طور سيناء",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "طور سيناء",
+    "سيناء",
+    "طور سينين"
+   ],
+   "sites": {
+    "alam": {
+     "name": "طور سيناء"
     }
    },
    "status": "draft"
@@ -5093,6 +5766,93 @@
    "status": "draft"
   },
   {
+   "id": "p0392",
+   "name": "عرفات",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "عرفات",
+    "عرفة"
+   ],
+   "sites": {
+    "alam": {
+     "name": "عرفات"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0332",
+   "name": "عزير",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "عزير"
+   ],
+   "sites": {
+    "alam": {
+     "name": "عزير"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0349",
+   "name": "عيسى",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "عيسى"
+   ],
+   "sites": {
+    "alam": {
+     "name": "عيسى"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0367",
+   "name": "فرعون",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "فرعون",
+    "الوليد بن مصعب"
+   ],
+   "sites": {
+    "alam": {
+     "name": "فرعون"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0362",
+   "name": "قارون",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "قارون"
+   ],
+   "sites": {
+    "alam": {
+     "name": "قارون"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0011",
    "name": "قالون",
    "full_name": "عيسى بن مينا",
@@ -5107,6 +5867,24 @@
    "sites": {
     "maknaz": {
      "name": "قالون"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0384",
+   "name": "قدار بن سالف",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "قدار بن سالف",
+    "عاقر الناقة"
+   ],
+   "sites": {
+    "alam": {
+     "name": "قدار بن سالف"
     }
    },
    "status": "draft"
@@ -5131,6 +5909,40 @@
    "status": "draft"
   },
   {
+   "id": "p0331",
+   "name": "لقمان",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "لقمان"
+   ],
+   "sites": {
+    "alam": {
+     "name": "لقمان"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0334",
+   "name": "لوط",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "لوط"
+   ],
+   "sites": {
+    "alam": {
+     "name": "لوط"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0289",
    "name": "مؤسسة الدرر السنية",
    "death": null,
@@ -5143,6 +5955,23 @@
    "books": [
     "dorar"
    ],
+   "status": "draft"
+  },
+  {
+   "id": "p0364",
+   "name": "مؤمن آل فرعون",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "مؤمن آل فرعون"
+   ],
+   "sites": {
+    "alam": {
+     "name": "مؤمن آل فرعون"
+    }
+   },
    "status": "draft"
   },
   {
@@ -5208,6 +6037,40 @@
    "status": "draft"
   },
   {
+   "id": "p0355",
+   "name": "محمد رسول الله",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "محمد رسول الله"
+   ],
+   "sites": {
+    "alam": {
+     "name": "محمد رسول الله"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0374",
+   "name": "مدين",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "مدين"
+   ],
+   "sites": {
+    "alam": {
+     "name": "مدين"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0291",
    "name": "مركز الدراسات القرآنية بمجمع الملك فهد",
    "death": null,
@@ -5220,6 +6083,23 @@
    "books": [
     "majma_muyassar_gharib"
    ],
+   "status": "draft"
+  },
+  {
+   "id": "p0350",
+   "name": "مريم",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "مريم"
+   ],
+   "sites": {
+    "alam": {
+     "name": "مريم"
+    }
+   },
    "status": "draft"
   },
   {
@@ -5237,6 +6117,23 @@
    "sites": {
     "alam": {
      "name": "مسلمة بن محارب"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0373",
+   "name": "مصر",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "مصر"
+   ],
+   "sites": {
+    "alam": {
+     "name": "مصر"
     }
    },
    "status": "draft"
@@ -5262,6 +6159,40 @@
    "status": "draft"
   },
   {
+   "id": "p0391",
+   "name": "ملك الموت",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "ملك الموت"
+   ],
+   "sites": {
+    "alam": {
+     "name": "ملك الموت"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0339",
+   "name": "موسى",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "موسى"
+   ],
+   "sites": {
+    "alam": {
+     "name": "موسى"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0174",
    "name": "ميسرة",
    "death": null,
@@ -5273,6 +6204,24 @@
     "fasr": {
      "name": "ميسرة",
      "athar": 7
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0388",
+   "name": "ميكائيل",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "ميكائيل",
+    "ميكال"
+   ],
+   "sites": {
+    "alam": {
+     "name": "ميكائيل"
     }
    },
    "status": "draft"
@@ -5294,6 +6243,75 @@
    "status": "draft"
   },
   {
+   "id": "p0365",
+   "name": "نمروذ",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "نمروذ",
+    "نمروذ بن كنعان"
+   ],
+   "sites": {
+    "alam": {
+     "name": "نمروذ"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0386",
+   "name": "نملة سليمان",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "نملة سليمان"
+   ],
+   "sites": {
+    "alam": {
+     "name": "نملة سليمان"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0328",
+   "name": "نوح",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "نوح"
+   ],
+   "sites": {
+    "alam": {
+     "name": "نوح"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0389",
+   "name": "هاروت وماروت",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "هاروت وماروت"
+   ],
+   "sites": {
+    "alam": {
+     "name": "هاروت وماروت"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0114",
    "name": "هارون",
    "death": null,
@@ -5305,6 +6323,57 @@
     "fasr": {
      "name": "هارون",
      "athar": 40
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0354",
+   "name": "هارون بن عمران",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "هارون بن عمران"
+   ],
+   "sites": {
+    "alam": {
+     "name": "هارون بن عمران"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0368",
+   "name": "هامان",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "هامان"
+   ],
+   "sites": {
+    "alam": {
+     "name": "هامان"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0385",
+   "name": "هدهد سليمان",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "هدهد سليمان"
+   ],
+   "sites": {
+    "alam": {
+     "name": "هدهد سليمان"
     }
    },
    "status": "draft"
@@ -5329,6 +6398,23 @@
    "status": "draft"
   },
   {
+   "id": "p0329",
+   "name": "هود",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "هود"
+   ],
+   "sites": {
+    "alam": {
+     "name": "هود"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0012",
    "name": "ورش",
    "full_name": "عثمان بن سعيد المصري",
@@ -5343,6 +6429,40 @@
    "sites": {
     "maknaz": {
      "name": "ورش"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0358",
+   "name": "يثرب",
+   "death": null,
+   "roles": [
+    "makan"
+   ],
+   "names": [
+    "يثرب"
+   ],
+   "sites": {
+    "alam": {
+     "name": "يثرب"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0348",
+   "name": "يحيى",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "يحيى"
+   ],
+   "sites": {
+    "alam": {
+     "name": "يحيى"
     }
    },
    "status": "draft"
@@ -5367,6 +6487,23 @@
    "status": "draft"
   },
   {
+   "id": "p0352",
+   "name": "يعقوب بن إسحاق",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "يعقوب بن إسحاق"
+   ],
+   "sites": {
+    "alam": {
+     "name": "يعقوب بن إسحاق"
+    }
+   },
+   "status": "draft"
+  },
+  {
    "id": "p0309",
    "name": "يعقوب بن جعفر",
    "full_name": "يعقوب بن جعفر بن أبي كثير الأنصاري المدني",
@@ -5381,6 +6518,58 @@
    "sites": {
     "alam": {
      "name": "يعقوب بن جعفر"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0345",
+   "name": "يوسف",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "يوسف"
+   ],
+   "sites": {
+    "alam": {
+     "name": "يوسف"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0361",
+   "name": "يوشع بن نون",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "يوشع بن نون",
+    "فتى موسى"
+   ],
+   "sites": {
+    "alam": {
+     "name": "يوشع بن نون"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "p0338",
+   "name": "يونس",
+   "death": null,
+   "roles": [
+    "quran"
+   ],
+   "names": [
+    "يونس"
+   ],
+   "sites": {
+    "alam": {
+     "name": "يونس"
     }
    },
    "status": "draft"

@@ -1,0 +1,26 @@
+---
+// فهرس المتشابه اللفظي: السور التي فيها آيات متشابهة، ولكل سورة صفحتها.
+import Base from '../../layouts/Base.astro';
+import { mut, mutRows, MUT_NOTE } from '../../lib/mutashabih';
+import { surahs, url, ar } from '../../lib/data';
+const rows = surahs.map((s) => ({ s, n: mutRows(s.n).length })).filter((r) => r.n);
+const books = Object.values(mut.books);
+---
+<Base title="المتشابه اللفظي" section="mut" description="المتشابه اللفظي في القرآن وتوجيهه: الآيات المتشابهة في اللفظ، والفرق بينها، وما قاله العلماء في سبب اختلافها.">
+  <h1>المتشابه اللفظي وتوجيهه</h1>
+  <p>الآيات التي تقاربت ألفاظها واختلفت في كلمة أو ترتيب أو زيادة، وما ذكره العلماء في توجيه الاختلاف. اختر السورة، ثم الآية.</p>
+  <p class="meta">{MUT_NOTE}</p>
+  <div class="grid" style="--min:170px">
+    {rows.map(({ s, n }) => (
+      <a class="tile" href={url.page(`متشابه/${s.n}`)}>
+        <div style="font-weight:800;font-size:18px;line-height:1.5">{s.name}</div>
+        <div class="meta">المواضع: {ar(n)}</div>
+      </a>
+    ))}
+  </div>
+  <h2 style="margin-top:var(--space-6)">المصادر</h2>
+  <ul>
+    {books.map((b) => <li>«{b.t}»{b.a && `، ${b.a}`}{b.d && ` (ت ${ar(b.d)}هـ)`}</li>)}
+    <li>«{mut.src.title}»، {mut.src.author}، {mut.src.publisher}، {mut.src.edition}. {mut.src.permission}</li>
+  </ul>
+</Base>

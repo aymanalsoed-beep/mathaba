@@ -30,6 +30,8 @@ SUB = re.compile(r'^و?من فوائد قول(?:ه|\s+الله)[^﴿]{0,12}﴿')
 ONE = {3: {(59, 61): (59, 59)}}
 # رقم مكرر في المطبوع: (السورة، الموضع، الرقم المطبوع): الصواب
 NUM = {(3, 'ج2/ص426', 4): 5}
+# آيات افتتح المؤلف تفسيرها بلا علامة «•»
+START = re.compile(r'^(?:ثم )?قال (?:الله )?(?:تعالى|﷿): ﴿[^﴾]*﴾ \[[^\]]+\]\.?$')
 ITEM = re.compile(r'^([٠-٩]+)\s*[-–]\s*(.*)$')
 
 
@@ -111,7 +113,7 @@ def main():
         if (x.startswith('•') or SUB.match(x)) and x.count('﴿') > x.count('﴾'):
             hold = x
             continue
-        if x.startswith('•'):  # «• ثم قال تعالى: ﴿…﴾ [آل عمران: ٥]»
+        if x.startswith('•') or (cur is None and START.match(x) and ref.search(x)):  # «• ثم قال تعالى: ﴿…﴾ [آل عمران: ٥]»
             r = ref.findall(x)
             if r:
                 last = (int(r[-1][0].translate(DIGITS)), int((r[-1][1] or r[-1][0]).translate(DIGITS)))
@@ -123,6 +125,7 @@ def main():
         m = HEAD.match(x)
         if m and len(x) < 60:
             if not since:  # قسم ثانٍ لفوائد الآية نفسها
+                odd.append(('قسم ثانٍ للآية نفسها', loc, str(last)))
                 since = [last]
             since = [ONE.get(sura, {}).get(k, k) for k in since]
             sp = since if m.group(1) != 'الآية' else since[-1:]

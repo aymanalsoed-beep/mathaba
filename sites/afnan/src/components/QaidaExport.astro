@@ -1,0 +1,63 @@
+---
+// تصدير القاعدة بنصها كاملًا من صفحة «قواعد التفسير»: ملف PDF (public/malaf/malaf.js) أو سلسلة بطاقات (public/share.js)،
+// وتصدير القواعد كلها في ملف واحد يختار القارئ ما يدخل فيه. النص يُقرأ من بطاقة القاعدة نفسها، فلا يختلف الملف عنها.
+const { total } = Astro.props as { total: number };
+---
+<p class="qx" data-total={total}><button type="button" data-qx="all">صدّر القواعد كلها ملف PDF</button></p>
+<style is:global>
+  .qx { margin: 10px 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .qx button { font: inherit; font-size: 15px; min-height: 40px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .qx button:hover { border-color: var(--ink-muted); }
+  /* زر «شارك» العام يأخذ أول القاعدة وحده، فيغني عنه زرّا القاعدة كاملة */
+  .entry[id^='qaida-'] .naql .msh-b { display: none; }
+</style>
+<script>
+  const W = window as any, BOOK = 'القواعد الحسان لتفسير القرآن', AUTHOR = 'عبد الرحمن السعدي';
+  const total = Number(document.querySelector<HTMLElement>('.qx')!.dataset.total);
+  const ar = (n: number) => n.toLocaleString('ar-EG', { useGrouping: false });
+  const txt = (e?: Element | null) => (e?.textContent || '').replace(/\s+/g, ' ').trim();
+  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const pageUrl = () => location.origin + decodeURIComponent(location.pathname);
+  const cards = [...document.querySelectorAll<HTMLElement>('.entry[id^="qaida-"]')].sort((a, b) => num(a) - num(b));
+  function num(c: HTMLElement) { return Number(c.id.slice(6)); }
+  function read(c: HTMLElement) {
+    const full = [...c.querySelectorAll('.qaida-full > .naql-text')];
+    const nums = (t: string) => (t.match(/[٠-٩]+/g) || []).map((x) => Number(x.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))));
+    let paras: string[], pages: number[];
+    if (full.length) {
+      pages = full.flatMap((p) => nums(txt(p.querySelector('.meta'))));
+      paras = full.map((p) => { const x = p.cloneNode(true) as Element; x.querySelector('.meta')?.remove(); return txt(x); });
+    } else { // قاعدة من فقرة واحدة
+      const src = c.querySelector('.naql .src')!.cloneNode(true) as Element; src.querySelectorAll('a').forEach((a) => a.remove());
+      pages = nums(txt(src).replace(/^.*?\)/, ''));
+      paras = [txt(c.querySelector('.naql p.naql-text')).replace(/^«|»$/g, '')];
+    }
+    const title = txt(c.querySelector('.ttl')), i = title.indexOf(':');
+    return { n: num(c), title, name: title.slice(0, i), rule: title.slice(i + 1).trim(), paras: paras.filter((t) => !/^ويلحق بهذه القاعدة:?$/.test(t)), from: Math.min(...pages), to: Math.max(...pages) };
+  }
+  type Rule = ReturnType<typeof read>;
+  const cite = (a: number, b: number) => `${BOOK}، ${AUTHOR}، ص${ar(a)}${b > a ? '–' + ar(b) : ''}`;
+  const html = (r: Rule) => r.paras.map((t) => `<p>${esc(t)}</p>`).join('');
+
+  for (const c of cards) {
+    const p = document.createElement('p');
+    p.className = 'qx';
+    p.innerHTML = '<button type="button" data-qx="pdf">صدّر القاعدة كاملة PDF</button><button type="button" data-qx="card">بطاقات</button>';
+    (c.querySelector(':scope > .qaida-full') || c.querySelector(':scope > .naql'))!.after(p);
+  }
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-qx]'); if (!b || !W.mathabaMalaf) return;
+    if (b.dataset.qx === 'all') {
+      const rules = cards.map(read);
+      W.mathabaMalaf({ title: BOOK, sub: `${AUTHOR}، ${ar(total)} قاعدة`, url: pageUrl(), parts: rules.map((r) => ({ t: r.title, html: html(r) })),
+        src: [cite(Math.min(...rules.map((r) => r.from)), Math.max(...rules.map((r) => r.to)))], file: BOOK });
+      return;
+    }
+    const r = read(b.closest<HTMLElement>('.entry')!), url = `${pageUrl()}#qaida-${r.n}`;
+    if (b.dataset.qx === 'pdf') W.mathabaMalaf({ kicker: BOOK, title: r.rule, sub: `${r.name}، ${ar(r.n)} من ${ar(total)}`, url, parts: [{ html: html(r) }], src: [cite(r.from, r.to)], file: r.name });
+    else {
+      const el = document.createElement('div'); el.innerHTML = `<h4>${esc(r.title)}</h4>${html(r)}`; // لملف PDF من نافذة البطاقات
+      W.mathabaShareOpen({ text: [r.title, ...r.paras].join('\n'), plain: true, cite: cite(r.from, r.to), url, el });
+    }
+  });
+</script>

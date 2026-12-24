@@ -4,6 +4,7 @@ import Base from '../../../layouts/Base.astro';
 import Crumbs from '../../../components/Crumbs.astro';
 import EntryCard from '../../../components/EntryCard.astro';
 import EntryTools from '../../../components/EntryTools.astro';
+import QaidaExport from '../../../components/QaidaExport.astro';
 import EntrySearch from '../../../components/EntrySearch.astro';
 import { QAIDA_BABS, KINDS, STATUS, url, ar, surahByNum, kindEntries, isSplit, shownStatus, entrySurah, entryBooks, type Kind, type Shown } from '../../../lib/data';
 export function getStaticPaths() { return Object.keys(KINDS).map((k) => ({ params: { k } })); }
@@ -36,6 +37,7 @@ const bookKeys = [...new Set(list.flatMap(entryBooks))];
   ) : list.length > 0 && (
     <div style="max-width:760px;margin-top:16px">{k === 'qaida' ? <>
       <p class="meta">نص القواعد كله للشيخ عبد الرحمن السعدي من «القواعد الحسان لتفسير القرآن»، وتقسيمها إلى أبواب من وضع مثابة.</p>
+      <QaidaExport total={list.length} />
       <nav class="tags">{Object.entries(QAIDA_BABS).map(([b, name]) => <a class="tag" href={`#bab-${b}`}>{name} ({ar(list.filter((e) => e.bab === b).length)})</a>)}</nav>
       {Object.entries(QAIDA_BABS).map(([b, name]) => <section class="sect" id={`bab-${b}`}><div class="sect-h"><h2>{name}</h2></div>{list.filter((e) => e.bab === b).map((e) => <EntryCard e={e} />)}</section>)}
     </> : <><EntryTools bookKeys={bookKeys} />{list.map((e) => <EntryCard e={e} />)}</>}</div>

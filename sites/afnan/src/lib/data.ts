@@ -140,7 +140,10 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
   // الوجوه والنظائر: content/wujuh/wujuh.json من «الإتقان» النوع ٣٩ (scripts/wujuh/build.py)
   .concat(readJson('wujuh/wujuh.json') as Entry[])
   // قواعد التفسير: content/qawaid/qawaid.json من «القواعد الحسان» للسعدي (scripts/qawaid/build.py)
-  .concat(readJson('qawaid/qawaid.json') as Entry[])
+  .concat((readJson('qawaid/qawaid.json') as Entry[]).map((e) => { // القاعدة من فقرة واحدة تُعرض بنصها كاملًا، لا بأولها
+    const ps = e.paras as { t: string }[];
+    return ps.length === 1 ? { ...e, evidence: [{ ...e.evidence![0], text: ps[0].t }] } : e;
+  }))
   // أسماء السور: ملف لكل سورة (content/asma/NNN.json) فيه أسماؤها ومن سمّاها بها، بنقول مصادرها
   .concat(fs.readdirSync(path.join(CONTENT, 'asma')).filter((f) => f.endsWith('.json')).sort()
     .map((f) => readJson(`asma/${f}`) as Entry))

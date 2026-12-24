@@ -16,9 +16,14 @@ const allQuran = e.scope === 'quran'; // مدخل يعم سور القرآن ك�
 const qAt = e.kind === 'qaida' && here ? qaidaAt(e, here) : [];
 const evidence = qAt.length ? qAt.map((x) => ({ book: e.evidence![0].book, loc: x.p, text: x.t }) as NonNullable<typeof e.evidence>[number]) : e.evidence;
 const qParas = e.kind === 'qaida' && !here ? (e.paras as { t: string; p: string }[]) : [];
+// عنوان المناسبة في بطاقة المشاركة وملف PDF (public/share.js): السورتان اللتان بينهما التناسب، وموضعها للباركود
+const [mFrom, mTo] = ['from', 'to'].map((r) => e.kind === 'munasaba' && e.scope === 'surah_surah' ? e.anchors.find((x) => x.role === r)?.s : undefined);
+const head = mFrom && mTo ? `المناسبة بين سورة ${surahByNum.get(mFrom)?.name} وسورة ${surahByNum.get(mTo)?.name}`
+  : e.kind === 'munasaba' && e.scope === 'surah' ? e.title : undefined;
+const headAt = head ? `${mTo ?? e.anchors[0].s}:1` : undefined;
 const st = shownStatus(e); // موثّق، أو النقل موثّق، أو مسودة (src/lib/data.ts)
 ---
-<article class="card entry" style={`--c:${k.color}`} id={e.id} data-status={st} data-books={entryBooks(e).join(' ')}>
+<article class="card entry" style={`--c:${k.color}`} id={e.id} data-status={st} data-books={entryBooks(e).join(' ')} data-head={head} data-head-at={headAt}>
   <h3><span class="dot"></span><a class="kind" href={url.kind(e.kind)}>{k.name}</a>
     <span class="ttl">{e.title}</span></h3>
   {dj && <p class={`daraja-badge ${dj.level}`}><b>درجة الحديث:</b> {dj.label}<span class="meta"> (بحسب أحكام المحدثين المنقولة أدناه)</span></p>}

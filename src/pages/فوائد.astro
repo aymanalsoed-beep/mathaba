@@ -1,0 +1,114 @@
+---
+// «الفوائد»: فوائد المفسرين من الآيات، مصفّاة بالسورة والآية والكتاب، ومعها فوائد علوم القرآن.
+// البيانات /data/fawaid/<السورة>.json. والرابط يحفظ التصفية: ?s=2&a=185&k=jazairi (وs=ulum لعلوم القرآن).
+import Base from '../layouts/Base.astro';
+import { surahs, url, ar } from '../../packages/mushaf/lib/data';
+const SRC: [string, string][] = [['uthaymin', 'ابن عثيمين'], ['jazairi', 'الجزائري'], ['qaida', 'قواعد السعدي']];
+---
+<Base title="الفوائد" description="فوائد الآيات وهداياتها من كتب التفسير وعلوم القرآن، مصفّاة بالسورة والآية والكتاب، وكل فائدة معزوّة إلى موضعها.">
+  <div class="page-w" id="fw" data-base={url.home()} data-ayat={JSON.stringify(surahs.map((s) => [s.name, s.ayat]))} data-src={JSON.stringify(Object.fromEntries(SRC))}>
+    <h1>الفوائد</h1>
+    <p class="meta">ما استنبطه العلماء من الآيات، وفوائد علوم القرآن، وكل فائدة معزوّة إلى موضعها.</p>
+    <div class="fw-bar">
+      <label>السورة <select id="fw-s">
+        <option value="ulum">فوائد علوم القرآن</option>
+        {surahs.map((s) => <option value={s.n} selected={s.n === 1}>{ar(s.n)}. {s.name}</option>)}
+      </select></label>
+      <label id="fw-al">الآية <select id="fw-a"></select></label>
+    </div>
+    <div class="kinds" id="fw-k" role="group" aria-label="الكتاب"></div>
+    <p class="meta" id="fw-n" aria-live="polite">…</p>
+    <div id="fw-list"></div>
+    <p><button type="button" class="btn" id="fw-more" hidden>المزيد</button></p>
+    <p class="meta">فوائد الجزائري هي «هداية الآيات» من «أيسر التفاسير»، ونصها من نسخة رقمية لم تُقابَل بالمطبوع. وفوائد ابن عثيمين من تفسيره المطبوع لسورة آل عمران، وبقية السور تُضاف تباعًا.</p>
+  </div>
+  <style is:global>
+    .fw-bar { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+    .fw-bar select { font: inherit; font-size: 16px; min-height: 44px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-raised); color: var(--ink); }
+    .fw-g { margin-top: 24px; }
+    .fw-g h2 { font-size: 18px; margin: 0; }
+    .fw-ay { font-family: "Amiri Quran", serif; font-size: 20px; line-height: 2.1; margin: 4px 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .fw-g .card h3 { margin: 0 0 4px; font-size: 15px; color: var(--ink-muted); }
+    .fw-g .naql-text { margin: 0; line-height: 2; white-space: pre-line; }
+    .fw-g .naql-text .q { font-family: "Amiri Quran", serif; }
+    .fw-g .src { font-size: 14px; color: var(--ink-muted); margin-top: 4px; }
+    .fw-g .naql { position: relative; }
+    .fw-g .fw-act { display: inline-flex; gap: 8px; margin-inline-end: 8px; vertical-align: middle; }
+    .fw-g .fw-copy { border: 1px solid currentColor; opacity: .7; border-radius: 14px; background: none; color: inherit; font: inherit; font-size: .85em; min-height: 28px; padding: 2px 10px; cursor: pointer; }
+    .fw-g .mth-star { min-width: 30px; height: 30px; font-size: 17px; }
+    .fw-g .card:target { outline: 2px solid var(--accent); }
+  </style>
+  <script>
+    type F = { i: string; k: string; f?: number; to?: number; n?: number; h?: string; t: string; more?: 1; c: string; u: string };
+    const root = document.getElementById('fw')!, base = root.dataset.base!;
+    const AY: [string, number][] = JSON.parse(root.dataset.ayat!), SRC: Record<string, string> = JSON.parse(root.dataset.src!);
+    const $ = (id: string) => document.getElementById(id)!;
+    const sS = $('fw-s') as HTMLSelectElement, aS = $('fw-a') as HTMLSelectElement, list = $('fw-list'), more = $('fw-more');
+    const ar = (n: number | string) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+    const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const html = (t: string) => esc(t).replace(/﴿[^﴾]*﴾/g, (m) => `<span class="q">${m}</span>`);
+    const STEP = 40; // ما يظهر من الفوائد دفعة واحدة
+    const count = (n: number) => { const r = n % 100; return n === 1 ? 'فائدة واحدة' : n === 2 ? 'فائدتان' : `${ar(n)} ${r >= 3 && r <= 10 ? 'فوائد' : 'فائدة'}`; };
+    let data: { ay: Record<string, string>; f: F[] } = { ay: {}, f: [] }, kind = '', upto = STEP, req = 0;
+    const cache = new Map<string, Promise<typeof data>>();
+    const load = (s: string) => {
+      if (!cache.has(s)) cache.set(s, fetch(`${base}data/fawaid/${s}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).catch((e) => { cache.delete(s); throw e; }));
+      return cache.get(s)!;
+    };
+    const inAyah = (x: F) => !+aS.value || (x.f! <= +aS.value && x.to! >= +aS.value);
+    const place = (x: F) => `${AY[+sS.value - 1][0]} ${ar(x.f!)}${x.to! > x.f! ? `–${ar(x.to!)}` : ''}`;
+    const card = (x: F) => `<article class="card" id="${x.i}">${x.h ? `<h3>${esc(x.h)}</h3>` : ''}
+      <div class="naql" data-cite="${esc(x.c)}"${x.f ? ` data-ayah="${sS.value}:${x.f}"` : ''}>
+        <p class="naql-text">${html(x.t)}${x.more ? ' …' : ''}</p>
+        <div class="src"><a href="${esc(x.u)}"${x.u.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(x.c)}</a>${x.more ? ' (بقيتها في الكتاب)' : ''}</div>
+        <span class="fw-act"><button type="button" class="fw-copy">نسخ</button></span>
+      </div></article>`;
+    function draw() {
+      const ulum = sS.value === 'ulum', pool = data.f.filter(inAyah);
+      const ks = Object.keys(SRC).filter((k) => pool.some((x) => x.k === k));
+      const k = ks.includes(kind) ? kind : ''; // الكتاب المختار لا فوائد له هنا: تظهر الكتب كلها، ويبقى الاختيار للسورة التالية
+      $('fw-k').innerHTML = ks.length > 1 ? [['', 'الكل'], ...ks.map((x) => [x, SRC[x]])].map(([v, n]) => `<button type="button" class="chip" data-k="${v}" aria-pressed="${v === k}">${n}</button>`).join('') : '';
+      const l = pool.filter((x) => !k || x.k === k), vis = l.slice(0, upto);
+      $('fw-n').textContent = l.length ? count(l.length) + (ks.length === 1 ? ` · ${SRC[ks[0]]}` : '') : 'لا فوائد لهذه الآية هنا بعد.';
+      // المتتابع في الآية نفسها، أو الباب نفسه، تحت رأس واحد
+      const gs: F[][] = [];
+      for (const x of vis) { const g = gs[gs.length - 1]; if (g && (ulum ? g[0].h === x.h : g[0].f === x.f && g[0].to === x.to)) g.push(x); else gs.push([x]); }
+      list.innerHTML = gs.map((g) => `<section class="fw-g">${ulum ? `<h2>${esc(g[0].h!)}</h2>`
+        : `<h2><a href="${base}${sS.value}/${g[0].f}/">${place(g[0])}</a></h2><p class="fw-ay">${esc(data.ay[g[0].f!] ?? '')}</p>`}${g.map((x) => card(ulum ? { ...x, h: undefined } : x)).join('')}</section>`).join('');
+      const FAV = (window as any).mathabaFav;
+      if (FAV) for (const x of vis) document.getElementById(x.i)!.querySelector('.fw-act')!.append(FAV.star('faida', {
+        id: x.i, t: `${ulum ? '' : place(x) + ': '}${x.t.replace(/\s+/g, ' ').slice(0, 110)}${x.t.length > 110 ? ' …' : ''}`, u: `${base}فوائد/?s=${sS.value}${x.f ? `&a=${x.f}` : ''}#${x.i}`,
+      }, 'الفائدة'));
+      more.hidden = l.length <= upto;
+    }
+    const keep = () => { const q = new URLSearchParams({ s: sS.value }); if (+aS.value) q.set('a', aS.value); if (kind) q.set('k', kind); history.replaceState(null, '', `?${q}`); };
+    async function open(a = 0) {
+      const s = sS.value, me = ++req; upto = STEP;
+      $('fw-al').hidden = s === 'ulum';
+      aS.innerHTML = '<option value="0">كل الآيات</option>' + (s === 'ulum' ? '' : Array.from({ length: AY[+s - 1][1] }, (_, i) => `<option value="${i + 1}">${ar(i + 1)}</option>`).join(''));
+      aS.value = String(a); if (!aS.value) aS.value = '0';
+      $('fw-n').textContent = 'تُحمَّل الفوائد…';
+      try { const d = await load(s); if (me !== req) return; data = d; draw(); }
+      catch { if (me === req) { list.innerHTML = ''; $('fw-k').innerHTML = ''; more.hidden = true; $('fw-n').textContent = 'تعذّر التحميل. تحقق من الاتصال ثم أعد الاختيار.'; } }
+    }
+    sS.addEventListener('change', () => { open(); keep(); });
+    aS.addEventListener('change', () => { upto = STEP; draw(); keep(); });
+    $('fw-k').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-k]'); if (b) { kind = b.dataset.k!; upto = STEP; draw(); keep(); } });
+    more.addEventListener('click', () => { upto += STEP; draw(); });
+    list.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('.fw-copy'); if (!b) return;
+      const x = data.f.find((f) => f.i === b.closest('article')!.id)!;
+      try { await navigator.clipboard.writeText(`${x.t}${x.more ? ' …' : ''}\n[${x.c}]`); b.textContent = 'نُسخت'; } catch { b.textContent = 'تعذّر النسخ'; }
+      setTimeout(() => { b.textContent = 'نسخ'; }, 1500);
+    });
+    const q = new URLSearchParams(location.search), s0 = q.get('s') ?? '', id0 = decodeURIComponent(location.hash.slice(1));
+    if (s0 === 'ulum' || (+s0 >= 1 && +s0 <= 114)) sS.value = s0;
+    kind = q.get('k') ?? '';
+    open(+(q.get('a') ?? 0) || 0).then(() => {
+      const at = id0 ? data.f.filter(inAyah).findIndex((x) => x.i === id0) : -1;
+      if (at < 0) return;
+      if (at >= upto) { upto = at + 1; draw(); }
+      const el = document.getElementById(id0); if (el) { el.scrollIntoView({ block: 'center' }); el.style.outline = '2px solid var(--accent)'; }
+    });
+  </script>
+</Base>

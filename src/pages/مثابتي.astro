@@ -1,5 +1,5 @@
 ---
-// «مثابتي»: صفحة القارئ التي يرجع إليها: حلقة أحزابه، وآخر موضع قرأه، وورده، وتعاهده، ثم محفوظاته: المفضلة (آيات، ومصاحف مرتلة، وكتب: public/fav.js)، وما حفظه القارئ من لقط، وعلامات صفحات المصحف.
+// «مثابتي»: صفحة القارئ التي يرجع إليها: حلقة أحزابه، وآخر موضع قرأه، وورده، وتعاهده، ثم محفوظاته: المفضلة (فوائد، وآيات، ومصاحف مرتلة، وكتب: public/fav.js)، وما حفظه القارئ من لقط، وعلامات صفحات المصحف.
 // كله في المتصفح، ويُزامن مع الحساب لمن دخل (packages/mushaf/lib/sync.ts).
 import Base from '../layouts/Base.astro';
 import { surahs, hizbStart, url } from '../../packages/mushaf/lib/data';
@@ -26,6 +26,7 @@ const hz = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [i + 1, hizbS
     <h2 class="saved-h">مجموعاتي</h2><div id="sv-coll"></div>
     <h2 class="saved-h">الآيات المظلَّلة</h2><div id="sv-hl"></div>
     <h2 class="saved-h">ما حفظته من لقط</h2><div id="sv-laqt"></div>
+    <h2 class="saved-h">الفوائد المفضلة</h2><div id="sv-faida"></div>
     <h2 class="saved-h">الآيات المفضلة</h2><div id="sv-ayah"></div>
     <h2 class="saved-h">المصاحف المرتلة المفضلة</h2><div id="sv-rec"></div>
     <h2 class="saved-h">الكتب المفضلة</h2><div id="sv-book"></div>
@@ -85,13 +86,14 @@ const hz = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [i + 1, hizbS
     // المفضلة: لكل نوع قائمة، وزر إزالة
     const FAV = (window as any).mathabaFav;
     const EMPTY: Record<string, string> = {
+      faida: 'لا فوائد بعد. اضغط النجمة ☆ تحت أي فائدة في صفحة «الفوائد».',
       ayah: 'لا آيات بعد. انقر آية في المصحف، ثم النجمة ☆ بجانب اسمها في لوحة الآية.',
       rec: 'لا مصاحف مرتلة بعد. اختر قارئًا في مشغّل التلاوة في مكنز، ثم النجمة ☆ بجانبه.',
       book: 'لا كتب بعد. افتح كتابًا في مكتبة أفنان، ثم النجمة ☆ بجانب عنوانه.',
     };
     function drawFav() {
       if (!FAV) return;
-      for (const kind of ['ayah', 'rec', 'book']) {
+      for (const kind of ['faida', 'ayah', 'rec', 'book']) {
         const l = FAV.list(kind), el = document.getElementById(`sv-${kind}`)!;
         el.innerHTML = l.length ? `<ul class="fav-l">${l.map((x: any) => `<li>
           <a href="${kind === 'rec' ? root.dataset.maknaz : F.esc(x.u)}" data-k="${kind}" data-id="${F.esc(x.id)}">${kind === 'ayah' ? '' : '★ '}${F.esc(x.t)}</a>

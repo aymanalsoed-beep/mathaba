@@ -8,7 +8,7 @@ const fullTitle = title ? `${title} · أفنان` : 'أفنان · علوم ا�
 // القائمة: عنوان وصفحاته [معرّف، اسم، رابط]. العنوان ذو الصفحة الواحدة رابط، وغيره قائمة منسدلة (yumn.css وmenus.js).
 const nav: [string, [string, string, string][]][] = [
   ['المصحف', [['mushaf', 'المصحف', url.mushaf(1)], ['surahs', 'السور', url.home() + '#suwar']]],
-  ['العلوم', [['sciences', 'العلوم', url.page('العلوم')], ['topics', 'الموضوعات', url.page('الموضوعات')]]],
+  ['العلوم', [['sciences', 'العلوم', url.page('العلوم')], ['topics', 'الموضوعات', url.page('الموضوعات')], ['fawaid', 'الفوائد', url.home() + '../فوائد/']]],
   ['المكتبة', [['library', 'الكتب', url.page('كتاب')], ['sources', 'المصادر', url.page('المصادر')]]],
 ];
 ---

@@ -1293,9 +1293,8 @@ async function init() {
   $('#surah').innerHTML = META.surahs.map(s => `<option value="${s.n}">${ar(s.n)}. ${esc(s.name)}</option>`).join('');
   $('#surah').onchange = e => go(META.surahs[e.target.value - 1].page);
   $('#page').onchange = e => go(+e.target.value);
-  const by = () => innerWidth >= 1150 && S.view !== 'jm' ? 2 : 1;
-  $('#prev').onclick = () => go(S.page - by());
-  $('#next').onclick = () => go(S.page + by());
+  $('#prev').onclick = () => go(S.page - (S.view !== 'jm' && (innerWidth >= 1150) ? 2 : 1));
+  $('#next').onclick = () => go(S.page + (S.view !== 'jm' && (innerWidth >= 1150) ? 2 : 1));
   $('#closeP').onclick = closePanel;
   S.tajweed = !!localStorage.getItem('maknaz.tajweed');
   try { S.tjPicks = (JSON.parse(localStorage.getItem('maknaz.tjpicks')) || []).filter(i => META.riwayat.some(r => r.id === i)); } catch (e) { S.tjPicks = []; }

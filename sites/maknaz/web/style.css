@@ -699,7 +699,7 @@ details.rwm[open]>summary{margin-bottom:8px}
 
 /* مصحف الجمع (jmushaf.js): الصفحة، وبجانبها طريقة الجمع ورتب كل مقطع، وفي الأسفل الرتبة الحاضرة */
 .jm-w{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:22px;max-width:1240px;margin:0 auto;align-items:start;padding-bottom:130px}
-.jm-page{margin:0;position:sticky;top:76px;max-height:calc(100vh / var(--ui-z, 1) - 196px);overflow:auto}
+.jm-page{margin:0;position:sticky;top:calc(var(--mth-stick, 64px) + 12px);max-height:calc(100vh / var(--ui-z, 1) - var(--mth-stick, 64px) - 132px);overflow:auto}
 .jm-page .w,.jm-body li{scroll-margin:90px 0 150px}
 .jm-page .pg{width:100%}
 .jm-page .w{cursor:pointer;border-radius:6px}

@@ -33,7 +33,7 @@ export async function marqumFull(s, a, p) {
     const keys = Object.keys(wq.k || {}).filter((k) => k.startsWith(`${s}:${a}:`)).sort((x, y) => +x.split(':')[2] - +y.split(':')[2]);
     const rows = keys.map((k) => { const i = wq.k[k]; return [wq.ctx?.[i]?.[3] || '', (wq.w?.[i] || []).slice().sort((x, y) => order(x.b) - order(y.b))]; }).filter(([, e]) => e.length);
     h += '<h4>الوقف والابتداء</h4>'
-      + `<p><a href="${H}waqf.html#${s}:${a}" target="_top"><b>قارن هذه الآية في جميع كتب الوقف ←</b></a></p>` + (rows.length ? rows.map(([t, es]) => `<p><b class="q">${esc(t)}</b></p><ul>` + es.map((e) => {
+      + `<p><a href="${H}waqf.html#${s}:${a}" target="_top"><b>قارن هذه الآية في جميع كتب الوقف ←</b></a></p>` + (rows.length ? `<p class="wq-x"><button type="button" class="btn" data-waqf-x="card" data-waqf-k="${s}:${a}">بطاقة المقارنة</button> <button type="button" class="btn" data-waqf-x="pdf" data-waqf-k="${s}:${a}">ملف PDF</button></p>` : '') + (rows.length ? rows.map(([t, es]) => `<p><b class="q">${esc(t)}</b></p><ul>` + es.map((e) => {
       const b = books[e.b], name = b ? `${esc(b.short)}${b.death ? ` (${ar(b.death)}هـ)` : ''}` : esc(e.b);
       const loc = e.l ? (e.source_url ? `<a href="${esc(e.source_url)}" target="_blank" rel="noopener">${esc(e.l)}</a>` : esc(e.l)) : '';
       return `<li><b>${name}</b>: ${esc(e.g)}${e.q ? `<br>${esc(e.q)}` : ''}${loc ? ` <span class="muted">(${loc})</span>` : ''}</li>`;

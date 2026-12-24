@@ -180,7 +180,7 @@ export const WORD = {
       const b = bk[e.b] || { short: e.b };
       return `<li><b>${esc(b.short)}</b>${b.death ? ` <span class="muted">(ت ${ar(b.death)}هـ)</span>` : ''}: <span class="${neg(e.g) ? 'neg' : 'pos'}">${esc(e.g)}</span>` +
         `<details><summary>نصّه</summary><blockquote>${esc(e.q || '')}</blockquote><p class="muted">${esc(b.title || '')}${e.l ? `، ${esc(e.l)}` : ''}${e.source_url ? ` · <a href="${esc(e.source_url)}" target="_blank" rel="noopener">المصدر</a>` : ''}</p></details></li>`;
-    }).join('')}</ul><p class="muted">خلوّ كتاب من حكم لا يعني أنه يوافق أو يخالف.</p>` + more;
+    }).join('')}</ul><p class="muted">خلوّ كتاب من حكم لا يعني أنه يوافق أو يخالف.</p><p class="wq-x"><button type="button" class="btn" data-waqf-x="card" data-waqf-k="${key}">بطاقة المقارنة</button> <button type="button" class="btn" data-waqf-x="pdf" data-waqf-k="${key}">ملف PDF</button></p>` + more;
   },
   // الأسلوب: عضيمة، «دراسات لأسلوب القرآن الكريم» (data/uslub/adhima.json، انظر scripts/uslub/extract.py)
   // ما رُبط بهذه الكلمة أولًا، ثم سائر ما في الآية مجموعًا على أبواب الكتاب.

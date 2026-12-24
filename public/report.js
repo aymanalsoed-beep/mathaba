@@ -123,7 +123,8 @@
       selBtn._t = t; selBtn._el = el;
       var card = document.querySelector('.msh-sel'), touch = matchMedia('(pointer: coarse)').matches;
       var top, left, w = selBtn.offsetWidth || 120;
-      if (card && card.style.top) { top = parseFloat(card.style.top); left = parseFloat(card.style.left) - w - 8; if (left < 8) left = parseFloat(card.style.left) + card.offsetWidth + 8; }
+      if (card && card.style.top) { top = parseFloat(card.style.top); left = parseFloat(card.style.left) - w - 8; if (left < 8) left = parseFloat(card.style.left) + card.offsetWidth + 8;
+        if (left + w > innerWidth - 8) { top += card.offsetHeight + 8; left = rc.left + rc.width / 2 - w / 2; } } // لا يتسع الجانبان في الجوال: تحته
       else { top = touch ? rc.bottom + 12 : rc.top - 46; if (top < 8) top = rc.bottom + 12; left = rc.left + rc.width / 2 - w / 2; }
       if (top > innerHeight - 50) top = innerHeight - 56;
       selBtn.style.top = top + 'px';

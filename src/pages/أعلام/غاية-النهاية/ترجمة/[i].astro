@@ -3,6 +3,7 @@
 // التراجم موزعة على أقسام الترجمة (lib/tartib.ts)، فإن سُبكت ترجمته باليد (data/tarajim/ghaya) قُدمت. ومن كان في السجل فصفحته /أعلام/<اسمه>/.
 import Base from '../../../../layouts/Base.astro';
 import Body from '../../../../../packages/mushaf/components/TarjamaBody.astro';
+import Share from '../../../../../packages/mushaf/components/TarjamaShare.astro';
 import { items, personsOf, href, DIR, type Entry } from '../../../../../packages/mushaf/lib/ghaya';
 import { murattaba, lahSafha, MURATTABA } from '../../../../../packages/mushaf/lib/tartib';
 import { masbuka } from '../../../../../packages/mushaf/lib/tarajim';
@@ -31,6 +32,7 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     </dl>}
     {!m && x.d && <p>توفي سنة {ar(x.d)}هـ</p>}
     <p class="meta">نص ترجمته كاملًا في <a href={B + href(x)}>«غاية النهاية»{x.n ? <>، الترجمة {ar(x.n)}</> : null}</a>.{m ? null : ` ${MURATTABA}`}</p>
+    <Share />
     <div data-no-alam><Body t={t} /></div>
   </div>
 </Base>

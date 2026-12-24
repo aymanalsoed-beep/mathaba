@@ -95,12 +95,13 @@
     // البطاقة
     '.msh-c{--tint:color-mix(in srgb,var(--a) 8%,var(--p));--tint2:color-mix(in srgb,var(--a) 14%,var(--p));container-type:inline-size;aspect-ratio:1;position:relative;overflow:hidden;border-radius:18px;background:var(--p);color:var(--i);display:flex;flex-direction:column;padding:6.5%;direction:rtl;text-align:right;font-family:msh-sans,sans-serif;box-sizing:border-box}' +
     '.msh-c *{box-sizing:border-box}' +
-    '.msh-story .msh-c{aspect-ratio:9/16;padding-top:18%;padding-bottom:9%}' +
+    // الحالة بنسبة شاشة الجوال كاملة، وأعلاها وأسفلها فارغان لأزرار التطبيق
+    '.msh-story .msh-c{aspect-ratio:1179/2556;padding-top:30%;padding-bottom:28%}' +
     '.msh-off .msh-c{border-radius:0}' +
     '.msh-c>:first-child,.msh-c .pg>:first-child{margin-top:auto}' +
-    '.msh-c .ay0{font-family:msh-q,"Amiri Quran",serif;color:var(--a);text-align:center;font-size:8cqw;line-height:1.7;margin-bottom:3cqw}' +
-    '.msh-c .ay0 small{font:3.2cqw/1 msh-sans,sans-serif;color:var(--m);display:block;margin-top:.6cqw}' +
-    '.msh-c .ay0.md{font-size:6.2cqw;line-height:1.75}.msh-c .ay0.sm{font-size:4.6cqw;line-height:1.8}.msh-story .msh-c .ay0.md{font-size:8cqw}.msh-story .msh-c .ay0.sm{font-size:6cqw}' +
+    '.msh-c .ay0{font-family:msh-q,"Amiri Quran",serif;color:var(--a);text-align:center;font-size:8cqw;line-height:2.5;margin-bottom:3cqw}' + // السطر واسع لئلا تلتصق علامة الوقف بما فوقها
+    '.msh-c .ay0 small{font:3.2cqw/1 msh-sans,sans-serif;color:var(--m);display:block;margin-top:2cqw}' +
+    '.msh-c .ay0.md{font-size:6.2cqw}.msh-c .ay0.sm{font-size:4.6cqw}.msh-story .msh-c .ay0.md{font-size:8cqw}.msh-story .msh-c .ay0.sm{font-size:6cqw}' +
     '.msh-c .ay0 .hl{color:var(--n);border-bottom:.35cqw solid var(--n)}' + // الكلمة التي يبرزها القارئ
     '.msh-c .t{font-family:msh-serif,serif;white-space:pre-line}.msh-c .t .q,.msh-c .bt .q{font-family:msh-q,"Amiri Quran",serif;font-weight:400;color:var(--a);line-height:1}' +
     '.msh-c .who{text-align:center;font:700 6cqw/1.4 msh-serif,serif;color:var(--a);margin-bottom:3cqw}.msh-c .who small{display:block;font:3.3cqw/1.6 msh-sans,sans-serif;color:var(--m)}' +

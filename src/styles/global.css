@@ -30,7 +30,8 @@ a { color: inherit; text-underline-offset: 4px; }
 .yaman .sites { margin-inline-start: auto; display: flex; gap: 14px; }
 .yaman .sites a { opacity: .85; }
 .yaman .sites a:hover { opacity: 1; text-decoration: underline; }
-.hdr { border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 10; }
+/* لا يلتصق: الشريط العلوي فوقه هو الذي يبقى عند النزول (yumn.css)، وفيه الشعار نفسه */
+.hdr { border-bottom: 1px solid var(--line); background: var(--surface); }
 .hdr-in { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: 8px clamp(12px, 3vw, 32px); }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-family: "Aref Ruqaa", serif; font-weight: 700; font-size: 32px; line-height: 1; padding: 4px 0; color: var(--brand, var(--ink)); text-decoration: none; }
 .brand img { width: 44px; height: 44px; border-radius: 9px; display: block; flex: none; }

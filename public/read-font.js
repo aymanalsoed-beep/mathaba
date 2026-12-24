@@ -7,6 +7,36 @@
  * يُحمَّل في <head> (مثابة: Base.astro، والأقسام: scripts/sections/build.py)، ويبني زر «الخطوط والألوان»
  * في الشريط العلوي (لوحة الخط هنا، ولوحة الألوان من theme.js)، ولوحتاه تظهران أيضًا في صفحة /إعدادات/. */
 (function () {
+  // أقسام مقفلة حتى تُفتح للجميع (طلب صاحب المستودع قبل نشر الرابط): تعاهد كله، و«القراءة بالتحريرات» في تحضير القراءة بمكنز.
+  // المدير يراها (mathaba-admin)، وتُفتح للجميع من صفحة المراجعة ← «وضع المعاينة»: أضف taahud أو tahrirat واجعلها «للجميع».
+  (function () {
+    var d = document.documentElement, ls = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    var st = document.createElement('style'), T = 'تعاهد', E = '%D8%AA%D8%B9%D8%A7%D9%87%D8%AF';
+    var css = {
+      taahud: 'html.hold-taahud a[href*="' + T + '/"],html.hold-taahud a[href*="' + E + '"],html.hold-taahud a[href*="' + E.toLowerCase() + '"],html.hold-taahud a[href="#' + T + '"],' +
+        'html.hold-taahud section[id="' + T + '"],html.hold-taahud div:has(>#mb-td),html.hold-taahud .mt-hz-p,html.hold-taahud .tool[data-tool=taahud]{display:none!important}' +
+        'html.hold-page body>*:not(.mth-hold){display:none!important}.mth-hold{max-width:520px;margin:18vh auto;padding:24px;text-align:center;font:18px/1.9 system-ui,sans-serif}.mth-hold a{color:inherit}',
+      tahrirat: 'html.hold-tahrirat .tcard:has([data-th]){display:none!important}'
+    };
+    st.textContent = css.taahud + css.tahrirat; (document.head || d).appendChild(st);
+    var inTaahud = /\/تعاهد(\/|$)/.test(decodeURIComponent(location.pathname)) && !/\.json$/.test(location.pathname);
+    function apply() {
+      var f = {}; try { f = JSON.parse(sessionStorage.getItem('mathaba-flags') || '{}').f || {}; } catch (e) {}
+      var admin = ls('mathaba-admin') === '1' && ls('mathaba-preview-off') !== '1';
+      ['taahud', 'tahrirat'].forEach(function (k) { d.classList.toggle('hold-' + k, !admin && f[k] !== 'all'); });
+      var page = inTaahud && d.classList.contains('hold-taahud');
+      d.classList.toggle('hold-page', page);
+      if (page && document.body && !document.querySelector('.mth-hold')) {
+        var m = document.createElement('div'); m.className = 'mth-hold'; m.dir = 'rtl';
+        m.innerHTML = '<p><b>تعاهد</b> قريبًا إن شاء الله.</p><p><a href="/">ارجع إلى مثابة</a></p>';
+        document.body.appendChild(m);
+      }
+    }
+    apply();
+    if (inTaahud) document.addEventListener('DOMContentLoaded', apply);
+    addEventListener('mathaba:flags', apply); addEventListener('mathaba:admin', apply);
+    addEventListener('storage', function (e) { if (/^mathaba-(admin|preview-off)$/.test(e.key || '')) apply(); });
+  })();
   // حجم الواجهة كلها (mathaba-ui، من /إعدادات/): يكبّر الأزرار والقوائم والمصحف معًا، في مثابة والأقسام كلها.
   // --ui-z نسبته: وحدات الشاشة (vh وvw) لا تتغير به، فتُقسم عليها في ملفات التنسيق. و--ui-u مقلوبها (yumn.css).
   (function () {

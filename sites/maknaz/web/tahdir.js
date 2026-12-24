@@ -1010,31 +1010,31 @@ function tResultHTML(c, res) {
 async function tMushaf(c, res, my) {
   const el = $('#tMushaf');
   if (!el) return;
-  const sv = {picks: S.picks, tariq: S.tariq, matn: S.matn};
-  const swap = () => { S.picks = tSel(c).map(r => pk(r.m, r.id)); S.tariq = tOneTariq(c) || null; S.matn = c.ref === 'ty' ? 'tayyiba' : 'shatibiyya'; };
+  const sv = {picks: S.picks, tariq: S.tariq, matn: S.matn, tajweed: S.tajweed};
+  const swap = () => { S.picks = tSel(c).map(r => pk(r.m, r.id)); S.tariq = tOneTariq(c) || null; S.matn = c.ref === 'ty' ? 'tayyiba' : 'shatibiyya'; S.tajweed = false; };  // ولو كان آخر ما فتحه القارئ مصحف التجويد
   const back = () => Object.assign(S, sv);
   let p1 = res.R.p1, p2 = Math.min(res.R.p2, p1 + 23);
   const pages = []; for (let p = p1; p <= p2; p++) pages.push(p);
-  swap(); const glyph = MUSHAF().glyph, r = RW(); back();
+  swap(); const glyph = MUSHAF().glyph, r = RW(), pf = glyph && pages.map(pageFont); back();
   const datas = await Promise.all(pages.map(pageData));
-  await Promise.all([glyph ? Promise.all(pages.map(pageFont)) : document.fonts.load(`20px 'rw-${r.font}'`, 'بسم'),
+  await Promise.all([glyph ? Promise.all(pf) : document.fonts.load(`20px 'rw-${r.font}'`, 'بسم'),
     document.fonts.load('20px "quran-common"', 'header'), document.fonts.load('20px "surah-name-v2"', 'surah001')]);
   if (my !== T.seq) return;
-  const shown = new Map();
+  const shown = new Map();  // المعرّف -> مواضعه كلها: قد يجتمع في الكلمة فرش وأصل، أو أصلان (كالمد وميم الجمع)
   // المصحف لا يلوّن إلا ما خالف فيه المختارون حفصًا أو اختلفوا فيه، ولو اختير «وما وافق فيه المختارون حفصًا»
   for (const md of res.mawadi) if (md.diff) md.sp.keys.forEach((k, i) => {
     // موضع الأصل كلمتان (الميم وما بعدها): يُلوَّن الأول وحده
     if (md.kind.kind !== 'farsh' && i > 0) return;
-    if (!shown.has(k) || md.kind.kind === 'farsh') shown.set(k, md); spanOf.set(k, md.sp);
+    shown.set(k, [...shown.get(k) || [], md]); spanOf.set(k, md.sp);
   });
   const keep = datas.filter(d => d && d.l.some(L => (L.k || []).some(w => w.k && inR(w.k, res.R))));
   swap(); const html = keep.map(d => pageHTML(d, glyph)).join(''); back();
   el.innerHTML = html + (res.R.p2 > p2 ? `<p class="note">يُعرض من المصحف أول ${ar(pages.length)} صفحة من المقطع.</p>` : '');
   el.querySelectorAll('.w[data-k]').forEach(b => {
-    const k = b.dataset.k, md = shown.get(k);
+    const k = b.dataset.k, L = shown.get(k);
     b.classList.remove('xf', 'xu', 'on');
     if (!inR(k, res.R)) { b.classList.add('out'); return; }
-    if (md) { b.classList.add(md.kind.kind === 'farsh' ? 'xf' : 'xu'); b.dataset.md = md.sp.id; }
+    if (L) { for (const md of L) b.classList.add(md.kind.kind === 'farsh' ? 'xf' : 'xu'); b.dataset.md = L.map(md => md.sp.id).join(' '); }
   });
   el.querySelectorAll('.pg').forEach(fit);
   T.shown = shown;
@@ -1135,12 +1135,14 @@ document.addEventListener('click', e => {
   const pop = $('#tPop');
   const b = e.target.closest('#tMushaf .w[data-md]');
   if (!b) { if (pop && !e.target.closest('#tPop')) pop.hidden = true; return; }
-  const md = T.res?.mawadi.find(m => String(m.sp.id) === b.dataset.md);
-  if (!md || !pop) return;
-  pop.innerHTML = `<div class="tph"><b class="qt">${esc(md.text)}</b> <small class="muted">${esc(surahName(md.s))} ${ar(md.a)}</small>
+  // كل ما في الكلمة: الفرش أولًا ثم الأصول
+  const ids = b.dataset.md.split(' '), L = (T.res?.mawadi || []).filter(m => ids.includes(String(m.sp.id)))
+    .sort((x, y) => (y.kind.kind === 'farsh') - (x.kind.kind === 'farsh'));
+  if (!L.length || !pop) return;
+  pop.innerHTML = L.map(md => `<div class="tph"><b class="qt">${esc(md.text)}</b> <small class="muted">${esc(surahName(md.s))} ${ar(md.a)}</small>
     <span class="tag ${md.kind.kind === 'farsh' ? 'f' : 'u'}">${md.kind.kind === 'farsh' ? 'فرش' : esc(md.kind.bab || 'أصل')}</span></div>
-    <div>${T.quiz ? '<span class="muted">اختبرني: تذكّر قراءتها ثم اضغط مرة أخرى خارج البطاقة.</span>' : readingHTML(md, T.cfg) + tqHTML(md, T.cfg)}</div>
-    <a class="lnk" href="#w/${md.sp.keys[0]}">لوحة الكلمة</a>`;
+    <div>${T.quiz ? '<span class="muted">اختبرني: تذكّر قراءتها ثم اضغط مرة أخرى خارج البطاقة.</span>' : readingHTML(md, T.cfg) + tqHTML(md, T.cfg)}</div>`).join('') + `
+    <a class="lnk" href="#w/${b.dataset.k}">لوحة الكلمة</a>`;
   const r = b.getBoundingClientRect();
   pop.hidden = false;
   pop.style.top = Math.min(innerHeight - pop.offsetHeight - 8, r.bottom + 6) + 'px';

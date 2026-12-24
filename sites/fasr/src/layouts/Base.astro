@@ -22,6 +22,14 @@ const nav: [string, [string, string, string][]][] = [
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
+  <!-- شكل الرابط عند مشاركته: صورة مثابة العامة (public/og.png في مثابة) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="مثابة" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content="https://mathaba.aaas.sa/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://mathaba.aaas.sa/og.png" />
   <link rel="icon" href={url.asset('favicon.svg')} type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

@@ -2,7 +2,8 @@
 // يُستدعى بـ window.mathabaMalaf(doc) (public/share.js)، والمستند:
 //   {title, sub, kicker, url, ay: {s, a}, parts: [{t, el|html, on}], src: [مصدر], who: {name, rows: [[ب، ج]], note}, pick, build}
 //   who لصاحب الترجمة، وsrc للمصادر: يختار القارئ أفي أول الملف يكونان أم في آخره.
-//   pick وbuild لما يُجمع عند الطلب (أبيات من متن وشروح مختارة): {from, to, min, max, unit, items: [{id, name, note, on}], label} وbuild(pick) يرجع مستندًا.
+//   pick وbuild لما يُجمع عند الطلب (أبيات من متن وشروح مختارة): {from, to, min, max, unit, items: [{id, name, note, on, g}], label} وbuild(pick) يرجع مستندًا.
+//   بلا unit لا مدى، وg عنوان المجموعة التي فيها العنصر إن كانت العناصر مجموعات.
 // الصفّ في المتصفح بخطوط مثابة، والكتابة في pdf.js، وتعيين الآيات الواردة في ayat.js.
 // لا يُغيَّر حرف من النص المنقول: يُحذف منه أزرار الموقع وروابطه وحدها.
 import { FONTS, fontUrl, googleFont, collect, write } from './pdf.js';
@@ -100,6 +101,7 @@ const CSS = `:host{all:initial;display:block}
 .ml-x blockquote{border-right:2px solid var(--n);padding-right:.8em;margin:.4em 0;text-align:justify}
 .ml-x ul{margin:.2em 0 .5em}.ml-x li{display:block;position:relative;padding-right:1.6em}.ml-x .mk{position:absolute;right:0;color:var(--n)}
 .ml-x table{width:100%;border-collapse:collapse;font-size:.88em;margin:.5em 0}.ml-x td,.ml-x th{border-bottom:1px solid var(--l);padding:.25em .3em;text-align:right;vertical-align:top}
+.ml-x.wq table{table-layout:fixed}.ml-x.wq td:nth-child(1){width:42%}.ml-x.wq td:nth-child(3){width:26%}
 .ml-x dl{display:grid;grid-template-columns:auto 1fr;gap:.1em 1em}.ml-x dt{color:var(--m)}.ml-x dd{text-align:right;margin:0}
 .ml-x .tb{border-bottom:2px solid var(--a);padding-bottom:.5em;margin-bottom:1em}
 .ml-x .bx{background:color-mix(in srgb,var(--a) 7%,var(--pg));padding:.7em 1em;margin:0 0 1em}
@@ -186,7 +188,7 @@ function paginate(c, H) {
   }
   const bad = (i) => { // لا تنتهي الصفحة بعد الصف i
     const r = rows[i], n = rows[i + 1]; if (!n) return false;
-    if (n.block !== r.block && n.block?.matches('.c')) return true; // العزو لا ينفصل عن نصه
+    if (n.block !== r.block && n.block?.matches('.c:not(td)')) return true; // العزو لا ينفصل عن نصه
     if (r.block?.matches('.c') && rows[i - 1]?.head) return true;
     if (r.head || (r.nb && r.nb === n.nb) || r.it.some((x) => x.st.nb?.classList.contains('kn'))) return true;
     return r.block && r.block === n.block && (rows[i - 1]?.block !== r.block || rows[i + 2]?.block !== r.block);
@@ -219,8 +221,8 @@ export async function open(d) {
   dlg.innerHTML = `<div class="msh-box"><button type="button" class="msh-x" aria-label="إغلاق">✕</button>
     <div class="msh-pv"><div><div class="ml-pv"></div><div class="ml-nav"><button type="button" data-pg="-1" aria-label="الصفحة السابقة">→</button><span></span><button type="button" data-pg="1" aria-label="الصفحة التالية">←</button></div></div></div>
     <div class="msh-o">
-    ${pk ? `<section><h3>${esc(pk.unit)}</h3><div class="ml-rng"><label>من <input type="number" inputmode="numeric" data-r="from" min="${pk.min}" max="${pk.max}" value="${pk.from}"></label><label>إلى <input type="number" inputmode="numeric" data-r="to" min="${pk.min}" max="${pk.max}" value="${pk.to}"></label></div></section>
-      ${pk.items.length ? `<section><h3>${esc(pk.label)}</h3><div class="ml-list">${pk.items.map((x, i) => `<label><input type="checkbox" data-it="${i}"${x.on ? ' checked' : ''}><span>${esc(x.name)} <small>${esc(x.note || '')}</small></span></label>`).join('')}</div></section>` : ''}` : ''}
+    ${pk ? `${pk.unit ? `<section><h3>${esc(pk.unit)}</h3><div class="ml-rng"><label>من <input type="number" inputmode="numeric" data-r="from" min="${pk.min}" max="${pk.max}" value="${pk.from}"></label><label>إلى <input type="number" inputmode="numeric" data-r="to" min="${pk.min}" max="${pk.max}" value="${pk.to}"></label></div></section>` : ''}
+      ${[...new Set(pk.items.map((x) => x.g ?? pk.label))].map((g) => `<section><h3>${esc(g)}</h3><div class="ml-list">${pk.items.map((x, i) => ((x.g ?? pk.label) !== g ? '' : `<label><input type="checkbox" data-it="${i}"${x.on ? ' checked' : ''}><span>${esc(x.name)} <small>${esc(x.note || '')}</small></span></label>`)).join('')}</div></section>`).join('')}` : ''}
     ${parts ? `<section><h3>ما يدخل في الملف</h3><div class="ml-list">${d.parts.map((x, i) => `<label><input type="checkbox" data-pt="${i}"${x.on !== false ? ' checked' : ''}><span>${esc(x.t || `القسم ${ar(i + 1)}`)}${x.note ? ` <small>${esc(x.note)}</small>` : ''}</span></label>`).join('')}</div></section>` : ''}
     <section><h3>الصفحة</h3><div class="msh-sz">${Object.entries(SIZES).map(([k, s]) => seg('size', k, s.t)).join('')}</div></section>
     <section><h3>الشكل</h3><div class="msh-mods">${SHAPES.map((x, i) => `<button type="button" data-o="shape" data-v="${i}"><b>${ar(i + 1)}</b> ${x.n}</button>`).join('')}</div></section>
@@ -262,7 +264,7 @@ async function relay(rebuild) {
     }
     const fam = await family(); if (me !== seq) return;
     const S = SIZES[opt.size], v = theme(), sh = SHAPES[opt.shape], [k, lh] = TUNE[opt.font] || [1, 1.85], flow = document.createElement('div');
-    flow.className = `ml-x sz-${opt.size} sh-${opt.shape}`;
+    flow.className = `ml-x sz-${opt.size} sh-${opt.shape} ${doc.cls || ''}`;
     flow.style.cssText = `${varsOf(v)};--f:${fam};--lh:${lh};--k:${k};--mx:${S.mx}px;width:${S.w - 2 * S.mx}px;font-size:${S.fs * SCALE[opt.fs][1] * k}px`;
     flow.lang = 'ar'; flow.innerHTML = flowHTML(doc);
     extraFonts(flow);

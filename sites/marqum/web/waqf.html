@@ -159,6 +159,7 @@ function main(W, T, M) {
   <div class="rg"><label><input type="checkbox" id="diff"${st.diff ? ' checked' : ''}> مواضع الخلاف بين المختار فقط</label> <button type="submit" class="go">قارن</button></div>
   </form></details>
   <p class="muted" id="count" role="status"></p>
+  <div class="one"><button type="button" data-x="card">بطاقة المقارنة</button><button type="button" data-x="pdf">صدّر المقارنة PDF</button><span class="muted" id="x-st" role="status"></span></div>
   <div class="tw"><table class="wqt" id="cmp"><thead></thead><tbody></tbody></table></div><button type="button" id="more" hidden>عرض المزيد</button>`;
 
   h += `<h2>الكتب ومنهجها</h2><div class="tw"><table class="wqt"><thead><tr><th>الكتاب</th><th>المؤلف</th><th>ما أُدخل منه</th></tr></thead><tbody>
@@ -250,6 +251,21 @@ function main(W, T, M) {
     $('more').hidden = sel.length <= shown;
     $('more').textContent = `عرض المزيد (${ar(sel.length - shown)} باقية)`;
   }
+  // تصدير المقارنة المعروضة بطاقةً أو ملفًّا، بما اختاره القارئ من الكتب والأحكام والمصاحف (/malaf/waqf.js)
+  const XMAX = {card: 12, pdf: 400};
+  const exp = async (kind, list, sub, word) => {
+    const G = new Set(st.grades), say = t => { $('x-st').textContent = t; };
+    if (!list.length) return say('لا مواضع بهذه التصفية.');
+    if (list.length > XMAX[kind]) return say(`المعروض ${ar(list.length)} موضعًا، و${kind === 'card' ? 'البطاقة' : 'الملف'} يسع ${ar(XMAX[kind])}: ضيّق النطاق إلى ${kind === 'card' ? 'آية' : 'سورة أو صفحة أو آيات'}.`);
+    say('يُجمع…');
+    try {
+      await window.mathabaWaqf({rows: list.map(r => ({s: r.s, a: r.a, t: r.t, m: r.m, end: r.end, e: word ? r.e : r.e.filter(e => G.has(GRADE(e.g)))})), books: word ? null : st.books, rw: st.rw, sub, word}, kind);
+      say('');
+    } catch (e) { console.error(e); say('تعذّر، أعد المحاولة.'); }
+  };
+  const subOf = () => { const v = Number(st.v), a = Number(st.a1), b = Number(st.a2); return st.mode === 'surah' ? `سورة ${S(v)}${a || b ? `، الآيات ${ar(a || 1)}–${ar(b || ayahs(v))}` : ''}` : st.mode === 'juz' ? `الجزء ${ar(v)}` : st.mode === 'page' ? `الصفحة ${ar(v)}` : ''; };
+  $('body').addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (b) exp(b.dataset.x, sel, subOf()); });
+  $('word-content').addEventListener('click', e => { const b = e.target.closest('[data-xw]'); if (!b) return; $('word-detail').close(); exp(b.dataset.xw, [byId[Number(b.dataset.i)]], '', true); });
   let ver = 0;
   async function update() {
     read(); shown = LIMIT; const my = ++ver;
@@ -303,6 +319,7 @@ function main(W, T, M) {
     html += '<h3>أحكام الكتب في الكلمة</h3>';
     html += r.e.length ? r.e.map(e => `<article><h4>${esc(bk[e.b].title)} — ${esc(e.g)}</h4><blockquote>${esc(e.q)}</blockquote>${(t => t ? `<p class="muted">«${esc(e.g)}» عند ${esc(bk[e.b].short)}${t.name ? ': ' + esc(t.name) : ''} · <button type="button" class="lk" data-guide="${e.b}" data-g="${esc(e.g)}">معناه بلفظه</button></p>` : '')(termOf(bk[e.b], e.g))}<p>${esc(e.l)}${e.source_url ? ` · <a href="${esc(e.source_url)}">المصدر</a>` : ''}${e.n ? ' · ' + esc(e.n) : ''}</p></article>`).join('') : '<p>لم تُنقل أحكام للكتب في هذه الكلمة.</p>';
     html += '<p class="muted">تُقرأ درجات الوقف مع سياق النقل وشروطه؛ اختلاف التسمية وحده لا يثبت اختلاف الحكم.</p>';
+    if (r.e.length) html += `<div class="one"><button type="button" data-xw="card" data-i="${r.i}">بطاقة المقارنة</button><button type="button" data-xw="pdf" data-i="${r.i}">ملف PDF</button></div>`;
     $('word-content').innerHTML = html;
     $('word-detail').showModal();
   });

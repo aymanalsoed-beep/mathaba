@@ -66,6 +66,7 @@
     '@media (max-width:720px){.msh-dlg{align-items:flex-end}.msh-box{grid-template-columns:1fr;border-radius:20px 20px 0 0;max-height:92vh;padding:14px 14px 20px}}' +
     '.msh-x{position:absolute;top:8px;left:8px;width:40px;height:40px;border:0;border-radius:50%;background:#f1f1f1;font-size:18px;cursor:pointer}' +
     '.msh-pv{display:grid;place-items:center;background:#f1efea;border-radius:14px;padding:14px;min-height:240px}' +
+    '@media (min-width:721px){.msh-pv{align-self:start;position:sticky;top:0}}' +
     '.msh-pv .msh-c{width:min(100%,400px)}.msh-story .msh-pv .msh-c{width:min(100%,260px)}' +
     '.msh-o h3{font:700 16px/1.3 msh-sans,system-ui,sans-serif;margin:4px 0 8px}' +
     '.msh-o section+section{margin-top:16px}' +
@@ -212,7 +213,7 @@
   function ayPart(x) { var w = x.text.split(' '); return x.from == null ? x.text : w.slice(x.from, x.to + 1).join(' '); }
   function shownAys() { return (F.ays || []).filter(function (x) { return x.on && x.text; }); }
   // الآيات داخل النص بخط المصحف ولونه، بحروفها كما كتبها صاحب النص
-  function rich(t) { return esc(t).replace(/﴿[^﴾]*﴾/g, function (x) { return '<span class="q">' + x + '</span>'; }); }
+  function rich(t) { var h = esc(t); if (F && F.plain) h = h.replace(/^([^:\n﴿]{1,60}):/gm, '<b style="color:var(--a)">$1:</b>'); return h.replace(/﴿[^﴾]*﴾/g, function (x) { return '<span class="q">' + x + '</span>'; }); }
   // النص الطويل سلسلةً: يُقطع عند نهاية جملة أو فاصلة أو بين كلمتين، ولا يُقطع داخل آية
   function chunks(t, max) {
     var out = [];
@@ -228,7 +229,20 @@
     if (t) out.push(t);
     return out;
   }
+  // ما يُجمع بحسب اختيار القارئ (malaf/waqf.js): أقسامه تُضم إلى البطاقة ما وسعتها، والمصطلحات تبدأ بطاقةً جديدة
+  function composed() {
+    var l = F.compose(), max = st.s ? 420 : 300, out = [], tot = l.join('\n').length;
+    F.text = l.join('\n');
+    if (!st.series || tot <= LONG) return [F.text];
+    l.forEach(function (x, i) {
+      var k = out.length - 1;
+      if (k >= 0 && i !== F.brk && out[k].length + x.length < max) out[k] += '\n' + x;
+      else out.push.apply(out, x.length > max * 1.4 ? chunks(x, max) : [x]);
+    });
+    return out;
+  }
   function pieces() {
+    if (F.compose) return composed();
     if (!st.series || F.text.length <= LONG) return [F.text];
     var max = st.s ? 420 : 300, n = Math.ceil(F.text.length / max);
     return chunks(F.text, Math.max(160, Math.ceil(F.text.length / n) + 40)); // بطاقات متقاربة الطول، لا أخيرة بكلمتين
@@ -242,14 +256,14 @@
     var ft = '<div class="ft">' + who + (f.cite ? '<div class="ref">' + esc(f.cite) + '</div>' : '') +
       '<div class="br"><i class="logo"></i><span class="nm">مثابة</span>' + (n > 1 ? '<span class="no">' + ar(i + 1) + ' / ' + ar(n) + '</span>' : '') + '<span class="qr">' + qr(f.url || urlOf(f.ay)) + '</span></div></div>';
     // ما على البطاقة كله يحدد حجم خطها، والآية الطويلة تأخذ من مكان النص
-    var t = rich(list[i]), total = len + ln * 1.3, big = 'msh-c m' + (m + 5) + (total > 420 ? ' xlong' : total > 220 ? ' long' : '');
+    var t = rich(list[i]), total = len + ln * 1.3, big = 'msh-c m' + (m + 5) + (total > 420 && !f.plain ? ' xlong' : total > 220 ? ' long' : '');
     var body, bayt = i === n - 1 && f.bayt;
-    if (m === 0) body = ay + '<div class="mk">”</div><div class="t">' + t + '</div>' + ft;
+    if (m === 0) body = ay + (f.plain ? '' : '<div class="mk">”</div>') + '<div class="t">' + t + '</div>' + ft;
     else if (m === 1) body = '<div class="pg">' + ay + '<div class="orn">✦</div><div class="t">' + t + '</div>' + ft + '</div>';
     else if (m === 2) body = ay + (bayt ? '<div class="t">' + t + '</div><div class="bt">' + esc(f.bayt) + '</div>' : '<div class="bt">' + t + '</div>') + ft;
     else if (m === 3) body = ay + '<div class="dv"><i></i></div><div class="t">' + t + '</div>' + ft;
     else if (m === 4) body = ay + '<div class="t"><span>' + t + '</span></div>' + ft;
-    else body = ay + '<div class="clip"><div class="t">«' + t + '»</div></div>' + ft;
+    else body = ay + '<div class="clip"><div class="t">' + (f.plain ? t : '«' + t + '»') + '</div></div>' + ft;
     return '<div class="' + big + '">' + body + '</div>';
   }
   function vars(c) { var v = P[c][1], s = ''; for (var k in v) s += '--' + k + ':' + v[k] + ';'; return s; }
@@ -266,11 +280,12 @@
     st.c = readerColour(); f.text = f.text || '';
     F.ays = F.ays || (f.ay ? [{ s: f.ay.s, a: f.ay.a, on: true, main: true }] : []);
     dlg = document.createElement('div'); dlg.className = 'msh-dlg'; dlg.setAttribute('data-no-alam', ''); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'شارك الفائدة');
-    var long = f.text.length > LONG;
+    var long = f.compose || f.text.length > LONG, groups = (f.groups || []).map(function (x) { return x.g; }).filter(function (g, i, l) { return l.indexOf(g) === i; });
     dlg.innerHTML = '<div class="msh-box"><button type="button" class="msh-x" aria-label="إغلاق">✕</button>' +
       '<div class="msh-pv"><div class="msh-pc"></div><div class="msh-pn" hidden><button type="button" data-i="-1" aria-label="البطاقة السابقة">→</button><span></span><button type="button" data-i="1" aria-label="البطاقة التالية">←</button></div></div><div class="msh-o">' +
       '<section class="msh-as" hidden><h3>الآيات</h3><div class="msh-ays"></div><div class="msh-wds"></div></section>' +
-      (long ? '<section><h3>النص الطويل</h3><div class="msh-sz"><button type="button" data-l="1">سلسلة بطاقات</button><button type="button" data-l="0">بطاقة واحدة</button></div></section>' : '') +
+      groups.map(function (g) { return '<section><h3>' + esc(g) + '</h3><div class="msh-ays">' + f.groups.map(function (x, i) { return x.g !== g ? '' : '<button type="button" data-g="' + i + '" aria-pressed="' + !!x.on + '">' + esc(x.name) + '</button>'; }).join('') + '</div></section>'; }).join('') +
+      (long ? '<section class="msh-lg"><h3>النص الطويل</h3><div class="msh-sz"><button type="button" data-l="1">سلسلة بطاقات</button><button type="button" data-l="0">بطاقة واحدة</button></div></section>' : '') +
       (f.who ? '<section><h3>صاحب الترجمة</h3><div class="msh-sz"><button type="button" data-w="first">في أول البطاقة</button><button type="button" data-w="last">في آخرها</button></div></section>' : '') +
       '<section><h3>النموذج</h3><div class="msh-mods">' + MODELS.map(function (x, i) { return '<button type="button" data-m="' + i + '"><b>' + x[0] + '</b> ' + x[1] + '</button>'; }).join('') + '</div></section>' +
       '<section><h3>اللون</h3><div class="msh-cols">' + swatches() + '</div></section>' +
@@ -315,6 +330,7 @@
     fit(pv.firstChild);
     off.classList.toggle('msh-story', st.s);
     var pn = dlg.querySelector('.msh-pn'); pn.hidden = list.length < 2; pn.querySelector('span').textContent = 'بطاقة ' + ar(st.i + 1) + ' من ' + ar(list.length);
+    var lg = dlg.querySelector('.msh-lg'); if (lg) lg.hidden = F.text.length <= LONG;
     var press = function (sel, on) { [].forEach.call(dlg.querySelectorAll(sel), function (b) { b.setAttribute('aria-pressed', String(on(b.dataset))); }); };
     press('[data-m]', function (d) { return +d.m === st.m; }); press('[data-c]', function (d) { return +d.c === st.c; });
     press('[data-s]', function (d) { return !!+d.s === st.s; }); press('[data-w]', function (d) { return d.w === st.w; }); press('[data-l]', function (d) { return !!+d.l === st.series; });
@@ -361,13 +377,14 @@
   function caption() { // نص الفائدة كاملًا بآياته وعزوه ورابطه
     var a = shownAys().map(function (x) { return '﴿' + ayPart(x) + '﴾ [' + x.surah + ': ' + ar(x.a) + ']'; });
     var who = F.who ? F.who.name : '';
-    return (st.w === 'first' ? [who] : []).concat(a, ['«' + F.text + '»'], F.bayt ? [F.bayt] : [], st.w === 'last' ? [who] : [], [F.cite, F.url || urlOf(F.ay)]).filter(Boolean).join('\n\n');
+    return (st.w === 'first' ? [who] : []).concat(a, [F.plain ? F.text : '«' + F.text + '»'], F.bayt ? [F.bayt] : [], st.w === 'last' ? [who] : [], [F.cite, F.url || urlOf(F.ay)]).filter(Boolean).join('\n\n');
   }
   function toDoc() {
     return { title: '', url: F.url, ay: F.ay, parts: [F.el ? { el: F.el } : { html: '<p>' + esc(F.text) + '</p>' }], src: F.cite ? [F.cite] : [],
       who: F.who && { name: F.who.name, rows: F.who.rows || (F.who.line ? [['', F.who.line]] : []) }, file: F.who ? F.who.name : F.cite ? F.cite.split('،')[0] : '' };
   }
   function go(kind) {
+    if (kind === 'pdf' && F.toPDF) { var tp = F.toPDF; window.mathabaShareKit.c = st.c; close(); return tp(); }
     if (kind === 'pdf') { var d = toDoc(), c = st.c; close(); return malaf(d, c); }
     if (kind === 'copy') { return navigator.clipboard.writeText(caption()).then(function () { say('نُسخ النص بعزوه ورابطه.'); }, function () { say('تعذّر النسخ.'); }); }
     say('تُرسم الصورة…');
@@ -394,6 +411,7 @@
     else if (b.dataset.s != null) { st.s = !!+b.dataset.s; draw(); }
     else if (b.dataset.w) { st.w = b.dataset.w; draw(); }
     else if (b.dataset.l != null) { st.series = !!+b.dataset.l; draw(); }
+    else if (b.dataset.g != null) { var go1 = F.groups[+b.dataset.g]; go1.on = !go1.on; b.setAttribute('aria-pressed', String(go1.on)); draw(); }
     else if (b.dataset.i) { st.i = Math.max(0, st.i + +b.dataset.i); draw(); }
     else if (b.dataset.ay != null) { var x = F.ays[+b.dataset.ay]; x.on = !x.on; draw(); drawAys(); }
     else if (b.dataset.all != null) { var y = F.ays[+b.dataset.all]; y.from = y.to = y.pick = null; draw(); drawAys(); }
@@ -412,6 +430,13 @@
   };
   function malaf(d, c) { window.mathabaShareKit.c = c == null ? null : c; return import(SELF + 'malaf/malaf.js').then(function (m) { return m.open(d); }); }
   window.mathabaMalaf = malaf;
+  // مقارنة الوقف والابتداء بطاقةً أو ملفًّا: زر عليه data-waqf-x="card|pdf" وdata-waqf-k="سورة:آية[:كلمة]" في أي صفحة
+  window.mathabaWaqf = function (q, kind) { return import(SELF + 'malaf/waqf.js').then(function (m) { return m.open(q, kind); }); };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-waqf-x]'); if (!b || !b.dataset.waqfK) return;
+    var was = b.textContent; b.disabled = true; b.textContent = 'يُجمع…';
+    window.mathabaWaqf(b.dataset.waqfK, b.dataset.waqfX).then(function () { b.disabled = false; b.textContent = was; }, function () { b.textContent = 'تعذّر، أعد المحاولة'; setTimeout(function () { b.disabled = false; b.textContent = was; }, 2500); });
+  });
 
   /* ---------- زر «شارك» بجانب كل نقل ---------- */
   function fromBlock(block) {

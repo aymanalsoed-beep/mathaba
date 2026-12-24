@@ -232,7 +232,7 @@ export async function open(d) {
     <section><h3>اللون</h3><div class="msh-cols">${KIT.swatches()}</div><label class="ml-sw"><input type="checkbox" data-white${opt.white ? ' checked' : ''}> ورق أبيض للطباعة</label></section>
     <div class="msh-go"><button type="button" class="msh-pri" data-go="share">مشاركة الملف</button><button type="button" data-go="save">حفظ الملف</button></div>
     <div class="msh-st" aria-live="polite"></div></div></div>`;
-  host = document.createElement('div'); host.className = 'ml-host'; host.setAttribute('aria-hidden', 'true'); dlg.append(host);
+  host = document.createElement('div'); host.className = 'ml-host'; host.style.zoom = String(1 / (parseFloat(document.documentElement.style.zoom) || 1)); /* القياس لا يتبع حجم الواجهة */ host.setAttribute('aria-hidden', 'true'); dlg.append(host);
   document.body.append(dlg);
   dlg.addEventListener('click', click); dlg.addEventListener('change', change);
   dlg.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });

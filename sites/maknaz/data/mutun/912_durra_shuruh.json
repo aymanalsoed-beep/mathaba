@@ -1,0 +1,36 @@
+{
+ "title": "شرحا الدرة كاملين: الضباع، والقاضي",
+ "matn": {
+  "title": "الدرة المضية في القراءات الثلاث المتممة للعشر",
+  "short_title": "الدرة",
+  "author": "محمد بن محمد ابن الجزري",
+  "author_death_hijri": 833,
+  "science": "qiraat",
+  "khizana_book_id": "7749"
+ },
+ "shuruh": [
+  {
+   "key": "bahja",
+   "title": "البهجة المرضية شرح الدرة المضية",
+   "short_title": "البهجة المرضية",
+   "author": "علي محمد الضباع",
+   "author_death_hijri": 1380,
+   "kind": "sharh",
+   "khizana_book_id": "1300231",
+   "notes": "خزانة المعارف 1300231، ص5-128، بحروف المطبوع.",
+   "file": "data/mutun/src/shuruh/durra_bahja_1300231.txt"
+  },
+  {
+   "key": "idah_qadi",
+   "title": "الإيضاح لمتن الدرة في القراءات الثلاث المتممة للقراءات العشر",
+   "short_title": "الإيضاح لمتن الدرة",
+   "author": "عبد الفتاح القاضي",
+   "author_death_hijri": 1403,
+   "kind": "sharh",
+   "khizana_book_id": "1300143",
+   "notes": "الشاملة الذهبية 23373، وهو في خزانة المعارف 1300143.",
+   "url": "https://goldenshamela.com/book/23373",
+   "file": "data/mutun/src/shuruh/durra_qadi_23373.txt"
+  }
+ ]
+}

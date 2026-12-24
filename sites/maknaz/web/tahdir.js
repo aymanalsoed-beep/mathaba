@@ -43,14 +43,12 @@ const jamSrcHTML = c => `<details class="tpd"><summary>نصوص الطريقة �
 const NASHR_ORD = ['ورش', 'قالون', 'أبو جعفر', 'ابن كثير', 'أبو عمرو', 'يعقوب', 'ابن عامر', 'عاصم', 'حمزة', 'الكسائي', 'خلف'];
 // علامات الوقف التي ينتهي عندها المقطع في عرض الجمع: صلى، قلى، ج، م (ولا المعانقة ولا السكت)
 const T_WAQF = /[ۖۗۚۘ]/;
-// كتب التحريرات المعتمدة في الخلاصة. وما أُدخل منها (TH_IN) تُسقط قيوده الأوجه الممتنعة من ترتيب القراءة (tReads)
+// كتب التحريرات التي صيغت أحكامها قيودًا (TH_IN): تُسقط قيوده الأوجه الممتنعة من ترتيب القراءة (tReads)
 const TAHRIR = {
   izmiri_umda: 'عمدة العرفان في تحرير أوجه القرآن — الإزميري (ت ١١٥٦هـ)',
-  izmiri_ithaf: 'تحرير النشر (إتحاف البررة بما سكت عنه نشر العشرة) — الإزميري',
-  mutawalli: 'الروض النضير في تحرير أوجه الكتاب المنير — المتولي (ت ١٣١٣هـ)',
-  jamzuri: 'الفتح الرحماني شرح كنز المعاني — الجمزوري (ت ١٢٠٩هـ)',
+  zayyat_tanqih: 'شرح تنقيح فتح الكريم — الزيات (ت ١٤٢٤هـ)',
 };
-const TH_IN = {izmiri_umda: 'umda'};  // مفتاح الكتاب في data/tahrirat/qiyud.json
+const TH_IN = {izmiri_umda: 'umda', zayyat_tanqih: 'tanqih'};  // مفتاح الكتاب في data/tahrirat/qiyud.json
 const thOn = c => c.ref === 'ty' && c.th && TH_IN[c.thb];
 const VIEW = {list: 'الكلمات المخالفة', mushaf: 'المصحف', jam: 'عرض الجمع'};
 const T = {cfg: null, quiz: false, open: new Set(), lesson: null, seq: 0, res: null, kh: null};
@@ -68,6 +66,7 @@ function tFix(c) {
   if (!REF[c.ref]) c.ref = 'sh';
   if (c.m === 'kalima') c.m = 'harf';
   if (!JAM[c.m]) c.m = 'shumus';
+  if (c.thb && !TAHRIR[c.thb]) c.thb = null;
   const ok = new Set(tRiwayat(c.ref).map(r => r.id));
   c.r = (c.r || []).filter(i => ok.has(i));
   if (!c.r.length) c.r = [tRiwayat(c.ref)[0].id];
@@ -279,10 +278,74 @@ function tAtoms(md, w) {
   }
   return o;
 }
+// أبواب أدق لقيود «شرح تنقيح فتح الكريم» (LOCI_Z في scripts/gen_tahrirat.py). وأول ما يرجع هو مجموعة الموضع:
+// تُسوّى مواضعها، ولا تُسوّى بغيرها («متى» مع «فعلى» للدوري، والراء المضمومة مع المنصوبة للأزرق)
+const thVal = d => /بالتقليل/.test(d) ? 'تقليل' : /بالإمالة/.test(d) ? 'إمالة' : /بالفتح/.test(d) ? 'فتح' : null;
+const thMadd = (d, x) => new RegExp(`(قصر|توسط|إشباع) ${x}`).exec(d)?.[1];
+function thSub(md, w, r) {
+  const t = ruleTitle(md), d = wLabel(w), b = md.kind.bab, x = md.text, p = plain(x).replace(/[\u08F0-\u08F2]/g, ''), warsh = r.rawi === 'ورش';
+  const one = (k, v) => v ? [[k, v]] : [], idgham = /بالإظهار/.test(d) ? 'إظهار' : 'إدغام';
+  if (md.kind.kind === 'farsh') {
+    if (/إبره/.test(p)) return one('إبراهيم', /ألف بعدها/.test(d) ? 'ألف' : 'ياء');
+    if (/الصاد الخالصة|بإشمام الصاد/.test(d)) return one('باب أصدق', /الخالصة/.test(d) ? 'صاد' : 'إشمام');
+    if (/الهمزة الثانية/.test(d) && warsh) return one('المفتوحتان في كلمة', /بإبدال/.test(d) ? 'إبدال' : 'تسهيل');
+    const h = /بإسكان/.test(d) ? 'إسكان' : /باختلاس/.test(d) ? 'اختلاس' : 'إتمام';
+    if (/بارئكم/.test(p)) return one('بارئكم', h);
+    if (/أمركم|أمرهم|ينصركم|يشعركم/.test(p)) return one('يأمركم', h);
+    return /^و?أرن[اي]$/.test(p) ? one('أرني', h) : [];
+  }
+  if (b === B_IMALA) {
+    const v = thVal(d), dunya = v === 'إمالة' ? 'فتح' : v;
+    if (!v) return [];
+    if (/رءوس/.test(t)) return one(warsh && /بضمير/.test(t) ? 'فواصل ها' : 'الفواصل', v);
+    if (/«الدنيا»|فعلى|[لر]رؤيا|رؤيا[كي]/.test(t)) return [[warsh ? 'ذوات الياء' : 'فعلى', dunya], ...(/الدنيا/.test(t) ? [['الدنيا', v]] : /(موسى|عيسى|يحيى)$/.test(p) ? [['الأسماء', v]] : [['سائر فعلى', v]])];
+    if (/تقليل الدوري/.test(t)) return one(warsh ? 'ذوات الياء' : /أسفى/.test(p) ? 'أسفى' : 'أنى', v);
+    if (/يلقاه|يلقىه/.test(p)) return one(warsh ? 'ذوات الياء' : 'يلقاه', v);
+    if (/ذوات الياء|مثواي|كلمات خاصة/.test(t)) return one(!warsh && /(بلى|متى)$/.test(p) ? 'متى' : !warsh && /عسى$/.test(p) ? 'عسى' : 'ذوات الياء', v);
+    if (/الثلاثية/.test(t)) return /زاد/.test(p) ? [['زاد', v], ['جاء', v]] : one(/خاب/.test(p) ? 'خاب' : 'جاء', v);
+    if (/المحراب/.test(t)) return one(/محرب|محراب/.test(p) ? 'المحراب' : /عمر/.test(p) ? 'عمران' : 'الإكرام', v);
+    if (/بين راءين/.test(t)) return [['الأبرار', v], ['ذوات الراء', v]];
+    if (/حمارك|الحمار$/.test(p)) return one('حمار', v);
+    const k = [[/الناس/, 'الناس'], [/بعد الراء|المتطرفة المكسورة/, 'ذوات الراء'], [/كافرين/, 'كافرين'], [/التوراة/, 'التوراة'], [/قبل ضمير/, 'رآه'], [/«هار»/, 'هار'],
+      [/أدراك/, 'أدرى'], [/الحواريين/, 'الحواريين'], [/مشارب/, 'مشارب'], [/يواري/, 'يواري'], [/الغار/, 'الغار']].find(([q]) => q.test(t));
+    return k ? one(k[1], v) : /بارئ/.test(p) ? one('الغار', v) : [];
+  }
+  if (b === 'الراءات') {
+    const v = /بالتفخيم/.test(d) ? 'تفخيم' : 'ترقيق';
+    if (/ذكرا وسترا/.test(t)) return /حيران/.test(p) ? [] : one('باب ذكرا', v);
+    return one(/^(و|ف)?(كبر|عشرون)$/.test(p) && /ر[\u064F\u064C\u08F1]|عشر/.test(x) ? 'كبر' : /\u064Eي\u06E1ر[\u064F\u064C\u08F1]/.test(x) ? 'باب خير' : /ر\u0651?[\u064F\u064C\u08F1]/.test(x) ? 'الراء المضمومة' : /ر\u0651?[\u064B\u08F0]/.test(x) ? 'الراء المنصوبة' : 'سائر الراءات', v);
+  }
+  if (b === 'اللامات') return one(/فصلت/.test(t) ? 'باب طال' : /ط[\u064B-\u0652\u06E1]*ل/.test(x) ? 'اللام بعد الطاء' : /ظ[\u064B-\u0652\u06E1]*ل/.test(x) ? 'اللام بعد الظاء' : 'سائر اللامات', /بالتغليظ/.test(d) ? 'تفخيم' : 'ترقيق');
+  if (b === B_MADD) {
+    if (/اللين/.test(t)) return one(/شي/.test(p) ? 'شيء' : 'اللين', thMadd(d, 'اللين'));
+    if (/سوءات/.test(t)) return [['سوءات', thMadd(d, 'الواو')], ['البدل', /الواو والبدل/.test(d) ? thMadd(d, 'الواو') : thMadd(d, 'البدل')]];
+    return [];
+  }
+  if (/في الواو والياء/.test(t)) return one('غنة الياء', /مع الغنة/.test(d) ? 'مع' : 'بلا');
+  if (b === B_WHAMZ && r.rawi === 'هشام') return one('المتطرف', /بتحقيق/.test(d) ? 'تحقيق' : 'تغيير');
+  if (b === B_TANITH) return one('هاء التأنيث', thVal(d));
+  if (b === B_MIM) return one('ميم الجمع', /بإسكان/.test(d) ? 'إسكان' : 'صلة');
+  if (/^الهمزتان من كلمتين/.test(b)) {
+    const v = /إسقاط/.test(d) ? 'إسقاط' : /ياء مكسورة/.test(d) ? 'ياء' : /إبدال/.test(d) ? 'إبدال' : 'تسهيل';
+    return /المضمومة ثم المكسورة/.test(t) ? one('المختلفتان', v) : /البغاء/.test(t) ? [['البغاء إن', v], ...(v === 'ياء' ? [] : [['المتفقتان', v]])] : one('المتفقتان', v);
+  }
+  if (/^الهمزتان من كلمة/.test(b)) {
+    const v = /إبدال/.test(d) ? 'إبدال' : /مع الإدخال/.test(d) ? 'إدخال' : 'بلا';
+    return /الثانية مفتوحة/.test(t) ? one('المفتوحتان في كلمة', warsh && v === 'بلا' ? 'تسهيل' : v) : /الثانية مكسورة|مواضع الإدخال|أئنكم/.test(t) ? one('المكسورة في كلمة', v) : [];
+  }
+  if (b === B_HA) {
+    const k = /يؤده/.test(t) ? 'باب يؤده' : /يتقه|فألقه/.test(t) ? 'يتقه' : /يرضه/.test(t) ? 'يرضه' : null;
+    return k ? one(k, /إسكان الهاء/.test(d) ? 'إسكان' : /قصر الهاء/.test(d) ? 'قصر' : 'إشباع') : [];
+  }
+  if (b === 'الإدغام الكبير' && r.rawi === 'رويس') return one(/^جعل ل/.test(p) ? 'جعل' : /لذهب|قبل لهم|وأنه هو/.test(p) ? 'باب لذهب' : p, idgham);
+  const k = [[/الراء الساكنة في اللام/, 'راء الجزم'], [/الباء المجزومة/, 'باء الجزم'], [/التأنيث في الثاء/, 'التاء في الثاء'], [/إذ في الدال/, 'إذ في الدال'], [/أخذتم/, 'باب اتخذتم']].find(([q]) => q.test(t));
+  return k ? one(k[1], idgham) : [];
+}
 // أوجه الراوي الصحيحة في المقطع. ما اتفقت أوجهه في الباب سُوّي بينه (المنفصل كله على مرتبة، وذوات الياء كلها بوجه)،
 // إلا كلمتين فرّق بينهما حكم واحد («طلقتم» و«ظلم»)؛ ولا يُخلط طريق الأزرق بالأصبهاني
 function tReads(c, r, mds, Q) {
-  const rules = Q.filter(q => q.who.some(w => thWho(r, w)));
+  const rules = Q.filter(q => q.who.some(w => thWho(r, w))), fine = c.thb === 'zayyat_tanqih';
+  const atoms = (md, w) => fine ? [...tAtoms(md, w), ...thSub(md, w, r)] : tAtoms(md, w);
   let tqs = [null];
   if (r.rawi === 'ورش') { const line = tOneTariq(c) ? tLine(r.id, c.tq).map(i => META.turuq[r.id].find(x => x.id === i).name) : null; tqs = ['الأزرق', 'الأصبهاني'].filter(t => !line || line.includes(t)); }
   const reads = [], drop = new Map();
@@ -290,7 +353,7 @@ function tReads(c, r, mds, Q) {
   for (const tq of tqs) {
     const here = rules.filter(q => q.who.some(w => thWho(r, w) && (!tq || !/ عن ورش$/.test(w) || w.startsWith(tq))));
     const per = mds.map(md => { const l = md.read.find(x => x.r.id === r.id).ws, f = tq ? l.filter(w => { const t = warshTq(md, w, r); return !t || t === tq; }) : l; return f.length ? f : l.some(w => w.hafs) ? l.filter(w => w.hafs) : l; });  // ما لم يُنسب إلى الطريق ففيه كالجماعة
-    const G = [], gkey = per.map((l, j) => l.length < 2 ? null : [mds[j].kind.kind === 'farsh' ? tqNorm(mds[j].text) : mds[j].kind.bab, l.map(wLabel).sort().join('|')].join('#'));
+    const G = [], gkey = per.map((l, j) => l.length < 2 ? null : [mds[j].kind.kind === 'farsh' ? tqNorm(mds[j].text) : mds[j].kind.bab + (fine ? '/' + (thSub(mds[j], l[0], r)[0]?.[0] || '') : ''), l.map(wLabel).sort().join('|')].join('#'));
     const split = new Set();
     for (const q of here) {
       const js = [...new Set(q.q.flat().map(x => x[0]).filter(k => /^\d/.test(k)))].flatMap(k => mds.map((md, j) => gkey[j] && md.sp.keys[0] === k ? j : -1).filter(j => j >= 0));
@@ -314,7 +377,7 @@ function tReads(c, r, mds, Q) {
       const A = {}, one = {};  // A: ما له فيه خلف، وone: ما هو وجه واحد، فلا يُحكم به إلا إن لم يوجد الأول
       for (let j = 0; j < mds.length; j++) {
         if (ws[j].length !== 1) continue;
-        for (const [k, v] of tAtoms(mds[j], ws[j][0])) {
+        for (const [k, v] of atoms(mds[j], ws[j][0])) {
           if (base[j]) { (one[k] ||= new Set()).add(v); continue; }
           // تركيب بين مرتبتين في باب واحد. والإدغام الكبير لرويس كلمات بأعيانها، فلا يُسوّى
           if (A[k] && A[k] !== v && k !== 'السكت' && !(k === 'الكبير' && r.qari !== 'أبو عمرو')) return 'x';
@@ -857,7 +920,7 @@ function tFormHTML(c, res) {
     ${c.th ? `<label class="tfl">التحرير<select id="tThb"><option value="">اختر التحرير…</option>${Object.entries(TAHRIR).map(([k, v]) =>
       `<option value="${k}"${c.thb === k ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
       <p class="note">${thOn(c) ? `تُسقط الأوجه الممتنعة من «${c.r.length > 1 ? 'عرض الجمع' : 'ترتيب الأوجه'}» ويُذكر سببها. والكتاب مُدخل كله، ويُطبَّق منه ما كانت أوجهه مُدخلة في مقطع واحد؛ وما شرطه في الوقف أو بين السورتين، أو خالف فيه المحشّي المؤلف، لا يُسقط به شيء.`
-        : c.thb === 'izmiri_umda' ? 'هذا تحرير لأوجه الطيبة: اختر مرجع الطيبة ليُطبَّق.' : 'لم يُدخل من التحريرات إلا «عمدة العرفان» على مرجع الطيبة، فالأوجه هنا كلها معروضة.'}</p>` : ''}
+        : c.thb ? 'هذا تحرير لأوجه الطيبة: اختر مرجع الطيبة ليُطبَّق.' : 'اختر كتابًا لتُسقط الأوجه التي منعها.'}</p>` : ''}
   </div>`;
   return h;
 }

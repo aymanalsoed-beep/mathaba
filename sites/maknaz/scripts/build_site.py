@@ -357,6 +357,7 @@ def tahrirat(out):
         d = json.load(open(os.path.join(src, f), encoding='utf-8'))
         qiyud[d['id']] = [dict(r, title=it['title'], **{k: it[k] for k in ('from', 'to', 'notes') if k in it})
                           for it in d['items'] for r in it.get('rules', []) if r.get('q')]
+        if d.get('qiyud_only'): continue  # نصه في كتب التحريرات (kutub)
         for it in d['items']:
             for s in range(it['from'][0], it['to'][0] + 1):
                 b = by.setdefault(s, {'surah': s, 'sources': {}, 'items': []})

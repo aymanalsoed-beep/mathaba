@@ -330,6 +330,7 @@ export const url = {
   word: (id: string) => `${BASE}/كلمة/${id}/`,
   root: (r: string) => `${BASE}/جذر/${r}/`,
   book: (id: string) => `${BASE}/كتاب/${id}/`,
+  tafsir: (slug: string) => `${BASE}/تفسير/${slug}/`,
   page: (p: string) => `${BASE}/${p}/`,
   mushaf: (p: number) => `${BASE}/صفحة/${p}/`,
   asset: (p: string) => `${BASE}/${p}`,
@@ -388,3 +389,8 @@ export function tafsirPagesFor(s: number, a: number): Record<string, [number, nu
   }
   return out;
 }
+
+/** ما تحتاجه القراءة المتصلة لكتاب: مدى مقاطعه، والآيات التي لا كلام له عليها، ومواضعها في المطبوع. */
+export const tafsirIndex = (slug: string) => ({ spans: tafsirSpans[slug] ?? {}, miss: tafsirIdx.miss[slug] ?? {}, pages: tafsirPages[slug] ?? {} });
+/** عدد آيات السورة التي للكتاب كلام عليها. */
+export const tafsirCover = (slug: string, s: Surah) => { const m = tafsirIdx.miss[slug]?.[String(s.n)]; return m === 'all' ? 0 : s.ayat - (m?.length ?? 0); };

@@ -1,0 +1,219 @@
+---
+// قراءة كتاب من كتب التفسير متصلًا: بطاقته، ثم نصه مقطعًا بعد مقطع من الآية المختارة إلى آخر السورة.
+// الموضع في الرابط: /تفسير/<الكتاب>/#<السورة>/<الآية>، ويُحفظ آخر موضع لكل كتاب (fasr-tafsir-pos) وآخر موضع قُرئ (fasr-tafsir-last).
+// النص يُجلب آيةً آية من النسخة المثبتة (lib/kutub-text.ts)، ونص الآيات من /data/ayat/.
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import '../../styles/kutub.css';
+import { tafsirMeta, tafsirIndex, tafsirCover, surahs, url, ar } from '../../lib/data';
+export function getStaticPaths() { return tafsirMeta.books.map((b) => ({ params: { slug: b.slug } })); }
+const slug = Astro.params.slug!;
+const b = tafsirMeta.books.find((x) => x.slug === slug)!;
+const cat = tafsirMeta.categories.find((c) => c.id === b.cat)!;
+// الكتاب نفسه بصفحات المطبوع في مكتبة أفنان
+const AFNAN: Record<string, string> = { 'ar-tafseer-al-qurtubi': 'qurtubi', 'nazam-al-durar-al-biqa-i': 'nazm', 'adwa-al-bayan': 'adwa', 'ar-tafseer-tahrir-al-tanwir': 'tahrir' };
+const full = b.cover >= 6000;
+const cover = surahs.map((s) => tafsirCover(slug, s));
+const absent = surahs.filter((_, i) => cover[i] === 0);
+const cfg = { slug, version: tafsirMeta.source.version, home: url.home(), title: b.title, author: b.author, death: b.death, edition: b.edition,
+  surahs: surahs.map((s) => [s.name, s.ayat]), ...tafsirIndex(slug) };
+const opts = (l: typeof tafsirMeta.books) => l.map((x) => ({ v: x.slug, t: `${x.author}${x.death ? ` (${ar(x.death)}هـ)` : ''}: ${x.title}` }));
+---
+<Base title={b.title} section="library" description={`${b.title} لـ${b.author}، يُقرأ متصلًا آيةً بعد آية.`}>
+  <Crumbs items={[['المكتبة', url.page('المكتبة')], [b.title]]} />
+  <details class="card tr-card">
+    <summary><h1>{b.title}</h1><span class="meta">{b.author}{b.death ? ` (ت ${ar(b.death)}هـ)` : ''} · حول الكتاب</span></summary>
+    <p>{b.about}</p>
+    <dl class="kv">
+      <dt>نوعه</dt><dd><a href={`${url.page('المكتبة')}#tf-${cat.id}`}>{cat.label}</a>: {cat.note}</dd>
+      <dt>الطبعة</dt><dd>{b.edition ? `${ar(b.edition.text)}. الجزء والصفحة مطابَقان آليًا بنسخة الشاملة.` : 'النص من نسخ QUL الرقمية، ولم يُطابَق بطبعة بعد.'}</dd>
+      <dt>ما يغطيه</dt><dd>له كلام على {ar(b.cover)} آية من ٦٢٣٦{absent.length > 0 && absent.length <= 60 ? `. ولا كلام له على: ${absent.map((s) => s.name).join('، ')}` : ''}.</dd>
+      {AFNAN[slug] && <><dt>بصفحات المطبوع</dt><dd><a href={`${url.home()}../أفنان/كتاب/${AFNAN[slug]}/`}>اقرأه صفحةً صفحة وابحث فيه في مكتبة أفنان ←</a></dd></>}
+    </dl>
+  </details>
+  <div class="kutub tr" id="tr" data-cfg={JSON.stringify(cfg)}>
+    <div class="ku-bar tr-bar">
+      <select id="tr-b" class="ku-sel" aria-label="الكتاب">
+        {tafsirMeta.categories.map((c) => <optgroup label={c.label}>{opts(tafsirMeta.books.filter((x) => x.cat === c.id)).map((o) => <option value={o.v} selected={o.v === slug}>{o.t}</option>)}</optgroup>)}
+      </select>
+      <select id="tr-s" class="ku-btn" aria-label="السورة">{surahs.map((s, i) => <option value={s.n}>{ar(s.n)}. {s.name}{cover[i] ? '' : ' (لا كلام له عليها)'}</option>)}</select>
+      <select id="tr-a" class="ku-btn" aria-label="الآية"></select>
+      <button type="button" class="ku-btn" data-act="tools" aria-expanded="false" aria-controls="tr-tools">أدوات</button>
+      <div class="ku-tools" id="tr-tools" hidden>
+        <button type="button" class="ku-btn" data-act="fav" aria-pressed="false">☆ كتبي</button>
+        <button type="button" class="ku-btn" data-act="tashkil">التشكيل</button>
+        <button type="button" class="ku-btn" data-act="smaller" aria-label="تصغير الخط">ا−</button>
+        <button type="button" class="ku-btn" data-act="bigger" aria-label="تكبير الخط">ا+</button>
+      </div>
+    </div>
+    <p class="tr-step"><button type="button" class="ku-btn" id="tr-prev" hidden>المقطع السابق ↑</button></p>
+    <div id="tr-list" class="ku-pane"></div>
+    <p class="tr-step" id="tr-end"></p>
+    <p class="meta">{full ? '' : 'لا يتكلم هذا الكتاب على كل الآيات، فما لا كلام له عليه يُتجاوز. '}النصوص من نسخ <a href="https://qul.tarteel.ai">QUL</a> المنشورة في <a href={`https://github.com/${tafsirMeta.source.repo}`}>tafsir_api</a>.</p>
+  </div>
+</Base>
+
+<script>
+  import { AR, esc, fetchText, renderText, pageLoc, noNotes, prefs, mine, type Pages, type Edition } from '../../lib/kutub-text';
+  type Cfg = { slug: string; version: string; home: string; title: string; author: string; death?: number; edition?: Edition; surahs: [string, number][];
+    spans: Record<string, [number, number][]>; miss: Record<string, number[] | 'all'>; pages: Record<string, Pages> };
+  const root = document.getElementById('tr')!, cfg = JSON.parse(root.dataset.cfg!) as Cfg;
+  const $ = (id: string) => document.getElementById(id)!;
+  const bSel = $('tr-b') as HTMLSelectElement, sSel = $('tr-s') as HTMLSelectElement, aSel = $('tr-a') as HTMLSelectElement;
+  const list = $('tr-list'), prev = $('tr-prev'), end = $('tr-end');
+  const p0 = prefs.get(), st = { tashkil: p0.tashkil ?? true, size: p0.size ?? 19 };
+  const read = (k: string) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+  const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  // مقاطع السورة بترتيبها: كل مقطع مدى آياته، ولا يدخل ما لا كلام للكتاب عليه
+  function passages(s: number): [number, number][] {
+    const n = cfg.surahs[s - 1][1], spans = cfg.spans[s] ?? [], miss = cfg.miss[s];
+    if (miss === 'all') return [];
+    const no = new Set(miss ?? []), out: [number, number][] = [];
+    for (let a = 1; a <= n;) {
+      const g = spans.find(([f, t]) => f <= a && a <= t) ?? [a, a];
+      if (!no.has(a)) out.push([a, g[1]]);
+      a = g[1] + 1;
+    }
+    return out;
+  }
+  let s = 1, ps: [number, number][] = [], lo = 0, hi = 0, gen = 0, busy = false, ayat: string[] = [];
+  const name = () => cfg.surahs[s - 1][0];
+  const range = ([f, t]: [number, number]) => (f === t ? `الآية ${AR(f)}` : `الآيات ${AR(f)}–${AR(t)}`);
+
+  function shell(i: number): HTMLElement {
+    const [f, t] = ps[i], el = document.createElement('section');
+    el.className = 'tr-p'; el.dataset.i = String(i); el.style.fontSize = `${st.size}px`;
+    const start = (cfg.spans[s] ?? []).find(([x, y]) => x <= f && f <= y)?.[0] ?? f;
+    const where = pageLoc(cfg.pages[`${s}:${start}`], cfg.edition);
+    const q = ayat.slice(f - 1, t).map((x, k) => `${esc(x)} <span class="tr-n">${AR(f + k)}</span>`).join(' ');
+    el.innerHTML = `<header class="tr-h"><a href="${cfg.home}آية/${s}/${f}/?t=kutub&k=${cfg.slug}">${esc(name())}، ${range(ps[i])}</a><span class="meta">${esc(where)}</span><button type="button" class="ku-btn" data-act="copy">نسخ</button></header>
+      <p class="tr-q">${q}</p><div class="ku-body"><p class="meta">يُحمَّل النص…</p></div>`;
+    return el;
+  }
+  async function fill(el: HTMLElement) {
+    const body = el.querySelector<HTMLElement>('.ku-body')!, [f] = ps[+el.dataset.i!];
+    try { const t = await fetchText(cfg.version, cfg.slug, s, f); body.innerHTML = t.trim() ? renderText(t, st.tashkil) : '<p class="card-empty">لا كلام له على هذه الآية.</p>'; return true; }
+    catch { body.innerHTML = '<p class="card-empty">تعذر تحميل النص الآن. <button type="button" class="ku-btn" data-act="retry">أعد المحاولة</button></p>'; return false; }
+  }
+  function edges() {
+    prev.hidden = lo === 0;
+    if (!ps.length) end.innerHTML = `<span class="meta">لا كلام لهذا الكتاب على سورة ${esc(name())}.</span> `;
+    else end.innerHTML = hi < ps.length ? '<button type="button" class="ku-btn" data-act="next">المقطع التالي ↓</button>' : `<span class="meta">تمّت سورة ${esc(name())}.</span> `;
+    if (hi >= ps.length) for (let x = s + 1; x <= 114; x++) if (cfg.miss[x] !== 'all') { end.insertAdjacentHTML('beforeend', `<a class="ku-btn" href="#${x}/1">سورة ${esc(cfg.surahs[x - 1][0])} ←</a>`); break; }
+  }
+  // يكمل المقاطع ما دام آخر النص قريبًا من أسفل الشاشة
+  async function more() {
+    if (busy) return; busy = true;
+    const me = gen;
+    while (me === gen && hi < ps.length && end.getBoundingClientRect().top < innerHeight * 2) {
+      const el = shell(hi++); list.append(el); edges();
+      for (const [f] of ps.slice(hi, hi + 3)) fetchText(cfg.version, cfg.slug, s, f).catch(() => {}); // تُجلب المقاطع التالية مسبقًا
+      if (!(await fill(el))) break; // انقطع الاتصال: لا تُطلب بقية المقاطع
+    }
+    if (me === gen) { busy = false; edges(); }
+  }
+  async function open(ns: number, a: number) {
+    const me = ++gen; busy = false;
+    s = ns; ps = passages(s);
+    sSel.value = String(s);
+    aSel.innerHTML = Array.from({ length: cfg.surahs[s - 1][1] }, (_, i) => `<option value="${i + 1}">${AR(i + 1)}</option>`).join('');
+    try { ayat = await fetch(`${cfg.home}data/ayat/${s}.json`).then((r) => r.json()); } catch { ayat = []; }
+    if (me !== gen) return;
+    const i = ps.findIndex(([, t]) => t >= a);
+    lo = hi = i < 0 ? Math.max(0, ps.length - 1) : i;
+    list.innerHTML = ''; mark(ps[lo]?.[0] ?? 1); edges();
+    const y = list.getBoundingClientRect().top - bar.getBoundingClientRect().bottom;
+    if (y < 0) scrollBy(0, y - 60); // تبدأ السورة الجديدة من أول مقطعها لا من موضع النزول القديم
+    more();
+  }
+  // الموضع الحالي: في القائمة والرابط والحفظ
+  let cur = '';
+  function mark(a: number) {
+    aSel.value = String(a);
+    if (cur === `${s}/${a}`) return;
+    cur = `${s}/${a}`;
+    history.replaceState(null, '', `#${cur}`);
+    if (!ps.length) return;
+    write('fasr-tafsir-pos', { ...(read('fasr-tafsir-pos') ?? {}), [cfg.slug]: cur });
+    write('fasr-tafsir-last', { u: `${location.pathname}#${cur}`, t: `${cfg.title}، ${name()} ${AR(a)}` });
+  }
+  let tick = 0;
+  addEventListener('scroll', () => {
+    if (tick) return;
+    tick = requestAnimationFrame(() => {
+      tick = 0; more();
+      const line = root.querySelector('.tr-bar')!.getBoundingClientRect().bottom + 60;
+      let el: HTMLElement | undefined;
+      for (const x of list.children as HTMLCollectionOf<HTMLElement>) { if (x.getBoundingClientRect().top <= line) el = x; else break; }
+      if (el) mark(ps[+el.dataset.i!][0]);
+    });
+  }, { passive: true });
+
+  prev.addEventListener('click', async () => {
+    const first = list.firstElementChild!, el = shell(--lo), y = first.getBoundingClientRect().top;
+    list.prepend(el); edges(); await fill(el);
+    scrollBy(0, first.getBoundingClientRect().top - y); // يبقى ما كان يُقرأ في موضعه، والسابق فوقه
+  });
+  bSel.addEventListener('change', () => { prefs.set({ book: bSel.value }); location.href = `${cfg.home}تفسير/${bSel.value}/#${cur}`; });
+  sSel.addEventListener('change', () => open(+sSel.value, 1));
+  aSel.addEventListener('change', () => open(s, +aSel.value));
+  const at = () => { const m = /^#(\d+)\/(\d+)$/.exec(location.hash); return m && +m[1] >= 1 && +m[1] <= 114 ? [+m[1], +m[2]] : null; };
+  addEventListener('hashchange', () => { const x = at(); if (x && location.hash !== `#${cur}`) open(x[0], x[1]); });
+
+  const tashBtn = root.querySelector<HTMLElement>('[data-act="tashkil"]')!, favBtn = root.querySelector<HTMLElement>('[data-act="fav"]')!;
+  const drawFav = () => { const on = mine.get().includes(cfg.slug); favBtn.textContent = on ? '★ في كتبي' : '☆ أضفه إلى كتبي'; favBtn.setAttribute('aria-pressed', String(on)); };
+  const myBooks = () => {
+    bSel.querySelector('.tr-my')?.remove();
+    const l = mine.get().flatMap((x) => { const o = bSel.querySelector<HTMLOptionElement>(`option[value="${x}"]`); return o ? [new Option(o.textContent!, x)] : []; });
+    if (l.length) { const g = document.createElement('optgroup'); g.label = 'كتبي'; g.className = 'tr-my'; g.append(...l); bSel.prepend(g); }
+    bSel.value = cfg.slug;
+  };
+  root.addEventListener('click', async (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-act]'); if (!t) return;
+    const sec = t.closest<HTMLElement>('.tr-p');
+    switch (t.dataset.act) {
+      case 'tools': { const b = $('tr-tools'); b.hidden = !b.hidden; t.setAttribute('aria-expanded', String(!b.hidden)); t.classList.toggle('on', !b.hidden); return; }
+      case 'fav': mine.toggle(cfg.slug); drawFav(); myBooks(); return;
+      case 'tashkil': st.tashkil = !st.tashkil; prefs.set({ tashkil: st.tashkil }); t.classList.toggle('on', st.tashkil); for (const x of list.children) fill(x as HTMLElement); return;
+      case 'smaller': case 'bigger':
+        st.size = Math.max(14, Math.min(30, st.size + (t.dataset.act === 'bigger' ? 1 : -1))); prefs.set({ size: st.size });
+        for (const x of list.children) (x as HTMLElement).style.fontSize = `${st.size}px`; return;
+      case 'next': return more();
+      case 'retry': if (sec && await fill(sec)) more(); return;
+      case 'copy': {
+        const [f] = ps[+sec!.dataset.i!], where = sec!.querySelector('.tr-h .meta')!.textContent;
+        try {
+          await navigator.clipboard.writeText(`${noNotes(await fetchText(cfg.version, cfg.slug, s, f))}\n\n[${cfg.title}، ${cfg.author}${cfg.death ? ` (ت ${AR(cfg.death)}هـ)` : ''}${where ? `، ${where}، ط ${AR(cfg.edition!.text)}` : ''}؛ تفسير سورة ${name()}، ${range(ps[+sec!.dataset.i!])}، عن موقع فسر]`);
+          t.textContent = 'نُسخ';
+        } catch { t.textContent = 'تعذر النسخ'; }
+        setTimeout(() => (t.textContent = 'نسخ'), 1500);
+      }
+    }
+  });
+  // الشريط يلصق تحت رأس فسر. وعلى الجوال يختفي سطر اختيار الكتاب عند النزول، ويبقى سطر السورة والآية
+  const hdr = document.querySelector<HTMLElement>('header.hdr'), bar = root.querySelector<HTMLElement>('.tr-bar')!;
+  const stick = () => { const h = hdr && getComputedStyle(hdr).position === 'sticky' ? hdr.offsetHeight : 0; bar.style.top = `${h - (innerWidth <= 720 ? bSel.offsetHeight + 8 : 0)}px`; };
+  stick(); addEventListener('resize', stick); document.fonts?.ready.then(stick);
+  tashBtn.classList.toggle('on', st.tashkil); drawFav(); myBooks(); prefs.set({ book: cfg.slug });
+  // الموضع من الرابط، ثم آخر موضع في الكتاب، ثم أول سورة له كلام عليها
+  const saved = /^(\d+)\/(\d+)$/.exec(read('fasr-tafsir-pos')?.[cfg.slug] ?? '');
+  const first = cfg.surahs.findIndex((_, i) => cfg.miss[i + 1] !== 'all') + 1;
+  const go = at() ?? (saved ? [+saved[1], +saved[2]] : [first, 1]);
+  open(go[0], go[1]);
+</script>
+
+<style is:global>
+  .tr-card h1 { font-size: 26px; margin: 0; }
+  .tr .tr-bar { position: sticky; z-index: 5; background: var(--surface, #fff); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
+  .tr #tr-list { overflow-anchor: none; max-width: 860px; margin-inline: auto; }
+  .tr .tr-p { padding: var(--space-4) 0; border-bottom: 1px solid var(--line); }
+  .tr .tr-h { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-sans); font-size: 16px; }
+  .tr .tr-h a { font-weight: 700; color: var(--accent-text); }
+  .tr .tr-h .ku-btn { margin-inline-start: auto; font-size: 14px; padding: 6px 12px; }
+  .tr .tr-q { font-family: var(--font-quran); font-size: 1.25em; line-height: 2.3; margin: var(--space-2) 0; }
+  .tr .tr-n { font-family: var(--font-sans); font-size: .6em; color: var(--ink-muted); }
+  .tr .tr-step { text-align: center; margin: var(--space-3) 0; }
+  .tr .tr-step a.ku-btn { text-decoration: none; display: inline-block; }
+  @media (max-width: 720px) { .tr .tr-bar { gap: 6px; } .tr #tr-s { flex: 1 1 0; min-width: 0; min-height: 44px; } .tr #tr-a { min-height: 44px; } .tr .tr-bar > .ku-btn { min-height: 44px; } }
+</style>

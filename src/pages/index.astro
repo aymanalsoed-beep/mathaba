@@ -1,8 +1,10 @@
 ---
 // الواجهة هي المصحف نفسه على وجهه الأول، وبجانبه فهرسه، ومنها «أكمل من حيث توقفت».
 import Base from '../layouts/Base.astro';
+import Taaruf from '../../packages/mushaf/components/Taaruf.astro';
 import Reader from '../../packages/mushaf/components/Reader.astro';
 ---
 <Base reader>
+  <Taaruf strip />
   <Reader p={1} home />
 </Base>

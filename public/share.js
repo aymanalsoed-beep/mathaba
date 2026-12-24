@@ -96,9 +96,9 @@
     '.msh-story .msh-c{aspect-ratio:9/16;padding-top:18%;padding-bottom:9%}' +
     '.msh-off .msh-c{border-radius:0}' +
     '.msh-c>:first-child,.msh-c .pg>:first-child{margin-top:auto}' +
-    '.msh-c .ay0{font-family:msh-q,"Amiri Quran",serif;color:var(--a);text-align:center;font-size:8cqw;line-height:1.7;margin-bottom:3cqw}' +
-    '.msh-c .ay0 small{font:3.2cqw/1 msh-sans,sans-serif;color:var(--m);display:block;margin-top:.6cqw}' +
-    '.msh-c .ay0.md{font-size:6.2cqw;line-height:1.75}.msh-c .ay0.sm{font-size:4.6cqw;line-height:1.8}.msh-story .msh-c .ay0.md{font-size:8cqw}.msh-story .msh-c .ay0.sm{font-size:6cqw}' +
+    '.msh-c .ay0{font-family:msh-q,"Amiri Quran",serif;color:var(--a);text-align:center;font-size:8cqw;line-height:2.5;margin-bottom:3cqw}' + // السطر واسع لئلا تلتصق علامة الوقف بما فوقها
+    '.msh-c .ay0 small{font:3.2cqw/1 msh-sans,sans-serif;color:var(--m);display:block;margin-top:2cqw}' +
+    '.msh-c .ay0.md{font-size:6.2cqw}.msh-c .ay0.sm{font-size:4.6cqw}.msh-story .msh-c .ay0.md{font-size:8cqw}.msh-story .msh-c .ay0.sm{font-size:6cqw}' +
     '.msh-c .t{font-family:msh-serif,serif;white-space:pre-line}.msh-c .t .q,.msh-c .bt .q{font-family:msh-q,"Amiri Quran",serif;font-weight:400;color:var(--a);line-height:1}' +
     '.msh-c .who{text-align:center;font:700 6cqw/1.4 msh-serif,serif;color:var(--a);margin-bottom:3cqw}.msh-c .who small{display:block;font:3.3cqw/1.6 msh-sans,sans-serif;color:var(--m)}' +
     '.msh-c .ft .who{margin:0 0 2.4cqw;font-size:5cqw;text-align:right}.msh-c .no{font:700 3.4cqw/1 msh-sans,sans-serif;color:var(--n);margin-inline-start:2cqw}' +

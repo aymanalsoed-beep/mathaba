@@ -50,6 +50,30 @@ for (const f of fs.existsSync(FAWAID) ? fs.readdirSync(FAWAID).filter((x) => x.e
     for (const i of g.items) if (!i.paras.length || i.paras.some((p) => !p.t || !/^ج\d+\/ص\d+$/.test(p.p) || !p.pg)) errors.push(`${at} (${i.n}): فقرة بلا نص أو موضع`);
   }
 }
+// التفاسير المستضافة (public/data/tafsir): كل آية في مقطع واحد أو في قائمة ما لا كلام عليه، والملفات كما في الفهرس
+const TAFSIR = path.join(root, 'content/tafsir');
+const [tb, tsp, tpg] = ['books', 'spans', 'pages'].map((f) => JSON.parse(fs.readFileSync(path.join(TAFSIR, `${f}.json`), 'utf8')));
+for (const b of tb.books.filter((x) => x.local)) {
+  let cover = 0;
+  for (const { n, ayat } of quran.surahs) {
+    const miss = tsp.miss[b.slug]?.[n] ?? [], seen = new Set();
+    if (miss === 'all') continue;
+    const firsts = [0, ...(b.local[n] ?? [])];
+    firsts.forEach((first, k) => {
+      const f = `tafsir/${b.slug}/${n}${first ? `-${first}` : ''}.json`, p = path.join(root, 'public/data', f);
+      if (!fs.existsSync(p)) return errors.push(`${f}: غير موجود`);
+      for (const [from, to, t] of JSON.parse(fs.readFileSync(p, 'utf8'))) {
+        if (from > to || from < (first || 1) || to > ayat || to >= (firsts[k + 1] ?? Infinity) || !t?.trim()) errors.push(`${f}: مقطع غير سليم ${from}-${to}`);
+        if (!tpg.pages[b.slug][`${n}:${from}`]) errors.push(`${f}: ${from} بلا صفحة`);
+        if (to > from && !tsp.spans[b.slug][n]?.some(([x, y]) => x === from && y === to)) errors.push(`${f}: مدى ${from}-${to} ليس في spans.json`);
+        for (let a = from; a <= to; a++) { if (seen.has(a)) errors.push(`${f}: الآية ${a} في مقطعين`); seen.add(a); }
+      }
+    });
+    cover += seen.size;
+    for (let a = 1; a <= ayat; a++) if (seen.has(a) === miss.includes(a)) errors.push(`${b.slug} ${n}:${a}: لا يتفق النص وقائمة ما لا كلام عليه`);
+  }
+  if (cover !== b.cover) errors.push(`${b.slug}: عدد الآيات ${cover} لا ${b.cover}`);
+}
 for (const w of warn) console.warn('تنبيه:', w);
 if (errors.length) { for (const e of errors) console.error('خطأ:', e); process.exit(1); }
 console.log('المحتوى سليم.');

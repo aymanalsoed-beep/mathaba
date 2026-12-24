@@ -140,7 +140,7 @@
 
   // ---------- المصحف مع التفسير ----------
   // بطاقة لكل آية: نصها بخط المصحف وتحته التفاسير المختارة. النص من ملفات تعاهد (/تعاهد/ج/N.json: {الصفحة: [[سورة، آية، نص]]}).
-  // والتفاسير من نسخة QUL المثبتة نفسها التي تقرأ منها فسر (/data/tafsir-books.json)، آيةً آية حين تقترب البطاقة من الشاشة.
+  // والتفاسير من المصادر نفسها التي تقرأ منها فسر (/data/tafsir-books.json): نسخة QUL المثبتة، أو ملفات فسر للكتب المستضافة، آيةً آية حين تقترب البطاقة من الشاشة.
   const tf = { on: false, box: null, pages: [], juz: new Map(), books: null, cache: new Map(), io: null, pio: null, busy: false };
   const DEF_BOOKS = ['ar-tafsir-al-mukhtasar'];
   const chosen = () => { try { const v = JSON.parse(get('mathaba-tf-books', 'null')); return Array.isArray(v) && v.length ? v : DEF_BOOKS; } catch { return DEF_BOOKS; } };
@@ -156,7 +156,16 @@
     if (!tf.juz.has(j)) tf.juz.set(j, fetch(`${ROOT}تعاهد/ج/${j}.json`).then((r) => r.json()).catch((e) => { tf.juz.delete(j); throw e; }));
     return (await tf.juz.get(j))[n] || [];
   }
+  // كتاب مستضاف في فسر: ملف السورة مقاطع [من، إلى، النص]، والسورة الطويلة ملفات يُعرف أولها من فهرس الكتب
+  async function localText(parts, slug, s, a) {
+    const first = (parts[s] || []).filter((x) => x <= a).pop();
+    const u = `${ROOT}فسر/data/tafsir/${slug}/${s}${first ? `-${first}` : ''}.json`;
+    if (!tf.cache.has(u)) tf.cache.set(u, fetch(u).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch(() => { tf.cache.delete(u); throw new Error('تعذّر جلب التفسير'); }));
+    return ((await tf.cache.get(u)).find(([f, t]) => f <= a && a <= t) || [])[2] || '';
+  }
   function tafsirText(meta, slug, s, a) {
+    const parts = (meta.books.find((b) => b[0] === slug) || [])[5];
+    if (parts) return localText(parts, slug, s, a);
     const k = `${slug}|${s}:${a}`;
     if (!tf.cache.has(k)) {
       const p = `tafsir/${slug}/${s}/${a}.json`;

@@ -12,6 +12,14 @@ interface Props { ayah?: { s: number; a: number } }
 const { ayah } = Astro.props;
 const sites = SITES;
 const base = url.home();
+// أبواب الوردة: الأقسام ثم «لقط» ثم «حصيلة مثابة»، موزعة بالتساوي على دائرة تبدأ من الأعلى مع عقارب الساعة أيًّا كان عددها.
+// فإضافة قسم (كتعاهد) سطر هنا؛ والسكربت يعيد التوزيع على ما اختار القارئ ظهوره وترتيبه.
+const doors = [
+  ...sites.map((x) => ({ id: x.id, name: x.name, label: x.name })),
+  ...(laqtOn ? [{ id: 'laqt', name: 'لقط', label: 'لقط' }] : []),
+  { id: 'all', name: 'حصيلة', label: 'حصيلة مثابة' },
+];
+const at = (i: number) => { const g = (i / doors.length) * 2 * Math.PI; return `--x:${Math.sin(g).toFixed(3)};--y:${(-Math.cos(g)).toFixed(3)}`; };
 ---
 <style is:inline set:html={`@font-face{font-family:'hafs';src:url('${hafsFont}');font-display:swap}`}></style>
 <aside class={`panel${ayah ? ' inline open' : ''}`} id="panel" aria-label="لوحة الآية" aria-hidden={ayah ? 'false' : 'true'}
@@ -28,7 +36,13 @@ const base = url.home();
     {!ayah && <button type="button" role="tab" class="level" data-level="page">الصفحة</button>}
     <button type="button" role="tab" class="level" data-level="surah">علوم السورة</button>
   </div>
-  <div class="ayah-tools" id="ayah-tools" hidden>
+  <div class="rose" role="tablist" aria-label="الأقسام حول الآية">
+    <img class="rose-m" src={`${base}brand/mathaba-mark.svg`} alt="" width="180" height="180" />
+    {doors.map((d, i) => <button type="button" role="tab" class="door" data-lens={d.id} aria-label={d.label} title={d.label} style={at(i)}>{d.name}</button>)}
+  </div>
+  <details class="ayah-tools" id="ayah-tools" hidden>
+    <summary>أدوات الآية</summary>
+    <div class="tools-in">
     <button type="button" class="tool" data-tool="listen" hidden>▶ استمع من هنا</button>
     <button type="button" class="tool" data-tool="repeat" hidden>🔁 كرّر الآية</button>
     <a class="tool" data-tool="murattal" href={`${SITES.find((x) => x.id === 'maknaz')?.home}#a/`}>افتح في المصاحف المرتلة</a>
@@ -40,12 +54,8 @@ const base = url.home();
     <button type="button" class="tool" data-tool="malaf">ملف PDF</button>
     <button type="button" class="tool" data-tool="tajwid">الآية ملوّنة بالتجويد</button>
     <div class="tool-box" id="tool-box" hidden></div>
-  </div>
-  <div class="lenses" role="tablist">
-    {sites.map((x) => <button type="button" role="tab" class="lens" data-lens={x.id} style={`--c:${x.color}`}>{x.name}</button>)}
-    {laqtOn && <button type="button" role="tab" class="lens" data-lens="laqt" style="--c:#7c4a03">لقط</button>}
-    <button type="button" role="tab" class="lens" data-lens="all" style="--c:#0F172A">حصيلة مثابة</button>
-  </div>
+    </div>
+  </details>
   <div class="subtabs" id="panel-sub" role="tablist" hidden></div>
   <div id="panel-b"></div>
   <div class="panel-nav">
@@ -57,7 +67,7 @@ const base = url.home();
 </aside>
 <script>
   // سكربت واحد مشترك تحزمه Astro مرة واحدة لكل الصفحات.
-  import { sites, site, byName, fill, ar } from '../lib/lenses.js';
+  import { sites, site, byName, fill, ar, getJSON } from '../lib/lenses.js';
   import SURAHS from '../data/surahs.json';
   import * as F from '../lib/fawaid';
   import { loader } from '../lib/rosette.js';
@@ -191,10 +201,19 @@ const base = url.home();
     }
   }
 
+  // الباب الذي لا مادة فيه لهذه الآية يبهت قبل أن يُفتح (مكنز وأفنان؛ ومرقوم وفسر فيهما كل آية). وما تعذّر جلبه لا يبهت
+  async function dimDoors() {
+    const { s, a } = cur, k = `${s}:${a}`;
+    const [mk, af] = await Promise.all([getJSON(`${site.maknaz.home}data/khilaf/${s}.json`), getJSON(`${site.afnan.home}data/a/${s}.json`)]);
+    if (!cur || k !== `${cur.s}:${cur.a}`) return;
+    const none = { maknaz: mk && !(mk.spans || []).some((sp) => sp.keys.some((x) => x.startsWith(`${k}:`))), afnan: af && !(af.ayat?.[a] || []).length };
+    panel.querySelectorAll('.door').forEach((b) => b.classList.toggle('none', !!none[b.dataset.lens]));
+  }
+
   function render() {
     if (!cur) return;
     document.querySelectorAll('.level').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.level === level)));
-    panel.querySelector('.lenses').hidden = level !== 'ayah' || !!own;
+    panel.querySelector('.rose').hidden = level !== 'ayah' || !!own;
     // شريط أدوات الآية: الاستماع منها وتكرارها (components/Listen.astro)، وتعاهد
     const tools = document.getElementById('ayah-tools'), L = window.mathabaListen;
     tools.hidden = level !== 'ayah';
@@ -205,7 +224,8 @@ const base = url.home();
     if (level !== 'ayah') { renderLevel(); return; }
     document.getElementById('panel-t').textContent = `${names[cur.s]} · الآية ${ar(cur.a)}`;
     const { s, a, p } = cur, x = lens === ALL.id ? ALL : site[lens];
-    document.querySelectorAll('.lens').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lens === lens)));
+    panel.querySelectorAll('.door').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lens === lens)));
+    dimDoors();
     const body = document.getElementById('panel-b');
     if (lens === LAQT) { renderLaqt(body, s, a); if (inlineAyah) history.replaceState(null, '', '#لقط'); return; }
     // داخل مصحف مرقوم تُعرض بيانات مرقوم كلها عن الآية، فلا حاجة إلى «المزيد في مرقوم»
@@ -221,7 +241,7 @@ const base = url.home();
     } else if (fill[lens]) {
       const want = `${lens}|${s}:${a}`;
       // «الكل» بترتيب الأقسام الذي اختاره القارئ في الإعدادات
-      const order = [...panel.querySelectorAll('.lens:not([hidden])')].map((b) => b.dataset.lens).filter((id) => site[id]);
+      const order = [...panel.querySelectorAll('.door:not([hidden])')].map((b) => b.dataset.lens).filter((id) => site[id]);
       fill[lens](s, a, p, order).then((h) => {
         if (want !== `${lens}|${cur.s}:${cur.a}`) return;
         body.querySelector('.body').innerHTML = h || '<p class="muted">لا بيانات في هذا القسم لهذه الآية بعد.</p>';
@@ -482,16 +502,24 @@ const base = url.home();
   {
     const js = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
     const order = js('mathaba-lens-order'), hide = js('mathaba-lens-hide');
-    const bar = panel.querySelector('.lenses');
-    const btns = [...bar.querySelectorAll('.lens')];
+    const bar = panel.querySelector('.rose');
+    const btns = [...bar.querySelectorAll('.door')];
     const rank = (id) => { const i = order.indexOf(id); return i < 0 ? 99 + btns.findIndex((b) => b.dataset.lens === id) : i; };
     btns.sort((x, y) => rank(x.dataset.lens) - rank(y.dataset.lens)).forEach((b) => { b.hidden = hide.includes(b.dataset.lens); bar.appendChild(b); });
     const vis = btns.filter((b) => !b.hidden);
+    vis.forEach((b, i) => { const g = (i / vis.length) * 2 * Math.PI; b.style.setProperty('--x', Math.sin(g).toFixed(3)); b.style.setProperty('--y', (-Math.cos(g)).toFixed(3)); });
     if (!own && vis.length && !vis.some((b) => b.dataset.lens === lens)) lens = vis[0].dataset.lens;
   }
-  document.querySelectorAll('.lens').forEach((b) => b.addEventListener('click', () => {
+  panel.querySelectorAll('.door').forEach((b) => b.addEventListener('click', () => {
     lens = b.dataset.lens; localStorage.setItem('mathaba-lens', lens); render();
+    if (!inlineAyah && SHEET.matches) panel.classList.add('full'); // على الجوال تُرفع اللوحة ليظهر كلام القسم تحت الوردة
   }));
+  // أدوات الآية مطوية، ومن فتحها بقيت مفتوحة له. وداخل مصحف القسم لا وردة، فتبقى ظاهرة
+  {
+    const td = document.getElementById('ayah-tools');
+    td.open = !!own || localStorage.getItem('mathaba-tools') === '1';
+    if (!own) td.addEventListener('toggle', () => localStorage.setItem('mathaba-tools', td.open ? '1' : '0'));
+  }
 
   if (inlineAyah) {
     open(inlineAyah.s, inlineAyah.a, +panel.closest('[data-p]')?.dataset.p || +document.body.dataset.p);

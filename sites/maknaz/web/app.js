@@ -1368,7 +1368,7 @@ async function init() {
   renderBar();
   renderLegend();
   route();
-  if (!known && !/^#(t|h|m|sh|x|tj|jm|isnad)(\/|$)/.test(location.hash)) chooser();
+  if (!known && !/^#(t|h|m|sh|x|tj|jm|isnad|th|tn|gn)(\/|$)/.test(location.hash)) chooser();
   if (typeof Player !== 'undefined') Player.init();
 }
 init();

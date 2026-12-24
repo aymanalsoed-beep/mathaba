@@ -40,7 +40,7 @@ const Lists = (() => {
     const secs = ['m', ...d.qurra.map((_, i) => i), 'f'], name = i => i === 0 ? 'مقدمة المؤلف' : i === 11 ? 'فوائد في الرواة' : d.qurra[i - 1];
     n = Math.min(n, secs.length - 1);
     const its = d.items.filter(it => it.sec === secs[n]);
-    box.innerHTML = `<h2>تحرير النشر <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>
+    box.innerHTML = `<h2>تحرير النشر</h2>
       <p class="muted">بيّن فيه الإزميري من أي كتب «النشر» وطرقه يُؤخذ كل وجه، مما سكت عنه ابن الجزري أو أجمله. وهو من طريق الطيبة. النص متن الكتاب بلا حواشي المحقق، وما بين معقوفين في أول الفقرة إضافة منا تبيّن صاحب الرواية.</p>
       <p class="src">${izwSrc(d.source)}</p>
       <div class="lst-surahs">${secs.map((_, i) => `<a href="#tn/${i}" class="${i === n ? 'on' : ''}">${esc(name(i))}</a>`).join('')}</div>
@@ -66,7 +66,7 @@ const Lists = (() => {
         body += `<div class="th">${ghItem(it, true)}</div>`;
       }
     }
-    box.innerHTML = `<h2>غيث النفع <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>
+    box.innerHTML = `<h2>غيث النفع</h2>
       <p class="muted">كتاب في القراءات السبع من طريق الشاطبية، مرتب على آيات القرآن: يبيّن في كل موضع وجوه القراءة والوقف، ثم يجمع آخر كل ربع الممال والمدغم. النص متن الكتاب بلا حواشي المحقق.</p>
       <p class="src">${ghSrc(d.source)}</p>
       <p><select id="gnS" aria-label="موضع في الكتاب">${Array.from({ length: 116 }, (_, i) => `<option value="${i}"${i === n ? ' selected' : ''}>${i > 0 && i < 115 ? ar(i) + '. ' : ''}${esc(name(i))}</option>`).join('')}</select></p>
@@ -104,7 +104,7 @@ const Lists = (() => {
   async function athar(id, at) {
     const box = $('#lists'), doors = META.athar?.doors || [];
     document.title = 'أثر القراءات — مكنز';
-    const head = `<h2>أثر القراءات <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>
+    const head = `<h2>أثر القراءات</h2>
       <p class="muted">ما تزيده القراءتان المتواترتان معًا في معنى الآية، من أبحاث معاصرة بنص أصحابها. والآيات برواية حفص، واضغط الكلمة لترى خلاف القراء فيها.</p>`;
     if (!id) {
       box.innerHTML = head + `<div class="mt-babs ath-doors">${doors.map(x => `<a class="mt-bab" href="#ath/${x.id}"><b>${esc(x.name)}</b><span class="muted">${ATH[x.id]}</span><small class="muted">${arS(x.n)} موضعًا</small></a>`).join('')}</div>`;
@@ -138,7 +138,7 @@ const Lists = (() => {
       <dl><dt>الصيغة</dt><dd>${esc(r.lafz)}</dd><dt>يبدأ</dt><dd>${esc(r.bad)}</dd><dt>ينتهي</dt><dd>${esc(r.end)}</dd></dl>
       <details class="rdx"><summary>الدليل من ${MTN[g.m]}</summary>${r.dal.map(n => beyt(g.m, n)).join('')}</details></article>`).join('')}`).join('');
     const item = it => it.g ? `<h4>${esc(it.g)}</h4>` : `<div class="th tkb-q"><b>${esc(it.who)}</b><p>«${esc(it.x)}»</p>${it.src ? `<div class="src">${esc(it.src)}</div>` : ''}</div>`;
-    box.innerHTML = `<h2>التكبير عند الختم <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>
+    box.innerHTML = `<h2>التكبير عند الختم</h2>
       <p class="muted">ذكر يقوله القارئ بين سور آخر القرآن في رواية من رواه، وليس من القرآن. هنا من رواه وكيف يُؤدّى، ثم كلام القراء والمحدثين والفقهاء فيه بنصوصهم.</p>
       <div class="lst-surahs"><a href="#takbir/amal">جدول العمل</a>${d.sections.map(s => `<a href="#takbir/${s.id}">${esc(s.t)}</a>`).join('')}<a href="#takbir/ray">رأي الباحث</a></div>
       <h3 class="lst-s" id="tkb-amal">جدول العمل</h3>${amal}

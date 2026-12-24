@@ -655,7 +655,7 @@ async function raddHTML(k) {
   const d = await raddOf(surahOfKey(k));
   const its = d?.items.filter(it => it.keys.includes(k)) || [];
   if (!its.length) return '';
-  return `<div class="lay rdl"><h3>رد الاعتراض على القراءة وتوجيه مشكلها <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>${its.map(it => raddItem(it, d)).join('')}</div>`;
+  return `<div class="lay rdl"><h3>رد الاعتراض على القراءة وتوجيه مشكلها</h3>${its.map(it => raddItem(it, d)).join('')}</div>`;
 }
 // مسألة واحدة من مسائل الرد، يستعملها لوح الكلمة وقائمة الاعتراضات (lists.js)
 function raddItem(it, d) {
@@ -734,7 +734,7 @@ async function atharHTML(k) {
     const d = await atharOf(id);
     h += `<div class="rd">${atharItem(d.items[i])}<div class="src">${atharSrc(d.source)} · <a href="#ath/${id}/${i + 1}">باب ${esc(d.name)}</a></div></div>`;
   }
-  return `<div class="lay"><h3>أثر القراءتين <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>${h}</div>`;
+  return `<div class="lay"><h3>أثر القراءتين</h3>${h}</div>`;
 }
 // القراءات الشاذة وما وافق المتواتر من غير العشرة (من «معجم القراءات» للخطيب): ملف لكل سورة data/shadh/{s}.json
 const shadhOf = s => (META.shadh_surahs || []).includes(s) ? getJSON(`data/shadh/${s}.json`) : Promise.resolve(null);
@@ -834,9 +834,9 @@ async function openWord(k) {
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
   if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
   const th = await tahriratHTML([[s, a]]) + await thKutubHTML([[s, a]]) + await izwHTML([k]);
-  if (th) h += `<div class="lay"><h3>تحريرات الآية من طريق ${LENS() === 'sd' ? 'الشاطبية' : 'الطيبة'} <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>${th}</div>`;
+  if (th) h += `<div class="lay"><h3>تحريرات الآية من طريق ${LENS() === 'sd' ? 'الشاطبية' : 'الطيبة'}</h3>${th}</div>`;
   const gh = await ghHTML([k]);
-  if (gh) h += `<div class="lay"><h3>الكلمة في كتب القراءات السبع <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>${gh}</div>`;
+  if (gh) h += `<div class="lay"><h3>الكلمة في كتب القراءات السبع</h3>${gh}</div>`;
   h += await raddHTML(k);
   h += await shadhHTML(k);
   h += wordInMushafs(w);
@@ -901,9 +901,9 @@ async function khilafReport(keys, d, spans) {
   h += '</section>';
   const refs = [...new Set(keys.map(k => k.split(':').slice(0, 2).join(':')))].map(x => x.split(':').map(Number));
   const th = await tahriratHTML(refs, refs.length === 1) + await thKutubHTML(refs) + await izwHTML(refs.map(x => x.join(':')));
-  if (th) h += `<section><h2>التحريرات من طريق ${LENS() === 'sd' ? 'الشاطبية' : 'الطيبة'} <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>${th}</section>`;
+  if (th) h += `<section><h2>التحريرات من طريق ${LENS() === 'sd' ? 'الشاطبية' : 'الطيبة'}</h2>${th}</section>`;
   const gh = await ghHTML(refs.map(x => x.join(':')));
-  if (gh) h += `<section><h2>في كتب القراءات السبع <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>${gh}</section>`;
+  if (gh) h += `<section><h2>في كتب القراءات السبع</h2>${gh}</section>`;
   return h;
 }
 function bindReport(root, again) {

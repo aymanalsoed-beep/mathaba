@@ -1,6 +1,6 @@
 """يبني نصوص التفاسير المستضافة في الموقع من نسخ «تراث» (وأصلها الشاملة)، مقسومةً على الآيات.
 
-الاستعمال: python3 -I sites/fasr/scripts/build_turath_tafsir.py [مجلد_التنزيل]
+الاستعمال: python3 -I sites/fasr/scripts/build_turath_tafsir.py [مجلد_التنزيل [أسماء كتب بأعيانها…]]
 لكل كتاب في BOOKS يُنزَّل ملفان (النص كاملًا، والفهرس) إن لم يكونا في المجلد، ثم يُكتب:
   public/data/tafsir/<slug>/<سورة>.json          مقاطع [من، إلى، النص]
   public/data/tafsir/<slug>/<سورة>-<آية>.json    تتمة السورة الطويلة، تبدأ من هذه الآية
@@ -18,13 +18,33 @@ OUT = f'{ROOT}/public/data/tafsir'
 CHUNK = 220_000  # أقصى حجم تقريبي للملف الواحد بالبايت، كي لا تُحمَّل سورة طويلة كلها لآية
 
 # kind: brackets = عناوين «[سورة كذا (٢): الآيات ١ الى ٥]» في النص،
-#       numbers  = رقم الآية معلَّم في آخر نصها، inline = رقمها بعد «وقوله: …» بلا تعليم، pages = لكل آية صفحة رقمية
+#       numbers  = رقم الآية معلَّم في آخر نصها، inline = رقمها بعد «وقوله: …» بلا تعليم، pages = لكل آية صفحة رقمية،
+#       toc = عناوين الآيات في الفهرس وحده، quotes = يُعرف الموضع بمقابلة ما نقله المؤلف من نص الآيات،
+#       dash = رقم الآية بين شرطتين بعد تفسيرها «- ٥٧-»
+# refs = أرقام الآيات داخل ﴿ ﴾ وحدها، وما سواها إحالات حواش
+# front = صفحات العنوان في أول كل مجلد، وليست من كلام المؤلف
+# at = موضع السورة الصحيح حيث أخطأ الفهرس {السورة: (الصفحة، أول السطر)}
+# quotes: q = صورة الاقتباس (﴿ أو « أو قوس، n = بعد «وقوله» بلا أقواس، b = سطر أوله نص الآية بلا أقواس)، flow = الكلام متصل فيُقطع عند أول الآية في أثناء السطر
 BOOKS = {
     'al-wajiz-wahidi': dict(id=2547, kind='pages'),
     'maani-zajjaj': dict(id=922, kind='numbers', start=2),
     'maani-farra': dict(id=23634, kind='inline'),
     'lubab-khazin': dict(id=23628, kind='brackets'),
     'gharaib-naysaburi': dict(id=23613, kind='brackets'),
+    'tafsir-al-baydawi': dict(id=23588, kind='brackets'),
+    'kashf-thalabi': dict(id=18686, kind='quotes', front=4, refs=True),
+    'maani-nahhas': dict(id=940, kind='quotes', q='n'),
+    'ibn-abi-hatim': dict(id=8658, kind='toc'),
+    'tafsir-muqatil': dict(id=23614, kind='dash'),
+    'tawilat-maturidi': dict(id=95590, kind='quotes', q='('),
+    'al-wasit-wahidi': dict(id=21821, kind='quotes'),
+    'taysir-nasafi': dict(id=2063, kind='quotes', front=1, at={1: (187, '')}),  # كلامه على التسمية قبل عنوان الفاتحة
+    'lubab-ibn-adil': dict(id=9108, kind='quotes', q='﴿«'),
+    'siraj-shirbini': dict(id=1466, kind='quotes', flow=True),
+    # عناوين السور في فهرس نسخته متأخرة عن مواضعها، فتُعيَّن بصفحة العنوان في النص
+    'al-manar': dict(id=12304, kind='quotes', q='(b', at={2: (87, '(سورة البقرة'), 3: (921, 'سورة آل عمران'), 5: (1974, 'سورة المائدة'), 6: (2521, 'سورة الأنعام'),
+                     7: (3102, 'سورة الأعراف'), 8: (3801, 'سورة الأنفال'), 9: (4001, 'سورة التوبة'), 10: (4494, 'سورة يونس'),
+                     11: (4796, 'سورة هود'), 12: (4999, 'سورة يوسف')}),
 }
 
 D = '٠١٢٣٤٥٦٧٨٩'
@@ -44,7 +64,8 @@ with open(f'{REPO}/data/core/words.tsv', encoding='utf-8') as f:
         r = dict(zip(head, line.rstrip('\n').split('\t')))
         s, a, _ = r['key'].split(':')
         AYA.setdefault((int(s), int(a)), []).append(r['text'])
-AYA = {k: ''.join(skel(' '.join(v))) for k, v in AYA.items()}
+WORDS = {k: [w for x in v for w in skel(x)] for k, v in AYA.items()}
+AYA = {k: ''.join(w) for k, w in WORDS.items()}
 AYAT = {}
 for s, a in AYA:
     AYAT[s] = max(AYAT.get(s, 0), a)
@@ -86,6 +107,13 @@ def body(raw, kind):
     """متن الصفحة بلا حواشي المحقق ولا أرقام إحالاتها."""
     parts = re.split(r'\n?_{4,}\n?', raw, maxsplit=1)
     t = spans(parts[0])
+    if kind in ('toc', 'dash', 'brackets'): t = re.sub(r'\s?«[٠-٩]{1,2}»', '', t)
+    if kind == 'dash': t = re.sub(r'\s?\[[٠-٩]+\s*[أب]?\]', '', t)  # أرقام لوحات المخطوط
+    if kind == 'quotes':
+        t = re.sub(r'\s?\(\^[٠-٩]+\)', '', t)
+        t = re.sub(r'\s*\u2039\s*([٠-٩]+)\s*\u203a\s*-', r'\n\1 -', t)  # رقم الآية في أثناء السطر عند الثعلبي
+        t = re.sub(r'\s(?=[٠-٩]+ (?:- )?(?:و?قوله|ثم قال|وقال|قال|من ذلك قول) ?)', '\n', t)
+        t = re.sub(r'﴿\s+', '﴿', t)
     if kind == 'numbers': t = re.sub(r'\s+(\u2039\([٠-٩]+\)\u203a)', r' \1', t)  # رقم الآية وحده في سطر
     if kind == 'inline':
         t = re.sub(r'\s?«[٠-٩]{1,2}»', '', t)
@@ -95,18 +123,31 @@ def body(raw, kind):
         def drop(m):
             # رقم الآية يسبقه نص الآية؛ يُحسم ذلك بعد التقسيم، فهنا تُعلَّم الإحالة المحتملة فقط
             return f'\u2045{m.group(1)}\u2046' if m.group(1) in notes else m.group(0)
-        t = re.sub(r'(?<!\u2039)\(([٠-٩]{1,2})\)(?!\u203a|\s*:)', drop, t)
+        t = re.sub(r'(?<!\u2039)\(([٠-٩]{1,2})\)(?!\u203a' + (')' if kind == 'quotes' else r'|\s*:)'), drop, t)
     return t.strip()
 
-def marks(t, s, report):
+def marks(t, s, report, refs=False):
     """يحذف إحالات الحواشي المعلَّمة، ويُبقي منها ما كان رقم آية يسبقه نصها."""
     def f(m):
         a, line = num(m.group(1)), t[:m.start()]
+        if refs:  # رقم الآية عنده داخل القوسين ﴿ ﴾، وما خارجهما إحالة
+            if line.rfind('﴿') > line.rfind('﴾') and fits(re.split(r'[()\u2045\u2046﴿]', line)[-1][-80:], s, a, tail=True): return f'({m.group(1)})'
+            report['حواش'] += 1
+            return ''
         if line.count('(') > line.count(')') or fits(re.split(r'[()\u2045\u2046]', t[:m.start()])[-1][-80:], s, a, tail=True):
             return f'({m.group(1)})'
         report['حواش'] += 1
         return ''
-    return re.sub(r'\u2045([٠-٩]+)\u2046', f, t)
+    t = re.sub(r'\u2045([٠-٩]+)\u2046', f, t)
+    if refs:
+        # إحالات سقطت حاشيتها من النسخة أو اختل قوسها: رقم يتلوه فاصل، خارج ﴿ ﴾ وليس عقب ﴾
+        def g(m):
+            l = t[:m.start()]
+            if l.rfind('﴿') > l.rfind('﴾') or l.rstrip().endswith('﴾'): return m[0]
+            report['حواش'] += 1
+            return ''
+        t = re.sub(r'\s?\([٠-٩]{1,2}[)»](?=\s*(?:[،.:؛]|$))', g, t)
+    return t
 
 END = re.compile(r'[.:؟!*»)\]\u203a﴾](?:\s*)$')
 def lines_of(pages, kind):
@@ -121,8 +162,8 @@ def lines_of(pages, kind):
             # نسخة الزجاج تقطع الأسطر كما في المطبوع، فتُوصل؛ وغيرها يُوصل عند حدّ الصفحة وحده
             wrap = kind == 'numbers' and k and prev and len(re.sub(r'[\u064b-\u0652\u0670]', '', prev[0].split('\n')[-1])) > 38
             page = k == 0
-            if prev and (page or wrap) and not END.search(prev[0]) and not l.startswith('\u2039') and '. . .' not in l and '. . .' not in prev[0][-60:] \
-               and not re.match(r'(و?قوله|\* \*)', l):
+            if prev and '\u2042' not in l[:1] + prev[0][:1] and (page or wrap) and not END.search(prev[0]) and not l.startswith('\u2039') and '. . .' not in l and '. . .' not in prev[0][-60:] \
+               and not re.match(r'(و?قوله|\* \*|[٠-٩]+ (- )?(و?قوله|ثم قال|وقال|قال|من ذلك قول))', l):
                 prev[0] += (' ' if not wrap else '\u2028') + l; prev[2] = i
             else:
                 out.append([l, i, i])
@@ -132,9 +173,9 @@ def lines_of(pages, kind):
 
 # ---------------------------------------------------------------- التقسيم
 # عناوين مقاطع أخطأ رقمها في النسخة، صُححت بما في صدر المقطع نفسه من نص الآيات {(السورة، أول العنوان): (من، إلى)}
-# (أو بما بلغه كلام المؤلف قبل العنوان التالي)، وكلها في الخازن
-FIX = {(2, 102): (101, 102), (6, 135): (135, 137), (7, 195): (195, 199), (22, 48): (48, 53), (25, 65): (65, 70),
-       (56, 93): (93, 96), (91, 9): (9, 15), (96, 2): (2, 8)}
+# (أو بما بلغه كلام المؤلف قبل العنوان التالي)
+FIX = {'ibn-abi-hatim': {(37, 166): (164, 166)}, 'lubab-khazin': {(2, 102): (101, 102), (6, 135): (135, 137), (7, 195): (195, 199), (22, 48): (48, 53), (25, 65): (65, 70),
+       (56, 93): (93, 96), (91, 9): (9, 15), (96, 2): (2, 8)}}
 BR = re.compile(r'\u2039\s*\[سورة ([^(\]]+)\(([٠-٩]+)\)\s*:\s*(?:آية|الآيات|الآية)\s*([٠-٩]+)(?:\s*(?:الى|إلى)\s*([٠-٩]+))?\s*\]?\s*\u203a')
 SURA = re.compile(r'\u2039\s*\(?\s*(?:ومن |من )?س[\u064b-\u0652]*و[\u064b-\u0652]*ر[\u064b-\u0652]*[ةه]')
 
@@ -144,11 +185,11 @@ def split_brackets(rows, rep, slug):
         m = BR.search(l)
         if m:
             s, a = num(m[2]), num(m[3]); b = num(m[4]) if m[4] else a
-            if not 1 <= a <= b <= AYAT[s] or slug == 'lubab-khazin' and (s, a) in FIX: rep['عناوين مصححة'] += 1; print('   عنوان', l, i); a, b = FIX[s, a]
+            if not 1 <= a <= b <= AYAT[s] or (s, a) in FIX.get(slug, {}): rep['عناوين مصححة'] += 1; print('   عنوان', l, i); a, b = FIX[slug][s, a]
             cur = [s, a, b, pre]; pre = []; segs.append(cur); skip = False
             l = (l[:m.start()] + l[m.end():]).strip()
             if not l: continue
-        elif re.match(r'\u2039\s*\[?(الفهرس|المجلد|الجزء|تم الجزء|فهرس)', l):
+        elif re.match(r'\u2039\s*\[?(الفهرس|الفهارس|مراجع التحقيق|المجلد|الجزء|تم الجزء|فهرس)', l):
             skip = True
         elif SURA.match(l) and (not skip or re.match(r'\u2039\s*\(', l)) or 'تتمة سورة' in l:
             # عنوان السورة؛ وما قبل أول سورة مقدمة الكتاب، فلا تُنسب إلى الفاتحة
@@ -212,9 +253,224 @@ def split_marked(rows, kind, starts, rep, bad):
             cur = [1, 1, 1, pre]; pre = []; segs.append(cur)
     return segs
 
+# ---------------------------------------------------------------- التقسيم بمقابلة الاقتباس (quotes)
+with open(f'{REPO}/packages/mushaf/data/surahs.json', encoding='utf-8') as f:
+    NAMES = json.load(f)
+NAMES = [''.join(skel(n)) for n in (NAMES if isinstance(NAMES[0], str) else [x.get('name') or x.get('n') for x in NAMES])]
+FULL = re.compile(r'[\u064b-\u0652\u0670]')
+
+def sura_heads(H):
+    """رؤوس السور من الفهرس {رقم العنوان: السورة، أو صفر لما بعد آخر الكتاب}. رقمها من العنوان أو من اسمها أو من ترتيبها."""
+    out, s = {}, 0
+    top = min(h['level'] for h in H if 'سورة' in h['title'] or h['title'] in ('البقرة', '\u202bالبقرة'))
+    for k, h in enumerate(H):
+        t = FULL.sub('', h['title']).strip()
+        if h['level'] != top and not (h['level'] == top + 1 and s and re.fullmatch('سورة ' + '[^ ]+', t) and NAMES[min(s, 113)] in ''.join(skel(t[5:]))) or '[سورة' in t and 'فاتحة' not in t: continue
+        m = re.match(r'\(?([٠-٩]+)\)?\s*-?\s*سورة', t); q = ''.join(skel(t.replace('سورة', '').replace('تفسير', '')))
+        if m: n = num(m[1])
+        elif s == 0:
+            if 'فاتحة' not in t.replace('الفاتحة', 'فاتحة') or 'تفسير القرآن' in t: continue
+            n = 1
+        elif q and NAMES[s - 1] in q and re.match('(تفسير )?سورة', t): n = s
+        else: n = next((c for c in range(s + 1, min(s + 4, 115)) if NAMES[c - 1] and NAMES[c - 1] in q), 0)
+        if not n and s < 114 and re.match(r'(تفسير )?سورة|تفسير', t): n = s + 1  # اسم آخر للسورة
+        if not n and s > 100: out[k] = 0; break
+        if n: out[k] = s = n
+    return out
+
+HON = r'(?:[\s:،\-–]|ﷻ|﷿|تعالى|سبحانه|جل|عز|وجل|وعز|وعلا|ذكره|ثناؤه|اسمه|الله|تبارك|وتعالى)*'
+OPEN = re.compile(r'^[\s*]*(?:\(?[٠-٩]+(?:\s*[-،]\s*[٠-٩]+)?\)?\s*[-–]?\s*)?(?:(?:ثم|وأما|أما|فأما|فصل|فصل في)\s+)?(?:[وف]?(?:قوله|قال|يقول|قول الله|قوله)' + HON + r'(?:في [^\s]+ [^\s]+)?' + HON + r')?[«"]?$')
+ASIDE = re.compile(r'(?:ك|مثل |نحو |في |من |ومنه |ونظيره |نظيره |نظيرها |بدليل |دليله |ودليله |عند |معنى |تفسير |ل|ب)(?:قوله|قال)' + HON + '$')
+SHORT = 60
+SKEL = {s: ''.join(AYA[s, a] for a in range(1, AYAT[s] + 1)) for s in AYAT}
+
+def quotes_of(row, q, s):
+    """اقتباسات السطر [(أول، آخر، نص، رقم مذكور، سورة مذكورة)]."""
+    out = []
+    if '﴿' in q or not q:
+        for m in re.finditer(r'﴿((?:[^﴿﴾]|﴿[٠-٩]+﴾)*)﴾', row):
+            out.append([m.start(), m.end(), m[1]])
+    if '«' in q:
+        for m in re.finditer(r'(?:^|\s)[وف]?قوله[^«»﴿]{0,12}(?:«([^«»]+)»|»\s*([^«»]+?)\s*«)', row): out.append([m.start(1 if m[1] else 2) - 1, m.end(), m[1] or m[2]])
+    if '(' in q:
+        for m in re.finditer(r'\(((?:[^()]|\([٠-٩]+\))*)(?:\)|$)', row):
+            if not re.fullmatch(r'[\s٠-٩]*', m[1]) and not re.search(r'[٠-٩]+\s*:\s*[٠-٩]+', m[1]): out.append([m.start(), m.end(), m[1]])
+    bare = None
+    if q == 'n':
+        m = re.match(r'(?:[٠-٩]+\s*-?\s*)?(?:ثم |وأما |من ذلك )?[وف]?(?:قوله|قال|قول الله)(?:\s+(?:تعالى|جل وعز|جل ذكره|سبحانه|عز وجل|جل وعلا))?\s*', row)
+        if m:
+            c = re.match(r'\(([^()]+)\)', row[m.end():])
+            if c: out.append([m.end(), m.end() + c.end(), c[1]])
+            else: bare = m.end()
+    if 'b' in q and not (out and out[0][0] < 4): bare = re.match(r'(?:\[[٠-٩]+\]\s*)?', row).end()
+    if bare is not None:
+        w, x, S = '', bare, SKEL[s]
+        for k in re.finditer(r'\S+', row[bare:bare + 6000]):
+            z = w + ''.join(skel(k[0]))
+            if z not in S and len(z) > 4: break
+            w, x = z, bare + k.end()
+        n = re.match(r'[\s(]*(?:آية|اية)\s*([٠-٩]+)', row[x:x + 20]) or (re.search(r'(?:آية|اية)\s*([٠-٩]+)', row[x:x + 400]) if q == 'n' else None)
+        far = re.match(r'\s*\[([٠-٩]+)\s*:', row[x:x + 12])
+        if len(w) >= (12 if 'b' in q else 5) and not (far and num(far[1]) != s): out.append([bare, x, row[bare:x], num(n[1]) if n else None, None])
+    r = []
+    for o in sorted(out):
+        if len(o) == 3:
+            c = re.match(r'\s*(?:الآية)?\s*[\[(]\s*(?:سورة )?([^\]):،٠-٩]+?)\s*[:،]\s*([٠-٩]+)', row[o[1]:o[1] + 40])
+            o += [num(c[2]), ''.join(skel(c[1]))] if c else [None, None]
+        r.append(o)
+    return r
+
+def hits(q, s, n, S, at, flow=False):
+    """مواضع الاقتباس في السورة: مجموعة (أول آية، آخر آية)، وطول ما وافق."""
+    parts = [x for x in re.split(r'\.\s*\.|…|إلى قوله|الى قوله', re.sub(r'[\[\]٠-٩﴿﴾()]', ' ', q))]
+    f = [''.join(skel(x)) for x in parts]; f = [x for x in f if x]
+    if not f: return set(), 0
+    w = f[0]
+    if len(w) < 5 and n and w in AYA.get((s, n), ''): return {(n, n)}, 5
+    if len(w) < 5: return {(a, a) for a in range(1, AYAT[s] + 1) if AYA[s, a] == w or flow and len(w) == 4 and AYA[s, a].startswith(w)}, len(w)
+    for cut in dict.fromkeys((len(w), 40, 24, 14, 9)):
+        if cut > len(w): continue
+        p, res = -1, set()
+        while (p := S.find(w[:cut], p + 1)) >= 0: res.add((at[p], at[min(p + (len(w) if cut == len(w) else cut), len(at)) - 1]))
+        if res: break
+    if cut < len(w) and not res: return set(), 0
+    if cut < len(w):  # آخره من أواخر كلماته
+        e = {S.find(w[-k:]) + k - 1 for k in (14, 9) if S.count(w[-k:]) == 1}
+        res = {(a, next((at[x] for x in e if a <= at[x] <= a + 30), b)) for a, b in res}
+    if len(f) > 1 and len(f[-1]) >= 5 and S.count(f[-1]) == 1:
+        z = at[S.find(f[-1]) + len(f[-1]) - 1]; res = {(a, max(b, z) if z - a < 30 else b) for a, b in res}
+    if n and any(a <= n <= b for a, b in res): res = {(a, b) for a, b in res if a <= n <= b}
+    return res, min(len(w), SHORT) * (cut if cut < len(w) else len(w)) // len(w)
+
+def split_quotes(rows, starts, rep, c):
+    """لكل سورة: أثقل سلسلة من الاقتباسات لا ترجع إلى آية سابقة، فيسقط ما استُشهد به استطرادًا؛
+    ويبدأ المقطع بأول اقتباس في صدر السطر (أو في أثنائه إن كان الكلام متصلًا) من آية لم يبلغها الكلام."""
+    segs, flow = [], c.get('flow')
+    marks_ = sorted(starts) + [len(rows)]
+    for n0, n1 in zip(marks_, marks_[1:]):
+        s = starts[n0]
+        if not s: continue
+        S = SKEL[s]; at = [a for a in range(1, AYAT[s] + 1) for _ in AYA[s, a]]
+        R, C = rows[n0:n1], []
+        R = [r for r in R if not SURA.match(r[0]) or len(r[0]) > 90]
+        for k, (l, i, j) in enumerate(R):
+            plain = re.sub(r'[\u2039\u203a]', ' ', l)
+            for o, e, q, n, sn in quotes_of(plain, c.get('q', ''), s):
+                if sn and sn not in NAMES[s - 1] and NAMES[s - 1] not in sn: rep['من سور أخرى'] += 1; continue
+                pre = FULL.sub('', plain[:o]); lead = bool(OPEN.match(pre)) or c.get('q') == 'n' or 'b' in c.get('q', '') and not pre.strip('[] ٠١٢٣٤٥٦٧٨٩')
+                nl = re.match(r'\s*([٠-٩]+) - ', plain) if not lead and c.get('refs') else None  # «١٨٥ - ثم بين أيام الصيام فقال: ﴿…﴾»
+                if nl and '﴿' not in plain[:o] and num(nl[1]) in hits(q, s, num(nl[1]), S, at, flow)[0]: lead = True
+                if not lead and ASIDE.search(pre[-60:]): continue
+                m = re.match(r'[\s*]*\(?([٠-٩]+)', pre) if lead and c.get('q') != 'n' else None
+                h, w = hits(q, s, num(m[1]) if m else n, S, at, flow)
+                if h: C.append((k, o, e, h, w * (3 if lead else 1), lead, q))
+                elif lead: rep['اقتباس لم يوجد'] += 1
+        # السلسلة: best[a] أثقل سلسلة آخرها لا يجاوز a
+        N = AYAT[s]; best, who, back = [0] * (N + 1), [None] * (N + 1), []
+        for x, (k, o, e, h, w, lead, _) in enumerate(C):
+            new = []
+            for a, b in sorted(h):
+                p = max(range(a + 1), key=lambda y: (best[y], -y))
+                new.append((a, best[p] + w, who[p], b))
+            for a, v, pr, b in new:
+                if v > best[a]: back.append((x, a, b, pr)); best[a] = v; who[a] = len(back) - 1
+        def first(x, a, k, o):
+            """أول ما نُقل من الآية قبل الاقتباس المختار: كلمات قصيرة متصلة به لا تكفي وحدها لتعيينها."""
+            w = ''.join(skel(C[x][6])); p = AYA[s, a].find(w[:14]); best = (k, o)
+            if p <= 0: return best
+            Q = [(k, y) for y in quotes_of(R[k][0], c.get('q', ''), s) if y[0] < o]
+            if k: Q = [(k - 1, y) for y in quotes_of(R[k - 1][0], c.get('q', ''), s)] + Q
+            for kk, y in reversed(Q):
+                v = ''.join(skel(y[2])); f = AYA[s, a].rfind(v, 0, p) if v else -1
+                if f < 0 or p - f - len(v) > 5 or (kk, y[0]) in used: break
+                best, p = (kk, y[0]), f
+                if p == 0: break
+            return best
+        def head(l, o):
+            """بدء التمهيد للآية في أثناء السطر: عند رقمها، أو بعد آخر جملة إن كان في السطر بقية ما قبلها، وإلا فأوله."""
+            pre = re.sub(r'[\u2039\u203a]', ' ', l)[:o]
+            m = list(re.finditer(r'\(?[٠-٩]+(?: - [٠-٩]+)?\)? - ', pre)) or '﴾' in pre and list(re.finditer(r'(?:﴾(?:\s*\[[^\]]*\])?|[.؟])\s+(?=\S)', pre))
+            return (m[-1].start() if pre[m[-1].start()] in '(٠١٢٣٤٥٦٧٨٩' else m[-1].end()) if m else 0
+        chain, z = [], who[max(range(N + 1), key=lambda y: best[y])]
+        while z is not None: x, a, b, z = back[z]; chain.append((x, a, b))
+        rep['استطراد'] += len(C) - len(chain)
+        soft = {}; cut = {}; cur = None; used = {C[x][:2] for x, _, _ in chain}
+        for x, a, b in reversed(chain):
+            k, o, e, _, _, lead, _ = C[x]
+            if cur is None or (lead or flow) and a > cur[0]:
+                # نص عدة آيات ثم الكلام على كل منها: يبدأ لكل آية مقطعها، وما لم يُفرد منها يبقى مع آخر ما قبله
+                end = max(b, cur[1]) if cur else b
+                if cur: cur[1] = min(cur[1], a - 1)
+                if flow: k, o = first(x, a, k, o)
+                elif lead: k, o = (k, 0) if re.match(r'[\s\u2039(]*[٠-٩]+[^\n﴿]{0,12} - ', R[k][0]) and c['id'] in (18686, 2063) else soft.get(a, (k, 0))  # المرقّم يبدأ من رقمه
+                base = end; at0 = k; soft = {}
+                cur = [a, end]; cut.setdefault(k, []).append((o, cur))
+            elif lead: cur[1] = base = max(cur[1], b)
+            # صدر الآية التالية في تمهيد لها (كوجه النظم) قبل أن يُفرد شيء منها في صدر سطر: يبدأ مقطعها من ذلك التمهيد
+            elif not flow and a == base + 1 and k > at0 and a not in soft and 0 <= AYA[s, a].find(''.join(skel(C[x][6]))[:14]) < 14: soft[a] = k, head(R[k][0], o); cur[1] = max(cur[1], b)
+            elif a <= cur[1] + 1: cur[1] = max(cur[1], b)
+        cur, pre = None, []
+        for k, (l, i, j) in enumerate(R):
+            p = 0
+            for o, v in sorted(cut.get(k, []), key=lambda y: (y[0], y[1])):
+                if o:  # أول الجملة التي فيها الاقتباس إن قرب
+                    d = max(l.rfind(x, p, o) + 1 for x in ('. ', '؟ ', '﴾ ')); o = d if d > p and o - d < 60 and '﴾' not in l[d:o] and re.search('ق[وا]ل', FULL.sub('', l[d:o])) else o
+                    if l[p:o].strip(): (cur[3] if cur else pre).append([l[p:o].strip(), i, j])
+                cur = [s, v[0], v[1], pre]; pre = []; segs.append(cur); p = o
+            if l[p:].strip(): (cur[3] if cur else pre).append([l[p:].strip(), i, j])
+        if cur is None: print('   سورة بلا اقتباس', s, len(R))
+    return segs
+
+def split_dash(rows, starts, rep, bad):
+    """تفسير مقاتل: رقم الآية بعد تمامها، وقد يتلوه تمام الكلام عليها؛ فتبدأ التالية من أول نصها."""
+    segs = []; marks_ = sorted(starts) + [len(rows)]
+    for n0, n1 in zip(marks_, marks_[1:]):
+        s = starts[n0]
+        if not s: continue
+        R = rows[n0:n1]
+        # ما قبل الكلام: نص السورة كاملًا بأرقامه، وهو نص المصحف لا كلام المؤلف
+        first = next((k for k, r in enumerate(R) if re.search(r'-\s*[٠-٩]+\s*-', r[0])), len(R))
+        z = max((k for k, r in enumerate(R[:first]) if re.search(r'\(' + str(AYAT[s]).translate(str.maketrans('0123456789', D)) + r'\)', r[0])), default=-1)
+        rep['سور حُذف نصها'] = rep.get('سور حُذف نصها', 0) + (z >= 0)
+        R = R[z + 1:]
+        T, pos = '', []
+        for l, i, j in R: pos.append((len(T), i, j)); T += re.sub(r'[\u2039\u203a]', '', l) + '\n'
+        ms, last = [], 0
+        for m in re.finditer(r'-\s*([٠-٩]+)(?:\s*[:،-]\s*([٠-٩]+))?\s*-', T):
+            a = num(m[2] or m[1])
+            if last < a <= min(AYAT[s], last + 12): ms.append((m.start(), m.end(), a)); last = a
+            else: bad.append((s, a, '-', T[max(0, m.start() - 60):m.start()]))
+        cuts = [(0, 1)]
+        for (b0, e0, a), (b1, e1, a1) in zip(ms, ms[1:]):
+            x = T[e0:b1]; toks = [(w.start(), ''.join(skel(w[0]))) for w in re.finditer(r'\S+', x)]; toks = [w for w in toks if w[1]]
+            # أول الآية التالية: أول كلماتها حيث تتابع بعدها أكثر كلمات الآية، ويتخللها كلام المؤلف
+            p, top, W = None, 0, WORDS[s, a + 1]
+            for t0 in range(len(toks)):
+                g = 0
+                for q, (_, w) in enumerate(toks[t0:]):
+                    if g < len(W) and w == W[g]: g += 1
+                    elif q == 0:
+                        # قد تُكتب الكلمتان الأوليان موصولتين (يا أيها) أو يختلف الرسم
+                        if len(W) > 1 and (w == W[0] + W[1] or w + toks[min(t0 + 1, len(toks) - 1)][1] == W[0]): g = 1
+                        else: break
+                if g >= top and g: p, top = toks[t0][0], g
+            if p is None: rep['أول آية لم يُعيَّن'] = rep.get('أول آية لم يُعيَّن', 0) + 1; p = 0
+            cuts.append((e0 + p, a + 1))
+        end = ms[-1][2] if ms else AYAT[s]
+        if end < AYAT[s]: rep['آيات بلا رقم في آخر السورة'] = rep.get('آيات بلا رقم في آخر السورة', 0) + 1
+        for (p, a), (p1, a1) in zip(cuts, cuts[1:] + [(len(T), end + 1)]):
+            ls = []
+            for k, (q, i, j) in enumerate(pos):
+                r = pos[k + 1][0] if k + 1 < len(pos) else len(T)
+                x = T[max(p, q):min(p1, r)].strip()
+                if x: ls.append([x, i, j])
+            if ls: segs.append([s, a, a1 - 1, ls])
+    return segs
+
 def finish(segs, kind, rep):
     """يضم ما تكرر من الكلام على الآية الواحدة، والمتداخل، والآية المنقولة بلا كلام بعدها إلى تاليتها."""
     by, last = {}, (0, 0)
+    segs = [g for g in segs if g[3]]
     for s, a, b, ls in segs:
         if (s, a) < last: rep['رجوع'] = rep.get('رجوع', 0) + 1; print('   رجوع', s, a, 'بعد', last, ls[0][1], ls[0][0][:90])
         last = (s, a); by.setdefault(s, []).append([a, b, ls])
@@ -236,8 +492,8 @@ def finish(segs, kind, rep):
         out[s] = r
     return out
 
-def text_of(ls, s, a, b, kind, rep):
-    ls = [marks(re.sub(r'[\u2039\u203a]', '', re.sub(r'\)\u203a(?=[\u0621-\u064a])', ') ', l)), s, rep).strip() for l, _, _ in ls]
+def text_of(ls, s, a, b, kind, rep, refs=False):
+    ls = [marks(re.sub(r'[\u2039\u203a]', '', re.sub(r'\)\u203a(?=[\u0621-\u064a])', ') ', l)), s, rep, refs).strip() for l, _, _ in ls]
     if kind == 'brackets':
         # نص الآيات في صدر المقطع: أسطر متتابعة آخرها رقم الآية الأخيرة، تُجمع بين ﴿ ﴾
         for z, k in [(z, k) for z in (b, *range(b + 8, b, -1), b - 1) for k in range(min(len(ls), 60))]:  # غير b: عنوان صُحح في FIX
@@ -255,7 +511,8 @@ def text_of(ls, s, a, b, kind, rep):
     ls = [re.sub(r'^[\u064b-\u0652]+', '', l) for l in ls]
     while ls and re.sub(r'[^\u0621-\u064a]', '', ls[-1]) == 'بسماللهالرحمنالرحيم' and len(ls) > 1: ls.pop()  # بسملة السورة التالية
     ls = [l for l in ls if l and not re.fullmatch(r'[* .]+', l)]
-    return re.sub(r' {2,}', ' ', '\n'.join(ls)).replace(' .', '.').strip()
+    t = re.sub(r' {2,}', ' ', '\n'.join(ls)).replace(' .', '.').strip()
+    return re.sub(r' +(?=[،؛])', '', t) if kind == 'quotes' else t
 
 def run(slug, c):
     d = fetch(f"https://files.turath.io/books-v3/{c['id']}.json", f"{RAW}/{c['id']}.json")
@@ -274,10 +531,46 @@ def run(slug, c):
                 assert len({z[0] for z in v}) == 1, v
                 cur = [v[0][0], v[0][1], v[-1][1], []]; segs.append(cur)
             if cur: cur[3] += [[l.strip(), i, i] for l in body(p['text'], kind).split('\n') if l.strip()]
+    elif kind in ('quotes', 'dash'):
+        hd, pages = sura_heads(H), []
+        by = {}
+        for k, s in hd.items():
+            if s not in c.get('at', {}): by.setdefault(H[k]['page'], []).append((k, s))
+        fix = c.get('at', {})
+        for i, p in enumerate(P, 1):
+            raw = p['text']
+            for s, (z, l) in fix.items():
+                if z == i:
+                    x = next((m.start() for m in re.finditer(r'^.*$', raw, re.M) if l and FULL.sub('', re.sub('<[^>]+>', '', m[0])).strip(' -٠١٢٣٤٥٦٧٨٩').startswith(l)), 0)
+                    assert x or not l or FULL.sub('', re.sub('<[^>]+>', '', raw)).strip(' -٠١٢٣٤٥٦٧٨٩').startswith(l), (i, l)
+                    raw = f'{raw[:x]}\n\u2042{s}\n{raw[x:]}'
+            for k, s in reversed(by.get(i, [])):
+                m = re.search(rf'<span[^>]*id="?toc-{k + 1}"?>[^<]*</span>', raw)
+                x = m if m and 'سورة' in FULL.sub('', m[0]) else None
+                raw = f'\n\u2042{s}\n'.join((raw[:x.start()], raw[x.end():]) if x else ('', raw))
+            if str(p['vol']).isdigit() and (p['page'] or 0) > c.get('front', 0): pages.append((i, body(raw, kind)))
+        rows, starts = [], {}
+        for r in lines_of(pages, kind):
+            if r[0].startswith('\u2042'): starts[len(rows)] = int(r[0][1:])
+            elif '\u2042' in r[0]: raise ValueError(r)
+            else: rows.append(r)
+        print(slug, 'رؤوس السور', len(starts), 'آخرها', max(starts.values()))
+        rep.update({'من سور أخرى': 0, 'اقتباس لم يوجد': 0, 'استطراد': 0})
+        segs = split_quotes(rows, starts, rep, c) if kind == 'quotes' else split_dash(rows, starts, rep, bad)
     else:
-        pages = [(i, body(p['text'], kind)) for i, p in enumerate(P, 1) if str(p['vol']).isdigit() and i >= c.get('start', 1)]
+        pages = []
+        done = 0
+        for i, p in enumerate(P, 1):
+            raw = p['text']
+            if kind == 'toc':  # عناوين الآيات محذوفة من النص، فتُعاد إليه في مواضعها من الفهرس
+                def back(m):
+                    nonlocal done
+                    k = int(m[1]); lost = [H[z]['title'] for z in range(done, k - 1) if H[z]['title'].startswith('[سورة ')]; done = max(done, k)
+                    return '\n'.join(f'<span>{x}</span>' for x in lost[-1:]) + ('\n' if lost else '') + m[0]
+                raw = re.sub(r'<span[^>]*id="?toc-(\d+)"?>', back, raw)
+            if str(p['vol']).isdigit() and i >= c.get('start', 1): pages.append((i, body(raw, kind)))
         rows = lines_of(pages, kind)
-        if kind == 'brackets': segs = split_brackets(rows, rep, slug)
+        if kind in ('brackets', 'toc'): segs = split_brackets(rows, rep, slug)
         else:
             rows = [r for r in rows if r[0] not in ('سورة الفاتحة', 'ومن سورة الحمد')]
             if kind == 'numbers': rows.insert(0, ['\u2039سورة الفاتحة\u203a', 1, 1])
@@ -301,7 +594,7 @@ def run(slug, c):
     for s in range(1, 115):
         rows, have = [], set()
         for a, b, ls in G.get(s, []):
-            t = text_of(ls, s, a, b, kind, rep)
+            t = text_of(ls, s, a, b, kind, rep, c.get('refs'))
             if not t: continue
             assert not have & set(range(a, b + 1)), (s, a, b)
             have |= set(range(a, b + 1)); total += len(t)
@@ -318,13 +611,15 @@ def run(slug, c):
             if not files or size + n > CHUNK: files.append([]); size = 0
             files[-1].append(r); size += n
         if len(files) > 1: chunks[str(s)] = [f[0][0] for f in files[1:]]
-        for k, f in enumerate(files):
+        for k, f in enumerate(files or [[]]):  # سورة لا كلام عليها: ملف خالٍ، فلا يلتبس على القارئ بتعذر التحميل
             with open(f"{OUT}/{slug}/{s}{f'-{f[0][0]}' if k else ''}.json", 'w', encoding='utf-8') as h:
                 json.dump(f, h, ensure_ascii=False, separators=(',', ':'))
     print(slug, 'آيات', cover, 'مقاطع', sum(map(len, G.values())), 'سور بلا كلام', [s for s in miss if miss[s] == 'all'], 'حروف', total, rep, 'علامات مردودة', len(bad))
     return dict(pages=pgs, spans=spn, miss=miss, cover=cover, chunks=chunks), bad
 
 def main():
+    global BOOKS
+    if len(sys.argv) > 2: BOOKS = {k: v for k, v in BOOKS.items() if k in sys.argv[2:]}  # كتب بأعيانها
     load = lambda n: json.load(open(f'{ROOT}/content/tafsir/{n}.json', encoding='utf-8'))
     books, sp, pg = load('books'), load('spans'), load('pages')
     for slug, c in BOOKS.items():

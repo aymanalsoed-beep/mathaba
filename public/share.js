@@ -93,7 +93,8 @@
     // البطاقة
     '.msh-c{--tint:color-mix(in srgb,var(--a) 8%,var(--p));--tint2:color-mix(in srgb,var(--a) 14%,var(--p));container-type:inline-size;aspect-ratio:1;position:relative;overflow:hidden;border-radius:18px;background:var(--p);color:var(--i);display:flex;flex-direction:column;padding:6.5%;direction:rtl;text-align:right;font-family:msh-sans,sans-serif;box-sizing:border-box}' +
     '.msh-c *{box-sizing:border-box}' +
-    '.msh-story .msh-c{aspect-ratio:9/16;padding-top:18%;padding-bottom:9%}' +
+    // الحالة بنسبة شاشة الجوال كاملة، وأعلاها وأسفلها فارغان لأزرار التطبيق
+    '.msh-story .msh-c{aspect-ratio:1179/2556;padding-top:30%;padding-bottom:28%}' +
     '.msh-off .msh-c{border-radius:0}' +
     '.msh-c>:first-child,.msh-c .pg>:first-child{margin-top:auto}' +
     '.msh-c .ay0{font-family:msh-q,"Amiri Quran",serif;color:var(--a);text-align:center;font-size:8cqw;line-height:2.5;margin-bottom:3cqw}' + // السطر واسع لئلا تلتصق علامة الوقف بما فوقها

@@ -10,7 +10,7 @@ export function GET({ site }: { site?: URL }) {
   const root = (site?.href ?? 'https://mathaba.aaas.sa/').replace(/\/?$/, '/');
   const abs = (p: string) => new URL(encodeURI(p.startsWith('/') ? p : B + p), root).href;
   const urls: string[] = [
-    B, ...['عن', 'خصوصية', 'بحث', 'أعلام', 'تعاهد', 'مكتبة', 'واجهة'].map((x) => `${B}${x}/`),
+    B, ...['عن', 'خصوصية', 'بحث', 'أعلام', 'تعاهد', 'مكتبة', 'فوائد', 'واجهة'].map((x) => `${B}${x}/`),
     ...SITES.map((s) => s.home),
     ...Array.from({ length: 604 }, (_, i) => `${B}صفحة/${i + 1}/`),
     ...surahs.flatMap((s) => Array.from({ length: s.ayat }, (_, i) => `${B}${s.n}/${i + 1}/`)),

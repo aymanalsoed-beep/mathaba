@@ -1,33 +1,36 @@
 ---
-// بطاقة «الفوائد» في صفحة الآية: فوائد الشيخ ابن عثيمين بترقيمها ونصها من المطبوع.
-import { fawaidFor, faidaLead, faidaLink, type Faida } from '../lib/fawaid';
+// بطاقة «الفوائد» في صفحة الآية: فوائد الشيخ ابن عثيمين بترقيمها ونصها من المطبوع، ثم «هداية الآيات» للجزائري.
+import { fawaidFor, faidaLead, faidaLink, type Faida, type FawaidGroup } from '../lib/fawaid';
 import { hqsaHtml } from '../lib/hqsa';
-import { ar } from '../lib/data';
+import { ar, url } from '../lib/data';
 interface Props { s: number; a: number }
 const { s, a } = Astro.props;
-const fw = fawaidFor(s, a);
-const total = fw?.groups.reduce((n, g) => n + g.items.filter((i) => i.n).length, 0) ?? 0;
+const all = fawaidFor(s, a);
+const sum = (groups: FawaidGroup[]) => groups.reduce((n, g) => n + g.items.filter((i) => i.n).length, 0);
+const total = all.reduce((n, f) => n + sum(f.groups), 0);
 const count = total === 1 ? 'فائدة واحدة' : total === 2 ? 'فائدتان' : total <= 10 ? `${ar(total)} فوائد` : `${ar(total)} فائدة`;
 const SHOW = 6; // ما يظهر من الفوائد قبل «بقية الفوائد»
 const parts = (items: Faida[]) => items.length > SHOW + 2 ? [items.slice(0, SHOW), items.slice(SHOW)] : [items, []];
 ---
-{fw && (
+{all.length > 0 && (
   <details class="card" id="fawaid" open>
-    <summary><h3>الفوائد</h3><span class="meta">{count} · ابن عثيمين</span></summary>
+    <summary><h3>الفوائد</h3><span class="meta">{count} · {all.map((f) => f.name).join('، ')}</span></summary>
+    {all.map((fw) => <div class="fw-of">
+    {all.length > 1 && <h4>{fw.name}</h4>}
     {fw.groups.map((g) => {
       const [head, rest] = parts(g.items);
       const list = (items: Faida[]) => (
         <ul class="fw-list">
           {items.map((f) => {
-            const lead = faidaLead(f);
-            const src = <a class="fw-src" href={faidaLink(fw.source.turath, f.paras[0].pg)} target="_blank" rel="noopener" title="اقرأ الموضع في الكتاب">{ar(f.paras[0].p)}</a>;
+            const lead = faidaLead(f), p0 = f.paras[0];
+            const src = fw.source.turath && p0.p && <a class="fw-src" href={faidaLink(fw.source.turath, p0.pg!)} target="_blank" rel="noopener" title="اقرأ الموضع في الكتاب">{ar(p0.p)}</a>;
             return (
               <li>
                 {f.n > 0 && <span class="fw-n">{ar(f.n)}</span>}
                 <div>
                   {lead
                     ? <details class="fw-more"><summary><span set:html={hqsaHtml(lead)} /> <span class="fw-open">تتمة الفائدة</span></summary>{f.paras.map((p) => <p set:html={hqsaHtml(p.t)} />)}{src}</details>
-                    : <p><span set:html={hqsaHtml(f.paras[0].t)} /> {src}</p>}
+                    : <p><span set:html={hqsaHtml(p0.t)} /> {src}</p>}
                 </div>
               </li>
             );
@@ -42,10 +45,14 @@ const parts = (items: Faida[]) => items.length > SHOW + 2 ? [items.slice(0, SHOW
         </section>
       );
     })}
-    <p class="meta">{fw.source.book}، {fw.source.by} (ت {ar(fw.source.death)}هـ)، {fw.source.edition}. النص بترقيم المطبوع، دون حواشي المحقق.</p>
+    <p class="meta">{fw.source.book}، {fw.source.by} (ت {ar(fw.source.death)}هـ){fw.source.edition ? `، ${fw.source.edition}. النص بترقيم المطبوع، دون حواشي المحقق.` : '. النص من نسخة رقمية لم تُقابَل بالمطبوع.'}</p>
+    </div>)}
+    <p><a href={`${url.home()}../فوائد/?s=${s}`}>فوائد السورة كلها ←</a></p>
   </details>
 )}
 <style>
+  .fw-of + .fw-of { border-top: 1px solid var(--line, #e5e7eb); margin-top: var(--space-3, .75rem); padding-top: var(--space-2, .5rem); }
+  .fw-of h4 { margin: 0; }
   .fw-group + .fw-group { border-top: 1px solid var(--line, #e5e7eb); padding-top: var(--space-2, .5rem); }
   .fw-list { list-style: none; margin: 0; padding: 0; }
   .fw-list li { display: flex; gap: var(--space-2, .5rem); padding: var(--space-2, .5rem) 0; line-height: 1.9; }

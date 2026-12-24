@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const Q = JSON.parse(fs.readFileSync('src/data/quran.json', 'utf8'));
 const ayatCount = Object.fromEntries(Q.surahs.map((s) => [s.n, s.ayat]));
 const books = JSON.parse(fs.readFileSync('content/books.json', 'utf8'));
-const KINDS = ['sabab', 'makan', 'naskh', 'munasaba', 'mutashabih', 'mushkil', 'hukm', 'ijaz', 'mubham', 'mathal', 'qasam', 'fatiha', 'nuzul', 'usul', 'wajh', 'fadl', 'asma', 'maqati', 'maqsad', 'link'];
+const KINDS = ['sabab', 'makan', 'naskh', 'munasaba', 'mutashabih', 'mushkil', 'hukm', 'ijaz', 'mubham', 'mathal', 'qasam', 'fatiha', 'nuzul', 'usul', 'wajh', 'qaida', 'fadl', 'asma', 'maqati', 'maqsad', 'link'];
 const ROLES = ['main', 'nasikh', 'mansukh', 'from', 'to', 'member', 'dalil', 'mushkil', 'muarid', 'mujmal', 'mubayyin', 'mufassir'];
 const errs = [], ids = new Set();
 let n = 0;
@@ -27,6 +27,7 @@ const files = [
   'nuzul/nuzul.json',
   'usul/usul.json',
   'wujuh/wujuh.json',
+  'qawaid/qawaid.json',
   ...fs.readdirSync('content/mubhamat').filter((f) => f.endsWith('.json')).map((f) => `mubhamat/${f}`),
   ...fs.readdirSync('content/links').filter((f) => f.endsWith('.json')).map((f) => `links/${f}`),
   ...(fs.existsSync('content/sharjah') ? fs.readdirSync('content/sharjah').filter((f) => f.endsWith('.json')).map((f) => `sharjah/${f}`) : []),
@@ -46,7 +47,7 @@ for (const f of files) {
     if (!KINDS.includes(e.kind)) errs.push(`${at}: علم غير معروف «${e.kind}»`);
     if (!e.title) errs.push(`${at}: لا عنوان`);
     if (!['draft', 'reviewed'].includes(e.status)) errs.push(`${at}: الحالة draft أو reviewed`);
-    if (!e.anchors?.length) errs.push(`${at}: لا مواضع`);
+    if (!e.anchors?.length && e.kind !== 'qaida') errs.push(`${at}: لا مواضع`);
     for (const x of e.anchors ?? []) {
       if (!ayatCount[x.s]) errs.push(`${at}: سورة غير موجودة ${x.s}`);
       else for (const a of [x.a, x.to].filter((v) => v != null)) if (a < 1 || a > ayatCount[x.s]) errs.push(`${at}: الآية ${x.s}:${a} خارج السورة`);

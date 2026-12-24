@@ -5,7 +5,7 @@ import Crumbs from '../../../components/Crumbs.astro';
 import EntryCard from '../../../components/EntryCard.astro';
 import EntryTools from '../../../components/EntryTools.astro';
 import EntrySearch from '../../../components/EntrySearch.astro';
-import { KINDS, STATUS, url, ar, surahByNum, kindEntries, isSplit, shownStatus, entrySurah, entryBooks, type Kind, type Shown } from '../../../lib/data';
+import { QAIDA_BABS, KINDS, STATUS, url, ar, surahByNum, kindEntries, isSplit, shownStatus, entrySurah, entryBooks, type Kind, type Shown } from '../../../lib/data';
 export function getStaticPaths() { return Object.keys(KINDS).map((k) => ({ params: { k } })); }
 const k = Astro.params.k as Kind;
 const v = KINDS[k];
@@ -20,7 +20,7 @@ const bookKeys = [...new Set(list.flatMap(entryBooks))];
 <Base title={v.name} section="sciences">
   <Crumbs items={[['العلوم', url.page('العلوم')], [v.name]]} />
   <h1 style={`--c:${v.color}`}><span class="dot" style="width:18px;height:18px;vertical-align:middle"></span> {v.name}</h1>
-  <p class="meta">{list.length ? `${ar(list.length)} مدخل، مرتبة على المصحف${split ? `، في ${ar(groups.size)} سورة` : ''}.` : 'لم تُدخل مادة هذا العلم بعد.'}</p>
+  <p class="meta">{list.length ? `${ar(list.length)} ${k === 'qaida' ? 'قاعدة، بترتيب الكتاب في كل باب' : 'مدخل، مرتبة على المصحف'}${split ? `، في ${ar(groups.size)} سورة` : ''}.` : 'لم تُدخل مادة هذا العلم بعد.'}</p>
   {list.length > 0 && <EntrySearch kind={k} />}
   {split ? (
     <section class="sect">
@@ -34,7 +34,11 @@ const bookKeys = [...new Set(list.flatMap(entryBooks))];
       </div>
     </section>
   ) : list.length > 0 && (
-    <div style="max-width:760px;margin-top:16px"><EntryTools bookKeys={bookKeys} />{list.map((e) => <EntryCard e={e} />)}</div>
+    <div style="max-width:760px;margin-top:16px">{k === 'qaida' ? <>
+      <p class="meta">نص القواعد كله للشيخ عبد الرحمن السعدي من «القواعد الحسان لتفسير القرآن»، وتقسيمها إلى أبواب من وضع مثابة.</p>
+      <nav class="tags">{Object.entries(QAIDA_BABS).map(([b, name]) => <a class="tag" href={`#bab-${b}`}>{name} ({ar(list.filter((e) => e.bab === b).length)})</a>)}</nav>
+      {Object.entries(QAIDA_BABS).map(([b, name]) => <section class="sect" id={`bab-${b}`}><div class="sect-h"><h2>{name}</h2></div>{list.filter((e) => e.bab === b).map((e) => <EntryCard e={e} />)}</section>)}
+    </> : <><EntryTools bookKeys={bookKeys} />{list.map((e) => <EntryCard e={e} />)}</>}</div>
   )}
   {split && <script is:inline define:vars={{ ids: Object.fromEntries(list.map((e) => [e.id, entrySurah(e)])) }}>
     // الروابط القديمة: /علم/<نوع>/#s<سورة> و/علم/<نوع>/#<معرّف المدخل> تُحوَّل إلى صفحة السورة

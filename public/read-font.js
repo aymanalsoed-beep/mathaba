@@ -82,6 +82,10 @@
   try { var me4 = document.currentScript; if (me4 && me4.src && !document.querySelector('script[data-mth-menus]')) {
     var mn = document.createElement('script'); mn.src = me4.src.replace(/read-font\.js(\?.*)?$/, 'menus.js'); mn.defer = true; mn.setAttribute('data-mth-menus', '');
     (document.head || document.documentElement).appendChild(mn); } } catch (e) {}
+  // بقاء الشريط العلوي ظاهرًا عند النزول (public/topbar.js)
+  try { var me7 = document.currentScript; if (me7 && me7.src && !document.querySelector('script[data-mth-topbar]')) {
+    var tb = document.createElement('script'); tb.src = me7.src.replace(/read-font\.js(\?.*)?$/, 'topbar.js'); tb.async = false; tb.setAttribute('data-mth-topbar', '');
+    (document.head || document.documentElement).appendChild(tb); } } catch (e) {}
   // «أبلغ عن خطأ» (public/report.js): عند تحديد نص، وفي قائمة «⋯» بجانب «شارك»؛ البلاغات في صفحة المراجعة
   try { var me5 = document.currentScript; if (me5 && me5.src && !document.querySelector('script[data-mth-report]')) {
     var rp = document.createElement('script'); rp.src = me5.src.replace(/read-font\.js(\?.*)?$/, 'report.js'); rp.defer = true; rp.setAttribute('data-mth-report', '');

@@ -55,7 +55,7 @@ const data = {
   .td-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .td-tools .ghost { color: var(--ink-muted); }
   .td-t { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--surface-raised); }
-  .td-t th { background: var(--td); color: #fff; padding: 6px; text-align: right; position: sticky; top: 60px; }
+  .td-t th { background: var(--td); color: #fff; padding: 6px; text-align: right; position: sticky; top: var(--mth-stick, 42px); }
   .td-t td { border-bottom: 1px solid var(--line); padding: 6px; vertical-align: top; }
   .td-t td small { display: block; color: var(--ink-muted); font-size: 13px; }
   .td-t td div + div { margin-top: 4px; }
@@ -70,7 +70,7 @@ const data = {
   .td-pick details { width: 100%; font-size: 15px; }
   .td-pick summary { cursor: pointer; color: var(--td); }
   .td-src { font-size: 20px; margin-bottom: 10px; }
-  .td-counter { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin: 16px 0; position: sticky; top: 64px; z-index: 5; background: var(--surface); padding: 8px 0; }
+  .td-counter { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin: 16px 0; position: sticky; top: var(--mth-stick, 42px); z-index: 5; background: var(--surface); padding: 8px 0; }
   .td-tap { width: 132px; height: 132px; border-radius: 50%; border: 6px solid var(--td); background: var(--surface-raised); color: var(--td); font: inherit; cursor: pointer; display: grid; place-content: center; line-height: 1.1; user-select: none; -webkit-tap-highlight-color: transparent; }
   .td-tap:active { transform: scale(.96); }
   .td-tap b { font-size: 44px; }

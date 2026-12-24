@@ -183,7 +183,8 @@ main.wide { max-width: 1320px; }
   .spread .pg:first-child:not(:last-child) { border-left: none; box-shadow: inset -12px 0 18px -14px rgba(31, 58, 95, .3); }
   .spread .pg:last-child:not(:first-child) { box-shadow: inset 12px 0 18px -14px rgba(31, 58, 95, .3); }
 }
-.pg-h { display: flex; justify-content: space-between; font-size: 15px; color: var(--ink-muted); border-bottom: 1px solid var(--coral); padding-bottom: 2px; margin-bottom: 6px; }
+.pg-h small { font-size: .82em; opacity: .85; }
+.pg-h { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: 15px; color: var(--ink-muted); border-bottom: 1px solid var(--coral); padding-bottom: 2px; margin-bottom: 6px; }
 .pg-f { text-align: center; font-size: 15px; color: var(--ink-muted); margin-top: 6px; text-decoration: none; }
 .frame { border: 2px solid var(--coral); outline: 1px solid var(--coral); outline-offset: 3px; padding: 6px 8px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; color: var(--ink); }
 .ln { position: relative; display: flex; justify-content: space-between; align-items: center; white-space: nowrap; direction: rtl; line-height: 1.85; min-height: 1.85em; }

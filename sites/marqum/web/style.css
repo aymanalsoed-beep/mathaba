@@ -109,7 +109,7 @@ a.ib{text-decoration:none;display:inline-flex;align-items:center}
 .loading{padding:60px;color:var(--muted);text-align:center}
 
 /* لوحة الكلمة */
-.panel{position:fixed;inset-block:0;inset-inline-start:0;width:min(420px,calc(100vw / var(--ui-z, 1)));background:var(--surface);border-inline-end:1px solid var(--line);box-shadow:8px 0 30px rgba(0,0,0,.12);overflow:auto;padding:20px 20px 40px;z-index:20}
+.panel{position:fixed;inset-block:0;inset-inline-start:0;width:min(440px,calc(100vw / var(--ui-z, 1)));background:var(--surface);border-inline-end:1px solid var(--line);box-shadow:8px 0 30px rgba(0,0,0,.12);overflow:auto;padding:20px 20px 40px;z-index:20}
 .panel .x,.drawer .x{position:sticky;top:0;float:left;margin:-10px -8px 0 0;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.12);width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-size:20px;line-height:1}
 .panel h2{font-family:var(--serif);font-size:24px;margin:0 0 2px}
 .panel .loc{color:var(--muted);font-size:13px;margin:0 0 14px}

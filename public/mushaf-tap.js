@@ -23,7 +23,7 @@ let L = null; // وحدة الألواح (mushaf-lenses.js) تُحمَّل عن�
 const lenses = () => (L ??= import(`${ROOT}mushaf-lenses.js`));
 let FX = null; // فهرس السور (أسماؤها وعدد آياتها)
 const fihris = () => (FX ??= fetch(`${ROOT}fihris.json`).then((r) => r.json()).catch(() => null));
-let FIRST = null; // أول كلمة في كل صفحة، لرقم الكلمة في أفنان
+let FIRST = null; // أول كلمة في كل صفحة، تتبعها اللوحة العمود
 const pageFirst = () => (FIRST ??= fetch(`${ROOT}data/page-first.json`).then((r) => r.json()).catch(() => []));
 
 // ---------- كلمات كل مصحف: الكلمة ← {s, a, w, p} ----------
@@ -37,16 +37,16 @@ const A = {
     word: (e) => e.dataset.w || null,
   },
   fasr: {
-    el: (t) => t.closest('.frame a.w'),
-    info: (e) => { const k = fasrWord(e); if (!k) return null; const [s, a] = k.split(':').map(Number); return { s, a, w: k, p: +e.closest('[data-p]')?.dataset.p }; },
-    ayah: (s, a) => D.querySelectorAll(`.frame .w[data-a="${s}:${a}"]`),
+    el: (t) => t.closest('.frame :is(a.w, .mk)'),
+    info: (e) => { const [s, a] = e.dataset.a.split(':').map(Number); return { s, a, w: fasrWord(e), p: +e.closest('[data-p]')?.dataset.p }; },
+    ayah: (s, a) => D.querySelectorAll(`.frame [data-a="${s}:${a}"]`),
     word: fasrWord,
   },
   afnan: {
     el: (t) => t.closest('.pf .w'),
-    info: (e) => { const [s, a] = e.dataset.a.split(':').map(Number); return { s, a, w: null, p: +e.closest('[data-p]')?.dataset.p, e }; },
+    info: (e) => { const [s, a] = e.dataset.a.split(':').map(Number); return { s, a, w: e.dataset.w || null, p: +e.closest('[data-p]')?.dataset.p }; },
     ayah: (s, a) => D.querySelectorAll(`.pf .w[data-a="${s}:${a}"]`),
-    word: () => null, // يُحسب بـ afnanWord
+    word: (e) => e.dataset.w || null,
   },
   maknaz: {
     el: (t) => (typeof S === 'undefined' || S.view === 'mushaf') && t.closest('.w[data-k]'),
@@ -67,15 +67,6 @@ const A = {
 }[SEC];
 if (!A) throw new Error('mushaf-tap: قسم غير معروف');
 
-// رقم الكلمة في آيتها في أفنان: ترتيبها بين كلمات آيتها في الصفحة، وما سبقها من الآية في الصفحة قبلها
-async function afnanWord(h) {
-  if (!h.e || h.e.classList.contains('mk')) return null;
-  const pg = h.e.closest('.pg'), ws = [...pg.querySelectorAll(`.w:not(.mk)[data-a="${h.s}:${h.a}"]`)];
-  const first = (await pageFirst())[h.p - 1] || '';
-  const off = first.startsWith(`${h.s}:${h.a}:`) ? +first.split(':')[2] - 1 : 0;
-  return `${h.s}:${h.a}:${ws.indexOf(h.e) + 1 + off}`;
-}
-const wordOf = async (h) => h.w || (SEC === 'afnan' ? afnanWord(h) : null);
 
 // ---------- الأدوات ----------
 const ui = D.createElement('div');
@@ -152,17 +143,37 @@ function bare(f) {
   let d; try { d = f.contentDocument; } catch { return; }
   if (!d?.head || d.getElementById('mt-embed') || !/[?&]embed=1/.test(d.location.search)) return;
   const st = d.createElement('style'); st.id = 'mt-embed';
-  st.textContent = '.ymn-top,.ymn-foot,body>.hdr,body>.ftr,.mth-bar{display:none!important}body{padding-top:0!important}main{padding-top:8px!important}';
+  st.textContent = '.ymn-top,.ymn-foot,body>.hdr,body>.ftr,.mth-bar,.crumbs,.sura>.mus,.sura~*{display:none!important}.sura{display:block!important}.pane-wrap{position:static!important;max-height:none!important}body{padding-top:0!important}main{padding-top:8px!important}';
   const bs = d.createElement('base'); bs.target = '_top';
   d.head.append(st, bs);
+  // من أول المادة: صفحة أفنان تنزل إلى الآية في نصها، ونصها مخفي هنا
+  const top = () => setTimeout(() => f.contentWindow?.scrollTo({ top: 0, behavior: 'instant' }), 60);
+  if (SEC === 'afnan') top();
+  // روابط الصفحة نفسها (#a5 و#s في أفنان) تبقى في اللوحة، ويتبعها عنوانها والآية المُبرزة
+  d.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#"]'); if (a) a.target = '_self'; }, true);
+  if (SEC === 'afnan') f.contentWindow.addEventListener('hashchange', () => {
+    const l = f.contentWindow.location, s = +(dec(l.pathname).match(/\/سورة\/(\d+)\//) || [])[1], a = +(l.hash.match(/^#a(\d+)$/) || [])[1];
+    f.dataset.src = `${ROOT}أفنان/سورة/${s}/?embed=1${l.hash}`;
+    top();
+    if (s) a ? titleAyah({ s, a, p: shown?.p }) : titleSurah(s);
+  });
+}
+// عنوان اللوحة ورابطها والآية المُبرزة في المصحف
+async function titleAyah(h) {
+  const sn = (await fihris())?.s?.[h.s - 1]?.[1] || '';
+  unlit('mt-on'); lit('mt-on', h.s, h.a); shown = h;
+  sheet.querySelector('b').textContent = `${sn ? `${sn} · ` : ''}الآية ${AR(h.a)}`;
+  const l = sheet.querySelector('a'); l.href = `${ROOT}${h.s}/${h.a}/`; l.textContent = 'الآية في كل الأقسام';
+}
+async function titleSurah(s) {
+  const sn = (await fihris())?.s?.[s - 1]?.[1] || AR(s);
+  unlit('mt-on'); shown = null;
+  sheet.querySelector('b').textContent = `سورة ${sn}`;
+  const l = sheet.querySelector('a'); l.href = `${ROOT}${s}/1/`; l.textContent = 'السورة في كل الأقسام';
 }
 async function openAyah(h, lens) {
   if (SEC === 'hub') return window.mathabaPanel?.open(h.s, h.a, h.p, lens, h.w);
-  const fx = await fihris();
-  const sn = fx?.s?.[h.s - 1]?.[1] || '';
-  unlit('mt-on'); lit('mt-on', h.s, h.a); shown = h;
-  sheet.querySelector('b').textContent = `${sn ? `${sn} · ` : ''}الآية ${AR(h.a)}`;
-  sheet.querySelector('a').href = `${ROOT}${h.s}/${h.a}/`;
+  await titleAyah(h);
   // في فسر وأفنان: صفحة الآية من القسم نفسه بكل ما فيه (فسر: /فسر/آية/s/a/، أفنان: سورة الآية عندها)،
   // وفي غيرهما أو عند طلب لوح قسم آخر: صفحة الآية من مثابة على ذلك اللوح وحده
   const mine = OWN[SEC] && (!lens || lens === SEC);
@@ -286,24 +297,26 @@ const homeUrl = (u, p) => (p && window.mathabaShell && !/\d/.test(dec(u)) ? wind
 }
 
 // ---------- الضغط ----------
+// روابط أفنان إلى المصحف: #2:255 يفتح علوم الآية، و#s2 علوم السورة (على الجوال الآية وحدها، فلا تحجب اللوحة المصحف بلا طلب)
+if (SEC === 'afnan') setTimeout(() => {
+  const h = dec(location.hash.slice(1)), p = window.mathabaShell?.page?.() || 0;
+  if (/^\d+:\d+$/.test(h)) { const [s, a] = h.split(':').map(Number); openAyah({ s, a, w: null, p }); }
+  else if (/^s\d+$/.test(h) && matchMedia('(min-width: 641px)').matches) openSurah(+h.slice(1), p);
+}, 0);
 const stop = (e) => { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); };
 // ضغط إطار السورة (اسمها في رأسها) في المصحف: علوم تلك السورة. في مثابة مستوى «علوم السورة» في لوح الآية،
-// وفي مرقوم ومكنز لوحة فيها صفحة السورة من مثابة على ذلك المستوى (?embed=surah). في فسر الإطار رابط إلى صفحة السورة،
-// وفي أفنان زرّ لها، فيتولاهما القسم.
+// وفي الأقسام لوحة فيها صفحة السورة من مثابة على ذلك المستوى (?embed=surah)، إلا أفنان فصفحة السورة منه لأنها أوفى.
 async function openSurah(s, p) {
   if (SEC === 'hub') return window.mathabaPanel?.open(s, 1, p, null, null, 'surah');
-  const fx = await fihris();
-  unlit('mt-on'); shown = null;
-  sheet.querySelector('b').textContent = `سورة ${fx?.s?.[s - 1]?.[1] || AR(s)}`;
-  sheet.querySelector('a').href = `${ROOT}${s}/1/`;
-  const f = sheet.querySelector('iframe'), src = `${ROOT}${s}/1/?embed=surah`;
+  await titleSurah(s);
+  const f = sheet.querySelector('iframe'), src = SEC === 'afnan' ? `${ROOT}أفنان/سورة/${s}/?embed=1#s` : `${ROOT}${s}/1/?embed=surah`;
   if (f.dataset.src !== src) { f.dataset.src = src; f.src = src; }
   sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false'); D.body.classList.add('mt-sheet-open');
 }
 addEventListener('click', async (e) => {
   if (e.button || e.metaKey || e.ctrlKey || e.target.closest('.mt-card, .mt-menu, .mt-selbar, .mt-sheet')) return;
-  const ban = !sel && e.target.closest?.('.ln.hdr');
-  if (ban && SEC !== 'fasr' && SEC !== 'afnan') {
+  const ban = !sel && e.target.closest?.('.ln.hdr, .ln.sh');
+  if (ban) {
     const s = +(ban.querySelector('.nm')?.textContent.match(/\d+/) || [])[0];
     if (s >= 1 && s <= 114) { stop(e); closeCard(); openSurah(s, +ban.closest('[data-p]')?.dataset.p || 0); return; }
   }
@@ -322,10 +335,9 @@ addEventListener('click', async (e) => {
     stop(e); closeCard(); openAyah(h); return;
   }
   // على الكلمة: ما يعرضه القسم نفسه في مرقوم ومكنز وفسر
-  if (SEC !== 'hub' && SEC !== 'afnan') { closeSheet(); return; }
+  if (SEC !== 'hub' && SEC !== 'afnan' && (h.w || SEC !== 'fasr')) { closeSheet(); return; }
   stop(e);
-  const key = await wordOf(h);
-  if (key) openCard(h, key); else openAyah(h);
+  if (h.w) openCard(h, h.w); else openAyah(h);
 }, true);
 
 // ---------- معلومة الكلمة عند المرور ----------
@@ -340,7 +352,7 @@ D.addEventListener('mouseover', (e) => {
   if (!el || !card.hidden) return;
   hvT = setTimeout(async () => {
     const h = A.info(el); if (!h) return; h.el = el;
-    const key = await wordOf(h); if (!key || hvEl !== el) return;
+    const key = h.w; if (!key || hvEl !== el) return;
     const html = await (await lenses()).wordBrief(key, SEC, h.p); // في مثابة الأقسام كلها، وفي القسم ما يخصه
     if (!html || hvEl !== el) return;
     tip.innerHTML = html; tip.hidden = false;

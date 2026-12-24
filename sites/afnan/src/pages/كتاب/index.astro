@@ -8,6 +8,8 @@ import { libByKey, libUrl } from '../../lib/library';
 // رفوف المكتبة: كل رف علم، وكتبه مرتبة على وفيات مؤلفيها. الرف يجمع أنواع الكتب (kind في books.json)،
 // فالكتاب الجديد يقع على رفه بنوعه، وما لم يُذكر نوعه في الرفوف يقع على رف «كتب أخرى».
 const SHELVES: { name: string; kinds: string[]; note?: string }[] = [
+  { name: 'علوم القرآن', kinds: ['علوم القرآن'], note: 'الكتب الجامعة لأنواع علوم القرآن.' },
+  { name: 'أصول التفسير وقواعده', kinds: ['أصول التفسير', 'مناهج المفسرين'], note: 'كيف يُفسَّر القرآن، وقواعد الترجيح، ومناهج المفسرين.' },
   { name: 'التفسير', kinds: ['تفسير', 'تفسير بلاغي', 'تفسير موضوعي'] },
   { name: 'أسباب النزول', kinds: ['أسباب النزول'] },
   { name: 'الناسخ والمنسوخ', kinds: ['ناسخ ومنسوخ'] },
@@ -15,7 +17,7 @@ const SHELVES: { name: string; kinds: string[]; note?: string }[] = [
   { name: 'المتشابه والمشكل', kinds: ['متشابه', 'مشكل'] },
   { name: 'أحكام القرآن', kinds: ['أحكام القرآن (حنفي)', 'أحكام القرآن (مالكي)', 'أحكام القرآن (شافعي)'] },
   { name: 'إعجاز القرآن', kinds: ['إعجاز القرآن'] },
-  { name: 'علوم القرآن', kinds: ['علوم القرآن', 'أصول التفسير'] },
+  { name: 'الأمثال والأقسام والمبهمات', kinds: ['أمثال القرآن', 'أقسام القرآن', 'مبهمات'] },
   { name: 'الحديث', kinds: ['حديث'], note: 'يُنقل عنها بأرقام الأحاديث، فلا يُدخل نصها في المكتبة.' },
   { name: 'كتب أخرى', kinds: [] },
 ];
@@ -28,10 +30,9 @@ const rows = SHELVES.map((s, i) => ({
 const count = all.filter(([k]) => libByKey.has(k)).length;
 const pages = all.reduce((n, [k]) => n + (libByKey.get(k)?.pages ?? 0), 0);
 const num = (n: number) => ar(n.toLocaleString('en').replace(/,/g, '٬'));
-// ارتفاع الغلاف على حجم الكتاب (بالصفحات)، بين حدين
-const height = (p?: number) => (p ? Math.round(190 + Math.min(1, Math.log10(Math.max(p, 40) / 40) / 2.4) * 50) : 190);
+const size = (m: { pages: number; volumes: unknown[] }) => `${num(m.pages)} صفحة${m.volumes.length === 2 ? '، جزآن' : m.volumes.length > 2 ? `، ${num(m.volumes.length)} ${m.volumes.length <= 10 ? 'أجزاء' : 'جزءًا'}` : ''}`;
 ---
-<Base title="المكتبة" section="library" description="نصوص كتب المصادر التي تنقل عنها أفنان، كاملة بترقيم طبعاتها المعتمدة، على رفوف علومها.">
+<Base title="المكتبة" section="library" description="نصوص كتب المصادر التي تنقل عنها أفنان، كاملة بترقيم طبعاتها المعتمدة، مرتبة على علومها.">
   <Crumbs items={[['الرئيسة', url.home()], ['المكتبة']]} />
   <h1>المكتبة</h1>
   <p class="meta">نصوص الكتب التي تنقل عنها أفنان، كاملة بترقيم طبعاتها المعتمدة: {num(count)} كتابًا في {num(pages)} صفحة. كل نقل في الموقع يفتح موضعه هنا.</p>
@@ -43,20 +44,19 @@ const height = (p?: number) => (p ? Math.round(190 + Math.min(1, Math.log10(Math
     <section class="shelf" id={`r${i + 1}`}>
       <h2>{s.name} <span class="meta">{num(s.list.length)}</span></h2>
       {s.note && <p class="meta">{s.note}</p>}
-      <div class="books">
+      <ul class="fihris">
         {s.list.map(([k, b]) => {
           const m = libByKey.get(k);
-          const vols = m && m.volumes.length > 1 ? ` في ${num(m.volumes.length)} أجزاء` : '';
-          const tip = `${b.title} · ${b.author}${b.death ? ` (ت ${ar(b.death)}هـ)` : ''}${b.tahqiq ? ` · ${b.tahqiq}` : ''}`;
           return (
-            <a class={`spine${m ? '' : ' none'}`} style={`--h:${height(m?.pages)}px`} href={m ? libUrl.book(k) : `${url.page('المصادر')}#b-${k}`} title={tip}>
-              <span class="t">{b.title}</span>
-              <span class="a">{b.author}</span>
-              <span class="p">{m ? `${num(m.pages)} ص${vols}` : 'لم يُدخل نصه'}</span>
-            </a>
+            <li><a href={m ? libUrl.book(k) : `${url.page('المصادر')}#b-${k}`}>
+              <b>{b.title}</b>
+              <span>{b.author}</span>
+              <span class="meta">{b.death ? `ت ${ar(b.death)}هـ` : ''}</span>
+              <span class="meta">{m ? size(m) : 'لم يُدخل نصه'}</span>
+            </a></li>
           );
         })}
-      </div>
+      </ul>
     </section>
   ))}
 </Base>
@@ -67,23 +67,10 @@ const height = (p?: number) => (p ? Math.round(190 + Math.min(1, Math.log10(Math
   .shelf-nav a:hover { border-color: var(--leaf); }
   .shelf { margin-top: var(--space-6); scroll-margin-top: 80px; }
   .shelf h2 { margin: 0 0 var(--space-2); }
-  .books {
-    display: flex; align-items: flex-end; gap: var(--space-3); overflow-x: auto; padding: var(--space-3) var(--space-2) 0;
-    border-bottom: 10px solid var(--deep); border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-    background: linear-gradient(to top, var(--surface-sunk), transparent 70%); scroll-snap-type: x proximity;
-  }
-  /* الكتاب على الرف بوجهه: غلاف عمودي فيه العنوان والمؤلف وحجم النص */
-  .spine {
-    flex: 0 0 auto; width: 128px; height: var(--h); display: flex; flex-direction: column; gap: 6px;
-    padding: 12px 10px 10px; border-radius: 3px 8px 8px 3px; text-decoration: none; color: var(--ivory); background: var(--deep);
-    box-shadow: inset -6px 0 0 rgba(0, 0, 0, .22), 0 2px 4px rgba(0, 0, 0, .15); transition: transform .15s; scroll-snap-align: start;
-  }
-  .spine:nth-child(3n + 2) { background: #2c6a4c; }
-  .spine:nth-child(3n) { background: #3d5a48; }
-  .spine:hover, .spine:focus-visible { transform: translateY(-8px); }
-  .spine .t { font: 700 15px/1.45 var(--font-head); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; border-bottom: 2px solid var(--leaf); padding-bottom: 6px; }
-  .spine .a { font-size: 12.5px; opacity: .85; line-height: 1.4; }
-  .spine .p { margin-top: auto; font-size: 11.5px; opacity: .85; }
-  .spine.none { background: var(--surface-raised) !important; color: var(--ink-muted); border: 1px dashed var(--line); box-shadow: none; }
-  .spine.none .t { border-bottom-color: var(--line); }
+  /* فهرس الكتب: سطر لكل كتاب، بلا ألوان ولا أغلفة (طلب صاحب المستودع) */
+  .fihris { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+  .fihris a { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) 90px 180px; gap: var(--space-3); align-items: baseline; padding: 11px 4px; border-top: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+  .fihris a:hover, .fihris a:focus-visible { background: var(--surface-raised); }
+  .fihris b { font-size: 19px; line-height: 1.5; }
+  @media (max-width: 720px) { .fihris a { display: flex; flex-wrap: wrap; gap: 0 10px; } .fihris b { flex: 1 0 100%; } }
 </style>

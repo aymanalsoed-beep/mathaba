@@ -1,0 +1,64 @@
+// نصوص كتب التفسير على جهة العميل: جلب نص الآية من النسخة المثبتة، وعرضه بحواشيه، وعزوه.
+// يستعملها قسم «كتب التفسير» في صفحة الآية (Kutub.astro) والقراءة المتصلة (pages/تفسير/[slug].astro).
+export type Pages = [number, number, number, number]; // [ج، ص، ج إلى، ص إلى]
+export type Edition = { text: string; multiVol: boolean };
+export type TBook = { slug: string; cat: string; title: string; author: string; death?: number; cover?: number; about?: string; edition?: Edition };
+
+export const AR = (n: number | string) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+export const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const HARAKAT = /[ً-ْٰ]/g;
+/** حاشية في النص بين [[ ]] */
+export const noNotes = (t: string) => t.replace(/\[\[[\s\S]+?\]\]/g, '').trim();
+
+const cache = new Map<string, Promise<string>>();
+export function fetchText(version: string, slug: string, s: number, a: number): Promise<string> {
+  const p = `tafsir/${slug}/${s}/${a}.json`;
+  if (!cache.has(p)) {
+    const urls = [`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@${version}/${p}`, `https://raw.githubusercontent.com/spa5k/tafsir_api/${version}/${p}`];
+    const job = (async () => {
+      for (const u of urls) {
+        try { const r = await fetch(u); if (r.ok) return ((await r.json()).text ?? '') as string; if (r.status === 404) return ''; } catch {}
+      }
+      throw new Error('تعذر جلب النص');
+    })();
+    job.catch(() => cache.delete(p)); // يُعاد الجلب في المحاولة التالية
+    cache.set(p, job);
+  }
+  return cache.get(p)!;
+}
+
+export function renderText(text: string, tashkil: boolean): string {
+  const notes: string[] = [];
+  let t = text.replace(/\[\[([\s\S]+?)\]\]/g, (_, n) => { notes.push(n.trim()); return `\u0001${notes.length}\u0002`; });
+  if (!tashkil) t = t.replace(/(﴿[^﴾]*﴾)|[ً-ْٰ]/g, (m, q) => q ?? '');
+  let h = esc(t)
+    .replace(/﴿([^﴾]*)﴾/g, '<span class="ku-q">﴿$1﴾</span>')
+    .replace(/\u0001(\d+)\u0002/g, (_, n) => `<sup class="ku-fn">(${AR(+n)})</sup>`)
+    .replace(/(^|\n)\s*(صفحة [٠-٩]+)\s*(?=\n|$)/g, '$1<span class="ku-pg">$2</span>');
+  h = h.split(/\n+/).filter((x) => x.trim()).map((p) => `<p>${p}</p>`).join('');
+  if (notes.length) h += `<div class="ku-notes">${notes.map((n, i) => `<p>(${AR(i + 1)}) ${esc(tashkil ? n : n.replace(HARAKAT, ''))}</p>`).join('')}</div>`;
+  return h;
+}
+
+export function pageLoc(pg?: Pages, ed?: Edition): string {
+  if (!pg || !ed) return '';
+  const [v, p, v2, p2] = pg;
+  const a = `${ed.multiVol ? `ج${AR(v)}/` : ''}ص${AR(p)}`;
+  const z = v2 !== v ? `ج${AR(v2)}/ص${AR(p2)}` : p2 !== p ? AR(p2) : '';
+  return a + (z ? `–${z}` : '');
+}
+
+/** تفضيلات القراءة المشتركة (fasr-kutub): الكتاب والتشكيل وحجم الخط */
+export const prefs = {
+  get: (): { book?: string; tashkil?: boolean; size?: number } => { try { return JSON.parse(localStorage.getItem('fasr-kutub') || '{}') ?? {}; } catch { return {}; } },
+  set: (p: { book?: string; tashkil?: boolean; size?: number }) => { try { localStorage.setItem('fasr-kutub', JSON.stringify({ ...prefs.get(), ...p })); } catch {} },
+};
+/** «كتبي»: ما ثبّته القارئ من كتب التفسير (fasr-kutub-fav)، يظهر أولًا في قوائم الكتب */
+export const mine = {
+  get: (): string[] => { try { const l = JSON.parse(localStorage.getItem('fasr-kutub-fav') || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } },
+  toggle(slug: string): boolean {
+    const l = mine.get(), on = !l.includes(slug);
+    try { localStorage.setItem('fasr-kutub-fav', JSON.stringify(on ? [...l, slug] : l.filter((x) => x !== slug))); } catch {}
+    return on;
+  },
+};

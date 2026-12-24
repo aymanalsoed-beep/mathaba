@@ -1,27 +1,73 @@
 ---
 import Base from '../layouts/Base.astro';
-import { books, url, ar } from '../lib/data';
+import { books, url, ar, tafsirMeta } from '../lib/data';
 const KIND: Record<string, string> = { gharib: 'كتب الغريب', gharib_modern: 'كتب الغريب المعاصرة', lexicon: 'المعاجم', irab: 'كتب الإعراب', tafsir: 'التفاسير اللغوية', maani: 'معاني القرآن' };
 const groups = new Map<string, [string, (typeof books)[string]][]>();
 for (const [id, b] of Object.entries(books).sort((a, b) => (a[1].death ?? 9999) - (b[1].death ?? 9999))) {
   const k = b.kind === 'gharib' && b.core === false ? 'gharib_modern' : b.kind;
   groups.set(k, [...(groups.get(k) ?? []), [id, b]]);
 }
+// كتب التفسير بحسب مناهجها (content/tafsir/books.json)، وكل قسم مرتب على الوفيات
+const START = ['ar-tafsir-muyassar', 'ar-tafsir-al-mukhtasar', 'ar-tafsir-as-saadi', 'abu-bakr-jabir-al-jazairi', 'ar-tafsir-ibn-kathir'];
+const bySlug = new Map(tafsirMeta.books.map((b) => [b.slug, b]));
+const shelves = [
+  { id: 'ibda', label: 'ابدأ من هنا', note: 'تفاسير سهلة العبارة تبدأ بها، من الأوجز إلى الأوسع', list: START.map((s) => bySlug.get(s)!) },
+  ...tafsirMeta.categories.map((c) => ({ ...c, list: tafsirMeta.books.filter((b) => b.cat === c.id).sort((a, b) => (a.death ?? 9999) - (b.death ?? 9999)) })),
+];
 ---
 <Base title="المكتبة" section="library">
   <h1>المكتبة</h1>
+  <nav class="lib-nav" aria-label="أقسام المكتبة"><a href="#tafsir">كتب التفسير</a><a href="#lugha">كتب اللغة والغريب والإعراب</a><a href={`${url.home()}../أفنان/كتاب/#r2`}>أصول التفسير وقواعده (في أفنان)</a></nav>
+  <p id="tf-last" hidden></p>
+  <h2 id="tafsir" class="lib-h">كتب التفسير</h2>
+  <p class="meta">{ar(tafsirMeta.books.length)} تفسيرًا تقرؤها متصلة من أول السورة أو من أي آية.</p>
+  {shelves.map((c) => (
+    <section class="sect tf-shelf" id={`tf-${c.id}`}>
+      <h3>{c.label} <span class="meta">{c.note}</span></h3>
+      <ul class="fihris">
+        {c.list.map((b) => (
+          <li><a href={url.tafsir(b.slug)}>
+            <b>{b.title}</b>
+            <span>{b.author}</span>
+            <span class="meta">{b.death ? `ت ${ar(b.death)}هـ` : ''}</span>
+            <span class="meta">{(b.cover ?? 0) < 6000 ? `له كلام على ${ar(b.cover ?? 0)} آية` : ''}</span>
+            {c.id === 'ibda' && <span class="ab">{b.about}</span>}
+          </a></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <h2 id="lugha" class="lib-h">كتب اللغة والغريب والإعراب</h2>
   <p class="meta">الكتب التي يُنقل عنها في فسر، مرتبة بوفيات مؤلفيها. يُنقل متن المؤلف فقط، دون حواشي المحقق.</p>
   {[...groups].map(([kind, list]) => (
     <section class="sect" style="margin-top:var(--space-6)">
-      <h2>{KIND[kind] ?? kind}</h2>
-      <div class="grid" style="--min:240px">
-        {list.map(([id, b]) => (
-          <a class="tile" href={url.book(id)}>
-            <div style="font-weight:800;font-size:20px;line-height:1.5">{b.title}</div>
-            <div class="meta">{b.author}{b.death ? ` (ت ${ar(b.death)}هـ)` : ''}</div>
-          </a>
-        ))}
-      </div>
+      <h3>{KIND[kind] ?? kind}</h3>
+      <ul class="fihris">
+        {list.map(([id, b]) => <li><a href={url.book(id)}><b>{b.title}</b><span>{b.author}</span><span class="meta">{b.death ? `ت ${ar(b.death)}هـ` : ''}</span></a></li>)}
+      </ul>
     </section>
   ))}
 </Base>
+<script>
+  // «تابع القراءة»: آخر موضع في القراءة المتصلة (pages/تفسير)
+  try {
+    const l = JSON.parse(localStorage.getItem('fasr-tafsir-last') || 'null'), el = document.getElementById('tf-last')!;
+    if (l?.u) { const a = document.createElement('a'); a.className = 'btn btn-primary'; a.href = l.u; a.textContent = `تابع القراءة: ${l.t}`; el.append(a); el.hidden = false; }
+  } catch {}
+</script>
+<style>
+  .lib-nav { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0; }
+  .lib-nav a { border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 6px 14px; text-decoration: none; color: var(--ink); font-size: 16px; }
+  .lib-h { margin: var(--space-6) 0 0; scroll-margin-top: 130px; }
+  .tf-shelf { margin-top: var(--space-4); scroll-margin-top: 130px; }
+  .tf-shelf h3 .meta { font-weight: 400; margin-inline-start: 6px; }
+  /* فهرس الكتب: سطر لكل كتاب، بلا ألوان ولا أغلفة (طلب صاحب المستودع) */
+  .fihris { list-style: none; margin: var(--space-2) 0 0; padding: 0; border-bottom: 1px solid var(--line); }
+  .fihris a { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) 90px 180px; gap: 0 var(--space-3); align-items: baseline; padding: 11px 4px; border-top: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+  .fihris a:hover, .fihris a:focus-visible { background: var(--surface-raised); }
+  .fihris b { font-size: 19px; line-height: 1.5; }
+  .fihris .ab { grid-column: 1 / -1; font-size: 16px; color: var(--ink-muted); }
+  .fihris .meta:empty { display: none; }
+  @media (max-width: 720px) { .fihris a { display: flex; flex-wrap: wrap; gap: 0 10px; } .fihris b, .fihris .ab { flex: 1 0 100%; } }
+  #tf-last .btn { font-size: 16px; }
+</style>

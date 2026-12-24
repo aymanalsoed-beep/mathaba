@@ -1,0 +1,42 @@
+/* كتب التفسير: قسمها في صفحة الآية (components/Kutub.astro) والقراءة المتصلة (pages/تفسير) */
+.kutub .ku-bar { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-bottom: var(--space-3); }
+.kutub .ku-sel { flex: 1 1 260px; font: inherit; font-size: 16px; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface-raised); color: var(--ink); }
+.kutub .ku-tools { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.kutub .ku-btn { font: inherit; font-size: 15px; line-height: 1; padding: 8px 12px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface-raised); color: var(--ink); cursor: pointer; }
+.kutub .ku-btn:hover { border-color: var(--accent-text); }
+.kutub .ku-btn.on { border-color: var(--accent-text); color: var(--accent-text); background: var(--mark); }
+.kutub .ku-books { border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3); background: var(--surface-sunk); }
+.kutub .ku-cat + .ku-cat { margin-top: var(--space-2); }
+.kutub .ku-cat-h { margin: 0 0 var(--space-1); font-weight: 700; font-size: 16px; }
+.kutub .ku-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.kutub .ku-chip { font: inherit; font-size: 15px; padding: 2px 12px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface-raised); color: var(--ink); cursor: pointer; }
+.kutub .ku-chip.on { border-color: var(--accent-text); color: var(--accent-text); background: var(--mark); }
+.kutub .ku-chip.none, .kutub .ku-acc.none > summary { opacity: .45; }
+.kutub .ku-about { background: var(--surface-sunk); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); margin-bottom: var(--space-2); font-family: var(--font-sans); font-size: 16px; }
+.kutub .ku-about p { margin: 0 0 4px; }
+.kutub .ku-d { color: var(--ink-muted); font-size: 13px; }
+.kutub .ku-panes { display: grid; gap: var(--space-4); }
+.kutub.cmp .ku-panes { grid-template-columns: 1fr 1fr; }
+@media (max-width: 860px) { .kutub.cmp .ku-panes { grid-template-columns: 1fr; } }
+.kutub .ku-pane, .kutub .ku-acc .ku-body { font-family: var(--font-naql); line-height: 2.1; }
+.kutub .ku-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); font-family: var(--font-sans); font-size: 17px; border-bottom: 1px solid var(--line); padding-bottom: var(--space-2); margin-bottom: var(--space-2); }
+.kutub .ku-head-tools { display: flex; gap: var(--space-1); flex: none; }
+.kutub .ku-head-tools .ku-btn { white-space: nowrap; }
+.kutub .ku-title { color: var(--accent-text); }
+.kutub .ku-cite { font-family: var(--font-sans); font-size: 14px; color: var(--ink-muted); margin: 0 0 var(--space-2); }
+.kutub .ku-span { font-family: var(--font-sans); font-size: 15px; color: var(--ink-muted); background: var(--surface-sunk); border-radius: var(--radius-sm); padding: 4px 10px; margin: 0 0 var(--space-2); }
+.kutub .ku-body p { margin: 0 0 .6em; text-align: justify; }
+.kutub .ku-q { font-family: var(--font-quran); color: var(--accent-text); }
+.kutub .ku-fn { color: var(--accent-text); font-size: .7em; }
+.kutub .ku-pg { display: inline-block; font-family: var(--font-sans); font-size: 13px; color: var(--ink-muted); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 0 8px; }
+.kutub .ku-notes { border-top: 1px solid var(--line); margin-top: var(--space-3); padding-top: var(--space-2); font-size: .82em; color: var(--ink-muted); }
+.kutub .ku-acc { border-bottom: 1px solid var(--line); padding: 6px 0; }
+.kutub .ku-acc > summary { cursor: pointer; font-size: 17px; }
+.kutub .ku-acc .ku-body { padding-top: var(--space-2); }
+.kutub .ku-src { margin: var(--space-3) 0 0; }
+/* أدوات الكتب في لوح يُفتح بزر، فلا يبقى ظاهرًا إلا اختيار الكتاب و«قارن» */
+.kutub .ku-tools[hidden] { display: none; }
+.kutub .ku-tools { flex: 1 0 100%; border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-2); background: var(--surface-sunk); }
+.kutub .ku-tools .ku-btn, .kutub .ku-bar > .ku-btn { min-height: 40px; }
+.kutub .ku-star { color: var(--accent-text); }
+@media (max-width: 720px) { .kutub .ku-head { flex-wrap: wrap; } .kutub .ku-bar .ku-step { display: none; } .kutub .ku-sel { flex-basis: 100%; min-height: 44px; } }

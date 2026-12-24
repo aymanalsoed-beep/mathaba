@@ -96,7 +96,7 @@ BOOKS = {
     'taysir-qattan': dict(id=29, kind='pages', bare=True, group=True, unpaged=True),
     'asas-hawwa': dict(id=18162, kind='index'),
     'tafsir-sharawi': dict(id=1083, kind='quotes'),
-    'bayani-bint-shati': dict(id=1389, kind='quotes', named='any'),
+    'bayani-bint-shati': dict(id=1389, kind='quotes', named='any', opening='join'),
     'tafsir-durrah': dict(id=30271, kind='index', end='ترجمة موجزة للشيخ المفسر'),
     'aysar-humad': dict(id=1787, kind='pages', bare=True, unpaged=True),
     'hadaiq-harari': dict(id=17375, kind='quotes', blocks=True),
@@ -550,7 +550,8 @@ def split_quotes(rows, starts, rep, c):
         if cur is None and sum(len(y[0]) for y in pre) > 60: segs.append([s, 1, AYAT[s], pre]); continue  # سورة لم تُميَّز آياتها: كلامها كله لها كلها
         if c.get('opening'):  # كلام في أول السورة لم تُميَّز فيه الآيات: يُسند إلى مداه لا إلى أول آية مُيِّزت بعده
             f = next((k for k, g in enumerate(segs) if g[0] == s), None)
-            if f is not None and segs[f][1] > 1:
+            if f is not None and c['opening'] == 'join': segs[f][1] = 1  # أول ما مُيِّز يشمل الكلام على ما قبله
+            elif f is not None and segs[f][1] > 1:
                 g = segs[f]; n = next((n for n, y in enumerate(g[3]) if '(' in y[0]), 0)
                 if sum(len(y[0]) for y in g[3][:n]) > 1000: segs.insert(f, [s, 1, g[1] - 1, g[3][:n]]); g[3] = g[3][n:]
         if cur is None: print('   سورة بلا اقتباس', s, len(R))

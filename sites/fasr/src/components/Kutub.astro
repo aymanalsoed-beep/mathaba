@@ -119,7 +119,7 @@ const cfg = { s, a, n: ayahCount, u: url.ayah(0, 0).replace(/0\/0\/$/, ''), h: u
     async function fill(el: HTMLElement, slug: string, closable = false) {
       const b = bySlug.get(slug)!;
       el.style.fontSize = `${st.size}px`;
-      el.innerHTML = head(b, closable) + `<div class="ku-about" hidden><p>${esc(b.about ?? '')}</p><p class="meta">له كلام على ${AR(b.cover ?? 0)} آية من ٦٢٣٦. ${b.local ? `النص والجزء والصفحة من طبعة: ${esc(AR(b.edition!.text))}، عن <a href="https://app.turath.io/book/${b.edition!.shamela}">نسختها في تراث</a>، بلا حواشي المحقق؛ قُسم على الآيات آليًا ولم يراجَع بعد.` : b.edition ? `الجزء والصفحة من طبعة: ${esc(AR(b.edition.text))}، مطابَقة آليًا بنسخة الشاملة.` : 'النص من نسخ QUL الرقمية، ولم يُطابَق بطبعة بعد.'}</p></div>` + citeLine(b) + spanNote(b) + '<div class="ku-body"><p class="meta">يُحمَّل النص…</p></div>';
+      el.innerHTML = head(b, closable) + `<div class="ku-about" hidden><p>${esc(b.about ?? '')}</p><p class="meta">له كلام على ${AR(b.cover ?? 0)} آية من ٦٢٣٦. ${b.local ? `${b.edition!.unpaged ? 'النص من' : 'النص والجزء والصفحة من طبعة:'} ${esc(AR(b.edition!.text))}، عن <a href="https://app.turath.io/book/${b.edition!.shamela}">نسختها في تراث</a>، بلا حواشي المحقق؛ قُسم على الآيات آليًا ولم يراجَع بعد.` : b.edition ? `الجزء والصفحة من طبعة: ${esc(AR(b.edition.text))}، مطابَقة آليًا بنسخة الشاملة.` : 'النص من نسخ QUL الرقمية، ولم يُطابَق بطبعة بعد.'}</p></div>` + citeLine(b) + spanNote(b) + '<div class="ku-body"><p class="meta">يُحمَّل النص…</p></div>';
       const body = el.querySelector<HTMLElement>('.ku-body')!;
       try {
         const t = await fetchText(slug);

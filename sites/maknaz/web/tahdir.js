@@ -366,7 +366,7 @@ function thDropHTML(c, S) {
 // فإن اشترك أكثر من وجه في كلمة واحدة فبترتيب القراء، وللراوي الواحد بترتيب أوجهه.
 const B_MADD = 'المد والقصر', B_WHAMZ = 'وقف حمزة وهشام على الهمز', B_TANITH = 'إمالة هاء التأنيث وما قبلها في الوقف',
   B_RASM = 'الوقف على مرسوم الخط', B_IMALA = 'الفتح والإمالة وبين اللفظين', B_MIM = 'ميم الجمع', B_HA = 'هاء الكناية',
-  B_IDAFA = 'ياءات الإضافة', B_ZAID = 'ياءات الزوائد';
+  B_NAQL = 'نقل حركة الهمزة إلى الساكن قبلها', B_IDAFA = 'ياءات الإضافة', B_ZAID = 'ياءات الزوائد';
 const B_WAQF = [B_WHAMZ, B_TANITH, B_RASM];  // أبواب لا حكم لها إلا في الموقوف عليه
 const jNone = md => md.sp.wujuh.find(w => w.hafs);
 // مواضع المقطع كما تُقرأ فيه: أحكام الوقف في آخر كلمة وحدها، وأحكام الوصل فيما قبلها
@@ -380,6 +380,8 @@ function segMds(p, mawadi, words) {
     if (B_WAQF.includes(bab) && !last) continue;
     if (bab === B_HA && last && !/يتقه/.test(title)) continue;               // يوقف على الهاء بالسكون للجميع
     let fix = null;
+    // وقف حمزة على «الأرض» و«شيء» حكمه في باب وقفه، لا سكته وصلًا
+    if (bab === B_NAQL && last && ks.length === 1 && here.some(m => m.kind.bab === B_WHAMZ && m.sp.keys[0] === end)) fix = (r, ws) => r.qari === 'حمزة' ? [] : ws;
     if (bab === B_IDAFA && last) { if (!md.sp.wujuh.some(w => /في الحالين|وقفًا|وحذفها/.test(w.desc))) continue; }
     if (bab === B_ZAID) fix = (r, ws) => ws.map(w =>
       (last ? /وصلًا لا وقفًا/.test(w.desc) || (/^بإثبات الياء$/.test(w.desc) && !['ابن كثير', 'يعقوب'].includes(r.qari)) : /^بإثبات الياء وقفًا|^بالوقف/.test(w.desc)) ? jNone(md) || w : w);
@@ -466,9 +468,25 @@ function silaReads(reads, mds) {
     return (m.length ? m : SILA_LEN(x.r, x.tag)).map((len, i, l) => ({...x, len, tag: l.length > 1 ? [x.tag, `الصلة بـ${len === 'قصر' ? 'القصر' : len === 'توسط' ? 'التوسط' : 'الإشباع'}`].filter(Boolean).join('، ') : x.tag}));
   });
 }
+// ورش إذا وقف على بدل بعده ساكن عارض («مستهزءون»، «مآب»): أخذ بأقوى السببين، فله على قصر البدل الثلاثة،
+// وعلى توسطه التوسط والإشباع، وعلى إشباعه الإشباع (الشموس ص١١١)
+const ARID = /[ءأإآؤئٔ][\u064B-\u0652\u06E1]*[اويٰ][\u06E4\u0653]?[\u0621-\u064A][\u064B-\u0652\u06E1\u06DF\u06E2\u08F0-\u08F2]*$/;
+function aridReads(reads, S, words) {
+  const end = S.keys[S.keys.length - 1], j = S.mds.findIndex(m => m.kind.bab === B_MADD && /البدل/.test(ruleTitle(m)) && m.sp.keys[0] === end);
+  if (j < 0) return reads;
+  return reads.flatMap(x => {
+    if (x.r.rawi !== 'ورش' || !x.ws[j].length) return [x];
+    const f = S.mds.findIndex((m, i) => m.kind.kind === 'farsh' && m.sp.keys.length === 1 && m.sp.keys[0] === end && x.ws[i].some(w => !w.hafs && w.text));
+    const t = f < 0 ? words.get(end) || '' : x.ws[f].find(w => !w.hafs && w.text).text, b = maddOf(S.mds[j], x.ws[j], 'البدل');
+    if (!b || !ARID.test(t.replace(J_END, ''))) return [x];
+    const l = ['إشباع', 'توسط', 'قصر'].slice(0, {إشباع: 1, توسط: 2, قصر: 3}[b]);
+    return l.map(v => ({...x, arid: {j, v}, tag: l.length > 1 ? [x.tag, `الوقف بـ${v === 'قصر' ? 'القصر' : v === 'توسط' ? 'التوسط' : 'الإشباع'}`].filter(Boolean).join('، ') : x.tag}));
+  });
+}
 // أثر الوجه في الكلمة: ما وافق حفصًا لا أثر له، وإبدال حمزة وقفًا كإبدال ورش، فيندرج أحدهما مع الآخر
 // والفرش في كلمتين فأكثر («فدية طعام مسكين») يُنظر فيه كلمة كلمة: هشام أقرب إلى الوقف من السوسي (غيث النفع ص١٠١)
 function wEff(md, w, x, i = 0) {
+  if (x.arid && x.ws[x.arid.j].includes(w) && md.kind.bab === B_MADD) return x.arid.v === 'قصر' ? '' : 'عارض:' + x.arid.v;
   if (w.hafs) return '';
   if (md.kind.kind === 'farsh') {
     const p = (w.text || '').split(' '), b = md.text.split(' '), same = q => p[q].replace(J_END, '') === b[q]?.replace(J_END, '');
@@ -504,8 +522,8 @@ function jamSegments(c, mawadi, ayahWords, words, Q) {
     const reads = [], endKey = S.keys[S.keys.length - 1];
     if (Q) { S.drop = []; S.rest = []; }
     for (const r of sel) {
-      if (Q) { const x = tReads(c, r, S.mds, Q); reads.push(...silaReads(x.reads, S.mds)); S.drop.push(...x.drop); if (x.rest) S.rest.push({r, n: x.rest}); continue; }
-      reads.push(...silaReads(sdReads(c, r, S.mds), S.mds));
+      if (Q) { const x = tReads(c, r, S.mds, Q); reads.push(...aridReads(silaReads(x.reads, S.mds), S, words)); S.drop.push(...x.drop); if (x.rest) S.rest.push({r, n: x.rest}); continue; }
+      reads.push(...aridReads(silaReads(sdReads(c, r, S.mds), S.mds), S, words));
     }
     for (const x of reads) {
       x.sig = S.units.map(u => u.js.map(([j, i]) => x.ws[j].map(w => wEff(S.mds[j], w, x, i)).filter(Boolean).sort().join('/')).filter(Boolean).sort().join('+'));
@@ -629,6 +647,7 @@ function jamWord(base, forms) {
 const J_LEN = {'قصر': '٢', 'توسط': '٤', 'إشباع': '٦'};
 function jamNote(md, l, x, S) {
   if (!l.length) return '';
+  if (x.arid && S.mds[x.arid.j] === md) return x.arid.v === 'قصر' ? '' : J_LEN[x.arid.v];
   if (md.kind.bab === B_MADD) {
     const m = l.map(madd), v = a => m[0][a];
     const vary = a => new Set(S.reads.map(y => { const j = S.mds.indexOf(md); return y.ws[j].length ? madd(y.ws[j][0])[a] : v(a); })).size > 1;

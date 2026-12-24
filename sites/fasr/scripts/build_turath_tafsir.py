@@ -82,6 +82,9 @@ BOOKS = {
     'adhb-namir': dict(id=96296, kind='quotes', named=True),
     'zahrat-tafasir': dict(id=37071, kind='quotes', named=True, q='('),
     'tafsir-shafii': dict(id=9182, kind='quotes', named=True, q='('),
+    'maani-akhfash': dict(id=22371, kind='quotes', named=True, front=-1, clean=r'^معانى القرآن للأخفش\n|المعاني الواردة في آيات *(?:(?=<span)|سورة *(?:\([^)\n]*\)\s*|(?=<span)|$)|\n)|\[ ?[٠-٩]+ ?[ءب] ?\] ?',
+                         at={1: (1, ''), 27: (457, '﴿إذ قال موسى'), 96: (574, 'سورة (العلق')}),
+    'tanwir-miqbas': dict(id=12877, kind='pages', bare=True),
     'tafsir-maraghi': dict(id=23608, kind='brackets', end='<span data-type="title" id=toc-5580>'),
     'wasit-majma': dict(id=115098, kind='quotes', blocks=True, move=(615, 638, 134)),
     'munir-zuhayli': dict(id=22915, kind='quotes', blocks=True),
@@ -705,6 +708,8 @@ def segments(slug, c, rep, bad):
     P, H, kind = d['pages'], x['indexes']['headings'], c['kind']
     for p in P: p['text'] = re.sub(r'(?:﴿[^﴾]*﴾\s*)?¶[٠-٩]+¶[٠-٩]+ (?:&lt;|<)\s*', '', re.sub('⦗[٠-٩]+⦘ ?', '', p['text']))  # بقية ترميز في نسخة ابن كمال، وأرقام صفحات في أثناء النص
     for p in P: p['text'] = re.sub(r'(?m)(?<=[﴾}]) (?:>|&gt;)[ ]*$', '', p['text'])
+    if c.get('clean'):  # عناوين أضافها المحقق، وأرقام لوحات المخطوط في أثناء النص
+        for p in P: p['text'] = re.sub(c['clean'], '', p['text'], flags=re.M)
     if c.get('move'):  # صفحات ألحقت بآخر المجلد وموضعها قبله (أول، آخر، بعد أي صفحة)، وترقيمها ترقيم ملحق ذلك المجلد
         a, b, z = c['move']; part = P[a - 1:b]
         for p in part: p['vol'] = P[z - 1]['vol']
@@ -834,6 +839,7 @@ def run(slug, c):
             assert not have & set(range(a, b + 1)), (s, a, b)
             have |= set(range(a, b + 1)); total += len(t)
             f, z = P[min(l[1] for l in ls) - 1], P[max(l[2] for l in ls) - 1]
+            f = next((x for x in P[min(l[1] for l in ls) - 1:max(l[2] for l in ls)] if x['page']), z)  # أول صفحة مرقمة
             if not c.get('unpaged'): pgs[f'{s}:{a}'] = [vol(f), f['page'], vol(z), z['page']]
             if b > a: spn.setdefault(str(s), []).append([a, b])
             rows.append([a, b, t])

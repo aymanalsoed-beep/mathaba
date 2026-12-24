@@ -57,6 +57,8 @@ if (auth && db) {
       } catch { /* ليس مشرفًا */ }
     }
     listeners.forEach((f) => f(current, admin));
+    // «وضع المعاينة» (public/preview.js): المدير الكامل يرى الميزات التي لم تُفتح للجميع
+    try { if (admin && !sections) localStorage.setItem('mathaba-admin', '1'); else localStorage.removeItem('mathaba-admin'); dispatchEvent(new Event('mathaba:admin')); } catch { /* */ }
     // مزامنة الإعدادات والمحفوظات: إن جاء من الحساب ما يغيّر هذه الصفحة أُعيد تحميلها مرة واحدة
     if (u) startSync(db, u.uid).then((changed) => {
       if (changed && !sessionStorage.getItem('mathaba-synced')) { sessionStorage.setItem('mathaba-synced', '1'); location.reload(); }
@@ -64,6 +66,13 @@ if (auth && db) {
     else stopSync();
   });
 }
+
+// مفاتيح «وضع المعاينة» (config/flags): { <الميزة>: 'admin' | 'all' }
+export async function flags(): Promise<Record<string, string>> {
+  const d = await getDoc(doc(db!, 'config', 'flags'));
+  return (d.exists() ? d.data() : {}) as Record<string, string>;
+}
+export const setFlags = (f: Record<string, string>) => setDoc(doc(db!, 'config', 'flags'), f);
 
 export const signInGoogle = () => signInWithPopup(auth!, new GoogleAuthProvider());
 export const logout = () => signOut(auth!);

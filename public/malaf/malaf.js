@@ -3,6 +3,7 @@
 //   {title, sub, kicker, url, ay: {s, a}, parts: [{t, el|html, on}], src: [مصدر], who: {name, rows: [[ب، ج]], note}, pick, build}
 //   who لصاحب الترجمة، وsrc للمصادر: يختار القارئ أفي أول الملف يكونان أم في آخره.
 //   pick وbuild لما يُجمع عند الطلب (أبيات من متن وشروح مختارة): {from, to, min, max, unit, items: [{id, name, note, on, g}], label} وbuild(pick) يرجع مستندًا.
+//   وwords: {text, marked, sel} كلمات الآية يختار منها القارئ (ترتيبها في sel)، وhl في المستند ما يبرز من كلمات آيته.
 //   بلا unit لا مدى، وg عنوان المجموعة التي فيها العنصر إن كانت العناصر مجموعات.
 // الصفّ في المتصفح بخطوط مثابة، والكتابة في pdf.js، وتعيين الآيات الواردة في ayat.js.
 // لا يُغيَّر حرف من النص المنقول: يُحذف منه أزرار الموقع وروابطه وحدها.
@@ -108,6 +109,7 @@ const CSS = `:host{all:initial;display:block}
 .ml-x .bx h4{margin:0 0 .2em;color:var(--a)}.ml-x .bx p{text-align:right;margin-bottom:.15em}
 .ml-x .ay{text-align:center;font-family:ml-q,ml-amiri;color:var(--a);font-size:calc(1.4em/var(--k));line-height:2;margin:.1em 0 .7em}
 .ml-x .ay small{display:block;font:400 .52em/1.6 ml-sans,ml-amiri;color:var(--m)}
+.ml-x .ay .hl{color:var(--n);border-bottom:1.5px solid var(--n)}
 .ml-x .ls .ay{font-size:calc(1.15em/var(--k));text-align:right;margin:0 0 .35em}.ml-x .ls .ay small{display:inline}
 .ml-x .v{display:grid;grid-template-columns:1fr 1fr;gap:0 1.4em;font-family:ml-amiri,ml-q;font-size:calc(1.12em/var(--k));line-height:2;color:var(--a);margin:.1em 0}
 .ml-x .v span:last-child{text-align:left}.ml-x .v span:only-child{grid-column:1/-1;text-align:center}
@@ -150,14 +152,15 @@ function style() { if (styled) return; styled = true; const s = document.createE
 const shade = (h) => { const r = h.shadowRoot || h.attachShadow({ mode: 'open' }), s = document.createElement('style'); s.textContent = CSS; r.replaceChildren(s); return r; };
 const srcBox = (d) => (d.src?.length ? `<div class="bx${d.src.length > 5 ? '' : ' nb'}"><h4>${d.src.length > 1 ? 'المصادر' : 'المصدر'}</h4>${d.src.map((x) => `<p>${text(x)}</p>`).join('')}</div>` : '');
 const whoBox = (d) => `<div class="bx nb"><h4>${esc(d.who.name)}</h4>${d.who.rows.length ? `<dl>${d.who.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${text(v)}</dd>`).join('')}</dl>` : ''}</div>`;
-const ayHTML = (x) => `<div class="ay">﴿${esc(x.text)}﴾ <small>${esc(x.surah)} ${ar(x.a)}</small></div>`;
+// hl: ترتيب ما يبرز من كلمات الآية
+const ayHTML = (x, hl) => `<div class="ay">﴿${Array.isArray(hl) && hl.length ? x.text.split(' ').map((w, i) => (hl.includes(i) ? `<span class="hl">${esc(w)}</span>` : esc(w))).join(' ') : esc(x.text)}﴾ <small>${esc(x.surah)} ${ar(x.a)}</small></div>`;
 function flowHTML(d) {
   const parts = d.parts.filter((p) => p.on !== false), many = parts.length > 1 || (parts[0]?.t && parts[0].t !== d.title);
   const head = !d.who || opt.who === 'first';
   const list = d.cited?.length && opt.ayat !== 'none' ? `<div class="pt"><h3>الآيات الواردة</h3><div class="ls">${d.cited.map(ayHTML).join('')}</div></div>` : '';
   let h = '';
   if (head && (d.title || d.sub)) h += `<div class="tb nb">${d.kicker ? `<div class="kn">${esc(d.kicker)}</div>` : ''}${d.title ? `<h2>${text(d.title)}</h2>` : ''}${d.sub ? `<div class="c">${text(d.sub)}</div>` : ''}</div>`;
-  if (d.ayt) h += ayHTML({ ...d.ayt, a: d.ay.a });
+  if (d.ayt) h += ayHTML({ ...d.ayt, a: d.ay.a }, d.hl);
   if (d.who && opt.who === 'first' && d.who.rows.length) h += whoBox(d).replace(/<h4>.*?<\/h4>/, '');
   if (opt.src === 'first') h += srcBox(d);
   if (opt.ayat === 'first') h += list;
@@ -222,6 +225,7 @@ export async function open(d) {
     <div class="msh-pv"><div><div class="ml-pv"></div><div class="ml-nav"><button type="button" data-pg="-1" aria-label="الصفحة السابقة">→</button><span></span><button type="button" data-pg="1" aria-label="الصفحة التالية">←</button></div></div></div>
     <div class="msh-o">
     ${pk ? `${pk.unit ? `<section><h3>${esc(pk.unit)}</h3><div class="ml-rng"><label>من <input type="number" inputmode="numeric" data-r="from" min="${pk.min}" max="${pk.max}" value="${pk.from}"></label><label>إلى <input type="number" inputmode="numeric" data-r="to" min="${pk.min}" max="${pk.max}" value="${pk.to}"></label></div></section>` : ''}
+      ${pk.words ? '<section><h3>الكلمة</h3><div class="msh-wd hl"></div></section>' : ''}
       ${[...new Set(pk.items.map((x) => x.g ?? pk.label))].map((g) => `<section><h3>${esc(g)}</h3><div class="ml-list">${pk.items.map((x, i) => ((x.g ?? pk.label) !== g ? '' : `<label><input type="checkbox" data-it="${i}"${x.on ? ' checked' : ''}><span>${esc(x.name)} <small>${esc(x.note || '')}</small></span></label>`)).join('')}</div></section>`).join('')}` : ''}
     ${parts ? `<section><h3>ما يدخل في الملف</h3><div class="ml-list">${d.parts.map((x, i) => `<label><input type="checkbox" data-pt="${i}"${x.on !== false ? ' checked' : ''}><span>${esc(x.t || `القسم ${ar(i + 1)}`)}${x.note ? ` <small>${esc(x.note)}</small>` : ''}</span></label>`).join('')}</div></section>` : ''}
     <section><h3>الصفحة</h3><div class="msh-sz">${Object.entries(SIZES).map(([k, s]) => seg('size', k, s.t)).join('')}</div></section>
@@ -239,9 +243,21 @@ export async function open(d) {
   dlg.addEventListener('click', click); dlg.addEventListener('change', change);
   dlg.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   $('.msh-x').focus();
-  marks(); await relay(true);
+  marks(); wordsBox(); await relay(true);
 }
 function close() { seq++; dlg?.remove(); dlg = D = doc = L = null; try { last?.focus(); } catch {} }
+function wordsBox() {
+  const w = D.pick?.words; if (!w) return;
+  const el = $('.msh-wd'), top = el.scrollTop;
+  el.innerHTML = `<p>${w.sel.length ? 'أحكام ما اخترته وحده. <button type="button" class="md" data-wd="all">الآية كلها</button>' : 'أحكام الآية كلها. تحت كل كلمة فيها حكم خط، فاضغط كلمة أو أكثر للاقتصار عليها.'}</p>${w.text.split(' ').map((x, i) => `<button type="button" data-wd="${i}"${w.marked.has(i) ? ' class="mk"' : ''} aria-pressed="${w.sel.includes(i)}">${esc(x)}</button>`).join('')}`;
+  const on = !top && $('.msh-wd [aria-pressed=true]');
+  el.scrollTop = on ? on.getBoundingClientRect().top - el.getBoundingClientRect().top - 60 : top; // أول فتح: إلى الكلمة المختارة
+}
+function pickWord(v) {
+  const w = D.pick.words, i = +v;
+  if (v === 'all') w.sel.length = 0; else if (!w.marked.has(i)) { say('لم يُنقل في الوقف على هذه الكلمة حكم من الكتب المدخلة.'); return; } else if (w.sel.includes(i)) w.sel.splice(w.sel.indexOf(i), 1); else w.sel.push(i);
+  page = 0; wordsBox(); relay(true);
+}
 function marks() {
   dlg.querySelectorAll('[data-o]').forEach((b) => b.setAttribute('aria-pressed', String(String(opt[b.dataset.o]) === b.dataset.v)));
   dlg.querySelectorAll('[data-c]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.c === KIT.colour())));
@@ -356,7 +372,7 @@ function click(e) {
   if (e.target === dlg) return close();
   const b = e.target.closest('button'); if (!b) return;
   if (b.classList.contains('msh-x')) return close();
-  if (b.dataset.pg) { page += +b.dataset.pg; show(); } else if (b.dataset.o) { opt[b.dataset.o] = /^(fs|shape)$/.test(b.dataset.o) ? +b.dataset.v : b.dataset.v; marks(); relay(); } else if (b.dataset.c != null) { KIT.colour(+b.dataset.c); marks(); relay(); } else if (b.dataset.go) go(b.dataset.go);
+  if (b.dataset.wd) pickWord(b.dataset.wd); else if (b.dataset.pg) { page += +b.dataset.pg; show(); } else if (b.dataset.o) { opt[b.dataset.o] = /^(fs|shape)$/.test(b.dataset.o) ? +b.dataset.v : b.dataset.v; marks(); relay(); } else if (b.dataset.c != null) { KIT.colour(+b.dataset.c); marks(); relay(); } else if (b.dataset.go) go(b.dataset.go);
 }
 function change(e) {
   const t = e.target, d = t.dataset;

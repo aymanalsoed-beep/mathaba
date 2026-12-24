@@ -191,10 +191,11 @@ export async function ayahParts(s, a, p, lens) {
   const off = offOf('ayah'), hs = await Promise.all(AYAH.map(([, , , f]) => f(s, a, p).catch(() => '')));
   return AYAH.flatMap(([id, n, sec], i) => (hs[i] ? partsOf(n, site[sec].name, hs[i], site[lens] ? sec === lens && id !== 'athar' : !off.has(id)) : []));
 }
-export async function wordParts(key, p) {
+// tab: لوح واحد من ألواح الكلمة، بكل مصادره، أولها هو المختار ابتداءً (at: ترتيب المصدر المفتوح)
+export async function wordParts(key, p, tab, at = 0) {
   const [s, a] = key.split(':').map(Number), w = (await fasrData(s))?.words?.[key] || {}, off = offOf('word');
-  const hs = await Promise.all(WORDS.map(([id]) => Promise.resolve(WORD[id]?.(key, s, a, p, w)).catch(() => '')));
-  return { word: w.t || '', parts: WORDS.flatMap(([id, n], i) => { const h = bare(hs[i]).trim(); return h && !isEmpty.test(h) ? partsOf(n, '', h, !off.has(id)) : []; }) };
+  const list = tab ? WORDS.filter(([id]) => id === tab) : WORDS, hs = await Promise.all(list.map(([id]) => Promise.resolve(WORD[id]?.(key, s, a, p, w)).catch(() => '')));
+  return { word: w.t || '', parts: list.flatMap(([id, n], i) => { const h = bare(hs[i]).trim(); return h && !isEmpty.test(h) ? partsOf(n, '', h, !!tab || !off.has(id)).map((x, j) => (tab ? { ...x, on: j === at } : x)) : []; }) };
 }
 // حصيلة الكلمة: تبويبات الكلمة كلها بعضها تحت بعض
 export async function wordHasila(key, p, openPick) {

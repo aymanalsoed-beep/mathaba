@@ -253,19 +253,19 @@ function main(W, T, M) {
   }
   // تصدير المقارنة المعروضة بطاقةً أو ملفًّا، بما اختاره القارئ من الكتب والأحكام والمصاحف (/malaf/waqf.js)
   const XMAX = {card: 12, pdf: 400};
-  const exp = async (kind, list, sub, word) => {
+  const exp = async (kind, list, sub, id) => {
     const G = new Set(st.grades), say = t => { $('x-st').textContent = t; };
     if (!list.length) return say('لا مواضع بهذه التصفية.');
     if (list.length > XMAX[kind]) return say(`المعروض ${ar(list.length)} موضعًا، و${kind === 'card' ? 'البطاقة' : 'الملف'} يسع ${ar(XMAX[kind])}: ضيّق النطاق إلى ${kind === 'card' ? 'آية' : 'سورة أو صفحة أو آيات'}.`);
     say('يُجمع…');
     try {
-      await window.mathabaWaqf({rows: list.map(r => ({s: r.s, a: r.a, t: r.t, m: r.m, end: r.end, e: word ? r.e : r.e.filter(e => G.has(GRADE(e.g)))})), books: word ? null : st.books, rw: st.rw, sub, word}, kind);
+      await window.mathabaWaqf({rows: list.map(r => ({i: r.i, s: r.s, a: r.a, t: r.t, m: r.m, end: r.end, e: id ? r.e : r.e.filter(e => G.has(GRADE(e.g)))})), books: id ? null : st.books, rw: st.rw, sub, id}, kind);
       say('');
     } catch (e) { console.error(e); say('تعذّر، أعد المحاولة.'); }
   };
   const subOf = () => { const v = Number(st.v), a = Number(st.a1), b = Number(st.a2); return st.mode === 'surah' ? `سورة ${S(v)}${a || b ? `، الآيات ${ar(a || 1)}–${ar(b || ayahs(v))}` : ''}` : st.mode === 'juz' ? `الجزء ${ar(v)}` : st.mode === 'page' ? `الصفحة ${ar(v)}` : ''; };
   $('body').addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (b) exp(b.dataset.x, sel, subOf()); });
-  $('word-content').addEventListener('click', e => { const b = e.target.closest('[data-xw]'); if (!b) return; $('word-detail').close(); exp(b.dataset.xw, [byId[Number(b.dataset.i)]], '', true); });
+  $('word-content').addEventListener('click', e => { const b = e.target.closest('[data-xw]'); if (!b) return; $('word-detail').close(); const w = byId[Number(b.dataset.i)]; exp(b.dataset.xw, rows.filter(r => r.s === w.s && r.a === w.a && (r.e.length || r.i === w.i)), '', w.i); });
   let ver = 0;
   async function update() {
     read(); shown = LIMIT; const my = ++ver;

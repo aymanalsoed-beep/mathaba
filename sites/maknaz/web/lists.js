@@ -73,6 +73,32 @@ const Lists = (() => {
       ${body}<div class="mt-pn">${go(n - 1)}${go(n + 1)}</div>`;
     $('#gnS').onchange = e => { location.hash = 'gn/' + e.target.value; };
   }
+  // كتب التحريرات: بلا id قائمتها، ومعه الكتاب مقسومًا على أقسامه (n)، وat موضع يُفتح عليه. يرجع true إن مرّر إلى موضع
+  async function tahrirat(id, n, at) {
+    const box = $('#lists'), b = thBook(id);
+    document.title = `${b ? b.title : 'كتب التحريرات'} — مكنز`;
+    if (!b) {
+      const card = (href, t, x) => `<a class="mt-bab" href="${href}"><b>${esc(t)}</b><span class="muted">${esc(x)}</span></a>`;
+      const of = m => (META.tahrirat_kutub || []).filter(x => x.marja === m).map(x => card(`#th/${x.id}`, x.title, x.about)).join('');
+      box.innerHTML = `<h2>كتب التحريرات</h2><p class="muted">التحريرات تبيّن ما يصح من الأوجه إذا اجتمعت، وما يمتنع لأنه لم يأتِ من طريق واحد. وتجد كلام هذه الكتب أيضًا في لوح كل آية.</p>
+        <h3 class="lst-s">من طريق الطيبة</h3><div class="mt-babs">${of('tayyiba')}${card('#tn', 'تحرير النشر', 'بيّن فيه الإزميري من أي كتب «النشر» وطرقه يُؤخذ كل وجه.')}</div>
+        <h3 class="lst-s">من طريق الشاطبية</h3><div class="mt-babs">${of('sd')}${card('#gn', 'غيث النفع', 'للصفاقسي في القراءات السبع، على ترتيب الآيات.')}</div>`;
+      return;
+    }
+    n = Math.min(n, b.secs.length - 1);
+    const d = await thSec(id, n), name = s => typeof s === 'number' ? (s ? surahName(s) : 'المقدمة') : s;
+    if (!d) { box.innerHTML = '<div class="loading">تعذّر التحميل.</div>'; return; }
+    const go = i => i >= 0 && i < b.secs.length ? `<a class="btn o" href="#th/${id}/${i}">${esc(name(b.secs[i]))}</a>` : '<span></span>';
+    box.innerHTML = `<p><a href="#th">كتب التحريرات</a></p><h2>${esc(b.title)}</h2><p class="muted">${esc(b.about)}</p><p class="src">${thBookSrc(b)}</p>
+      <p><select id="thS" aria-label="موضع في الكتاب">${b.secs.map((s, i) => `<option value="${i}"${i === n ? ' selected' : ''}>${esc(name(s))}</option>`).join('')}</select></p>
+      <h3 class="lst-s">${esc(name(b.secs[n]))} <small class="muted">(${arS(d.items.length)})</small></h3>
+      ${d.items.map((it, i) => `<details class="th" id="th-${i}"${i === at || d.items.length === 1 ? ' open' : ''}><summary><b>${esc(it.t)}</b></summary>
+        ${it.r.length ? `<p class="src">${thRefs(it.r)}</p>` : ''}${thText(it.x)}${b.page_note ? '' : `<small class="muted">ص${esc(it.p)}</small>`}</details>`).join('')}
+      <div class="mt-pn">${go(n - 1)}${go(n + 1)}</div>`;
+    $('#thS').onchange = e => { location.hash = `th/${id}/${e.target.value}`; };
+    const e = at >= 0 && document.getElementById(`th-${at}`);
+    if (e) { e.scrollIntoView(); return true; }
+  }
   // «أثر القراءات»: ثلاثة أبواب (قصص الأنبياء، والسيرة، والأسرة)، وفي الباب مواضعه على مباحث البحث. at: رتبة موضع يُفتح عليه
   const ATH = { anbiya: 'مشاهد القصة التي تعرضها كل قراءة، من آدم إلى عيسى عليهم السلام', sira: 'العناية بالنبي ﷺ، ومكائد الكفار، والغزوات، والعبادة، وسير الصحابة', usra: 'الوالدان، والزوجان، والأولاد، والإخوة والأرحام' };
   async function athar(id, at) {
@@ -123,5 +149,5 @@ const Lists = (() => {
       <p class="src">النقول وعزوها من ${atharSrc(d.source)}، وجدول العمل من متني الشاطبية والطيبة.</p>`;
     if (at) document.getElementById(`tkb-${at}`)?.scrollIntoView();
   }
-  return { render, book, ghayth, athar, takbir };
+  return { render, book, ghayth, tahrirat, athar, takbir };
 })();

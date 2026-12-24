@@ -1,6 +1,8 @@
 ---
 // صفحة واحدة من مصحف المدينة بخط صفحتها: كل كلمة رمز في خط الصفحة، ورابط إلى صفحة الكلمة.
-import { mushafPages, surahByNum, juzOfPage, hizbOfPage, url, ar, type MushafLine } from '../lib/data';
+import PageHead from '../../../../packages/mushaf/components/PageHead.astro';
+import { pageHead } from '../../../../packages/mushaf/lib/pagehead';
+import { mushafPages, surahByNum, juzStart, ayahPage, url, ar, type MushafLine } from '../lib/data';
 interface Props { p: number; current?: boolean }
 const { p, current = false } = Astro.props;
 const page = mushafPages[p - 1];
@@ -11,9 +13,11 @@ const firstSurah = (() => {
 })();
 const pad = (n: number) => String(n).padStart(3, '0');
 const fam = `pg${p}`;
+const h = pageHead(p, firstSurah, juzStart, ayahPage);
+let lastS = firstSurah; // علامة نهاية الآية تأخذ سورة الكلمة التي قبلها
 ---
-<article class={`pg${current ? ' cur' : ''}`} data-p={p}>
-  <div class="pg-h"><span>سورة {surahByNum.get(firstSurah)?.name}</span><span>الحزب {ar(hizbOfPage(p))} · الجزء {ar(juzOfPage(p))}</span></div>
+<article class={`pg${current ? ' cur' : ''}`} data-p={p} data-sn={h.name} data-j={h.juz}>
+  <PageHead h={h} />
   <div class="frame" style={`font-family:'${fam}','KFGQPC Hafs'`}>
     {page.l.map((L: MushafLine) => {
       if (L.t === 's') return <div class="ln hdr"><span class="fr">header</span><a class="nm" href={url.surah(L.s)} aria-label={`سورة ${surahByNum.get(L.s)?.name}`}>{`surah${pad(L.s)}`}</a></div>;
@@ -21,9 +25,10 @@ const fam = `pg${p}`;
       return (
         <div class={`ln${L.c ? ' c' : ''}`}>
           {L.k.map((t) => {
-            if (t[0] === 0) return <span class="mk" data-a={`${firstSurah}`}>{t[1]}</span>;
+            if (t[0] === 0) return <span class="mk" data-a={`${lastS}:${t[2]}`}>{t[1]}</span>;
             const id = t[0] as string;
             const [s, a] = id.split(':');
+            lastS = Number(s);
             return <a class="w" href={url.word(id)} data-a={`${s}:${a}`}>{t[1]}</a>;
           })}
         </div>

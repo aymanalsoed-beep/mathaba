@@ -181,7 +181,7 @@ html .tah-form { top: calc(var(--mth-stick, 64px) + 12px); max-height: calc(100v
 .frame .ln.hdr { z-index: auto; }
 .frame .hdr .fr { color: var(--mth-frame) !important; }
 .frame .hdr .nm { color: var(--mth-sn) !important; }
-.frame .mk:not(.kh) { color: var(--mth-num) !important; }
+:is(.frame, .pf) .mk:not(.kh) { color: var(--mth-num) !important; }
 
 /* ===== شعار مثابة في استعمالاته الحية (packages/mushaf/lib/rosette.js) ===== */
 /* الشعار زر الرجوع إلى الآية (public/return.js): اسم الآية تحت «مثابة» */

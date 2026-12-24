@@ -26,7 +26,7 @@ const surahOfPage = (() => { let s = 1; for (const x of surahs) if (surahStart[x
   <div class="spread">
     {pair.map((x) => <MushafPage p={x} current={x === p} />)}
   </div>
-  <p class="meta" style="text-align:center">{mushafEdition}، بخطوط صفحاته من مجمع الملك فهد. انقر أي كلمة لصفحتها.</p>
+  <p class="meta" style="text-align:center">{mushafEdition}، بخطوط صفحاته من مجمع الملك فهد. اضغط أي آية لترى ما فيها.</p>
   <script define:vars={{ mushafBase: url.mushaf(0).replace(/0\/$/, ''), p, max }}>
     const go = (n) => { n = Math.min(max, Math.max(1, n)); location.href = `${mushafBase}${n}/${location.hash}`; };
     document.getElementById('m-surah').onchange = (e) => go(+e.target.value);

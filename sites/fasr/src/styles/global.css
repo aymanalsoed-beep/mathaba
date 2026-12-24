@@ -201,3 +201,11 @@ details.madda { margin-bottom: var(--space-3); }
 details.madda > summary h3 { font-size: 20px; }
 .madda-part + .madda-part { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px dashed var(--line); }
 details.madda .naql-text { margin: var(--space-2) 0; }
+
+/* خمسة عناوين في شريط فسر: تُضيَّق المسافات في الجوال حتى تظهر كلها بلا تمرير */
+@media (max-width: 520px) {
+  .nav.nav:has(> .mn) { gap: 0 !important; }
+  .nav .mn-b.mn-b.mn-b.mn-b { padding-inline: 2px !important; }
+  .nav .mn button.mn-b.mn-b::before { margin-right: 3px; }
+}
+@media (max-width: 380px) { .nav .mn-b.mn-b.mn-b.mn-b { font-size: 13.5px; } }

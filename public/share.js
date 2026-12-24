@@ -106,6 +106,7 @@
     '.msh-c .t{font-family:msh-serif,serif;white-space:pre-line}.msh-c .t .q,.msh-c .bt .q{font-family:msh-q,"Amiri Quran",serif;font-weight:400;color:var(--a);line-height:1}' +
     '.msh-c .who{text-align:center;font:700 6cqw/1.4 msh-serif,serif;color:var(--a);margin-bottom:3cqw}.msh-c .who small{display:block;font:3.3cqw/1.6 msh-sans,sans-serif;color:var(--m)}' +
     '.msh-c .ft .who{margin:0 0 2.4cqw;font-size:5cqw;text-align:right}.msh-c .no{font:700 3.4cqw/1 msh-sans,sans-serif;color:var(--n);margin-inline-start:2cqw}' +
+    '.msh-c .hd0{text-align:center;text-wrap:balance;font:700 5cqw/1.5 msh-serif,serif;color:var(--n);margin-bottom:3cqw}.msh-story .msh-c .hd0{font-size:5.6cqw}' +
     '.msh-c .ft{margin-top:auto;padding-top:3cqw}' +
     '.msh-c .ref{font:3.3cqw/1.6 msh-sans,sans-serif;color:var(--m);border-top:1px solid var(--l);padding-top:2.4cqw;margin-bottom:3cqw}' +
     '.msh-c .br{display:flex;align-items:center;gap:2.2cqw}' +
@@ -183,6 +184,13 @@
   }
   // في لوح الكلمة: الكلمة نفسها تبرز في الآية (ترتيبها في نص الآية هو رقمها في معرّفها)
   function wordOf(el) { var d = el && el.closest('[data-word]'), m = d && /^\d+:\d+:(\d+)$/.exec(d.getAttribute('data-word')); return m ? [+m[1] - 1] : undefined; }
+  // عنوان الفائدة إن كانت لا تُفهم بدونه (data-head، كالسورتين في المناسبة بينهما)، وdata-head-at موضعها الذي يفتحه الباركود
+  function headOf(el, f) {
+    var d = el && el.closest('[data-head]'); if (!d) return f;
+    f.head = d.getAttribute('data-head'); f.headOn = true;
+    var at = d.getAttribute('data-head-at'); if (at && !f.ay && !f.url) f.url = ORIGIN + at.replace(':', '/') + '/';
+    return f;
+  }
   var FX = null, JUZ = {};
   function ayahText(ay) {
     FX = FX || fetch('/fihris.json').then(function (r) { return r.json(); }).catch(function () { return null; });
@@ -263,6 +271,7 @@
     var ay = ays.map(function (x) { return '<div class="ay0' + cls + '">﴿' + ayMarked(x) + '﴾<small>' + esc(x.surah) + ' ' + ar(x.a) + '</small></div>'; }).join('');
     var who = f.who ? '<div class="who">' + esc(f.who.name) + (f.who.line ? '<small>' + esc(f.who.line) + '</small>' : '') + '</div>' : '';
     if (who && st.w === 'first') { ay = who + ay; who = ''; }
+    if (!i && f.head && f.headOn) ay = '<div class="hd0">' + esc(f.head) + '</div>' + ay;
     var ft = '<div class="ft">' + who + (f.cite ? '<div class="ref">' + esc(f.cite) + '</div>' : '') +
       '<div class="br"><i class="logo"></i><span class="nm">مثابة</span>' + (n > 1 ? '<span class="no">' + ar(i + 1) + ' / ' + ar(n) + '</span>' : '') + '<span class="qr">' + qr(f.url || urlOf(f.ay)) + '</span></div></div>';
     // ما على البطاقة كله يحدد حجم خطها، والآية الطويلة تأخذ من مكان النص
@@ -294,6 +303,7 @@
     dlg.innerHTML = '<div class="msh-box"><button type="button" class="msh-x" aria-label="إغلاق">✕</button>' +
       '<div class="msh-pv"><div class="msh-pc"></div><div class="msh-pn" hidden><button type="button" data-i="-1" aria-label="البطاقة السابقة">→</button><span></span><button type="button" data-i="1" aria-label="البطاقة التالية">←</button></div></div><div class="msh-o">' +
       '<section class="msh-as" hidden><h3>الآيات</h3><div class="msh-ays"></div><div class="msh-wds"></div></section>' +
+      (f.head ? '<section><h3>العنوان</h3><div class="msh-ays"><button type="button" data-hd="1" aria-pressed="true">' + esc(f.head) + '</button></div></section>' : '') +
       groups.map(function (g) { return '<section><h3>' + esc(g) + '</h3><div class="msh-ays">' + f.groups.map(function (x, i) { return x.g !== g ? '' : '<button type="button" data-g="' + i + '" aria-pressed="' + !!x.on + '">' + esc(x.name) + '</button>'; }).join('') + '</div></section>'; }).join('') +
       (long ? '<section class="msh-lg"><h3>النص الطويل</h3><div class="msh-sz"><button type="button" data-l="1">سلسلة بطاقات</button><button type="button" data-l="0">بطاقة واحدة</button></div></section>' : '') +
       (f.who ? '<section><h3>صاحب الترجمة</h3><div class="msh-sz"><button type="button" data-w="first">في أول البطاقة</button><button type="button" data-w="last">في آخرها</button></div></section>' : '') +
@@ -394,11 +404,11 @@
   function caption() { // نص الفائدة كاملًا بآياته وعزوه ورابطه
     var a = shownAys().map(function (x) { return '﴿' + ayPart(x) + '﴾ [' + x.surah + ': ' + ar(x.a) + ']'; });
     var who = F.who ? F.who.name : '';
-    return (st.w === 'first' ? [who] : []).concat(a, [F.plain ? F.text : '«' + F.text + '»'], F.bayt ? [F.bayt] : [], st.w === 'last' ? [who] : [], [F.cite, F.url || urlOf(F.ay)]).filter(Boolean).join('\n\n');
+    return (F.head && F.headOn ? [F.head] : []).concat(st.w === 'first' ? [who] : []).concat(a, [F.plain ? F.text : '«' + F.text + '»'], F.bayt ? [F.bayt] : [], st.w === 'last' ? [who] : [], [F.cite, F.url || urlOf(F.ay)]).filter(Boolean).join('\n\n');
   }
   function toDoc() {
     var mn = F.ays.filter(function (x) { return x.main; })[0];
-    return { title: '', url: F.url, ay: F.ay, hl: mn && mn.hl, parts: [F.el ? { el: F.el } : { html: '<p>' + esc(F.text) + '</p>' }], src: F.cite ? [F.cite] : [],
+    return { title: F.head && F.headOn ? F.head : '', url: F.url, ay: F.ay, hl: mn && mn.hl, parts: [F.el ? { el: F.el } : { html: '<p>' + esc(F.text) + '</p>' }], src: F.cite ? [F.cite] : [],
       who: F.who && { name: F.who.name, rows: F.who.rows || (F.who.line ? [['', F.who.line]] : []) }, file: F.who ? F.who.name : F.cite ? F.cite.split('،')[0] : '' };
   }
   function go(kind) {
@@ -429,6 +439,7 @@
     else if (b.dataset.s != null) { st.s = !!+b.dataset.s; draw(); }
     else if (b.dataset.w) { st.w = b.dataset.w; draw(); }
     else if (b.dataset.l != null) { st.series = !!+b.dataset.l; draw(); }
+    else if (b.dataset.hd) { F.headOn = !F.headOn; b.setAttribute('aria-pressed', String(F.headOn)); draw(); }
     else if (b.dataset.g != null) { var go1 = F.groups[+b.dataset.g]; go1.on = !go1.on; b.setAttribute('aria-pressed', String(go1.on)); draw(); }
     else if (b.dataset.i) { st.i = Math.max(0, st.i + +b.dataset.i); draw(); }
     else if (b.dataset.ay != null) { var x = F.ays[+b.dataset.ay]; x.on = !x.on; draw(); drawAys(); }
@@ -473,7 +484,7 @@
     else { var cp = block.cloneNode(true); [].forEach.call(cp.querySelectorAll('.cite, .msh-b, .mth-more, details'), function (x) { x.remove(); }); text = cp.textContent; }
     text = clean(text).replace(/^«|»$/g, '');
     var bayt = naql && naql.querySelector('.bayt') ? clean(naql.querySelector('.bayt span').textContent) : '';
-    return { text: text, cite: citeOf(block), ay: ayahOf(block), hl: wordOf(block), bayt: bayt, el: block };
+    return headOf(block, { text: text, cite: citeOf(block), ay: ayahOf(block), hl: wordOf(block), bayt: bayt, el: block });
   }
   function addBtn(host, block) {
     if (host.querySelector(':scope > .msh-b')) return;
@@ -511,7 +522,8 @@
           var b = e.target.closest('button'); if (!b) return;
           var block = selBtn._el.closest('.naql, p, li, dd, blockquote, article, section') || selBtn._el;
           var tr = window.mathabaTarjama && selBtn._el.closest('.tr') ? window.mathabaTarjama : null;
-          var f = { text: selBtn._t, cite: citeOf(block), ay: ayahOf(selBtn._el), hl: wordOf(selBtn._el), who: tr && tr.who, url: tr && tr.url, el: selBtn._h };
+          var f = { text: selBtn._t.replace(/^«([^«»]*)»$/, '$1'), cite: citeOf(block), ay: ayahOf(selBtn._el), hl: wordOf(selBtn._el), who: tr && tr.who, url: tr && tr.url, el: selBtn._h };
+          headOf(selBtn._el, f);
           hideSel(); open(f); if (b.dataset.x === 'pdf') go('pdf');
         });
         document.body.appendChild(selBtn);

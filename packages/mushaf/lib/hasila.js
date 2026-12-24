@@ -42,7 +42,7 @@ const marqumPart = (title) => async (s, a, p) => {
   return (parts.find((x) => x.startsWith(`<h4>${title}`)) || '').replace(/^<h4>[^<]*<\/h4>/, '');
 };
 const AFNAN = [['sabab', 'أسباب النزول'], ['makan', 'المكي والمدني'], ['naskh', 'الناسخ والمنسوخ'], ['munasaba', 'المناسبات'], ['mutashabih', 'المتشابه اللفظي'],
-  ['mushkil', 'مشكل القرآن'], ['hukm', 'آيات الأحكام'], ['ijaz', 'الإعجاز'], ['fadl', 'الفضائل'], ['link', 'روابط بين الآيات']];
+  ['mushkil', 'مشكل القرآن'], ['hukm', 'آيات الأحكام'], ['ijaz', 'الإعجاز'], ['qaida', 'قواعد التفسير'], ['fadl', 'الفضائل'], ['link', 'روابط بين الآيات']];
 const afnanEntry = (e) => `<div class="hs-e"><p><b>${qHtml(e.title)}</b></p>${e.summary ? `<p>${qHtml(e.summary)}</p>` : ''}${e.body ? paras(e.body) : ''}` +
   (e.aqwal?.length ? `<ul>${e.aqwal.map((q) => `<li>${qHtml(q.t)}${q.by ? ` <span class="muted">(${esc(q.by)})</span>` : ''}${q.r ? ' <span class="tag">الراجح</span>' : ''}</li>`).join('')}</ul>` : '') +
   (e.ev || []).filter((v) => v.t).map((v) => `<blockquote>${qHtml(v.t)}</blockquote><p class="muted">${esc(v.b)}${v.au ? ` (${esc(v.au)}${v.d ? ` ت${ar(v.d)}هـ` : ''})` : ''}${v.l ? `، ${esc(v.l)}` : ''}${v.sp ? ` · القائل: ${esc(v.sp)}` : ''}${v.n ? ` · ${esc(v.n)}` : ''}</p>`).join('') + '</div>';
@@ -191,10 +191,11 @@ export async function ayahParts(s, a, p, lens) {
   const off = offOf('ayah'), hs = await Promise.all(AYAH.map(([, , , f]) => f(s, a, p).catch(() => '')));
   return AYAH.flatMap(([id, n, sec], i) => (hs[i] ? partsOf(n, site[sec].name, hs[i], site[lens] ? sec === lens && id !== 'athar' : !off.has(id)) : []));
 }
-export async function wordParts(key, p) {
+// tab: لوح واحد من ألواح الكلمة، بكل مصادره، أولها هو المختار ابتداءً (at: ترتيب المصدر المفتوح)
+export async function wordParts(key, p, tab, at = 0) {
   const [s, a] = key.split(':').map(Number), w = (await fasrData(s))?.words?.[key] || {}, off = offOf('word');
-  const hs = await Promise.all(WORDS.map(([id]) => Promise.resolve(WORD[id]?.(key, s, a, p, w)).catch(() => '')));
-  return { word: w.t || '', parts: WORDS.flatMap(([id, n], i) => { const h = bare(hs[i]).trim(); return h && !isEmpty.test(h) ? partsOf(n, '', h, !off.has(id)) : []; }) };
+  const list = tab ? WORDS.filter(([id]) => id === tab) : WORDS, hs = await Promise.all(list.map(([id]) => Promise.resolve(WORD[id]?.(key, s, a, p, w)).catch(() => '')));
+  return { word: w.t || '', parts: list.flatMap(([id, n], i) => { const h = bare(hs[i]).trim(); return h && !isEmpty.test(h) ? partsOf(n, '', h, !!tab || !off.has(id)).map((x, j) => (tab ? { ...x, on: j === at } : x)) : []; }) };
 }
 // حصيلة الكلمة: تبويبات الكلمة كلها بعضها تحت بعض
 export async function wordHasila(key, p, openPick) {

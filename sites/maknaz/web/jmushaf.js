@@ -83,6 +83,8 @@ const JMushaf = (() => {
     if (J.last) J.i = Math.max(0, stepsOf(J.s).length - 1);
     J.last = 0; J.busy = 0;
     show(false);
+    const w0 = box.querySelector('.w.jm-on');
+    box.scrollTop = w0 ? w0.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 120 : 0;
     bind();
     if (page < META.pages) { pageData(page + 1); }
   }

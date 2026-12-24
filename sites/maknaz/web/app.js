@@ -1172,7 +1172,7 @@ async function route() {
     location.replace(`../تعاهد/#متون${id ? `/mk${id[1]}` : ''}`);
     return;
   }
-  $('#lists').hidden = true; $('#isnad').hidden = true;
+  $('#lists').hidden = true; $('#isnad').hidden = true; $('#jm').hidden = true; document.body.classList.remove('in-jm');
   const tah = /^t(\/|$)/.test(h);
   $('#pagek').hidden = true; $('#tawjihv').hidden = !/^tj(\/|$)/.test(h);
   $('#tahdir').hidden = !tah; $('#lens').hidden = tah || S.tajweed; $('#legend').hidden = tah; $('#tajweed').hidden = true; $('#mutun').hidden = true;
@@ -1235,6 +1235,15 @@ async function route() {
     waiting('#isnad'); await Asanid.render(h.slice(6)); if (!/^isnad\/[^/]+\/./.test(h)) scrollTo(0, 0);
     return;
   }
+  const jm = h.match(/^jm(?:\/(\d+))?$/);
+  $('#jm').hidden = !jm; document.body.classList.toggle('in-jm', !!jm);
+  if (jm) {  // مصحف الجمع (jmushaf.js)
+    S.view = 'jm'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
+    $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true;
+    if (window.mathabaPreview && !window.mathabaPreview('mushaf-jam')) { $('#jm').innerHTML = '<p class="none">مصحف الجمع قريبًا إن شاء الله.</p>'; return; }
+    await JMushaf.render(jm[1] ? +jm[1] : 0); scrollTo(0, 0);
+    return;
+  }
   const til = /^r(\/|$)/.test(h);
   $('#tilawat').hidden = !til; if (til) $('#legend').hidden = true;
   if (til) {  // فهرس المصاحف المرتلة (player.js)
@@ -1270,7 +1279,7 @@ async function route() {
   if ((m = h.match(/^p\/(\d+)$/))) S.page = +m[1];
   await renderMushaf();
 }
-const go = p => { location.hash = `#p/${Math.min(Math.max(1, p), META.pages)}`; };
+const go = p => { location.hash = `#${S.view === 'jm' ? 'jm' : 'p'}/${Math.min(Math.max(1, p), META.pages)}`; };
 
 async function init() {
   META = await getJSON('data/meta.json');
@@ -1284,8 +1293,8 @@ async function init() {
   $('#surah').innerHTML = META.surahs.map(s => `<option value="${s.n}">${ar(s.n)}. ${esc(s.name)}</option>`).join('');
   $('#surah').onchange = e => go(META.surahs[e.target.value - 1].page);
   $('#page').onchange = e => go(+e.target.value);
-  $('#prev').onclick = () => go(S.page - (innerWidth >= 1150 ? 2 : 1));
-  $('#next').onclick = () => go(S.page + (innerWidth >= 1150 ? 2 : 1));
+  $('#prev').onclick = () => go(S.page - (S.view !== 'jm' && (innerWidth >= 1150) ? 2 : 1));
+  $('#next').onclick = () => go(S.page + (S.view !== 'jm' && (innerWidth >= 1150) ? 2 : 1));
   $('#closeP').onclick = closePanel;
   S.tajweed = !!localStorage.getItem('maknaz.tajweed');
   try { S.tjPicks = (JSON.parse(localStorage.getItem('maknaz.tjpicks')) || []).filter(i => META.riwayat.some(r => r.id === i)); } catch (e) { S.tjPicks = []; }
@@ -1297,7 +1306,7 @@ async function init() {
       if (p) { Player.playKey(p.dataset.k); return; }
     }
     const b = e.target.closest('.w[data-k]');
-    if (b && S.view !== 'tahdir') { const k = b.dataset.k; history.replaceState(null, '', S.view === 'ayah' ? location.hash : `#w/${k}`); openWord(k); }
+    if (b && S.view !== 'tahdir' && S.view !== 'jm') { const k = b.dataset.k; history.replaceState(null, '', S.view === 'ayah' ? location.hash : `#w/${k}`); openWord(k); }
   });
   document.addEventListener('keydown', e => {
     if (e.target.matches('input,select')) return;
@@ -1322,7 +1331,7 @@ async function init() {
   renderBar();
   renderLegend();
   route();
-  if (!known && !/^#(t|h|m|sh|x|tj|isnad)(\/|$)/.test(location.hash)) chooser();
+  if (!known && !/^#(t|h|m|sh|x|tj|jm|isnad)(\/|$)/.test(location.hash)) chooser();
   if (typeof Player !== 'undefined') Player.init();
 }
 init();

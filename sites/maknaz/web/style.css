@@ -696,3 +696,41 @@ details.rwm[open]>summary{margin-bottom:8px}
 [data-theme=dark] :is(.w.xu,.tag.u,.tli .tag.u,.tqy,.rb-p,.ptr,.tag.draft){color:#E3B766}
 [data-theme=dark] :is(.rb-p,.tag.draft){background:var(--usul-bg)}
 [data-theme=dark] .frame.tj :is(.w.xf,.w.xu){color:inherit}
+
+/* مصحف الجمع (jmushaf.js): الصفحة، وبجانبها طريقة الجمع ورتب كل مقطع، وفي الأسفل الرتبة الحاضرة */
+.jm-w{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:22px;max-width:1240px;margin:0 auto;align-items:start;padding-bottom:130px}
+.jm-page{margin:0;position:sticky;top:calc(var(--mth-stick, 64px) + 12px);max-height:calc(100vh / var(--ui-z, 1) - var(--mth-stick, 64px) - 132px);overflow:auto}
+.jm-page .w,.jm-body li{scroll-margin:90px 0 150px}
+.jm-page .pg{width:100%}
+.jm-page .w{cursor:pointer;border-radius:6px}
+.jm-page .w.jm-none{cursor:default}
+.jm-page .w.jm-in{background:color-mix(in srgb,var(--mth-frame,var(--fay-l)) 14%,transparent)}
+.jm-page .w.jm-on{background:color-mix(in srgb,var(--mth-frame,var(--fay-l)) 42%,transparent)}
+.jm-page .w.jm-ch{box-shadow:inset 0 -3px 0 #c0392b}
+.jm-top{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.jm-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.jm-h h1{margin:0;font-size:24px;color:var(--nili)}
+.jm-pg{display:flex;align-items:center;gap:8px}
+.jm-l{margin:10px 0 4px;color:var(--muted);font-size:14px}
+.jm-rs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px 10px}
+.jm-seg{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.jm-seg.none{padding:8px 14px;opacity:.75;border-style:dashed}
+.jm-seg summary{cursor:pointer;padding:8px 14px;list-style:none}
+.jm-seg summary::-webkit-details-marker{display:none}
+.jm-seg .qt{font-family:var(--quran);font-size:20px;line-height:1.9;color:var(--nili)}
+.jm-seg.cur{border-color:var(--fay)}
+.jm-c{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--fay);color:var(--on-accent,#fff);font-size:12px}
+.jm-body{padding:0 14px 8px;border-top:1px solid var(--line)}
+.jm-body li[data-i]{cursor:pointer;border-radius:8px;padding-inline:6px}
+.jm-body li.on{background:color-mix(in srgb,var(--mth-frame,var(--fay-l)) 24%,transparent)}
+.jm-bar{position:fixed;inset-inline:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--card,#fff);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.08);padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+.jm-bar[hidden]{display:none}
+.jm-bar .nb{flex:none;width:46px;height:46px;font-size:24px}
+.jm-cur{flex:1;max-width:820px;min-width:0;text-align:center;max-height:min(24vh,150px);overflow:auto}
+.jm-cur .tshumus{margin:0;padding:0;line-height:1.9}
+@media (max-width:900px){
+  .jm-w{grid-template-columns:minmax(0,1fr);gap:12px}
+  .jm-page{position:static;max-height:none;overflow:visible}
+}
+.jm-su{display:flex;flex-direction:row;align-items:center;gap:8px;margin-bottom:8px}.jm-su select{flex:1}
+.jm-pg input{width:72px}

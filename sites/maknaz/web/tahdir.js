@@ -245,7 +245,7 @@ function tqHTML(md, c) {
 // ——— التحريرات: إسقاط الأوجه الممتنعة ———
 // قيود الكتاب (qiyud.json): لكل حكم «q» تراكيب ممتنعة، والتركيب شروط تجتمع: [باب، وجه] أو [كلمة، بعض وصف الوجه].
 // يُسقط الوجه إذا اجتمعت شروط تركيب كلها في المقطع؛ فإن غاب عن المقطع موضع شرط منها بقي الوجه ولم يُسقط
-const TH_MAX = c => c.r.length > 3 ? 4 : 12;  // ما يُعرض للراوي (ولكل من طريقي ورش) من الأوجه الصحيحة في المقطع
+const TH_MAX = () => 200;  // ما يُعرض للراوي (ولكل من طريقي ورش) من الأوجه الصحيحة في المقطع: كلها، وهذا حدّ احتياط لا يبلغه مقطع
 const plain = t => t.replace(/ٱ/g, 'ا').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '');
 const TH_PRE = {'اللامات': 'اللام ', 'الراءات': 'الراء ', 'الإدغام الكبير': 'الكبير '};
 const TH_TRY = 20000;    // حد التراكيب المفحوصة
@@ -352,7 +352,13 @@ function tReads(c, r, mds, Q) {
 }
 // ما أُسقط في المقطع وسببه من الكتاب، وتعقيب المحقق على الموضع إن وُجد
 function thDropHTML(c, S) {
-  if (!S.drop) return '';
+  if (!S.drop) {  // الشاطبية والدرة: تحريراتها في SD_NO
+    const D = S.mds.sdDrop, by = new Map();
+    if (!D) return '';
+    for (const [r, l] of D) for (const q of l) (by.get(q) || by.set(q, []).get(q)).push(r);
+    return `<details class="th thx" data-preview="tahrirat"><summary><b>أُسقط بالتحرير</b> <small class="muted">${ar(by.size)}</small></summary><ul class="thr">${[...by].map(([q, rs]) =>
+      `<li><b>${esc(rs.map(r => rwShort(r, c)).join('، '))}</b>: ${esc(q.t)}.<br>«${esc(q.q)}» <small class="muted">${esc(q.s)}</small></li>`).join('')}</ul></details>`;
+  }
   const rest = S.rest.map(x => `بقي لـ${esc(rwShort(x.r, c))} ${ar(x.n)} من الأوجه الصحيحة لم تُعرض`).join('؛ ');
   const notes = new Set(S.drop.filter(x => !x.q.all).flatMap(x => (x.q.notes || []).map(n => n.text)));
   let h = '';
@@ -429,13 +435,22 @@ function madd(l) {
   return o;
 }
 const maddOf = (md, ws, x) => md.kind.bab === B_MADD && ws.length ? madd(ws[0])[x] : undefined;
-// ما لا يجتمع لورش من طريق الشاطبية (غيث النفع، البقرة ٤٧ و١٦٦؛ والشموس ص٨٧): البدل مع ذات الياء، ومع اللين
-const WARSH_NO = cb => (cb['البدل'] === 'قصر' && cb.ya === 'تقليل') || (cb['البدل'] === 'توسط' && cb.ya === 'فتح') ||
-  (cb['البدل'] && cb['البدل'] !== 'إشباع' && cb['اللين'] === 'إشباع');
-const JAM_MAX = c => c.ref === 'ty' && c.r.length > 3 ? 4 : 16;
+// تحريرات الشاطبية: ما لا يجتمع من الأوجه، بنصه من «غيث النفع» و«الوافي». الشرط على محاور الأوجه (sdReads):
+// البدل، واللين، وya (ذوات الياء)، وdhikr (ذكرًا وبابه)، ولام (اللام في ذوات الياء)، وha (ها أنتم)
+const G_SRC = p => `غيث النفع، ص${p}`;
+const SD_NO = [
+  {who: 'ورش', no: x => (x['البدل'] === 'قصر' && x.ya === 'تقليل') || (x['البدل'] === 'توسط' && x.ya === 'فتح'), t: 'مد البدل مع ذات الياء: يأتي على القصر الفتح، وعلى التوسط التقليل، وعلى الطويل الفتح والتقليل', q: 'والصحيح أنه لا يصح منها من طريق الشاطبية إلا أربعة وهو القصر والطويل على الفتح والتوسط والطويل على التقليل', s: G_SRC('٧٠–٧١')},
+  {who: 'ورش', no: x => x['البدل'] && x['البدل'] !== 'إشباع' && x['اللين'] === 'إشباع', t: 'اللين مع مد البدل: لا يأتي على إشباع اللين إلا إشباع البدل', q: 'لأن الطويل في حرف اللين لا يأتي عليه في مد البدل إلا الطويل فقط', s: G_SRC('١٨٦–١٨٨')},
+  {who: 'ورش', no: x => x['البدل'] === 'توسط' && x.dhikr === 'بالترقيق', t: '«ذكرًا» وبابه مع مد البدل: يمتنع الترقيق على التوسط', q: 'فتأتي ستة أوجه ثلاثة مد البدل مضروبة في وجهي ذكرا وكلها جائزة إلا الترقيق على التوسط', s: G_SRC('١٠٦–١٠٧')},
+  {who: 'ورش', no: x => (x.lam === 'بالتغليظ' && x.ya === 'تقليل') || (x.lam === 'بالترقيق' && x.ya === 'فتح'), t: 'اللام في «مصلى» و«يصلى» وبابهما: التغليظ مع الفتح، والترقيق مع التقليل', q: 'فحينئذ يتعين مع التغليظ الفتح ومع الترقيق التقليل', s: 'الوافي في شرح الشاطبية، ص١٧٢'},
+  {who: '', no: x => x.ha === 'توسط' && x['المنفصل'] === 'قصر', t: '«ها أنتم» مع المنفصل: يمتنع مد «ها أنتم» مع قصر المنفصل', q: 'ولا يجوز قصر هؤلاء مع مدها أنتم لما يلزم عليه من اعتبار المغير، وعدم اعتبار المحقق', s: G_SRC('١٤٢–١٤٥')},
+];
+// «ها أنتم» لقالون والبصري وأبي جعفر همزتها مغيَّرة بالتسهيل، فلها مع المنفصل حكم وحدها
+const isHa = (r, md) => r.m !== 'tayyiba' && r.rawi !== 'ورش' && md.kind.bab === B_MADD && /«ها» التنبيه/.test(ruleTitle(md)) && /^ها?[أا]نتم$/.test(plain(md.text));
+const JAM_MAX = () => 200;  // حدّ احتياط
 // أوجه الراوي في المقطع بلا تحريرات: حاصل اختياراته في مواضع خلفه، بترتيب مواضعها
 function sdReads(c, r, mds) {
-  const per = mds.map(md => md.read.find(x => x.r.id === r.id)?.ws || []), G = [], at = [];
+  const per = mds.map(md => md.read.find(x => x.r.id === r.id)?.ws || []), G = [], at = [], sd = r.m !== 'tayyiba';
   mds.forEach((md, j) => {
     if (per[j].length < 2) return;
     let ax = null;
@@ -443,7 +458,7 @@ function sdReads(c, r, mds) {
     const ya = r.rawi === 'ورش' && md.kind.bab === B_IMALA;
     const val = w => ax ? madd(w)[ax] : ya ? (/تقليل/.test(wLabel(w)) ? 'تقليل' : 'فتح') : wLabel(w);
     const opts = [...new Set([...per[j]].sort((a, b) => wOrder(r, md, a, c) - wOrder(r, md, b, c)).map(val))];
-    const g = ax || (ya ? 'ya' : khGroup(md.sp) + '#' + [...opts].sort().join('|'));
+    const g = ax ? (isHa(r, md) ? 'ha' : ax) : (ya ? 'ya' : sd && r.rawi === 'ورش' && /ذكرا وسترا/.test(ruleTitle(md)) ? 'dhikr' : sd && r.rawi === 'ورش' && /اللام في ذوات الياء/.test(ruleTitle(md)) ? 'lam' : khGroup(md.sp) + '#' + [...opts].sort().join('|'));
     let x = G.find(y => y.g === g);
     if (!x) G.push(x = {g, opts, label: {}}); else x.opts = x.opts.filter(o => opts.includes(o)).length ? x.opts.filter(o => opts.includes(o)) : x.opts;
     for (const w of per[j]) x.label[val(w)] ||= wLabel(w);
@@ -452,7 +467,9 @@ function sdReads(c, r, mds) {
   // ما اختار الطالب فيه وجهًا للمنفصل أو البدل لزمه في سائر مواضعه
   for (const x of G) { const one = [...new Set(mds.map((md, j) => per[j].length === 1 ? maddOf(md, per[j], x.g) : undefined).filter(Boolean))]; if (one.length === 1 && x.opts.includes(one[0]) && c.pick[r.id]?.['b:' + B_MADD]) x.opts = one; }
   let combos = [[]];
-  for (const x of G) combos = combos.flatMap(cb => x.opts.map(o => [...cb, o])).filter(cb => r.rawi !== 'ورش' || r.m === 'tayyiba' || !WARSH_NO(Object.fromEntries(cb.map((o, i) => [G[i].g, o]))));
+  const no = sd ? SD_NO.filter(q => !q.who || q.who === r.rawi) : [], drop = new Set();
+  for (const x of G) combos = combos.flatMap(cb => x.opts.map(o => [...cb, o])).filter(cb => { const v = Object.fromEntries(cb.map((o, i) => [G[i].g, o])), q = no.find(y => y.no(v)); if (q) drop.add(q); return !q; });
+  if (drop.size) (mds.sdDrop ||= new Map()).set(r, [...drop]);
   return combos.slice(0, JAM_MAX(c)).map(cb => {
     const ws = per.map((l, j) => { if (!at[j]) return l; const v = cb[G.indexOf(at[j].x)], f = l.filter(w => at[j].val(w) === v); return f.length ? f : l; });
     return {r, ws, vec: ws.map(l => l.map(w => w.id).join('|')), tag: cb.map((o, i) => G[i].label[o]).join('، ')};
@@ -464,8 +481,10 @@ const isSila = (md, l) => md.kind.bab === B_MIM && /قبل همز/.test(ruleTitl
 function silaReads(reads, mds) {
   return reads.flatMap(x => {
     if (!mds.some((md, j) => isSila(md, x.ws[j]))) return [x];
-    const m = [...new Set(mds.map((md, j) => maddOf(md, x.ws[j], 'المنفصل')).filter(Boolean))];
-    return (m.length ? m : SILA_LEN(x.r, x.tag)).map((len, i, l) => ({...x, len, tag: l.length > 1 ? [x.tag, `الصلة بـ${len === 'قصر' ? 'القصر' : len === 'توسط' ? 'التوسط' : 'الإشباع'}`].filter(Boolean).join('، ') : x.tag}));
+    const m = [...new Set(mds.map((md, j) => isHa(x.r, md) ? '' : maddOf(md, x.ws[j], 'المنفصل')).filter(Boolean))];
+    // ولا تُقصر الصلة مع مد «ها أنتم» (غيث النفع ص١٥٢)
+    const ha = mds.some((md, j) => isHa(x.r, md) && maddOf(md, x.ws[j], 'المنفصل') === 'توسط');
+    return (m.length ? m : SILA_LEN(x.r, x.tag).filter(v => !(ha && v === 'قصر'))).map((len, i, l) => ({...x, len, tag: l.length > 1 ? [x.tag, `الصلة بـ${len === 'قصر' ? 'القصر' : len === 'توسط' ? 'التوسط' : 'الإشباع'}`].filter(Boolean).join('، ') : x.tag}));
   });
 }
 // ورش إذا وقف على بدل بعده ساكن عارض («مستهزءون»، «مآب»): أخذ بأقوى السببين، فله على قصر البدل الثلاثة،
@@ -662,6 +681,9 @@ function shumusHTML(c, res, S) {
   const hide = T.quiz && !S.mds.every(md => T.open.has(md.sp.id));
   const on = new Map();   // الكلمة: مواضعها، ورتبة الكلمة في الموضع (الأولى أو الثانية)
   S.mds.forEach((md, j) => md.sp.keys.forEach((k, i) => (on.get(k) || on.set(k, []).get(k)).push([j, i])));
+  // مد «ها» و«يا» في أول الكلمة، فيُكتب قبل صلة آخرها
+  const first = ([j]) => /«ها» التنبيه/.test(ruleTitle(S.mds[j])) ? 0 : 1;
+  for (const l of on.values()) l.sort((a, b) => first(a) - first(b));
   const said = new Set();
   const text = (x, keys, dk) => {
     const ws = [];

@@ -7,6 +7,7 @@ import Tafseel from '../../../components/Tafseel.astro';
 import Balagha from '../../../components/Balagha.astro';
 import Uslub from '../../../components/Uslub.astro';
 import Hqsa from '../../../components/Hqsa.astro';
+import Fawaid from '../../../components/Fawaid.astro';
 import Mutashabih from '../../../components/Mutashabih.astro';
 import { hqsaFor } from '../../../lib/hqsa';
 import { uslubByAyah } from '../../../lib/uslub';
@@ -37,6 +38,8 @@ const pg = (p: [number, number]) => p[0] === p[1] ? `ص${ar(p[0])}` : `ص${ar(p[
   </div>
 
   <TafsirSection s={s} a={n} ayahCount={surah.ayat}><Athar slot="athar" s={s} a={n} /></TafsirSection>
+
+  <Fawaid s={s} a={n} />
 
   <h2 style="margin:var(--space-6) 0 var(--space-3)">اللغة</h2>
   <div class="two">

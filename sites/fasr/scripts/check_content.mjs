@@ -38,6 +38,18 @@ for (const [f, s] of readDir('content/irab')) {
     for (const w of a.words ?? []) if (!quran.words[w.id]) errors.push(`${f}: الكلمة ${w.id} غير موجودة`);
   }
 }
+// فوائد ابن عثيمين (data/fawaid): الآيات موجودة، ولكل فقرة نص وموضع، والترقيم متصل
+const FAWAID = path.join(root, '../../data/fawaid/uthaymin');
+for (const f of fs.existsSync(FAWAID) ? fs.readdirSync(FAWAID).filter((x) => x.endsWith('.json')) : []) {
+  const d = JSON.parse(fs.readFileSync(path.join(FAWAID, f), 'utf8'));
+  for (const g of d.groups) {
+    const at = `fawaid/${f} ${g.from}-${g.to}`;
+    if (g.from > g.to || !quran.ayat[`${d.surah}:${g.from}`] || !quran.ayat[`${d.surah}:${g.to}`]) errors.push(`${at}: آيات غير موجودة`);
+    if (!g.items.length) errors.push(`${at}: قسم بلا فوائد`);
+    g.items.filter((i) => i.n).forEach((i, k) => { if (i.n !== k + 1) errors.push(`${at}: ترقيم غير متصل عند ${i.n}`); });
+    for (const i of g.items) if (!i.paras.length || i.paras.some((p) => !p.t || !/^ج\d+\/ص\d+$/.test(p.p) || !p.pg)) errors.push(`${at} (${i.n}): فقرة بلا نص أو موضع`);
+  }
+}
 for (const w of warn) console.warn('تنبيه:', w);
 if (errors.length) { for (const e of errors) console.error('خطأ:', e); process.exit(1); }
 console.log('المحتوى سليم.');

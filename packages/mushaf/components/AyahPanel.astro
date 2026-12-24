@@ -153,9 +153,19 @@ const base = url.home();
     const t = tabOf(level);
     sub.innerHTML = list.map(([id, n]) => `<button type="button" role="tab" class="lens sub" data-tab="${id}" aria-selected="${id === t}" style="--c:#0F172A">${n}</button>`).join('');
   }
+  // نص اللوح المفتوح كما يراه القارئ (المطوي لا يدخل)، ومصدره من سطره الأخير؛ وتنبيهات الموقع ليست من الفائدة
+  function wordCard(root, n) {
+    const c = root.cloneNode(true); c.querySelectorAll('button, .more, .src-chips, .wx, details:not([open]), summary').forEach((x) => x.remove());
+    c.querySelectorAll('br').forEach((x) => x.replaceWith(' '));
+    const tx = (x) => x.textContent.replace(/\s+/g, ' ').trim(), notes = [...c.querySelectorAll('p.muted')], src = notes.map(tx).filter((x) => /،/.test(x) && !/^(لا|لم) /.test(x)).pop() || '';
+    notes.forEach((x) => x.remove());
+    const text = [...c.querySelectorAll('p, li, h4, blockquote')].filter((x) => !x.parentElement.closest('p, li, blockquote')).map(tx).filter(Boolean).join('\n');
+    return text.replace(/\s/g, '').length > 3 ? { text, cite: src.replace(/\s*·?\s*المصدر\s*\.?$/, '').replace(/[.\s]+$/, '') || `${n}، من قسم ${tabOf('word') === 'qiraat' ? 'مكنز' : 'فسر'} في مثابة` } : null;
+  }
   async function renderLevel() {
     const { s, a, p } = cur, po = pickOpen, body = document.getElementById('panel-b'), t = tabOf(level), want = `${level}|${t}|${s}:${a}:${cur.w}`;
     const done = (h) => { if (want === `${level}|${tabOf(level)}|${cur.s}:${cur.a}:${cur.w}`) body.innerHTML = h; };
+    if (level === 'word') body.dataset.word = cur.w; else delete body.dataset.word; // تبرز في بطاقة «شارك»
     body.innerHTML = loader();
     if (level === 'word' && t === HASILA[0]) {
       const r = await LV.wordLevel(cur.w, p, 'stats'); // لاسم الكلمة في العنوان
@@ -165,7 +175,7 @@ const base = url.home();
     } else if (level === 'word') {
       const r = await LV.wordLevel(cur.w, p, t);
       document.getElementById('panel-t').textContent = `${r.t || cur.w} · ${names[s]} ${ar(a)}`;
-      done(r.html);
+      done(r.html + (['mana', 'qiraat', 'sarf', 'bayan', 'irab', 'uslub'].includes(t) ? '<p class="wx"><button type="button" class="btn" data-wx="card">بطاقة</button> <button type="button" class="btn" data-wx="pdf">ملف PDF</button> <span class="muted" role="status"></span></p>' : ''));
     } else if (level === 'page') {
       document.getElementById('panel-t').textContent = `الصفحة ${ar(p)}`;
       const ayat = [...new Set([...document.querySelectorAll(`.frame [data-p="${p}"][data-a]`)].map((e) => e.dataset.a))].map((k) => k.split(':').map(Number));
@@ -191,6 +201,7 @@ const base = url.home();
     tools.querySelectorAll('[data-tool="listen"], [data-tool="repeat"]').forEach((b) => { b.hidden = !L; });
     { const mr = tools.querySelector('[data-tool="murattal"]'); if (mr) mr.href = mr.href.replace(/#a\/.*$/, `#a/${cur.s}/${cur.a}`); }
     subtabs(); lit();
+    if (level === 'ayah') delete document.getElementById('panel-b').dataset.word;
     if (level !== 'ayah') { renderLevel(); return; }
     document.getElementById('panel-t').textContent = `${names[cur.s]} · الآية ${ar(cur.a)}`;
     const { s, a, p } = cur, x = lens === ALL.id ? ALL : site[lens];
@@ -389,6 +400,24 @@ const base = url.home();
     }
     const tool = e.target.closest('button[data-tool]');
     if (tool && cur && ['note', 'hl', 'coll', 'card', 'tajwid'].includes(tool.dataset.tool)) { toolBox(tool.dataset.tool); return; }
+    // فائدة الكلمة من اللوح المفتوح بطاقةً أو ملفًّا، والكلمة بارزة في آيتها
+    const wx = e.target.closest('[data-wx]');
+    if (wx && cur?.w) {
+      const { s, a, p, w } = cur, t = tabOf('word'), n = LEVELS.word.find(([id]) => id === t)[1], body = document.getElementById('panel-b'), say = (m) => { wx.parentNode.querySelector('span').textContent = m; };
+      const panes = [...body.querySelectorAll('.src-pane')], i = Math.max(0, panes.findIndex((x) => !x.hidden)), hl = [w.split(':')[2] - 1], word = (document.getElementById('panel-t').textContent || '').split(' · ')[0];
+      say('');
+      if (wx.dataset.wx === 'card') {
+        const f = wordCard(panes[i] || body, n);
+        if (!f) return say('لا نص هنا للبطاقة. افتح ما تريد مشاركته أولًا.');
+        window.mathabaShareOpen({ ...f, text: `${n}: ﴿${word}﴾\n${f.text}`, plain: true, ay: { s, a }, hl, toPDF: () => wordPDF() });
+      } else { wx.disabled = true; try { await wordPDF(); } catch { say('تعذّر، أعد المحاولة.'); } wx.disabled = false; }
+      return;
+      async function wordPDF() {
+        const r = await wordParts(w, p, t, i); if (!r.parts.length) return say('لا نص هنا للملف.');
+        if (!r.parts.some((x) => x.on)) r.parts[0].on = true;
+        await window.mathabaMalaf({ kicker: n, title: word, sub: `سورة ${names[s]}، الآية ${ar(a)}`, ay: { s, a }, hl, parts: r.parts, file: `${n} ${names[s]} ${ar(a)} كلمة ${ar(w.split(':')[2])}` });
+      }
+    }
     const pdf = tool?.dataset.tool === 'malaf' ? tool : e.target.closest('[data-hs-pdf]');
     if (pdf && cur) { // ما في مثابة عن الآية أو الكلمة ملفًّا، يختار القارئ أبوابه (public/malaf/malaf.js)
       const { s, a, p, w } = cur, was = pdf.textContent, word = pdf.dataset.hsPdf === 'word', at = `سورة ${names[s]}، الآية ${ar(a)}`;
@@ -396,7 +425,7 @@ const base = url.home();
       try {
         const r = word ? await wordParts(w, p) : { parts: await ayahParts(s, a, p, pdf.dataset.hsPdf ? ALL.id : lens) }, parts = r.parts;
         if (parts.length && !parts.some((x) => x.on)) parts.forEach((x) => { x.on = true; });
-        if (parts.length) await window.mathabaMalaf(word ? { kicker: 'حصيلة مثابة', title: r.word, sub: at, ay: { s, a }, parts, file: `حصيلة ${names[s]} ${ar(a)} كلمة ${ar(w.split(':')[2])}` }
+        if (parts.length) await window.mathabaMalaf(word ? { kicker: 'حصيلة مثابة', title: r.word, sub: at, ay: { s, a }, hl: [w.split(':')[2] - 1], parts, file: `حصيلة ${names[s]} ${ar(a)} كلمة ${ar(w.split(':')[2])}` }
           : { kicker: pdf.dataset.hsPdf ? 'حصيلة مثابة' : '', title: at, ay: { s, a }, parts });
       } catch { pdf.textContent = 'تعذّر، أعد المحاولة'; await new Promise((r) => setTimeout(r, 2500)); }
       pdf.disabled = false; pdf.textContent = was; return;

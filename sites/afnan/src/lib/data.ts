@@ -37,6 +37,7 @@ export const KINDS = {
   nuzul: { name: 'أحوال النزول', color: '#7A4E8C' },
   usul: { name: 'مباحث الأصول في القرآن', color: '#4E6B5C' },
   wajh: { name: 'الوجوه والنظائر', color: '#8C4E5B' },
+  qaida: { name: 'قواعد التفسير', color: '#4A6A8A' },
   fadl: { name: 'الفضائل', color: '#2F8F83' },
   asma: { name: 'أسماء السور', color: '#3F7F6B' },
   maqati: { name: 'مقاطع السورة', color: '#5B7F3F' },
@@ -138,6 +139,8 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
   .concat(readJson('usul/usul.json') as Entry[])
   // الوجوه والنظائر: content/wujuh/wujuh.json من «الإتقان» النوع ٣٩ (scripts/wujuh/build.py)
   .concat(readJson('wujuh/wujuh.json') as Entry[])
+  // قواعد التفسير: content/qawaid/qawaid.json من «القواعد الحسان» للسعدي (scripts/qawaid/build.py)
+  .concat(readJson('qawaid/qawaid.json') as Entry[])
   // أسماء السور: ملف لكل سورة (content/asma/NNN.json) فيه أسماؤها ومن سمّاها بها، بنقول مصادرها
   .concat(fs.readdirSync(path.join(CONTENT, 'asma')).filter((f) => f.endsWith('.json')).sort()
     .map((f) => readJson(`asma/${f}`) as Entry))
@@ -171,7 +174,16 @@ export const entrySurah = (e: Entry) => e.anchors[0]?.s ?? 0;
 /** العلم الكثير المداخل يُقسم صفحاتٍ على السور (/علم/<نوع>/<سورة>/)، والقليل في صفحة واحدة. */
 export const SPLIT = 40;
 export const kindEntries = (k: string) => entries.filter((e) => e.kind === k);
-export const isSplit = (k: string) => kindEntries(k).length > SPLIT;
+export const isSplit = (k: string) => k !== 'qaida' && kindEntries(k).length > SPLIT; // القواعد مرتبة على كتابها لا على السور
+
+// قواعد التفسير: فقراتها (paras) وأبوابها في صفحة العلم. الأبواب من وضع مثابة، لا من الكتاب.
+export type QaidaPara = { t: string; p: string; refs?: string[] };
+export const QAIDA_BABS: Record<string, string> = {
+  dalalat: 'دلالات الألفاظ والسياق', tariqa: 'طريقة القرآن في البيان والتقرير', asma: 'الأسماء الحسنى وختم الآيات', hidayat: 'هدايات وسنن',
+};
+/** كلام السعدي عن الآية نفسها في القاعدة. الفقرة التي تسرد آيات كثيرة بلا كلام على كل آية لا تُعرض، ويكفي أول القاعدة. */
+export const qaidaAt = (e: Entry, id: string): QaidaPara[] =>
+  ((e.paras as QaidaPara[] | undefined) ?? []).filter((x) => x.refs?.includes(id) && x.refs.length <= 8);
 
 /** كل الآيات التي يغطيها الموضع. موضع بلا آية = السورة كلها. */
 export function anchorAyat(x: Anchor): string[] {
@@ -217,6 +229,7 @@ export type Link = { to: string; kind: Kind; entry: Entry; role?: string; note?:
 export function linksOf(id: string): Link[] {
   const out: Link[] = [];
   for (const e of entriesByAyah.get(id) ?? []) {
+    if (e.kind === 'qaida') continue; // آيات القاعدة أمثلة لها، وليست صلةً بين آية وآية
     const mine = e.anchors.find((x) => !isSurahAnchor(x) && anchorAyat(x).includes(id));
     // الآية المفسِّرة أو المبيِّنة تتصل بالآية التي فسّرتها وحدها، لا بأخواتها المستشهد بها معها
     const leaf = mine?.role === 'mufassir' || mine?.role === 'mubayyin';

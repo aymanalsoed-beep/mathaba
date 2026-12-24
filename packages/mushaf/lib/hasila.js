@@ -42,7 +42,7 @@ const marqumPart = (title) => async (s, a, p) => {
   return (parts.find((x) => x.startsWith(`<h4>${title}`)) || '').replace(/^<h4>[^<]*<\/h4>/, '');
 };
 const AFNAN = [['sabab', 'أسباب النزول'], ['makan', 'المكي والمدني'], ['naskh', 'الناسخ والمنسوخ'], ['munasaba', 'المناسبات'], ['mutashabih', 'المتشابه اللفظي'],
-  ['mushkil', 'مشكل القرآن'], ['hukm', 'آيات الأحكام'], ['ijaz', 'الإعجاز'], ['fadl', 'الفضائل'], ['link', 'روابط بين الآيات']];
+  ['mushkil', 'مشكل القرآن'], ['hukm', 'آيات الأحكام'], ['ijaz', 'الإعجاز'], ['qaida', 'قواعد التفسير'], ['fadl', 'الفضائل'], ['link', 'روابط بين الآيات']];
 const afnanEntry = (e) => `<div class="hs-e"><p><b>${qHtml(e.title)}</b></p>${e.summary ? `<p>${qHtml(e.summary)}</p>` : ''}${e.body ? paras(e.body) : ''}` +
   (e.aqwal?.length ? `<ul>${e.aqwal.map((q) => `<li>${qHtml(q.t)}${q.by ? ` <span class="muted">(${esc(q.by)})</span>` : ''}${q.r ? ' <span class="tag">الراجح</span>' : ''}</li>`).join('')}</ul>` : '') +
   (e.ev || []).filter((v) => v.t).map((v) => `<blockquote>${qHtml(v.t)}</blockquote><p class="muted">${esc(v.b)}${v.au ? ` (${esc(v.au)}${v.d ? ` ت${ar(v.d)}هـ` : ''})` : ''}${v.l ? `، ${esc(v.l)}` : ''}${v.sp ? ` · القائل: ${esc(v.sp)}` : ''}${v.n ? ` · ${esc(v.n)}` : ''}</p>`).join('') + '</div>';

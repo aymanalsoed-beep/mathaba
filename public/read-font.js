@@ -7,6 +7,35 @@
  * يُحمَّل في <head> (مثابة: Base.astro، والأقسام: scripts/sections/build.py)، ويبني زر «الخطوط والألوان»
  * في الشريط العلوي (لوحة الخط هنا، ولوحة الألوان من theme.js)، ولوحتاه تظهران أيضًا في صفحة /إعدادات/. */
 (function () {
+  // حجم الواجهة كلها (mathaba-ui، من /إعدادات/): يكبّر الأزرار والقوائم والمصحف معًا، في مثابة والأقسام كلها.
+  // --ui-z نسبته: وحدات الشاشة (vh وvw) لا تتغير به، فتُقسم عليها في ملفات التنسيق. و--ui-u مقلوبها (yumn.css).
+  (function () {
+    var H = document.documentElement, Z = 1, K = 0;
+    var scale = function () {
+      var z = 1; try { z = +localStorage.getItem('mathaba-ui') || 1; } catch (e) {}
+      Z = z; K = 0;
+      H.style.zoom = z !== 1 ? String(z) : '';
+      if (z !== 1) { H.style.setProperty('--ui-z', z); H.style.setProperty('--ui-u', 1 / z); }
+      else { H.style.removeProperty('--ui-z'); H.style.removeProperty('--ui-u'); }
+    };
+    scale();
+    window.mathabaUiScale = scale;
+    addEventListener('storage', function (e) { if (e.key === 'mathaba-ui') scale(); });
+    // موضع عنصر وأبعاد الشاشة بوحدات الصفحة نفسها، ليوضع بها عنصر عائم (left وtop) مهما كان حجم الواجهة.
+    // المتصفحات تختلف: أحدثها يعطي getBoundingClientRect بعد التكبير، وأقدمها قبله، فيُقاس ذلك مرة.
+    var k = function () {
+      if (Z === 1) return 1;
+      if (!K && document.body) {
+        var t = document.createElement('div'); t.style.cssText = 'position:fixed;top:0;left:0;width:100px;height:1px;visibility:hidden';
+        document.body.appendChild(t); K = Math.abs(t.getBoundingClientRect().width - 100) > 1 ? Z : 1; t.remove();
+      }
+      return K || 1;
+    };
+    window.mthBox = function (el) {
+      var r = el.getBoundingClientRect(), n = k();
+      return { left: r.left / n, right: r.right / n, top: r.top / n, bottom: r.bottom / n, width: r.width / n, height: r.height / n, W: innerWidth / Z, H: innerHeight / Z };
+    };
+  })();
   // خانات الأرقام (type=number) لا تقبل في أكثر المتصفحات إلا 0-9، فتُحوَّل الأرقام العربية والفارسية عند كتابتها أو لصقها،
   // في مثابة والأقسام كلها، ومنها الخانات التي تُبنى بعد فتح الصفحة
   document.addEventListener('beforeinput', function (e) {
@@ -23,6 +52,10 @@
   try { var me4 = document.currentScript; if (me4 && me4.src && !document.querySelector('script[data-mth-menus]')) {
     var mn = document.createElement('script'); mn.src = me4.src.replace(/read-font\.js(\?.*)?$/, 'menus.js'); mn.defer = true; mn.setAttribute('data-mth-menus', '');
     (document.head || document.documentElement).appendChild(mn); } } catch (e) {}
+  // «أبلغ عن خطأ» (public/report.js): عند تحديد نص، وفي قائمة «⋯» بجانب «شارك»؛ البلاغات في صفحة المراجعة
+  try { var me5 = document.currentScript; if (me5 && me5.src && !document.querySelector('script[data-mth-report]')) {
+    var rp = document.createElement('script'); rp.src = me5.src.replace(/read-font\.js(\?.*)?$/, 'report.js'); rp.defer = true; rp.setAttribute('data-mth-report', '');
+    (document.head || document.documentElement).appendChild(rp); } } catch (e) {}
   // «شارك الفائدة» بطاقةً مصوّرة (public/share.js)، بزر بجانب كل نقل وبالتظليل، في مثابة والأقسام كلها
   try { var me2 = document.currentScript; if (me2 && me2.src && !document.querySelector('script[data-mth-share]')) {
     var sh = document.createElement('script'); sh.src = me2.src.replace(/read-font\.js(\?.*)?$/, 'share.js'); sh.defer = true; sh.setAttribute('data-mth-share', '');

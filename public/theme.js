@@ -77,9 +77,6 @@
     return t;
   }
   var cur = apply();
-  // حجم الواجهة كلها (mathaba-ui): يكبّر الأزرار والقوائم والمصحف معًا
-  var uiScale = function () { var z = +get('mathaba-ui'); root.style.zoom = z && z !== 1 ? String(z) : ''; };
-  uiScale();
   // زر القمر: ينقل بين آخر طراز نهاري وآخر طراز ليلي
   window.mathabaToggleNight = function () {
     var dark = cur[3];
@@ -172,8 +169,6 @@
   addEventListener('storage', function (e) {
     if (e.key === KEY && find(e.newValue)) { skin = e.newValue; cur = apply(); mark(); }
     if (e.key === FKEY) { frame = e.newValue || ''; cur = apply(); mark(); }
-    if (e.key === 'mathaba-ui') uiScale();
     if (e.key === 'mathaba-night') window.mathabaAutoNight();
   });
-  window.mathabaUiScale = uiScale;
 })();

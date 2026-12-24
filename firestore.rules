@@ -92,6 +92,24 @@ service cloud.firestore {
       allow read, write: if signedIn() && request.auth.uid == uid && docId == 'prefs';
     }
 
+    // بلاغات القراء عن الأخطاء (public/report.js): يرسلها أي قارئ بلا حساب، بحقول محدودة،
+    // ولا يقرؤها ولا يغيّرها إلا المدير الكامل (صفحة المراجعة)
+    match /reports/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['text', 'note', 'fix', 'cite', 'ayah', 'url', 'site', 'status', 'createdAt'])
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
+        && request.resource.data.note is string && request.resource.data.note.size() >= 3 && request.resource.data.note.size() <= 2000
+        && request.resource.data.fix is string && request.resource.data.fix.size() <= 2000
+        && request.resource.data.cite is string && request.resource.data.cite.size() <= 2000
+        && request.resource.data.ayah is string && request.resource.data.ayah.size() <= 12
+        && request.resource.data.url is string && request.resource.data.url.size() <= 500
+        && request.resource.data.site in ['hub', 'fasr', 'marqum', 'maknaz', 'afnan'];
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['new', 'done'];
+    }
+
     match /admins/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       // المدير الكامل يعيّن مشرفي الأقسام ويزيلهم، ولا يُنشأ مدير كامل ولا يُحذف إلا من لوحة Firebase

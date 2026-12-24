@@ -133,6 +133,15 @@ export async function pending() {
   const snap = await getDocs(q);
   return rows(snap).sort((a, b) => (a.createdAt?.seconds ?? 0) - (b.createdAt?.seconds ?? 0));
 }
+// بلاغات القراء عن الأخطاء (public/report.js تكتبها، والمدير يقرؤها هنا)
+export type Report = { id: string; text: string; note: string; fix: string; cite: string; ayah: string; url: string; site: string; status: 'new' | 'done'; createdAt?: { seconds: number } };
+export async function reports(): Promise<Report[]> {
+  const snap = await getDocs(collection(db!, 'reports'));
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Report, 'id'>) }))
+    .sort((a, b) => (a.status === b.status ? 0 : a.status === 'new' ? -1 : 1) || (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0));
+}
+export const reportDone = (id: string, done: boolean) => updateDoc(doc(db!, 'reports', id), { status: done ? 'done' : 'new' });
+export const reportDelete = (id: string) => deleteDoc(doc(db!, 'reports', id));
 export async function approve(f: Faida) {
   const b = writeBatch(db!);
   const { title, body, s, from, to, keys, site, source } = f, kind = f.kind ?? 'faida';

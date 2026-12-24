@@ -6,6 +6,8 @@ import EntryCard from '../../../components/EntryCard.astro';
 import EntryTools from '../../../components/EntryTools.astro';
 import QaidaExport from '../../../components/QaidaExport.astro';
 import EntrySearch from '../../../components/EntrySearch.astro';
+import IlmBooks from '../../../components/IlmBooks.astro';
+import { lociOf, booksOf, fawaidOf } from '../../../lib/ulum';
 import { QAIDA_BABS, KINDS, STATUS, url, ar, surahByNum, kindEntries, isSplit, shownStatus, entrySurah, entryBooks, type Kind, type Shown } from '../../../lib/data';
 export function getStaticPaths() { return Object.keys(KINDS).map((k) => ({ params: { k } })); }
 const k = Astro.params.k as Kind;
@@ -17,11 +19,19 @@ for (const e of [...list].sort((a, b) => entrySurah(a) - entrySurah(b))) { const
 const count = (l: typeof list) => { const c: Record<Shown, number> = { reviewed: 0, naql: 0, draft: 0 }; for (const e of l) c[shownStatus(e)]++; return c; };
 const all = count(list);
 const bookKeys = [...new Set(list.flatMap(entryBooks))];
+const loci = lociOf(k), kutub = booksOf(k), fawaid = fawaidOf(k);
+const nBooks = new Set([...loci.map((l) => l.book), ...kutub.own, ...kutub.cited.map(([b]) => b)]).size;
+const tabs: [string, string, number][] = [['ayat', k === 'qaida' ? 'القواعد' : 'الآيات', 0], ['kutub', 'في الكتب', nBooks], ['fawaid', 'فوائد', fawaid.length]];
+const shown = tabs.filter(([id, , n]) => id === 'ayat' || n);
 ---
 <Base title={v.name} section="sciences">
   <Crumbs items={[['العلوم', url.page('العلوم')], [v.name]]} />
   <h1 style={`--c:${v.color}`}><span class="dot" style="width:18px;height:18px;vertical-align:middle"></span> {v.name}</h1>
   <p class="meta">{list.length ? `${ar(list.length)} ${k === 'qaida' ? 'قاعدة، بترتيب الكتاب في كل باب' : 'مدخل، مرتبة على المصحف'}${split ? `، في ${ar(groups.size)} سورة` : ''}.` : 'لم تُدخل مادة هذا العلم بعد.'}</p>
+  {shown.length > 1 && <div class="ilm-tabs" role="tablist" aria-label={`أقسام صفحة ${v.name}`}>
+    {shown.map(([id, name, n], i) => <a role="tab" href={`#t-${id}`} data-t={id} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`p-${id}`}>{name}{n > 0 && <span class="meta"> {ar(n)}</span>}</a>)}
+  </div>}
+  <div id="p-ayat" class="ilm-pane">
   {list.length > 0 && <EntrySearch kind={k} />}
   {split ? (
     <section class="sect">
@@ -42,6 +52,28 @@ const bookKeys = [...new Set(list.flatMap(entryBooks))];
       {Object.entries(QAIDA_BABS).map(([b, name]) => <section class="sect" id={`bab-${b}`}><div class="sect-h"><h2>{name}</h2></div>{list.filter((e) => e.bab === b).map((e) => <EntryCard e={e} />)}</section>)}
     </> : <><EntryTools bookKeys={bookKeys} />{list.map((e) => <EntryCard e={e} />)}</>}</div>
   )}
+  </div>
+  <IlmBooks name={v.name} loci={loci} own={kutub.own} cited={kutub.cited} fawaid={fawaid} />
+  <script is:inline>
+    // «الآيات» و«في الكتب» و«فوائد»: قسم واحد ظاهر، والرابط ‎#t-kutub‎ و‎#t-fawaid‎ يفتح قسمه
+    (function () {
+      var tabs = [].slice.call(document.querySelectorAll('.ilm-tabs a')); if (!tabs.length) return;
+      function show(t) {
+        tabs.forEach(function (a) {
+          var on = a.dataset.t === t; a.setAttribute('aria-selected', on ? 'true' : 'false');
+          document.getElementById('p-' + a.dataset.t).hidden = !on;
+        });
+      }
+      function fromHash() {
+        var h = decodeURIComponent(location.hash.slice(1)), el = h && document.getElementById(h), pane = el && el.closest('.ilm-pane');
+        var t = /^t-/.test(h) ? h.slice(2) : pane ? pane.id.slice(2) : 'ayat';
+        show(tabs.some(function (a) { return a.dataset.t === t; }) ? t : 'ayat');
+        if (pane) el.scrollIntoView();
+      }
+      tabs.forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); show(a.dataset.t); history.replaceState(null, '', location.search + '#t-' + a.dataset.t); }); });
+      addEventListener('hashchange', fromHash); fromHash();
+    })();
+  </script>
   {split && <script is:inline define:vars={{ ids: Object.fromEntries(list.map((e) => [e.id, entrySurah(e)])) }}>
     // الروابط القديمة: /علم/<نوع>/#s<سورة> و/علم/<نوع>/#<معرّف المدخل> تُحوَّل إلى صفحة السورة
     (function () {

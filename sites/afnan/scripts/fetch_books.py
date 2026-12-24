@@ -71,7 +71,8 @@ def clean_page(raw, keep_notes=False):
     """نص المؤلف وحده: بلا حواشي المحققين ولا أرقام إحالاتها، والعناوين أسطر تبدأ بـ «## ».
 
     keep_notes: الحواشي للمؤلف نفسه (طبعة بلا محقق)، فتبقى بعد سطر «---» وتبقى أرقامها."""
-    parts = FOOT_SPLIT.split(raw or '', maxsplit=1)
+    raw = re.sub(r'\(\^([٠-٩0-9]+)\)', r'(\1)', raw or '')  # بعض الكتب تكتب رقم الحاشية «(^١)»
+    parts = FOOT_SPLIT.split(raw, maxsplit=1)
     text = parts[0]
     if keep_notes:
         notes = tidy(parts[1]) if len(parts) > 1 else ''

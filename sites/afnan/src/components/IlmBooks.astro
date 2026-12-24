@@ -1,0 +1,46 @@
+---
+// قسما «في الكتب» و«فوائد» من صفحة العلم (src/lib/ulum.ts).
+import { books, url, ar } from '../lib/data';
+import { libByKey, libUrl, locName } from '../lib/library';
+import type { Locus, UlumFaida } from '../lib/ulum';
+interface Props { name: string; loci: Locus[]; own: string[]; cited: [string, number][]; fawaid: UlumFaida[] }
+const { name, loci, own, cited, fawaid } = Astro.props;
+const open = (b: string) => libByKey.has(b) ? libUrl.book(b) : `${url.page('المصادر')}#b-${b}`;
+const by = (b: string) => `${books[b].author}${books[b].death ? ` (ت ${ar(books[b].death!)}هـ)` : ''}`;
+const LONG = 600, CUT = 420;
+const lead = (t: string) => { let c = t.lastIndexOf(' ', CUT); const q = t.lastIndexOf('﴿', c); if (q > t.lastIndexOf('﴾', c)) c = q; return t.slice(0, c).trim(); };
+---
+{(loci.length > 0 || own.length > 0 || cited.length > 0) && <div id="p-kutub" class="ilm-pane">
+  {loci.length > 0 && <section class="sect loci">
+    <div class="sect-h"><h2>موضعه في الكتب الجامعة</h2><span class="meta">يفتح الباب في الكتاب بترقيم طبعته</span></div>
+    {loci.map((l) => <article class="locus">
+      <h3><a href={libUrl.book(l.book)}>{books[l.book].title}</a> <span class="meta">{by(l.book)}</span></h3>
+      <ul>{l.heads.map((h) => <li><a href={h.href}>{h.t}</a><span class="meta">{h.loc}</span></li>)}</ul>
+    </article>)}
+  </section>}
+  {own.length > 0 && <section class="sect">
+    <div class="sect-h"><h2>الكتب المفردة فيه</h2></div>
+    <div class="grid" style="--min:260px">
+      {own.map((b) => <a class="tile" href={open(b)}><div class="big" style="font-size:19px">{books[b].title}</div><div>{by(b)}</div><div class="meta">{libByKey.has(b) ? `${ar(libByKey.get(b)!.pages)} صفحة` : 'لم يُدخل نصه'}</div></a>)}
+    </div>
+  </section>}
+  {cited.length > 0 && <section class="sect">
+    <div class="sect-h"><h2>كتب أخرى نقلت عنها مداخله</h2></div>
+    <div class="tags">{cited.map(([b, n]) => <a class="tag" href={open(b)}>{books[b].title} ({ar(n)})</a>)}</div>
+  </section>}
+</div>}
+{fawaid.length > 0 && <div id="p-fawaid" class="ilm-pane">
+  <p class="meta">ما عنونه المؤلف نفسه بـ«فائدة» أو «تنبيه» في أبواب {name}، بلفظه.</p>
+  <div style="max-width:760px">
+    {fawaid.map((f) => { const long = f.t.length > LONG; return (
+      <article class="card entry" id={f.id}>
+        <h3><span class="kind">{f.type}</span></h3>
+        <div class="naql" data-cite={`${books[f.book].title}، ${by(f.book)}، ${locName(libByKey.get(f.book)!, f.v, f.p)}`} style="border-top:0;margin-top:0;padding-top:0">
+          {long ? <details class="naql-more"><summary><span class="naql-text faida-t">{lead(f.t)} …</span> <span class="meta">النص كاملًا</span></summary><p class="naql-text faida-t">{f.t}</p></details>
+            : <p class="naql-text faida-t">{f.t}</p>}
+          <div class="src"><a class="book" href={libUrl.book(f.book)}><b>{books[f.book].title}</b></a> {by(f.book)}، {locName(libByKey.get(f.book)!, f.v, f.p)}
+            <a class="read" href={libUrl.page(f.book, f.v, f.p)}>{f.more ? 'بقيتها في الكتاب' : 'في الكتاب'} ←</a></div>
+        </div>
+      </article>); })}
+  </div>
+</div>}

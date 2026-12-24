@@ -1,13 +1,14 @@
 ---
 // «كتب التفسير»: عرض تفسير الآية كتابًا كتابًا على طريقة الباحث القرآني.
 // الفهرس (الكتب والتصنيف ومدى كل مقطع) يُبنى مع الصفحة، والنص يُجلب على جهة العميل
-// من نسخة QUL المثبتة (spa5k/tafsir_api) آيةً آية، فلا يثقل الموقع.
+// من نسخة QUL المثبتة (spa5k/tafsir_api) آيةً آية، فلا يثقل الموقع؛
+// والكتب ذات الحقل local نصها في public/data/tafsir (من «تراث»، انظر scripts/build_turath_tafsir.py).
 import '../styles/kutub.css';
 import { tafsirMeta, tafsirSpansFor, tafsirMissingFor, tafsirPagesFor, url } from '../lib/data';
 interface Props { s: number; a: number; ayahCount: number }
 const { s, a, ayahCount } = Astro.props;
 const sp = Object.fromEntries(Object.entries(tafsirSpansFor(s, a)).filter(([, [f, t]]) => f !== t));
-const cfg = { s, a, n: ayahCount, u: url.ayah(0, 0).replace(/0\/0\/$/, ''), sp, x: tafsirMissingFor(s, a), pg: Object.fromEntries(Object.entries(tafsirPagesFor(s, a)).map(([k, v]) => [tafsirMeta.books.findIndex((b) => b.slug === k), v])) };
+const cfg = { s, a, n: ayahCount, u: url.ayah(0, 0).replace(/0\/0\/$/, ''), h: url.home(), sp, x: tafsirMissingFor(s, a), pg: Object.fromEntries(Object.entries(tafsirPagesFor(s, a)).map(([k, v]) => [tafsirMeta.books.findIndex((b) => b.slug === k), v])) };
 ---
 <div class="kutub" data-cfg={JSON.stringify(cfg)}>
   <div class="ku-bar">
@@ -37,7 +38,7 @@ const cfg = { s, a, n: ayahCount, u: url.ayah(0, 0).replace(/0\/0\/$/, ''), sp, 
   </div>
   <div class="ku-all" hidden></div>
 
-  <p class="meta ku-src">النصوص من نسخ <a href="https://qul.tarteel.ai">QUL</a> المنشورة في <a href={`https://github.com/${tafsirMeta.source.repo}`}>tafsir_api</a>؛ وأرقام الحواشي في آخر كل مقطع.</p>
+  <p class="meta ku-src">النصوص من نسخ <a href="https://qul.tarteel.ai">QUL</a> المنشورة في <a href={`https://github.com/${tafsirMeta.source.repo}`}>tafsir_api</a>، وبعضها من <a href="https://app.turath.io">تراث</a> كما يُذكر في «حول الكتاب»؛ وأرقام الحواشي في آخر كل مقطع.</p>
 </div>
 
 <script>
@@ -46,8 +47,8 @@ const cfg = { s, a, n: ayahCount, u: url.ayah(0, 0).replace(/0\/0\/$/, ''), sp, 
   type Book = TBook & { span: [number, number]; none: boolean; pg?: Pages };
 
   for (const root of document.querySelectorAll<HTMLElement>('.kutub')) {
-    const raw = JSON.parse(root.dataset.cfg!) as { s: number; a: number; n: number; u: string; sp: Record<string, [number, number]>; x: number[]; pg: Record<string, Pages> };
-    const cfg = { s: raw.s, a: raw.a, ayahCount: raw.n, ayahUrl: raw.u, version: META.source.version,
+    const raw = JSON.parse(root.dataset.cfg!) as { s: number; a: number; n: number; u: string; h: string; sp: Record<string, [number, number]>; x: number[]; pg: Record<string, Pages> };
+    const cfg = { s: raw.s, a: raw.a, ayahCount: raw.n, ayahUrl: raw.u, home: raw.h, version: META.source.version,
       books: (META.books as Omit<Book, 'span' | 'none'>[]).map((b, i) => ({ ...b, span: raw.sp[b.slug] ?? [raw.a, raw.a], none: raw.x.includes(i), pg: raw.pg[i] })) as Book[] };
     // ترتيب العرض مستقل عن ترتيب الفهرس، لأن مواضع الصفحات والغياب تعتمد على أرقام الكتب.
     const categoryOrder = new Map(META.categories.map((c, i) => [c.id, i]));
@@ -95,7 +96,7 @@ const cfg = { s, a, n: ayahCount, u: url.ayah(0, 0).replace(/0\/0\/$/, ''), sp, 
       size: saved.size ?? 19,
       all: false,
     };
-    const fetchText = (slug: string) => fetchAyah(cfg.version, slug, cfg.s, cfg.a);
+    const fetchText = (slug: string) => fetchAyah(cfg, slug, cfg.s, cfg.a, bySlug.get(slug)?.local);
     const render = (text: string) => renderText(text, st.tashkil);
     const loc = (b: Book) => pageLoc(b.pg, b.edition);
     function citeLine(b: Book): string {
@@ -118,7 +119,7 @@ const cfg = { s, a, n: ayahCount, u: url.ayah(0, 0).replace(/0\/0\/$/, ''), sp, 
     async function fill(el: HTMLElement, slug: string, closable = false) {
       const b = bySlug.get(slug)!;
       el.style.fontSize = `${st.size}px`;
-      el.innerHTML = head(b, closable) + `<div class="ku-about" hidden><p>${esc(b.about ?? '')}</p><p class="meta">له كلام على ${AR(b.cover ?? 0)} آية من ٦٢٣٦. ${b.edition ? `الجزء والصفحة من طبعة: ${esc(AR(b.edition.text))}، مطابَقة آليًا بنسخة الشاملة.` : 'النص من نسخ QUL الرقمية، ولم يُطابَق بطبعة بعد.'}</p></div>` + citeLine(b) + spanNote(b) + '<div class="ku-body"><p class="meta">يُحمَّل النص…</p></div>';
+      el.innerHTML = head(b, closable) + `<div class="ku-about" hidden><p>${esc(b.about ?? '')}</p><p class="meta">له كلام على ${AR(b.cover ?? 0)} آية من ٦٢٣٦. ${b.local ? `النص والجزء والصفحة من طبعة: ${esc(AR(b.edition!.text))}، عن <a href="https://app.turath.io/book/${b.edition!.shamela}">نسختها في تراث</a>، بلا حواشي المحقق؛ قُسم على الآيات آليًا ولم يراجَع بعد.` : b.edition ? `الجزء والصفحة من طبعة: ${esc(AR(b.edition.text))}، مطابَقة آليًا بنسخة الشاملة.` : 'النص من نسخ QUL الرقمية، ولم يُطابَق بطبعة بعد.'}</p></div>` + citeLine(b) + spanNote(b) + '<div class="ku-body"><p class="meta">يُحمَّل النص…</p></div>';
       const body = el.querySelector<HTMLElement>('.ku-body')!;
       try {
         const t = await fetchText(slug);

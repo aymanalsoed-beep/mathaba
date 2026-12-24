@@ -1,8 +1,9 @@
-// نصوص كتب التفسير على جهة العميل: جلب نص الآية من النسخة المثبتة، وعرضه بحواشيه، وعزوه.
+// نصوص كتب التفسير على جهة العميل: جلب نص الآية من النسخة المثبتة أو من ملفات الموقع، وعرضه بحواشيه، وعزوه.
 // يستعملها قسم «كتب التفسير» في صفحة الآية (Kutub.astro) والقراءة المتصلة (pages/تفسير/[slug].astro).
 export type Pages = [number, number, number, number]; // [ج، ص، ج إلى، ص إلى]
-export type Edition = { text: string; multiVol: boolean };
-export type TBook = { slug: string; cat: string; title: string; author: string; death?: number; cover?: number; about?: string; edition?: Edition };
+export type Edition = { text: string; shamela: number; multiVol: boolean };
+export type Local = Record<string, number[]>; // كتاب مستضاف في public/data/tafsir: {سورة: [أول آية في كل ملف بعد الأول]}
+export type TBook = { slug: string; cat: string; title: string; author: string; death?: number; cover?: number; about?: string; edition?: Edition; local?: Local };
 
 export const AR = (n: number | string) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
 export const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -11,10 +12,23 @@ const HARAKAT = /[ً-ْٰ]/g;
 export const noNotes = (t: string) => t.replace(/\[\[[\s\S]+?\]\]/g, '').trim();
 
 const cache = new Map<string, Promise<string>>();
-export function fetchText(version: string, slug: string, s: number, a: number): Promise<string> {
+const files = new Map<string, Promise<[number, number, string][]>>();
+/** نص الآية من ملف السورة المستضاف: مقاطع [من، إلى، النص] (يبنيه scripts/build_turath_tafsir.py) */
+async function localText(home: string, local: Local, slug: string, s: number, a: number): Promise<string> {
+  const first = (local[s] ?? []).filter((x) => x <= a).pop();
+  const u = `${home}data/tafsir/${slug}/${s}${first ? `-${first}` : ''}.json`;
+  if (!files.has(u)) {
+    const job = fetch(u).then((r) => { if (!r.ok) throw new Error('تعذر جلب النص'); return r.json(); });
+    job.catch(() => files.delete(u));
+    files.set(u, job);
+  }
+  return (await files.get(u)!).find(([f, t]) => f <= a && a <= t)?.[2] ?? '';
+}
+export function fetchText(src: { version: string; home: string }, slug: string, s: number, a: number, local?: Local): Promise<string> {
+  if (local) return localText(src.home, local, slug, s, a);
   const p = `tafsir/${slug}/${s}/${a}.json`;
   if (!cache.has(p)) {
-    const urls = [`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@${version}/${p}`, `https://raw.githubusercontent.com/spa5k/tafsir_api/${version}/${p}`];
+    const urls = [`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@${src.version}/${p}`, `https://raw.githubusercontent.com/spa5k/tafsir_api/${src.version}/${p}`];
     const job = (async () => {
       for (const u of urls) {
         try { const r = await fetch(u); if (r.ok) return ((await r.json()).text ?? '') as string; if (r.status === 404) return ''; } catch {}

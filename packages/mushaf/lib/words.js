@@ -29,7 +29,16 @@ export async function ayahText(s, a) {
 const TF_KEY = 'fasr-kutub'; // مشترك مع صفحة الآية في فسر
 const tfBook = () => { try { return JSON.parse(localStorage.getItem(TF_KEY) || '{}').book; } catch { return null; } };
 const tfCache = {};
+// كتاب مستضاف في فسر: ملف السورة مقاطع [من، إلى، النص]، والسورة الطويلة ملفات يُعرف أولها من فهرس الكتب
+async function tfLocal(parts, slug, s, a) {
+  const first = (parts[s] ?? []).filter((x) => x <= a).pop();
+  const url = `${site.fasr.home}data/tafsir/${slug}/${s}${first ? `-${first}` : ''}.json`;
+  const rows = await (tfCache[url] ??= fetch(url).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch(() => { delete tfCache[url]; throw new Error('تعذّر جلب النص'); }));
+  return rows.find(([f, t]) => f <= a && a <= t)?.[2] ?? '';
+}
 function tfText(meta, slug, s, a) {
+  const parts = meta.books.find((b) => b[0] === slug)?.[5];
+  if (parts) return tfLocal(parts, slug, s, a);
   const p = `tafsir/${slug}/${s}/${a}.json`;
   return (tfCache[p] ??= (async () => {
     for (const u of [`https://cdn.jsdelivr.net/gh/${meta.repo}@${meta.version}/${p}`, `https://raw.githubusercontent.com/${meta.repo}/${meta.version}/${p}`]) {
@@ -57,7 +66,7 @@ export async function tafsir(s, a) {
   let body;
   try { body = tfHtml(await tfText(meta, cur, s, a)); } catch (e) { body = `<p class="muted">${e.message}</p>`; }
   return `<div class="tf" data-k="${s}:${a}"><h4>التفسير</h4><select class="tf-sel" aria-label="كتاب التفسير">${opts}</select><div class="tf-t">${body}</div>
-    <p class="muted tf-src">النصوص من نسخ QUL، وفي صفحة الآية في فسر كل الكتب والمقارنة بينها.</p></div>`;
+    <p class="muted tf-src">النصوص من نسخ QUL و«تراث»، وفي صفحة الآية في فسر كل الكتب والمقارنة بينها.</p></div>`;
 }
 if (typeof document !== 'undefined') document.addEventListener('change', async (e) => {
   const sel = e.target.closest?.('.tf-sel');

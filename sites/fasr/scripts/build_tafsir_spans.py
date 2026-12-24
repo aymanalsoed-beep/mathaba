@@ -3,6 +3,7 @@
 المصدر: مستودع spa5k/tafsir_api (نسخ QUL من طرتيل)، آية آية؛ والمقطع الذي يفسّر عدة آيات
 يتكرر نصه في كل آية منها، فنستخرج من تكراره المتتابع مدى المقطع [من، إلى].
 الاستعمال: python3 scripts/build_tafsir_spans.py [مجلد_نسخة_محلية]
+والكتب المستضافة (الحقل local) لا تُمسّ هنا، يبنيها scripts/build_turath_tafsir.py.
 بلا مجلد يُنزَّل من raw.githubusercontent.com بالإصدار المثبت في content/tafsir/books.json.
 """
 import json, os, sys, urllib.request
@@ -17,8 +18,13 @@ def load(slug, n):
     u = f"https://raw.githubusercontent.com/spa5k/tafsir_api/{meta['source']['version']}/tafsir/{slug}/{n}.json"
     return json.load(urllib.request.urlopen(u, timeout=60))
 
+old = json.load(open(f'{ROOT}/content/tafsir/spans.json'))
 out = {}; miss = {}; cover = {}
 for b in meta['books']:
+    if 'local' in b:
+        k = b['slug']; out[k] = old['spans'][k]; cover[k] = old['cover'][k]
+        if k in old['miss']: miss[k] = old['miss'][k]
+        continue
     slug = b['slug']; per = {}; mp = {}; cover[slug] = 0
     for n in range(1, 115):
         rows = load(slug, n); groups = []; prev = None

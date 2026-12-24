@@ -26,7 +26,7 @@ const shown = tabs.filter(([id, , n]) => id === 'ayat' || n);
 ---
 <Base title={v.name} section="sciences">
   <Crumbs items={[['العلوم', url.page('العلوم')], [v.name]]} />
-  <h1 style={`--c:${v.color}`}><span class="dot" style="width:18px;height:18px;vertical-align:middle"></span> {v.name}</h1>
+  <h1>{v.name}</h1>
   <p class="meta">{list.length ? `${ar(list.length)} ${k === 'qaida' ? 'قاعدة، بترتيب الكتاب في كل باب' : 'مدخل، مرتبة على المصحف'}${split ? `، في ${ar(groups.size)} سورة` : ''}.` : 'لم تُدخل مادة هذا العلم بعد.'}</p>
   {shown.length > 1 && <div class="ilm-tabs" role="tablist" aria-label={`أقسام صفحة ${v.name}`}>
     {shown.map(([id, name, n], i) => <a role="tab" href={`#t-${id}`} data-t={id} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`p-${id}`}>{name}{n > 0 && <span class="meta"> {ar(n)}</span>}</a>)}

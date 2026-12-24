@@ -38,7 +38,7 @@ const desc: Record<string, string> = {
       <div class="sect-h"><h2>{g.name}</h2><span class="meta">{g.note}</span></div>
       <div class="grid" style="--min:280px">
         {g.kinds.map((k) => { const v = KINDS[k], c = entries.filter((e) => e.kind === k).length; return (
-          <a class="tile ilm" href={url.kind(k)} style={`--c:${v.color}`}><span class="dot"></span><div><div class="big">{v.name}</div><p style="margin:2px 0">{desc[k]}</p><div class="meta">{c ? `${ar(c)} ${k === 'qaida' ? 'قاعدة' : 'مدخل'}` : 'قريبًا'}</div></div></a>); })}
+          <a class="tile ilm" href={url.kind(k)}><div><div class="big">{v.name}</div><p style="margin:2px 0">{desc[k]}</p><div class="meta">{c ? `${ar(c)} ${k === 'qaida' ? 'قاعدة' : 'مدخل'}` : 'قريبًا'}</div></div></a>); })}
       </div>
     </section>
   ))}

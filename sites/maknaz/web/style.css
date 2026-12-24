@@ -523,6 +523,7 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .th>summary{cursor:pointer}
 .thr{margin:6px 0;padding-inline-start:18px}
 .tn h4{margin:10px 0 2px}.tni{margin-bottom:8px}.tni p{margin:0 0 2px}.tnk{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:14px}
+.thb{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 28px;font-weight:600;text-align:center}.thpg{color:var(--muted);font-weight:400}.thx-t p,.th>p{margin:0 0 6px}
 .thn{margin:8px 0;padding-inline-start:10px;border-inline-start:3px solid var(--line)}
 .shm summary{cursor:pointer;color:var(--nili2);margin:6px 0}
 /* ختمات التحضير على الشيوخ (#t/k) وختمات الاستماع (#r) */

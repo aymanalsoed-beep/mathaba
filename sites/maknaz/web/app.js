@@ -571,6 +571,37 @@ async function tahriratHTML(refs, open) {
   }
   return out.join('');
 }
+// كتب التحريرات بنصوصها (بدائع البرهان، الفتح الرحماني…): فهرس لكل سورة data/tahrirat/kutub/{s}.json بالعناوين،
+// والنص في ملف قسمه من الكتاب ولا يُحمَّل إلا إذا فُتح الموضع. والكتاب كله في #th (lists.js)
+const thBook = id => (META.tahrirat_kutub || []).find(b => b.id === id);
+const thSec = (b, n) => getJSON(`data/tahrirat/kutub/${b}-${n}.json`);
+const thBookSrc = b => `<a href="${esc(b.url)}" target="_blank" rel="noopener">«${esc(b.full)}»</a> لـ${esc(b.author)} (${b.death ? `ت ${ar(b.death)}هـ` : esc(b.death_text)})${b.editor ? `، تحقيق ${esc(b.editor)}` : ''}${b.page_note ? `. ${esc(b.page_note)}` : ''}`;
+const thPg = s => esc(s).replace(/⟦([^⟧]+)⟧/g, '<small class="thpg">[ص$1]</small>');
+const thText = x => x.map(l => l[0] === '~' ? `<p class="thb">${l.slice(2).split(' *** ').map(q => `<span>${thPg(q)}</span>`).join(' ')}</p>`
+  : l[0] === '§' ? `<h4>${esc(l.slice(2))}</h4>` : `<p>${thPg(l)}</p>`).join('');
+const thRefs = r => r.map(([a, b]) => `<a href="#a/${a[0]}/${a[1]}">${esc(surahName(a[0]))} ${ar(a[1])}${a + '' === b + '' ? '' : a[0] === b[0] ? `–${ar(b[1])}` : ` – ${esc(surahName(b[0]))} ${ar(b[1])}`}</a>`).join('، ');
+document.addEventListener('toggle', async e => {
+  const t = e.target, k = t.dataset?.thk;
+  if (!k || !t.open || t.dataset.ok) return;
+  t.dataset.ok = 1;
+  const [b, n, i] = k.split('/'), it = (await thSec(b, n))?.items[i], box = t.querySelector('.thx-t');
+  if (!it) { delete t.dataset.ok; box.innerHTML = '<p class="muted">تعذّر التحميل. أغلق الموضع وافتحه مرة أخرى.</p>'; return; }
+  box.innerHTML = thText(it.x) + `<p><a href="#th/${b}/${n}/${i}">الموضع في الكتاب</a></p>`;
+}, true);
+async function thKutubHTML(refs) {
+  const by = new Map(), seen = new Set(), n = x => x[0] * 1000 + x[1];
+  for (const s of new Set(refs.map(x => x[0]))) {
+    if (!(META.tahrirat_kutub_surahs || []).includes(s)) continue;
+    for (const it of await getJSON(`data/tahrirat/kutub/${s}.json`) || []) {
+      const id = `${it.b}/${it.n}/${it.i}`;
+      if (seen.has(id) || thBook(it.b).marja !== LENS() || !it.r.some(([a, b]) => refs.some(x => n(x) >= n(a) && n(x) <= n(b)))) continue;
+      seen.add(id); by.set(it.b, [...(by.get(it.b) || []), {...it, id}]);
+    }
+  }
+  return [...by].map(([b, its]) => `<details class="th tn"><summary><b>من «${esc(thBook(b).title)}»</b> <small class="muted">${arS(its.length)}</small></summary>
+    ${its.map(it => `<details class="rdx" data-thk="${it.id}"><summary>${esc(it.t)}</summary><div class="thx-t"></div></details>`).join('')}
+    <div class="src">${thBookSrc(thBook(b))}</div></details>`).join('');
+}
 // عزو الأوجه إلى كتب «النشر» من «تحرير النشر» للإزميري (الطيبة وحدها)، والكتاب كله في #tn (lists.js)
 function izwItem(it, d, link) {
   const by = it.by ? `<span class="muted" title="صاحب الرواية من الفقرة التي قبلها في الكتاب">[${esc(it.by)}]</span> ` : '';
@@ -624,7 +655,7 @@ async function raddHTML(k) {
   const d = await raddOf(surahOfKey(k));
   const its = d?.items.filter(it => it.keys.includes(k)) || [];
   if (!its.length) return '';
-  return `<div class="lay rdl"><h3>رد الاعتراض على القراءة وتوجيه مشكلها <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>${its.map(it => raddItem(it, d)).join('')}</div>`;
+  return `<div class="lay rdl"><h3>رد الاعتراض على القراءة وتوجيه مشكلها</h3>${its.map(it => raddItem(it, d)).join('')}</div>`;
 }
 // مسألة واحدة من مسائل الرد، يستعملها لوح الكلمة وقائمة الاعتراضات (lists.js)
 function raddItem(it, d) {
@@ -703,7 +734,7 @@ async function atharHTML(k) {
     const d = await atharOf(id);
     h += `<div class="rd">${atharItem(d.items[i])}<div class="src">${atharSrc(d.source)} · <a href="#ath/${id}/${i + 1}">باب ${esc(d.name)}</a></div></div>`;
   }
-  return `<div class="lay"><h3>أثر القراءتين <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>${h}</div>`;
+  return `<div class="lay"><h3>أثر القراءتين</h3>${h}</div>`;
 }
 // القراءات الشاذة وما وافق المتواتر من غير العشرة (من «معجم القراءات» للخطيب): ملف لكل سورة data/shadh/{s}.json
 const shadhOf = s => (META.shadh_surahs || []).includes(s) ? getJSON(`data/shadh/${s}.json`) : Promise.resolve(null);
@@ -802,10 +833,10 @@ async function openWord(k) {
   h += await tawjihMtHTML(k) + await tawjihUsulHTML(k, spans.filter(sp => !isFarsh(sp)), d) + await atharHTML(k);
   if (d) { for (const pt of d.waqf || []) waqfOf.set(pt.k, pt); h += waqfHTML([k], d); }
   if (!spans.length) h += `<div class="lay"><h3>الخلاف</h3><div class="none">لا يوجد خلاف بين القراء في هذه الكلمة.</div></div>`;
-  const th = await tahriratHTML([[s, a]]) + await izwHTML([k]);
-  if (th) h += `<div class="lay"><h3>تحريرات الآية من طريق الطيبة <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>${th}</div>`;
+  const th = await tahriratHTML([[s, a]]) + await thKutubHTML([[s, a]]) + await izwHTML([k]);
+  if (th) h += `<div class="lay"><h3>تحريرات الآية من طريق ${LENS() === 'sd' ? 'الشاطبية' : 'الطيبة'}</h3>${th}</div>`;
   const gh = await ghHTML([k]);
-  if (gh) h += `<div class="lay"><h3>الكلمة في كتب القراءات السبع <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h3>${gh}</div>`;
+  if (gh) h += `<div class="lay"><h3>الكلمة في كتب القراءات السبع</h3>${gh}</div>`;
   h += await raddHTML(k);
   h += await shadhHTML(k);
   h += wordInMushafs(w);
@@ -869,10 +900,10 @@ async function khilafReport(keys, d, spans) {
   }
   h += '</section>';
   const refs = [...new Set(keys.map(k => k.split(':').slice(0, 2).join(':')))].map(x => x.split(':').map(Number));
-  const th = await tahriratHTML(refs, refs.length === 1) + await izwHTML(refs.map(x => x.join(':')));
-  if (th) h += `<section><h2>التحريرات من طريق الطيبة <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>${th}</section>`;
+  const th = await tahriratHTML(refs, refs.length === 1) + await thKutubHTML(refs) + await izwHTML(refs.map(x => x.join(':')));
+  if (th) h += `<section><h2>التحريرات من طريق ${LENS() === 'sd' ? 'الشاطبية' : 'الطيبة'}</h2>${th}</section>`;
   const gh = await ghHTML(refs.map(x => x.join(':')));
-  if (gh) h += `<section><h2>في كتب القراءات السبع <span class="tag draft" title="لم يراجعه مختص بعد">مسودة</span></h2>${gh}</section>`;
+  if (gh) h += `<section><h2>في كتب القراءات السبع</h2>${gh}</section>`;
   return h;
 }
 function bindReport(root, again) {
@@ -1217,6 +1248,12 @@ async function route() {
     await Lists[m[1] === 'tn' ? 'book' : 'ghayth'](m[2] ? +m[2] : 0); scrollTo(0, 0);
     return;
   }
+  if ((m = h.match(/^th(?:\/([a-z]+)(?:\/(\d+)(?:\/(\d+))?)?)?$/))) {  // كتب التحريرات (lists.js)
+    S.view = 'lists'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
+    $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#lists').hidden = false;
+    waiting('#lists'); if (!await Lists.tahrirat(m[1], +(m[2] || 0), m[3] && +m[3])) scrollTo(0, 0);
+    return;
+  }
   if ((m = h.match(/^ath(?:\/(anbiya|sira|usra)(?:\/(\d+))?)?$/))) {  // أثر القراءات في قصص الأنبياء والسيرة والأسرة (lists.js)
     S.view = 'lists'; $('#mushaf').hidden = true; $('#ayah').hidden = true; $('#panel').hidden = true;
     $('#legend').hidden = true; $('#tilawat').hidden = true; $('#lens').hidden = true; $('#lists').hidden = false;
@@ -1331,7 +1368,7 @@ async function init() {
   renderBar();
   renderLegend();
   route();
-  if (!known && !/^#(t|h|m|sh|x|tj|jm|isnad)(\/|$)/.test(location.hash)) chooser();
+  if (!known && !/^#(t|h|m|sh|x|tj|jm|isnad|th|tn|gn)(\/|$)/.test(location.hash)) chooser();
   if (typeof Player !== 'undefined') Player.init();
 }
 init();

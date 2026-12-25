@@ -21,8 +21,10 @@ CHUNK = 220_000  # أقصى حجم تقريبي للملف الواحد بالب
 #       numbers  = رقم الآية معلَّم في آخر نصها، inline = رقمها بعد «وقوله: …» بلا تعليم، pages = لكل آية صفحة رقمية،
 #       toc = عناوين الآيات في الفهرس وحده، quotes = يُعرف الموضع بمقابلة ما نقله المؤلف من نص الآيات،
 #       index = عناوين الآيات في الفهرس وحده بصفحاتها، ويُعيَّن أولها في الصفحة بأول نص الآية،
+#       refs = رقم الآية في آخر كل رواية «(الآية ١٧)»،
 #       dash = رقم الآية بين شرطتين بعد تفسيرها «- ٥٧-»
 # refs = أرقام الآيات داخل ﴿ ﴾ وحدها، وما سواها إحالات حواش
+# unpaged = ترقيم النسخة آلي لا يوافق المطبوع، فلا تُذكر للقارئ صفحة
 # front = صفحات العنوان في أول كل مجلد، وليست من كلام المؤلف
 # at = موضع السورة الصحيح حيث أخطأ الفهرس {السورة: (الصفحة، أول السطر)}
 # quotes: q = صورة الاقتباس (﴿ أو « أو قوس، n = بعد «وقوله» بلا أقواس، b = سطر أوله نص الآية بلا أقواس)، flow = الكلام متصل فيُقطع عند أول الآية في أثناء السطر
@@ -68,6 +70,48 @@ BOOKS = {
     'bahr-madid': dict(id=10273, kind='brackets', then=(55, dict(kind='quotes', flow=True))),  # عناوين نسخته بالآيات إلى القمر، ثم بالسور وحدها
     'tafsir-mazhari': dict(id=21766, kind='index'),
     'marah-labid': dict(id=22769, kind='dash', mark=r'\(([٠-٩]+)()\)'),
+    'tafsir-thawri': dict(id=2229, kind='refs', named=True, at={21: (195, '(ومن سورة اقترب')},  # سورة الأنبياء
+                           mark=r'\(ال[آا]ي(?:ة|ات) ([٠-٩]+)(?:\s*[-،و]\s*([٠-٩]+))?\)'),
+    'tafsir-yahya-sallam': dict(id=12851, kind='quotes', named=True),
+    'tafsir-busti': dict(id=30609, kind='quotes', named=True, each=True),
+    'tafsir-ibn-mundhir': dict(id=22549, kind='quotes', named=True),
+    'tafsir-ibn-furak': dict(id=10523, kind='quotes', named=True, flow=True),
+    'tafsir-raghib': dict(id=9231, kind='quotes', named=True, q='﴿('),
+    'lubab-kirmani': dict(id=36, kind='quotes', named=True),
+    'tafsir-ibn-rajab': dict(id=10463, kind='quotes', named=True, q='('),
+    'adhb-namir': dict(id=96296, kind='quotes', named=True),
+    'zahrat-tafasir': dict(id=37071, kind='quotes', named=True, q='('),
+    'tafsir-shafii': dict(id=9182, kind='quotes', named=True, q='('),
+    'maani-akhfash': dict(id=22371, kind='quotes', named=True, front=-1, clean=r'^معانى القرآن للأخفش\n|المعاني الواردة في آيات *(?:(?=<span)|سورة *(?:\([^)\n]*\)\s*|(?=<span)|$)|\n)|\[ ?[٠-٩]+ ?[ءب] ?\] ?',
+                         at={1: (1, ''), 27: (457, '﴿إذ قال موسى'), 96: (574, 'سورة (العلق')}),
+    'tanwir-miqbas': dict(id=12877, kind='pages', bare=True),
+    'ghayat-amani': dict(id=95562, kind='quotes', named=True, q='('),
+    'taqyid-basili': dict(id=95565, kind='quotes', named=True, q='(', start=22),
+    'isharat-tufi': dict(id=13550, kind='quotes', named=True, at={1: (29, 'القول في الفاتحة'), 113: (690, 'القول في المعوذتين')}, clean=r'/? ?\[[٠-٩]+ ?(?:[أبل]? ?/ ?)?[أبل]\] ?'),
+    'jawahir-badran': dict(id=20643, kind='quotes', named=True),
+    'awdah-tafasir': dict(id=36432, kind='pages'),
+    'tafsir-maraghi': dict(id=23608, kind='brackets', end='<span data-type="title" id=toc-5580>'),
+    'wasit-majma': dict(id=115098, kind='quotes', blocks=True, move=(615, 638, 134)),
+    'munir-zuhayli': dict(id=22915, kind='quotes', blocks=True),
+    'wasit-zuhayli': dict(id=2305, kind='brackets', start=2),
+    'tafsir-ibn-badis': dict(id=9532, kind='quotes', named=True, stop=376, at={12: (303, 'سبيل السعادة'), 16: (308, 'كيف تكون الدعوة'), 5: (317, 'دعوة أهل'), 24: (324, 'الاجتماع العام'),
+                             19: (330, 'الود من'), 20: (333, 'حسن التلقي'), 21: (335, 'من وعد الله'), 22: (340, 'دفاع الله'), 23: (343, 'أكل الحلال'),
+                             51: (346, 'الفرار إلى'), 113: (356, ''), 114: (369, 'سورة الناس')}),
+    'tawfiq-rahman': dict(id=9254, kind='quotes', named=True, at={5: (584, ''), 20: (1277, ''), 47: (2012, '')}),
+    'tafsir-khatib': dict(id=23607, kind='brackets'),
+    'tafsir-wadih': dict(id=23589, kind='brackets'),
+    'tafsir-darwaza': dict(id=23603, kind='brackets'),
+    'taysir-qattan': dict(id=29, kind='pages', bare=True, group=True, unpaged=True),
+    'asas-hawwa': dict(id=18162, kind='index'),
+    'tafsir-sharawi': dict(id=1083, kind='quotes'),
+    'bayani-bint-shati': dict(id=1389, kind='quotes', named='any', opening='join'),
+    'tafsir-durrah': dict(id=30271, kind='index', end='ترجمة موجزة للشيخ المفسر'),
+    'aysar-humad': dict(id=1787, kind='pages', bare=True, unpaged=True),
+    'hadaiq-harari': dict(id=17375, kind='quotes', blocks=True),
+    'safwat-tafasir': dict(id=8967, kind='pages', bare=True, group=True),
+    'muntakhab': dict(id=836, kind='pages', bare=True),
+    'sahih-masbur': dict(id=22912, kind='quotes', q='('),
+    'tafsir-mamun': dict(id=147666, kind='quotes'),
 }
 
 D = '٠١٢٣٤٥٦٧٨٩'
@@ -206,7 +250,7 @@ def lines_of(pages, kind):
 # (أو بما بلغه كلام المؤلف قبل العنوان التالي)
 FIX = {'ibn-abi-hatim': {(37, 166): (164, 166)}, 'lubab-khazin': {(2, 102): (101, 102), (6, 135): (135, 137), (7, 195): (195, 199), (22, 48): (48, 53), (25, 65): (65, 70),
        (56, 93): (93, 96), (91, 9): (9, 15), (96, 2): (2, 8)}}
-BR = re.compile(r'\u2039\s*\[سورة ([^(\]]+)\(([٠-٩]+)\)\s*:\s*(?:آية|الآيات|الآية)\s*([٠-٩]+)(?:\s*(?:الى|إلى)\s*([٠-٩]+))?\s*\]?\s*\u203a')
+BR = re.compile(r'\u2039\s*\[سورة ([^(\]]+)\(([٠-٩]+)\)\s*:\s*(?:آية|الآيات|الآية)\s*([٠-٩]+)(?:\s*(?:الى|إلى|الي)\s*([٠-٩]+))?\s*\]?\s*\u203a')
 SURA = re.compile(r'\u2039\s*\(?\s*(?:ومن |من )?س[\u064b-\u0652]*و[\u064b-\u0652]*ر[\u064b-\u0652]*[ةه]')
 
 def place(raw, heads, rep, page):
@@ -349,6 +393,25 @@ def sura_heads(H, start=1):
         if not n and s < 114 and re.match(r'(تفسير )?سورة|تفسير', t): n = s + 1  # اسم آخر للسورة
         if not n and s > 100: out[k] = 0; break
         if n: out[k] = s = n
+    return out
+
+ALIAS = {'أم القرآن': 1, 'القيمة': 98, 'عم': 78, 'براءة': 9, 'سبحان': 17, 'بني إسرائيل': 17, 'كهيعص': 19, 'المؤمنين': 23, 'الملائكة': 35, 'المؤمن': 40, 'حم السجدة': 41, 'حم عسق': 42, 'النساء القصرى': 65,
+         'تبارك': 67, 'نون': 68, 'سأل سائل': 70, 'عم يتساءلون': 78, 'ألم نشرح': 94, 'لم يكن': 98, 'تبت': 111, 'السجدة': 32, 'الإنسان': 76, 'الدهر': 76, 'عسق': 42,
+         'إنا فتحنا': 48, 'قاف': 50, 'ن': 68, 'الزلزال': 99, 'أريت': 107, 'أرأيت': 107, 'قل يا أيها الكافرون': 109, 'أبي لهب': 111,
+         'اقتربت': 54, 'ويل للمطففين': 83, 'إذا الشمس كورت': 81, 'إذا السماء انشقت': 84, 'سبح': 87, 'الم تنزيل السجدة': 32, 'اقرأ': 96, 'ألم تر': 105, 'لإيلاف': 106}
+
+def named_heads(H, start=1, loose=False):
+    """رؤوس السور بأسمائها وحدها، لكتاب لا يستوعب السور؛ والترتيب صاعد، وما لا يُعرف اسمه يُترك ويُذكر."""
+    out, s, top = {}, 0, min(h['level'] for h in H if h['page'] >= start and 'سورة' in h['title'])
+    for k, h in enumerate(H):
+        if h['page'] < start or h['level'] != top: continue
+        t = re.sub(r'\s*بسم الله.*', '', FULL.sub('', h['title'])).strip(' ()[]')
+        q = skel(re.sub(r'^(?:حم|طس|طسم) (?=ال(?!سجدة))|^الم (?=السجدة)', '', re.sub(r'^.*?سورة\s*', '', t)))
+        q = {''.join(q[:x]) for x in range(1, len(q) + 1)}  # بالكلمة التامة، فلا تُحمل «الفاتحة» على «الفتح»
+        c = [(len(n), -i, i) for n, i in [(n, i) for i, n in enumerate(NAMES, 1)] + [(''.join(skel(a)), i) for a, i in ALIAS.items()] if (i > s or loose) and n and n in q and (len(n) > 1 or len(q) == 1)]
+        if c: s = out[k] = max(c)[2]
+        elif 'سورة' in t: print('   عنوان لم يُعرف', t, h['page'])
+        elif s and re.search('فهرس|فهارس|خاتمة|مصادر|مراجع', t): out[k] = 0
     return out
 
 HON = r'(?:[\s:،\-–]|ﷻ|﷿|تعالى|سبحانه|جل|عز|وجل|وعز|وعلا|ذكره|ثناؤه|اسمه|الله|تبارك|وتعالى)*'
@@ -495,7 +558,8 @@ def split_quotes(rows, starts, rep, c):
         if cur is None and sum(len(y[0]) for y in pre) > 60: segs.append([s, 1, AYAT[s], pre]); continue  # سورة لم تُميَّز آياتها: كلامها كله لها كلها
         if c.get('opening'):  # كلام في أول السورة لم تُميَّز فيه الآيات: يُسند إلى مداه لا إلى أول آية مُيِّزت بعده
             f = next((k for k, g in enumerate(segs) if g[0] == s), None)
-            if f is not None and segs[f][1] > 1:
+            if f is not None and c['opening'] == 'join': segs[f][1] = 1  # أول ما مُيِّز يشمل الكلام على ما قبله
+            elif f is not None and segs[f][1] > 1:
                 g = segs[f]; n = next((n for n, y in enumerate(g[3]) if '(' in y[0]), 0)
                 if sum(len(y[0]) for y in g[3][:n]) > 1000: segs.insert(f, [s, 1, g[1] - 1, g[3][:n]]); g[3] = g[3][n:]
         if cur is None: print('   سورة بلا اقتباس', s, len(R))
@@ -545,6 +609,54 @@ def split_dash(rows, starts, rep, bad, mark=None):
                 x = T[max(p, q):min(p1, r)].strip()
                 if x: ls.append([x, i, j])
             if ls: segs.append([s, a, a1 - 1, ls])
+    return segs
+
+def split_blocks(rows, starts, rep):
+    """كتاب ينقل نص مقطع من الآيات مرقَّمًا ثم يتكلم عليه في أبواب (المفردات، التفسير، الأحكام): المقطع كله وحدة واحدة."""
+    segs = []; marks_ = sorted(starts) + [len(rows)]
+    for n0, n1 in zip(marks_, marks_[1:]):
+        s = starts[n0]
+        if not s: continue
+        last, cur, pre, said = 0, None, [], 0
+        for l, i, j in rows[n0:n1]:
+            hit = None
+            for m in re.finditer(r'﴿((?:[^﴿﴾]|﴿[٠-٩]+﴾)*)﴾', l):
+                if l[:m.start()].count(' ') > 12 and not hit: break
+                x = ''.join(skel(re.sub(r'[(﴿][٠-٩]+[)﴾]', '', m[1]))); ns = [num(v) for v in re.findall(r'[(﴿]([٠-٩]+)[)﴾]', m[1])]
+                e = hit[1] if hit else last
+                a = next((a for a in range(e + 1, min(e + 30, AYAT[s]) + 1) if len(x) >= 4 and (x.startswith(AYA[s, a][:14]) and (a in ns or not ns and x.startswith(AYA[s, a])))), None)
+                if a is None or a > e + 1 and not ns: continue
+                b = max([v for v in ns if a <= v <= AYAT[s]] or [a]); hit = (hit[0] if hit else a, b)
+            if hit:
+                if cur and said < 80 and hit[0] == cur[2] + 1: cur[2] = hit[1]  # بقية نص المقطع قبل الكلام عليه
+                else:
+                    if hit[0] != last + 1: rep['مقطع لم يُعرف أوله'] = rep.get('مقطع لم يُعرف أوله', 0) + 1
+                    if cur: cur[2] = max(cur[2], hit[0] - 1)
+                    cur = [s, hit[0] if cur else 1, hit[1], pre]; pre = []; segs.append(cur); said = 0
+                last = hit[1]
+            else: said += len(l)
+            (cur[3] if cur else pre).append([l, i, j])
+        if cur: cur[2] = AYAT[s] if AYAT[s] - cur[2] < 30 else cur[2]
+        elif pre: segs.append([s, 1, AYAT[s], pre])
+    return segs
+
+def split_refs(rows, starts, rep, bad, mark):
+    """روايات مستقلة، في آخر كل منها رقم آيتها «(الآية ١٧)»: لكل آية ما خُتم برقمها، ولا يُنسب إلى غيرها."""
+    segs = []; marks_ = sorted(starts) + [len(rows)]
+    for n0, n1 in zip(marks_, marks_[1:]):
+        s = starts[n0]; got, buf = {}, []
+        if not s: continue
+        for l, i, j in rows[n0:n1]:
+            p = 0
+            for m in re.finditer(mark, l):
+                x = l[p:m.end()].strip(' .'); p = m.end()
+                if x: buf.append([x, i, j])
+                n = num(m[1])
+                if not 1 <= n <= AYAT[s]: bad.append((s, n, '-', l[:60])); n = max(got, default=1)
+                got.setdefault(n, []).extend(buf); buf = []
+            if l[p:].strip(' .'): buf.append([l[p:].strip(), i, j])
+        if buf: rep['بلا رقم'] += 1; got.setdefault(max(got, default=1), []).extend(buf)
+        segs += [[s, n, n, got[n]] for n in sorted(got)]
     return segs
 
 def finish(segs, kind, rep):
@@ -600,6 +712,16 @@ def segments(slug, c, rep, bad):
     x = fetch(f"https://api.turath.io/book?id={c['id']}&include=indexes&ver=3", f"{RAW}/{c['id']}.idx")
     P, H, kind = d['pages'], x['indexes']['headings'], c['kind']
     for p in P: p['text'] = re.sub(r'(?:﴿[^﴾]*﴾\s*)?¶[٠-٩]+¶[٠-٩]+ (?:&lt;|<)\s*', '', re.sub('⦗[٠-٩]+⦘ ?', '', p['text']))  # بقية ترميز في نسخة ابن كمال، وأرقام صفحات في أثناء النص
+    for p in P: p['text'] = re.sub(r'(?m)(?<=[﴾}]) (?:>|&gt;)[ ]*$', '', p['text'])
+    if c.get('clean'):  # عناوين أضافها المحقق، وأرقام لوحات المخطوط في أثناء النص
+        for p in P: p['text'] = re.sub(c['clean'], '', p['text'], flags=re.M)
+    if c.get('move'):  # صفحات ألحقت بآخر المجلد وموضعها قبله (أول، آخر، بعد أي صفحة)، وترقيمها ترقيم ملحق ذلك المجلد
+        a, b, z = c['move']; part = P[a - 1:b]
+        for p in part: p['vol'] = P[z - 1]['vol']
+        P = P[:z] + part + P[z:a - 1] + P[b:]
+        for h in H: h['page'] += b - a + 1 if z < h['page'] < a else z + 1 - a if a <= h['page'] <= b else 0
+    if kind == 'brackets':  # عنوان المقطع مضموم إلى موضعه في سطر واحد: يُفصلان، ويُترك منه ما لا يزيد على رقم الآية
+        for p in P: p['text'] = re.sub(r'(<span[^>]*>)([^<\[]+)(\[سورة [^<]*\])</span>', lambda m: f'{m[1]}{m[3]}</span>' + ('' if re.match(r'\s*(?:ال)?[آا]ي', m[2]) else f'\n{m[2].strip()}'), p['text'])
     if c.get('end'):  # خاتمة المحقق أو الناشر بعد تمام كلام المؤلف
         n = max(k for k, p in enumerate(P) if c['end'] in p['text'])
         P[n]['text'] = P[n]['text'][:P[n]['text'].rindex(c['end'])]; P = P[:n + 1]
@@ -607,7 +729,7 @@ def segments(slug, c, rep, bad):
         segs, s = [], 0; at = {}
         for h in H:
             if h['level'] == 1 and (h['title'].startswith('سورة') or c.get('bare') and not re.match('[٠-٩]', h['title'])): s += 1
-            elif re.fullmatch(r'[٠-٩0-9]+', h['title'].strip()) and s: at.setdefault(h['page'], []).append((s, num(h['title'].strip())))
+            elif re.fullmatch(r'[٠-٩0-9]+', h['title'].strip()) and s: at.setdefault(h['page'], []).append((s, max(1, num(h['title'].strip()))))
         cur = None
         for i, p in enumerate(P, 1):
             v = at.get(i)
@@ -615,8 +737,17 @@ def segments(slug, c, rep, bad):
                 assert len({z[0] for z in v}) == 1, v
                 cur = [v[0][0], v[0][1], v[-1][1], []]; segs.append(cur)
             if cur: cur[3] += [[l.strip(), i, i] for l in body(p['text'], kind).split('\n') if l.strip()]
-    elif kind in ('quotes', 'dash'):
-        hd, pages = sura_heads(H, c.get('start', 1)), []
+        if c.get('group'):
+            miss = [(h['page'], s) for s, h in enumerate((h for h in H if h['level'] == 1), 1) if s <= 114 and s not in {g[0] for g in segs}]
+            for (z, s), y in zip(miss, [m[0] for m in miss[1:]] + [len(P) + 1]):  # سور قصار كلها مقطع واحد بلا رقم
+                y = min([y] + [g[3][0][1] for g in segs if g[0] > s and g[3]])
+                ls = [[l.strip(), i, i] for i in range(z, y) for l in body(P[i - 1]['text'], kind).split('\n') if l.strip()]
+                for g in segs: g[3] = [x for x in g[3] if not z <= x[1] < y]
+                segs.append([s, 1, AYAT[s], ls])
+            segs.sort(key=lambda g: g[:2])  # يُرقَّم في الفهرس أول كل مقطع من الآيات، فآخره ما قبل أول الذي يليه
+            for g, n in zip(segs, segs[1:] + [[0]]): g[2] = max(g[2], n[1] - 1) if n[0] == g[0] else AYAT[g[0]]
+    elif kind in ('quotes', 'dash', 'refs'):
+        hd, pages = named_heads(H, c.get('start', 1), c['named'] == 'any') if c.get('named') else sura_heads(H, c.get('start', 1)), []
         hd = {k: c.get('renum', {}).get(s, s) for k, s in hd.items()}  # سور ترك المؤلف ما قبلها فأخطأ العدّ
         if c.get('suras'):  # كتاب ترك سورًا أو أخّر بعضها، فتُسمى سوره بأرقامها على ترتيب عناوينه
             ks = [k for k, h in enumerate(H) if h['page'] >= c['start'] and h['title'].startswith('سورة')]
@@ -639,7 +770,7 @@ def segments(slug, c, rep, bad):
                     raw = f'{raw[:x]}\n\u2042{s}\n{raw[x:]}'
             for k, s in reversed(by.get(i, [])):
                 m = re.search(rf'<span[^>]*id="?toc-{k + 1}"?>[^<]*</span>', raw)
-                x = m if m and 'سورة' in FULL.sub('', m[0]) else None
+                x = m if m and (c.get('named') or 'سورة' in FULL.sub('', m[0])) else None
                 raw = f'\n\u2042{s}\n'.join((raw[:x.start()], raw[x.end():]) if x else ('', raw))
             if vol(p) and c.get('start', 1) <= i < c.get('stop', 10**6) and (p['page'] or 0) > c.get('front', 0): pages.append((i, body(raw, kind)))
         rows, starts = [], {}
@@ -656,7 +787,7 @@ def segments(slug, c, rep, bad):
                     rows[n + 1][:2] = [rows[n][0] + ' ' + rows[n + 1][0], rows[n][1]]; rows[n][0] = ''
         print(slug, 'رؤوس السور', len(starts), 'آخرها', max(starts.values()))
         rep.update({'من سور أخرى': 0, 'اقتباس لم يوجد': 0, 'استطراد': 0})
-        segs = split_quotes(rows, starts, rep, c) if kind == 'quotes' else split_dash(rows, starts, rep, bad, c.get('mark'))
+        segs = split_blocks(rows, starts, rep) if c.get('blocks') else split_refs(rows, starts, rep, bad, c['mark']) if kind == 'refs' else split_quotes(rows, starts, rep, c) if kind == 'quotes' else split_dash(rows, starts, rep, bad, c.get('mark'))
     else:
         pages = []
         done = 0
@@ -713,7 +844,8 @@ def run(slug, c):
             assert not have & set(range(a, b + 1)), (s, a, b)
             have |= set(range(a, b + 1)); total += len(t)
             f, z = P[min(l[1] for l in ls) - 1], P[max(l[2] for l in ls) - 1]
-            pgs[f'{s}:{a}'] = [vol(f), f['page'], vol(z), z['page']]
+            f = next((x for x in P[min(l[1] for l in ls) - 1:max(l[2] for l in ls)] if x['page']), z)  # أول صفحة مرقمة
+            if not c.get('unpaged'): pgs[f'{s}:{a}'] = [vol(f), f['page'], vol(z), z['page']]
             if b > a: spn.setdefault(str(s), []).append([a, b])
             rows.append([a, b, t])
         gone = [a for a in range(1, AYAT[s] + 1) if a not in have]

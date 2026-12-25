@@ -351,7 +351,7 @@ export function deathOf(id: string): number {
 }
 
 // ── كتب التفسير (ما بعد المأثور): الفهرس في content/tafsir، والنصوص تُجلب على جهة العميل آيةً آية (وما له local فمن public/data/tafsir، يبنيه scripts/build_turath_tafsir.py) ──
-export interface TafsirBook { slug: string; cat: string; title: string; author: string; death?: number; cover?: number; about?: string; edition?: { text: string; shamela: number; openiti: string; multiVol: boolean }; local?: Record<string, number[]>; status?: string }
+export interface TafsirBook { slug: string; cat: string; title: string; author: string; death?: number; cover?: number; about?: string; edition?: { text: string; shamela: number; openiti: string; multiVol: boolean; unpaged?: boolean }; local?: Record<string, number[]>; status?: string }
 export const tafsirMeta = JSON.parse(fs.readFileSync(path.join(CONTENT, 'tafsir/books.json'), 'utf8')) as {
   source: { name: string; repo: string; version: string; license: string; origin: string };
   categories: { id: string; label: string; note: string }[];

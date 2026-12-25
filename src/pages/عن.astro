@@ -2,6 +2,7 @@
 // «عن مثابة»: الصفحة العامة الوحيدة للتعريف بمثابة وأقسامها ومنهجها ومصادرها.
 // حلّت محل صفحتي «عن فسر» و«عن أفنان» ونافذتي «عن مرقوم» و«عن مكنز»، وكلها تحيل إلى هنا بمرساة القسم (#مرقوم …).
 import Base from '../layouts/Base.astro';
+import Taaruf from '../../packages/mushaf/components/Taaruf.astro';
 import fs from 'node:fs';
 import { url, ar, ayahText } from '../../packages/mushaf/lib/data';
 import { alam } from '../../packages/mushaf/lib/alam';
@@ -27,6 +28,9 @@ const figures: [number, string][] = [
     <dl class="about-n">
       {figures.map(([n, t]) => <div><dt>{t}</dt><dd>{ar(n.toLocaleString('en').replace(/,/g, '٬'))}</dd></div>)}
     </dl>
+
+    <h2 id="مقاطع">مقاطع</h2>
+    <Taaruf />
 
     <nav class="about-toc" aria-label="محتوى الصفحة">
       <a href="#الاسم">الاسم والشعار</a>

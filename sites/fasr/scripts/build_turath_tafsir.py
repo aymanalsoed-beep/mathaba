@@ -27,6 +27,7 @@ CHUNK = 220_000  # أقصى حجم تقريبي للملف الواحد بالب
 # unpaged = ترقيم النسخة آلي لا يوافق المطبوع، فلا تُذكر للقارئ صفحة
 # front = صفحات العنوان في أول كل مجلد، وليست من كلام المؤلف
 # deep = أقصى ما يُبحث فيه من أسطر المقطع عن نص الآيات في صدره، لكتاب تطول مقدمات سوره
+# whole = ينقل المؤلف نص عدة آيات معًا ثم يعربها كلها ثم يفسرها كلها: فهي مقطع واحد لا يُفرَّق
 # at = موضع السورة الصحيح حيث أخطأ الفهرس {السورة: (الصفحة، أول السطر)}
 # quotes: q = صورة الاقتباس (﴿ أو « أو قوس، n = بعد «وقوله» بلا أقواس، b = سطر أوله نص الآية بلا أقواس)، flow = الكلام متصل فيُقطع عند أول الآية في أثناء السطر
 BOOKS = {
@@ -115,6 +116,9 @@ BOOKS = {
     'tafsir-mamun': dict(id=147666, kind='quotes'),
     'fi-zilal': dict(id=66703, kind='brackets', deep=400),  # ليس في تراث: يُجهَّز ملفاه أولًا بـgolden_raw.py
     'rumuz-kunuz': dict(id=22510, kind='quotes', refs=True, start=134, suras=[3, 4, *range(6, 115)]),  # كسابقه، ومخطوطه من آل عمران ١٣ وليس فيه المائدة
+    # كتابان أرسلتهما خزانة المعارف: يُجهَّز ملفاهما أولًا بـkhizana_raw.py
+    'istighna-adfuwi': dict(id=1300245, kind='quotes', whole=True, start=33, suras=[1, 2, *range(5, 18), *range(19, 36), *range(37, 115)]),
+    'tahrir-ibn-naqib': dict(id=1300248, kind='brackets', start=507),
 }
 
 D = '٠١٢٣٤٥٦٧٨٩'
@@ -537,7 +541,7 @@ def split_quotes(rows, starts, rep, c):
         soft = {}; cut = {}; cur = None; used = {C[x][:2] for x, _, _ in chain}
         for x, a, b in reversed(chain):
             k, o, e, _, _, lead, _ = C[x]
-            if cur is None or (lead or flow) and a > cur[0]:
+            if cur is None or (lead or flow) and a > (group if c.get('whole') else cur[0]):
                 # نص عدة آيات ثم الكلام على كل منها: يبدأ لكل آية مقطعها، وما لم يُفرد منها يبقى مع آخر ما قبله
                 end = max(b, cur[1]) if cur else b
                 if cur: cur[1] = min(cur[1], a - 1)
@@ -545,6 +549,7 @@ def split_quotes(rows, starts, rep, c):
                 elif lead: k, o = (k, 0) if re.match(r'[\s\u2039(]*[٠-٩]+[^\n﴿]{0,12} - ', R[k][0]) and c['id'] in (18686, 2063) else soft.get(a, (k, 0))  # المرقّم يبدأ من رقمه
                 base = end; at0 = k; soft = {}
                 cur = [a, end]; cut.setdefault(k, []).append((o, cur))
+                if c.get('whole'): group = max([b] + [n for n in map(num, re.findall(r'[٠-٩]+', C[x][6])) if a <= n <= min(N, a + 40)])
             elif lead: cur[1] = base = max(cur[1], b)
             # صدر الآية التالية في تمهيد لها (كوجه النظم) قبل أن يُفرد شيء منها في صدر سطر: يبدأ مقطعها من ذلك التمهيد
             elif not flow and a == base + 1 and k > at0 and a not in soft and 0 <= AYA[s, a].find(''.join(skel(C[x][6]))[:14]) < 14: soft[a] = k, head(R[k][0], o); cur[1] = max(cur[1], b)
@@ -566,6 +571,14 @@ def split_quotes(rows, starts, rep, c):
                 g = segs[f]; n = next((n for n, y in enumerate(g[3]) if '(' in y[0]), 0)
                 if sum(len(y[0]) for y in g[3][:n]) > 1000: segs.insert(f, [s, 1, g[1] - 1, g[3][:n]]); g[3] = g[3][n:]
         if cur is None: print('   سورة بلا اقتباس', s, len(R))
+        if c.get('whole'):  # آيات نقلها المؤلف في أثناء مقطع ولم يبدأ بها سطرًا: تُضم إلى ذلك المقطع
+            G = [g for g in segs if g[0] == s]
+            for g, n in zip(G, G[1:] + [[s, AYAT[s] + 1]]):
+                Q = [''.join(skel(q)) for l in g[3] for q in re.findall('﴿([^﴿﴾]*)﴾', l[0])]
+                said = lambda a: any(len(q) >= 5 and (q in AYA[s, a] or AYA[s, a] in q) or q == AYA[s, a] for q in Q)
+                while g[2] + 1 < n[1] and any(said(a) for a in range(g[2] + 1, min(n[1], g[2] + 4))): g[2] += 1
+                if g is G[0]:
+                    while g[1] > 1 and any(said(a) for a in range(max(1, g[1] - 3), g[1])): g[1] -= 1
     return segs
 
 def split_dash(rows, starts, rep, bad, mark=None):

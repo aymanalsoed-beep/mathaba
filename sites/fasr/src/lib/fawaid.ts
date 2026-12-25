@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export type FaidaPara = { t: string; p?: string; pg?: number };
-export type Faida = { n: number; paras: FaidaPara[] };
+/** to: آخر رقم إن جمع المؤلف أكثر من فائدة («الفائدتان الأولى والثانية»). */
+export type Faida = { n: number; to?: number; paras: FaidaPara[] };
 export type FawaidGroup = { from: number; to: number; items: Faida[] };
 type FawaidFile = { source: { book: string; by: string; death: number; edition?: string; turath?: number }; status: string; surah: number; groups: FawaidGroup[] };
 

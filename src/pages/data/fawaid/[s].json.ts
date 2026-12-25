@@ -18,8 +18,9 @@ const by = (b: any) => `${b.title}، ${b.author} (ت ${ar(b.death)}هـ)`;
 function ofSurah(s: number) {
   const out: F[] = [];
   const uth = read(`data/fawaid/uthaymin/${s}.json`), jz = read(`data/fawaid/jazairi/${s}.json`);
-  (uth?.groups as Group[] | undefined)?.forEach((g) => g.items.forEach((x, j) => out.push({
-    i: `u${s}-${g.from}-${j}`, k: 'uthaymin', f: g.from, to: g.to, ...(x.n ? { n: x.n } : {}), t: text(x),
+  const seen: Record<number, number> = {}; // للآية قسمان أحيانًا، فيستمر العدّ لئلا يتكرر المعرّف
+  (uth?.groups as Group[] | undefined)?.forEach((g) => g.items.forEach((x) => out.push({
+    i: `u${s}-${g.from}-${(seen[g.from] = (seen[g.from] ?? -1) + 1)}`, k: 'uthaymin', f: g.from, to: g.to, ...(x.n ? { n: x.n } : {}), t: text(x),
     c: `${uth.source.book}، ${uth.source.by} (ت ${ar(uth.source.death)}هـ)، ${ar(x.paras[0].p!)}`, u: `https://app.turath.io/book/${uth.source.turath}?page=${x.paras[0].pg}`,
   })));
   (jz?.groups as Group[] | undefined)?.forEach((g) => g.items.forEach((x, j) => out.push({

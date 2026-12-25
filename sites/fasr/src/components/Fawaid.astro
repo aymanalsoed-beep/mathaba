@@ -26,7 +26,7 @@ const parts = (items: Faida[]) => items.length > SHOW + 2 ? [items.slice(0, SHOW
             const src = fw.source.turath && p0.p && <a class="fw-src" href={faidaLink(fw.source.turath, p0.pg!)} target="_blank" rel="noopener" title="اقرأ الموضع في الكتاب">{ar(p0.p)}</a>;
             return (
               <li>
-                {f.n > 0 && <span class="fw-n">{ar(f.n)}</span>}
+                {f.n > 0 && <span class="fw-n">{ar(f.n)}{f.to ? `–${ar(f.to)}` : ''}</span>}
                 <div>
                   {lead
                     ? <details class="fw-more"><summary><span set:html={hqsaHtml(lead)} /> <span class="fw-open">تتمة الفائدة</span></summary>{f.paras.map((p) => <p set:html={hqsaHtml(p.t)} />)}{src}</details>

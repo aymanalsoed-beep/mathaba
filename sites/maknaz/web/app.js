@@ -575,7 +575,7 @@ async function tahriratHTML(refs, open) {
 // والنص في ملف قسمه من الكتاب ولا يُحمَّل إلا إذا فُتح الموضع. والكتاب كله في #th (lists.js)
 const thBook = id => (META.tahrirat_kutub || []).find(b => b.id === id);
 const thSec = (b, n) => getJSON(`data/tahrirat/kutub/${b}-${n}.json`);
-const thBookSrc = b => `<a href="${esc(b.url)}" target="_blank" rel="noopener">«${esc(b.full)}»</a> لـ${esc(b.author)} (${b.death ? `ت ${ar(b.death)}هـ` : esc(b.death_text)})${b.editor ? `، تحقيق ${esc(b.editor)}` : ''}${b.page_note ? `. ${esc(b.page_note)}` : ''}`;
+const thBookSrc = b => `<a href="${esc(b.url)}" target="_blank" rel="noopener">«${esc(b.full)}»</a> لـ${esc(b.author)}${b.death ? ` (ت ${ar(b.death)}هـ)` : b.death_text ? ` (${esc(b.death_text)})` : ''}${b.editor ? `، تحقيق ${esc(b.editor)}` : ''}${b.page_note ? `. ${esc(b.page_note)}` : ''}`;
 const thPg = s => esc(s).replace(/⟦([^⟧]+)⟧/g, '<small class="thpg">[ص$1]</small>');
 const thText = x => x.map(l => l[0] === '~' ? `<p class="thb">${l.slice(2).split(' *** ').map(q => `<span>${thPg(q)}</span>`).join(' ')}</p>`
   : l[0] === '§' ? `<h4>${esc(l.slice(2))}</h4>` : `<p>${thPg(l)}</p>`).join('');

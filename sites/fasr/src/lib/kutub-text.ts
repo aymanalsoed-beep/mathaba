@@ -1,7 +1,7 @@
 // نصوص كتب التفسير على جهة العميل: جلب نص الآية من النسخة المثبتة أو من ملفات الموقع، وعرضه بحواشيه، وعزوه.
 // يستعملها قسم «كتب التفسير» في صفحة الآية (Kutub.astro) والقراءة المتصلة (pages/تفسير/[slug].astro).
 export type Pages = [number, number, number, number]; // [ج، ص، ج إلى، ص إلى]
-export type Edition = { text: string; shamela: number; multiVol: boolean; unpaged?: boolean; source?: { name: string; url: string } }; // unpaged: ترقيم النسخة آلي، فلا يُذكر للنص جزء ولا صفحة
+export type Edition = { text: string; shamela: number; multiVol: boolean; unpaged?: boolean; source?: { name: string; url: string }; parts?: [number, string, string][]; missing?: string }; // unpaged: ترقيم النسخة آلي، فلا يُذكر للنص جزء ولا صفحة. parts: أجزاء حُققت مفرّقة [الجزء، ما فيه، محققه]. missing: ما لم يوجد من الكتاب
 /** نسخة الكتاب التي أُخذ منها النص ورابطها: «تراث»، إلا ما ذُكر مصدره في بطاقته */
 export const copyOf = (e: Edition) => e.source ?? { name: 'نسختها في تراث', url: `https://app.turath.io/book/${e.shamela}` };
 export type Local = Record<string, number[]> | [number, number][]; // ملفات النص في public/data/tafsir (انظر fetchText)
@@ -42,6 +42,19 @@ export async function fetchText(home: string, slug: string, s: number, a: number
   return (row?.[row.length - 1] as string) ?? '';
 }
 
+/** أبواب ابن النقيب في كل طائفة من الآيات، كلٌّ منها في سطر وحده: تُطوى، ويُفتح منها التفسير */
+const BABS = new Set(['أسباب النزول', 'القراءات', 'الإعراب', 'التفسير والتأويل', 'الناسخ والمنسوخ', 'الأحكام', 'الحقائق']);
+const MAIN = 'التفسير والتأويل';
+function chapters(paras: string[]): string {
+  let h = '', open = false;
+  for (const p of paras) {
+    const t = p.trim();
+    if (BABS.has(t)) { h += `${open ? '</details>' : ''}<details class="ku-bab"${t === MAIN ? ' open' : ''}><summary>${t}</summary>`; open = true; }
+    else h += `<p>${p}</p>`;
+  }
+  return h + (open ? '</details>' : '');
+}
+
 export function renderText(text: string, tashkil: boolean): string {
   const notes: string[] = [];
   let t = text.replace(/\[\[([\s\S]+?)\]\]/g, (_, n) => { notes.push(n.trim()); return `\u0001${notes.length}\u0002`; });
@@ -50,7 +63,8 @@ export function renderText(text: string, tashkil: boolean): string {
     .replace(/﴿([^﴾]*)﴾/g, '<span class="ku-q">﴿$1﴾</span>')
     .replace(/\u0001(\d+)\u0002/g, (_, n) => `<sup class="ku-fn">(${AR(+n)})</sup>`)
     .replace(/(^|\n)\s*(صفحة [٠-٩]+)\s*(?=\n|$)/g, '$1<span class="ku-pg">$2</span>');
-  h = h.split(/\n+/).filter((x) => x.trim()).map((p) => `<p>${p}</p>`).join('');
+  const paras = h.split(/\n+/).filter((x) => x.trim());
+  h = paras.some((p) => p.trim() === MAIN) ? chapters(paras) : paras.map((p) => `<p>${p}</p>`).join('');
   if (notes.length) h += `<div class="ku-notes">${notes.map((n, i) => `<p>(${AR(i + 1)}) ${esc(tashkil ? n : n.replace(HARAKAT, ''))}</p>`).join('')}</div>`;
   return h;
 }
@@ -62,6 +76,15 @@ export function pageLoc(pg?: Pages, ed?: Edition): string {
   const z = v2 !== v ? `ج${AR(v2)}/ص${AR(p2)}` : p2 !== p ? AR(p2) : '';
   return a + (z ? `–${z}` : '');
 }
+
+/** محقق الجزء الذي فيه الموضع، لكتاب حُققت أجزاؤه مفرّقة */
+export function editorOf(pg?: Pages, ed?: Edition): string {
+  if (!pg || !ed?.parts) return '';
+  const names = [...new Set(ed.parts.filter(([n]) => n >= pg[0] && n <= pg[2]).map((p) => p[2]))];
+  return names.length ? `تحقيق ${names.join('، و')}` : '';
+}
+/** العزو: الجزء والصفحة، ومعهما محقق الجزء إن حُققت أجزاء الكتاب مفرّقة */
+export const placeOf = (pg?: Pages, ed?: Edition) => [pageLoc(pg, ed), editorOf(pg, ed)].filter(Boolean).join('، ');
 
 /** تفضيلات القراءة المشتركة (fasr-kutub): الكتاب والتشكيل وحجم الخط */
 export const prefs = {

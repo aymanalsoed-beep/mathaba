@@ -29,6 +29,8 @@ const opts = (l: typeof tafsirMeta.books) => l.map((x) => ({ v: x.slug, t: `${x.
       <dt>نوعه</dt><dd><a href={`${url.page('المكتبة')}#tf-${cat.id}`}>{cat.label}</a>: {cat.note}</dd>
       <dt>الطبعة</dt><dd>{b.edition ? `${ar(b.edition.text)}. ${ours(b) ? 'النص منها بلا حواشي المحقق، وقُسم على الآيات آليًا ولم يراجَع بعد.' : 'الجزء والصفحة مطابَقان آليًا بنسخة الشاملة.'}` : 'النص من نسخ QUL الرقمية، ولم يُطابَق بطبعة بعد.'}</dd>
       <dt>ما يغطيه</dt><dd>له كلام على {ar(b.cover)} آية من ٦٢٣٦{absent.length > 0 && absent.length <= 60 ? `. ولا كلام له على: ${absent.map((s) => s.name).join('، ')}` : ''}.</dd>
+      {b.edition?.missing && <><dt>الناقص منه</dt><dd>{b.edition.missing}</dd></>}
+      {b.edition?.parts && <><dt>محققو أجزائه</dt><dd><ul class="tr-parts">{b.edition.parts.map(([n, what, who]) => <li>ج{ar(n)}: {who} <span class="meta">({what})</span></li>)}</ul></dd></>}
       {AFNAN[slug] && <><dt>بصفحات المطبوع</dt><dd><a href={`${url.home()}../أفنان/كتاب/${AFNAN[slug]}/`}>اقرأه صفحةً صفحة وابحث فيه في مكتبة أفنان ←</a></dd></>}
     </dl>
   </details>
@@ -50,12 +52,12 @@ const opts = (l: typeof tafsirMeta.books) => l.map((x) => ({ v: x.slug, t: `${x.
     <p class="tr-step"><button type="button" class="ku-btn" id="tr-prev" hidden>المقطع السابق ↑</button></p>
     <div id="tr-list" class="ku-pane"></div>
     <p class="tr-step" id="tr-end"></p>
-    <p class="meta">{full ? '' : 'لا يتكلم هذا الكتاب على كل الآيات، فما لا كلام له عليه يُتجاوز. '}{ours(b) ? <>النص من <a href={copyOf(b.edition!).url}>{b.edition!.source?.name ?? 'نسخة الكتاب في تراث'}</a>.</> : <>النصوص من نسخ <a href="https://qul.tarteel.ai">QUL</a> المنشورة في <a href={`https://github.com/${tafsirMeta.source.repo}`}>tafsir_api</a>.</>}</p>
+    <p class="meta">{b.edition?.missing ? 'الكتاب ناقص، وبيان الناقص منه في «حول الكتاب» أعلى الصفحة. ' : full ? '' : 'لا يتكلم هذا الكتاب على كل الآيات، فما لا كلام له عليه يُتجاوز. '}{ours(b) ? <>النص من <a href={copyOf(b.edition!).url}>{b.edition!.source?.name ?? 'نسخة الكتاب في تراث'}</a>.</> : <>النصوص من نسخ <a href="https://qul.tarteel.ai">QUL</a> المنشورة في <a href={`https://github.com/${tafsirMeta.source.repo}`}>tafsir_api</a>.</>}</p>
   </div>
 </Base>
 
 <script>
-  import { AR, esc, fetchText, renderText, pageLoc, noNotes, prefs, mine, type Pages, type Edition, type Local } from '../../lib/kutub-text';
+  import { AR, esc, fetchText, renderText, placeOf, noNotes, prefs, mine, type Pages, type Edition, type Local } from '../../lib/kutub-text';
   type Cfg = { slug: string; home: string; title: string; author: string; death?: number; edition?: Edition; local?: Local; surahs: [string, number][];
     spans: Record<string, [number, number][]>; miss: Record<string, number[] | 'all'>; pages: Record<string, Pages> };
   const root = document.getElementById('tr')!, cfg = JSON.parse(root.dataset.cfg!) as Cfg;
@@ -86,7 +88,7 @@ const opts = (l: typeof tafsirMeta.books) => l.map((x) => ({ v: x.slug, t: `${x.
     const [f, t] = ps[i], el = document.createElement('section');
     el.className = 'tr-p'; el.dataset.i = String(i); el.style.fontSize = `${st.size}px`;
     const start = (cfg.spans[s] ?? []).find(([x, y]) => x <= f && f <= y)?.[0] ?? f;
-    const where = pageLoc(cfg.pages[`${s}:${start}`], cfg.edition);
+    const where = placeOf(cfg.pages[`${s}:${start}`], cfg.edition);
     const q = ayat.slice(f - 1, t).map((x, k) => `${esc(x)} <span class="tr-n">${AR(f + k)}</span>`).join(' ');
     el.innerHTML = `<header class="tr-h"><a href="${cfg.home}آية/${s}/${f}/?t=kutub&k=${cfg.slug}">${esc(name())}، ${range(ps[i])}</a><span class="meta">${esc(where)}</span><button type="button" class="ku-btn" data-act="copy">نسخ</button></header>
       <p class="tr-q">${q}</p><div class="ku-body"><p class="meta">يُحمَّل النص…</p></div>`;

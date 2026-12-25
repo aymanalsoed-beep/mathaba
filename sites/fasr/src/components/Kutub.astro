@@ -42,7 +42,7 @@ const cfg = { s, a, n: ayahCount, u: url.ayah(0, 0).replace(/0\/0\/$/, ''), h: u
 
 <script>
   import META from '../../content/tafsir/books.json';
-  import { AR, esc, fetchText as fetchAyah, renderText, pageLoc, copyOf, noNotes, prefs, mine, ours, type TBook, type Pages } from '../lib/kutub-text';
+  import { AR, esc, fetchText as fetchAyah, renderText, placeOf, copyOf, noNotes, prefs, mine, ours, type TBook, type Pages } from '../lib/kutub-text';
   type Book = TBook & { span: [number, number]; none: boolean; pg?: Pages };
 
   for (const root of document.querySelectorAll<HTMLElement>('.kutub')) {
@@ -97,7 +97,7 @@ const cfg = { s, a, n: ayahCount, u: url.ayah(0, 0).replace(/0\/0\/$/, ''), h: u
     };
     const fetchText = (slug: string) => fetchAyah(cfg.home, slug, cfg.s, cfg.a, bySlug.get(slug)?.local);
     const render = (text: string) => renderText(text, st.tashkil);
-    const loc = (b: Book) => pageLoc(b.pg, b.edition);
+    const loc = (b: Book) => placeOf(b.pg, b.edition);
     function citeLine(b: Book): string {
       return b.pg && b.edition ? `<p class="ku-cite">${esc(loc(b))} · ط ${esc(AR(b.edition.text))}</p>` : '';
     }
@@ -118,12 +118,12 @@ const cfg = { s, a, n: ayahCount, u: url.ayah(0, 0).replace(/0\/0\/$/, ''), h: u
     async function fill(el: HTMLElement, slug: string, closable = false) {
       const b = bySlug.get(slug)!;
       el.style.fontSize = `${st.size}px`;
-      el.innerHTML = head(b, closable) + `<div class="ku-about" hidden><p>${esc(b.about ?? '')}</p><p class="meta">له كلام على ${AR(b.cover ?? 0)} آية من ٦٢٣٦. ${ours(b) ? `${b.edition!.unpaged ? 'النص من' : 'النص والجزء والصفحة من طبعة:'} ${esc(AR(b.edition!.text))}، عن <a href="${esc(copyOf(b.edition!).url)}">${esc(copyOf(b.edition!).name)}</a>، بلا حواشي المحقق؛ قُسم على الآيات آليًا ولم يراجَع بعد.` : b.edition ? `الجزء والصفحة من طبعة: ${esc(AR(b.edition.text))}، مطابَقة آليًا بنسخة الشاملة.` : 'النص من نسخ QUL الرقمية، ولم يُطابَق بطبعة بعد.'}</p></div>` + citeLine(b) + spanNote(b) + '<div class="ku-body"><p class="meta">يُحمَّل النص…</p></div>';
+      el.innerHTML = head(b, closable) + `<div class="ku-about" hidden><p>${esc(b.about ?? '')}</p><p class="meta">له كلام على ${AR(b.cover ?? 0)} آية من ٦٢٣٦. ${ours(b) ? `${b.edition!.unpaged ? 'النص من' : 'النص والجزء والصفحة من طبعة:'} ${esc(AR(b.edition!.text))}، عن <a href="${esc(copyOf(b.edition!).url)}">${esc(copyOf(b.edition!).name)}</a>، بلا حواشي المحقق؛ قُسم على الآيات آليًا ولم يراجَع بعد.` : b.edition ? `الجزء والصفحة من طبعة: ${esc(AR(b.edition.text))}، مطابَقة آليًا بنسخة الشاملة.` : 'النص من نسخ QUL الرقمية، ولم يُطابَق بطبعة بعد.'}</p>${b.edition?.missing ? `<p class="meta">الناقص منه: ${esc(b.edition.missing)}</p>` : ''}${b.edition?.parts ? `<details class="meta"><summary>محققو أجزائه</summary>${b.edition.parts.map(([n, what, who]) => `<p>ج${AR(n)}: ${esc(who)} (${esc(what)})</p>`).join('')}</details>` : ''}</div>` + citeLine(b) + spanNote(b) + '<div class="ku-body"><p class="meta">يُحمَّل النص…</p></div>';
       const body = el.querySelector<HTMLElement>('.ku-body')!;
       try {
         const t = await fetchText(slug);
         const nx = nextWith(slug, 1);
-        body.innerHTML = t.trim() ? render(t) : `<p class="card-empty">ليس لهذا الكتاب كلام على هذه الآية.${nx ? ` <button type="button" class="ku-btn" data-book="${nx.slug}">انتقل إلى ${esc(nx.author)}</button>` : ''}</p>`;
+        body.innerHTML = t.trim() ? render(t) : `<p class="card-empty">${b.edition?.missing ? 'لا كلام على هذه الآية في الموجود من هذا الكتاب، وهو ناقص؛ وبيان الناقص في «حول الكتاب».' : 'ليس لهذا الكتاب كلام على هذه الآية.'}${nx ? ` <button type="button" class="ku-btn" data-book="${nx.slug}">انتقل إلى ${esc(nx.author)}</button>` : ''}</p>`;
       } catch {
         body.innerHTML = '<p class="card-empty">تعذر تحميل النص الآن. تحقق من الاتصال ثم أعد تحميل الصفحة.</p>';
       }

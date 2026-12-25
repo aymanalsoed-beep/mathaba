@@ -40,3 +40,7 @@
 .kutub .ku-tools .ku-btn, .kutub .ku-bar > .ku-btn { min-height: 40px; }
 .kutub .ku-star { color: var(--accent-text); }
 @media (max-width: 720px) { .kutub .ku-head { flex-wrap: wrap; } .kutub .ku-bar .ku-step { display: none; } .kutub .ku-sel { flex-basis: 100%; min-height: 44px; } }
+/* أبواب المقطع عند ابن النقيب */
+.kutub .ku-bab { border-top: 1px solid var(--line); }
+.kutub .ku-bab > summary { cursor: pointer; padding: var(--space-2) 0; font-family: var(--font-sans); font-weight: 700; }
+.kutub .ku-about details p { margin: 0; }

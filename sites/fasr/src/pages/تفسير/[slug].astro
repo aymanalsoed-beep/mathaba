@@ -16,7 +16,7 @@ const AFNAN: Record<string, string> = { 'ar-tafseer-al-qurtubi': 'qurtubi', 'naz
 const full = b.cover >= 6000;
 const cover = surahs.map((s) => tafsirCover(slug, s));
 const absent = surahs.filter((_, i) => cover[i] === 0);
-const cfg = { slug, version: tafsirMeta.source.version, home: url.home(), title: b.title, author: b.author, death: b.death, edition: b.edition, local: b.local,
+const cfg = { slug, home: url.home(), title: b.title, author: b.author, death: b.death, edition: b.edition, local: b.local,
   surahs: surahs.map((s) => [s.name, s.ayat]), ...tafsirIndex(slug) };
 const opts = (l: typeof tafsirMeta.books) => l.map((x) => ({ v: x.slug, t: `${x.author}${x.death ? ` (${ar(x.death)}هـ)` : ''}: ${x.title}` }));
 ---
@@ -56,7 +56,7 @@ const opts = (l: typeof tafsirMeta.books) => l.map((x) => ({ v: x.slug, t: `${x.
 
 <script>
   import { AR, esc, fetchText, renderText, pageLoc, noNotes, prefs, mine, type Pages, type Edition, type Local } from '../../lib/kutub-text';
-  type Cfg = { slug: string; version: string; home: string; title: string; author: string; death?: number; edition?: Edition; local?: Local; surahs: [string, number][];
+  type Cfg = { slug: string; home: string; title: string; author: string; death?: number; edition?: Edition; local?: Local; surahs: [string, number][];
     spans: Record<string, [number, number][]>; miss: Record<string, number[] | 'all'>; pages: Record<string, Pages> };
   const root = document.getElementById('tr')!, cfg = JSON.parse(root.dataset.cfg!) as Cfg;
   const $ = (id: string) => document.getElementById(id)!;
@@ -94,7 +94,7 @@ const opts = (l: typeof tafsirMeta.books) => l.map((x) => ({ v: x.slug, t: `${x.
   }
   async function fill(el: HTMLElement) {
     const body = el.querySelector<HTMLElement>('.ku-body')!, [f] = ps[+el.dataset.i!];
-    try { const t = await fetchText(cfg, cfg.slug, s, f, cfg.local); body.innerHTML = t.trim() ? renderText(t, st.tashkil) : '<p class="card-empty">لا كلام له على هذه الآية.</p>'; return true; }
+    try { const t = await fetchText(cfg.home, cfg.slug, s, f, cfg.local); body.innerHTML = t.trim() ? renderText(t, st.tashkil) : '<p class="card-empty">لا كلام له على هذه الآية.</p>'; return true; }
     catch { body.innerHTML = '<p class="card-empty">تعذر تحميل النص الآن. <button type="button" class="ku-btn" data-act="retry">أعد المحاولة</button></p>'; return false; }
   }
   function edges() {
@@ -109,7 +109,7 @@ const opts = (l: typeof tafsirMeta.books) => l.map((x) => ({ v: x.slug, t: `${x.
     const me = gen;
     while (me === gen && hi < ps.length && end.getBoundingClientRect().top < innerHeight * 2) {
       const el = shell(hi++); list.append(el); edges();
-      for (const [f] of ps.slice(hi, hi + 3)) fetchText(cfg, cfg.slug, s, f, cfg.local).catch(() => {}); // تُجلب المقاطع التالية مسبقًا
+      for (const [f] of ps.slice(hi, hi + 3)) fetchText(cfg.home, cfg.slug, s, f, cfg.local).catch(() => {}); // تُجلب المقاطع التالية مسبقًا
       if (!(await fill(el))) break; // انقطع الاتصال: لا تُطلب بقية المقاطع
     }
     if (me === gen) { busy = false; edges(); }
@@ -185,7 +185,7 @@ const opts = (l: typeof tafsirMeta.books) => l.map((x) => ({ v: x.slug, t: `${x.
       case 'copy': {
         const [f] = ps[+sec!.dataset.i!], where = sec!.querySelector('.tr-h .meta')!.textContent;
         try {
-          await navigator.clipboard.writeText(`${noNotes(await fetchText(cfg, cfg.slug, s, f, cfg.local))}\n\n[${cfg.title}، ${cfg.author}${cfg.death ? ` (ت ${AR(cfg.death)}هـ)` : ''}${where ? `، ${where}، ط ${AR(cfg.edition!.text)}` : ''}؛ تفسير سورة ${name()}، ${range(ps[+sec!.dataset.i!])}، عن موقع فسر]`);
+          await navigator.clipboard.writeText(`${noNotes(await fetchText(cfg.home, cfg.slug, s, f, cfg.local))}\n\n[${cfg.title}، ${cfg.author}${cfg.death ? ` (ت ${AR(cfg.death)}هـ)` : ''}${where ? `، ${where}، ط ${AR(cfg.edition!.text)}` : ''}؛ تفسير سورة ${name()}، ${range(ps[+sec!.dataset.i!])}، عن موقع فسر]`);
           t.textContent = 'نُسخ';
         } catch { t.textContent = 'تعذر النسخ'; }
         setTimeout(() => (t.textContent = 'نسخ'), 1500);

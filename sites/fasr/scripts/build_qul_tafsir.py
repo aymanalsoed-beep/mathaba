@@ -3,8 +3,9 @@
 الاستعمال: python3 -I sites/fasr/scripts/build_qul_tafsir.py [--pages] [--host] <مجلد_التنزيل> <أسماء كتب بأعيانها…>
   --pages  يقابل نص الكتاب بنسخة الشاملة (عن «تراث») المذكورة في edition.shamela من books.json، فيُستخرج
            لكل مقطع جزؤه وصفحته في أوله وآخره إلى content/tafsir/pages.json؛ وما لم يُعرف موضعه تُرك بلا صفحة
-  --host   يكتب النص كما هو في public/data/tafsir/<slug>/<سورة>.json مقاطعَ [من، إلى، النص]، والسورة الطويلة ملفات
-           (كما في build_turath_tafsir.py)، ويجعل في بطاقة الكتاب local ومعه "from": "qul"
+  --host   يكتب النص كما هو في public/data/tafsir/<slug>/p0.json وp1.json … مقاطعَ [سورة، من، إلى، النص]
+           متصلةً في حزم متقاربة الحجم، لا ملفًا لكل سورة، لأن عدد ملفات الموقع محدود؛ ويجعل في بطاقة الكتاب
+           "from": "qul" و"local": [[سورة، آية]، …] أوائل الحزم
 والمقطع الذي يفسر عدة آيات مكرر في الأصل في كل آية منها، فيُكتب هنا مرة واحدة.
 """
 import bisect, json, os, re, shutil, sys, urllib.request
@@ -12,7 +13,7 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C, OUT = f'{ROOT}/content/tafsir', f'{ROOT}/public/data/tafsir'
-CHUNK = 220_000  # كما في build_turath_tafsir.py
+CHUNK = 300_000  # أقصى حجم تقريبي للحزمة بالبايت (نحو ٧٥ ك.ب مضغوطة)
 load = lambda n: json.load(open(f'{C}/{n}.json', encoding='utf-8'))
 AYAT = {x['n']: x['ayat'] for x in json.load(open(f'{ROOT}/src/data/quran.json', encoding='utf-8'))['surahs']}
 VERSION = load('books')['source']['version']
@@ -104,18 +105,16 @@ def align(raw, G, book, multi):
 
 def host(slug, G):
     shutil.rmtree(f'{OUT}/{slug}', ignore_errors=True); os.makedirs(f'{OUT}/{slug}')
-    chunks = {}
+    files, size = [], 0
     for s, rows in G.items():
-        files, size = [], 0
-        for r in rows:
-            n = len(r[2].encode())
+        for f, t, x in rows:
+            n = len(x.encode())
             if not files or size + n > CHUNK: files.append([]); size = 0
-            files[-1].append(r); size += n
-        if len(files) > 1: chunks[str(s)] = [f[0][0] for f in files[1:]]
-        for k, f in enumerate(files or [[]]):
-            with open(f"{OUT}/{slug}/{s}{f'-{f[0][0]}' if k else ''}.json", 'w', encoding='utf-8') as h:
-                json.dump(f, h, ensure_ascii=False, separators=(',', ':'))
-    return chunks
+            files[-1].append([s, f, t, x]); size += n
+    for k, f in enumerate(files):
+        with open(f'{OUT}/{slug}/p{k}.json', 'w', encoding='utf-8') as h:
+            json.dump(f, h, ensure_ascii=False, separators=(',', ':'))
+    return [f[0][:2] for f in files]
 
 
 def job(a):

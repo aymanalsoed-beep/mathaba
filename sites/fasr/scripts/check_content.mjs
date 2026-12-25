@@ -54,16 +54,24 @@ for (const f of fs.existsSync(FAWAID) ? fs.readdirSync(FAWAID).filter((x) => x.e
 // ونسخ QUL (from: qul) قد يبقى منها مقاطع لم تُعرف صفحتها
 const TAFSIR = path.join(root, 'content/tafsir');
 const [tb, tsp, tpg] = ['books', 'spans', 'pages'].map((f) => JSON.parse(fs.readFileSync(path.join(TAFSIR, `${f}.json`), 'utf8')));
-for (const b of tb.books.filter((x) => x.local)) {
+for (const b of tb.books) {
+  if (!b.local) { errors.push(`${b.slug}: نصه غير مستضاف في الموقع`); continue; }
   let cover = 0;
+  // الحزم p0 وp1 …: [سورة، من، إلى، النص]، وأوائلها في local
+  const packs = Array.isArray(b.local) ? b.local.map(([s0, a0], k) => {
+    const f = `tafsir/${b.slug}/p${k}.json`, rows = JSON.parse(fs.readFileSync(path.join(root, 'public/data', f), 'utf8'));
+    if (rows[0][0] !== s0 || rows[0][1] !== a0) errors.push(`${f}: أوله ${rows[0][0]}:${rows[0][1]} لا ${s0}:${a0}`);
+    return rows;
+  }).flat() : null;
+  packs?.forEach((r, i) => { const q = packs[i - 1]; if (q && (q[0] > r[0] || (q[0] === r[0] && q[2] >= r[1]))) errors.push(`${b.slug} ${r[0]}:${r[1]}: ليس على ترتيب المصحف`); });
   for (const { n, ayat } of quran.surahs) {
     const miss = tsp.miss[b.slug]?.[n] ?? [], seen = new Set();
     if (miss === 'all') continue;
-    const firsts = [0, ...(b.local[n] ?? [])];
+    const firsts = [0, ...(packs ? [] : b.local[n] ?? [])];
     firsts.forEach((first, k) => {
-      const f = `tafsir/${b.slug}/${n}${first ? `-${first}` : ''}.json`, p = path.join(root, 'public/data', f);
-      if (!fs.existsSync(p)) return errors.push(`${f}: غير موجود`);
-      for (const [from, to, t] of JSON.parse(fs.readFileSync(p, 'utf8'))) {
+      const f = packs ? `${b.slug} ${n}` : `tafsir/${b.slug}/${n}${first ? `-${first}` : ''}.json`, p = path.join(root, 'public/data', f);
+      if (!packs && !fs.existsSync(p)) return errors.push(`${f}: غير موجود`);
+      for (const [from, to, t] of packs ? packs.filter((r) => r[0] === n).map((r) => r.slice(1)) : JSON.parse(fs.readFileSync(p, 'utf8'))) {
         if (from > to || from < (first || 1) || to > ayat || to >= (firsts[k + 1] ?? Infinity) || !t?.trim()) errors.push(`${f}: مقطع غير سليم ${from}-${to}`);
         if (b.from !== 'qul' && !b.edition.unpaged && !tpg.pages[b.slug][`${n}:${from}`]) errors.push(`${f}: ${from} بلا صفحة`);
         if (to > from && !tsp.spans[b.slug][n]?.some(([x, y]) => x === from && y === to)) errors.push(`${f}: مدى ${from}-${to} ليس في spans.json`);

@@ -1,0 +1,133 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>مقطع كتب التفسير</title>
+<style>
+@font-face{font-family:hafs;src:url(../../../packages/mushaf/fonts/kfgqpc-hafs-v30.ttf)}
+@font-face{font-family:ruqaa;src:url(../../../public/fonts/malaf/aref-ruqaa-arabic-700-normal.woff2)}
+@font-face{font-family:sans;font-weight:400;src:url(../../../public/fonts/thmanyah/thmanyahsans-Regular.woff2)}
+@font-face{font-family:sans;font-weight:700;src:url(../../../public/fonts/thmanyah/thmanyahsans-Bold.woff2)}
+@font-face{font-family:serif2;font-weight:400;src:url(../../../public/fonts/thmanyah/thmanyahseriftext-Regular.woff2)}
+@font-face{font-family:serif2;font-weight:700;src:url(../../../public/fonts/thmanyah/thmanyahseriftext-Bold.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:720px;height:1280px;overflow:hidden;background:#14213D;font-family:sans}
+.sc{position:absolute;inset:0;overflow:hidden;visibility:hidden;text-align:center;--ink:#14213D;--gold:#A8701A;--mute:#5b6072;--card:#fff;--line:#e4dcc6;color:var(--ink)}
+.navy{background:radial-gradient(circle at 50% 30%,#20305c,#14213D 72%);--ink:#F6EFDC;--gold:#E9B44C;--mute:#b9bccb;--card:#1c2a52;--line:#34436f}
+.cream{background:radial-gradient(circle at 50% 30%,#fdf9ee,#f3ebd8 75%)}
+.amber{background:radial-gradient(circle at 50% 30%,#efc266,#e6b149 75%);--gold:#14213D;--mute:#5a4a22;--line:#d9b566}
+.cap{position:absolute;inset-inline:44px;top:1010px;font-weight:700;font-size:37px;line-height:1.5;color:var(--ink)}
+.cap span{display:inline}
+.st{position:absolute;inset-inline:40px;top:0;height:985px}
+.q{font-family:hafs;font-weight:400;line-height:1.9}
+.q b{font-weight:400;color:var(--gold)}
+.top{padding-top:62px;font-size:50px}.top .d{opacity:.38}
+h2{font-family:ruqaa;font-size:50px;color:var(--gold);line-height:1.5;margin-top:-6px}
+.by{font-size:25px;color:var(--mute);margin-top:2px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:30px 34px;margin-top:26px}
+.card p{font-family:serif2;font-size:35px;line-height:1.75}
+.lg{padding:44px 38px}.lg p{font-size:43px;line-height:1.8}
+.cite{font-size:23px;color:var(--mute);margin-top:12px}
+.hl{background:linear-gradient(var(--h,#f4d48a),var(--h,#f4d48a)) no-repeat right center/0 78%;border-radius:6px;padding:0 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.navy .hl{--h:#7a5a1c}
+.phone{position:absolute;left:50%;width:380px;height:790px;margin-left:-190px;border-radius:54px;background:#0b0f1c;padding:12px;box-shadow:0 30px 60px #0a102455}
+.scr{width:356px;height:766px;border-radius:43px;overflow:hidden;position:relative;background:#F5EDDB}
+.scr img{width:356px;display:block;position:absolute;top:0;left:0}
+.tap{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;background:#E9B44C99;border:3px solid #E9B44C;opacity:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.grid div{background:#fff;border-radius:18px;height:196px;padding:20px 6px;position:relative}
+.grid i{font-style:normal;font-weight:700;font-size:24px;color:#A8701A;display:block}
+.grid b{font-family:serif2;font-size:28px;line-height:1.3;display:flex;align-items:center;justify-content:center;height:74px}
+.grid small{font-size:20px;color:#5b6072;display:block;margin-top:2px}
+.morph{display:flex;justify-content:center;gap:18px;margin-top:64px}
+.morph span{font-family:serif2;font-weight:700;font-size:58px;width:120px;height:120px;line-height:106px;border-radius:24px;background:var(--card);border:1.5px solid var(--line);color:var(--gold)}
+.eq{display:flex;justify-content:center;align-items:center;gap:26px;margin-top:44px;font-family:serif2;font-weight:700;font-size:68px}
+.eq small{font-family:sans;font-weight:400;font-size:24px;color:var(--mute);display:block}
+.eq em{font-style:normal;color:var(--mute);font-size:44px}
+.win{position:absolute;left:-14px;right:-14px;top:238px;height:725px;border-radius:20px;overflow:hidden;background:#FCF6E9;box-shadow:0 26px 50px #5a401055}
+.win .bar{position:relative;z-index:1;height:38px;background:#14213D;display:flex;gap:9px;align-items:center;padding:0 18px;direction:ltr}.bar i{width:12px;height:12px;border-radius:50%;background:#E9B44C}
+.win img{width:100%;display:block}
+.big{font-weight:700;font-size:112px;color:var(--gold);line-height:1.05}
+.shelf{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:6px 20px 9px;font-size:26px}
+.hub{position:absolute;left:50%;top:480px;transform:translate(-50%,-50%);font-size:104px;line-height:1.7;color:var(--gold);white-space:nowrap}
+.bk{position:absolute;width:290px;height:200px;border-radius:22px;background:#1c2a52;border:1.5px solid #34436f;padding-top:36px}
+.bk b{font-family:ruqaa;font-size:42px;color:#E9B44C;display:block;line-height:1.5}.bk small{font-size:27px;color:#F6EFDC}
+.mark{position:absolute;left:50%;top:360px;width:186px;height:186px;margin:-93px;border-radius:34px;background:#14213D;padding:12px}
+svg.pet{position:absolute;left:50%;top:360px;width:560px;height:560px;margin:-280px}
+</style>
+<body><script>
+const $=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild};
+// الرسم من data/core/words.tsv (108:1)، بخط مجمع الملك فهد
+const W=['إِنَّآ','أَعۡطَيۡنَٰكَ','ٱلۡكَوۡثَرَ'];
+const top_=(t)=>`<div class="q top"><span class="d">${W[0]} ${W[1]}</span> <b>${W[2]}</b></div><h2 class="r1">${t}</h2>`;
+const NINE=[['النبوّة','عكرمة'],['القرآن','الحسن'],['الإسلام','حكاه المغيرة'],['نهر في الجنة','ابن عمر وأنس مرفوعًا'],['حوض النبي ﷺ','عطاء'],['الخير الكثير','ابن عباس'],['كثرة أمّته','أبو بكر بن عياش'],['الإيثار','ابن كيسان'],['رفعة الذكر','']];
+const AR=(n)=>String(n).replace(/\d/g,(d)=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const S=[
+ ['navy','ما الكوثر؟ كلمة واحدة، افتح لها كتب التفسير في مثابة.',`
+   <div class="a0" style="position:absolute;inset:0;padding-top:330px"><div class="q" style="font-size:84px"><span class="d">${W[0]} ${W[1]}</span> <b>${W[2]}</b></div><div class="by" style="color:var(--gold);font-size:28px">سورة الكوثر، الآية ١</div></div>
+   <div class="phone p1" style="top:120px"><div class="scr"><img src="shots/ayah.png"><i class="tap" style="left:98px;top:478px"></i></div></div>`],
+ ['cream','إن أردت المعنى مختصرًا، ففي الجلالين: هو نهر في الجنة.',top_('المعنى مختصرًا')+`
+   <div class="card r2 lg" style="margin-top:110px"><p><span class="q" style="font-size:44px;line-height:1.2">﴿${W[2]}﴾</span> <span class="hl">هو نهر في الجنة</span> هو حوضه ترد عليه أمته، والكوثر: الخير الكثير من النبوة والقرآن والشفاعة ونحوها</p><div class="cite">تفسير الجلالين، ص٨٢٤</div></div>`],
+ ['amber','وإن أردت الأقوال كلها، فالماوردي يعدّ لك تسعة تأويلات.',top_('الأقوال كلها')+`
+   <div class="grid">${NINE.map((x,i)=>`<div class="n"><i>${AR(i+1)}</i><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div><div class="cite r2">الماوردي، النكت والعيون، ج٦ ص٣٥٤–٣٥٥</div>`],
+ ['navy','وإن أردت الترجيح، فالطبري يختار أنه النهر، لتتابع الأخبار عن رسول الله ﷺ.',top_('الترجيح')+`
+   <div class="card r2"><p>«<span class="hl">وأولى هذه الأقوال بالصواب عندي</span>، قول من قال: هو اسم النهر الذي أُعطيه رسول الله ﷺ في الجنة…</p></div>
+   <div class="card r3"><p>…<span class="hl h2">لتتابع الأخبار عن رسول الله ﷺ</span> بأن ذلك كذلك»</p><div class="cite">الطبري، جامع البيان، ج٢٤ ص٦٤٩</div></div>`],
+ ['cream','وإن أردت اللغة، فالنسفي يقول: هو فَوعَل من الكثرة.',top_('اللغة')+`
+   <div class="morph"><span>ك</span><span>ث</span><span>ر</span></div>
+   <div class="eq r3"><div>فَوْعَل<small>الوزن</small></div><em>←</em><div style="color:var(--gold)">كَوْثَر<small>الكلمة</small></div></div>
+   <div class="card r4" style="margin-top:48px"><p>«<span class="hl">هو فوعل من الكثرة</span>، وهو المفرط الكثرة»</p><div class="cite">النسفي، مدارك التنزيل، ج٣ ص٦٨٦</div></div>`],
+ ['amber','وضع كتابين جنبًا إلى جنب، وقارن.',top_('قارِن')+`<div class="win w"><div class="bar"><i></i><i></i><i></i></div><img src="shots/compare.png"></div>`],
+ ['cream','مئة وأحد عشر تفسيرًا، على رفوف بحسب مناهجها، ومعها رفّ للمبتدئ.',`
+   <div style="padding-top:44px"><span class="big num">١١١</span> <span style="font-weight:700;font-size:44px">تفسيرًا</span></div>
+   <div class="shelf" style="margin-top:14px">${['الميسر والمختصر','الأمهات','جمع الأقوال','لغة وبلاغة','موسوعات','عامة','النظم والبيان','مختصرة','معاصرة'].map((c)=>`<span class="chip">${c}</span>`).join('')}</div>
+   <div class="phone p2" style="top:360px;height:600px"><div class="scr" style="height:576px"><img class="lib" src="shots/library.png"></div></div>`],
+ ['navy','اختر كتابًا وسورة، واقرأ آية بعد آية، ثم عد إلى حيث وقفت.',`
+   <h2 style="padding-top:44px">القراءة المتصلة</h2>
+   <div class="phone p2" style="top:140px;height:810px"><div class="scr" style="height:786px"><img class="read" src="shots/read.png"><img class="back" src="shots/library.png"><i class="tap" style="left:178px;top:440px"></i></div></div>`],
+ ['navy','كلمة واحدة، وأربعة أبواب إلى معناها. فبأيّ كتاب تبدأ؟',`<div class="hub q">${W[2]}</div>
+   ${[['الجلالين','المعنى مختصرًا',330,110],['الماوردي','جمع الأقوال',20,110],['الطبري','الترجيح',330,650],['النسفي','اللغة',20,650]].map(([a,b,x,y])=>`<div class="bk" style="left:${x}px;top:${y}px"><b>${a}</b><small>${b}</small></div>`).join('')}`],
+ ['navy','مثابة، ارجع إليها متى شئت.',`<svg class="pet" viewBox="-280 -280 560 560">${[0,45,90,135,180,225,270,315].map((r)=>`<ellipse class="pe" pathLength="100" cx="0" cy="-145" rx="56" ry="105" transform="rotate(${r+22.5})" fill="none" stroke="#E9B44C" stroke-opacity=".7" stroke-width="2" stroke-dasharray="100"/>`).join('')}</svg>
+   <div class="mark"><img src="../../../public/brand/mathaba-mark.svg" width="162"></div>
+   <div class="r2" style="position:absolute;inset-inline:0;top:660px"><div style="font-family:ruqaa;font-size:92px;color:#E9B44C;line-height:1.4">مثابة</div><div style="font-size:33px;margin-top:8px">علوم القرآن في كل آية</div><div dir="ltr" style="font-size:27px;color:#E9B44C;margin-top:12px">mathaba.aaas.sa</div></div>
+   <div class="yu" style="position:absolute;inset-inline:0;top:1130px;font-size:24px;color:#b9bccb;display:flex;justify-content:center;align-items:center;gap:14px">من مشاريع <img src="../../../public/brand/yumn.svg" height="70" style="background:#7a1420;border-radius:14px;padding:8px"></div>`],
+];
+const E='cubic-bezier(.2,.8,.2,1)',A=[];
+const an=(el,kf,at,d=.6,easing=E)=>{const a=el.animate(kf,{delay:at*1000,duration:d*1000,fill:'both',easing});a.pause();A.push(a)};
+const up=(el,at,d)=>an(el,[{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],at,d);
+const right=(el,at)=>an(el,[{opacity:0,transform:'translateX(60px)'},{opacity:1,transform:'none'}],at);
+window.boot=async()=>{
+ const T=(await (await fetch('timing.json')).json()).lines;let t=0;const scenes=[];
+ S.forEach(([bg,cap,html],i)=>{
+  const D=T[i],el=$(`<section class="sc ${bg}"><div class="st">${html}</div><p class="cap">${cap.split(' ').map((w)=>`<span>${w}</span>`).join(' ')}</p></section>`);
+  document.body.append(el);const q=(s)=>[...el.querySelectorAll(s)],s0=t;
+  // الكلمات تتبع زمن الجملة بحسب طولها، وينتهي آخرها قبل نهاية المشهد
+  const ws=q('.cap span'),L=ws.map((w)=>w.textContent.length+1.5),sum=L.reduce((a,b)=>a+b);let c=0;const at=[];
+  ws.forEach((w,k)=>{at[k]=s0+.15+(D-.9)*c/sum;an(w,[{opacity:0},{opacity:1}],at[k],.25,'linear');c+=L[k]});
+  const word=(p)=>at[ws.findIndex((w)=>w.textContent.startsWith(p))];
+  // الانتقال: دائرة تتسع من أسفل كالمقطع الأول
+  if(i)an(el,[{clipPath:'circle(0% at 50% 108%)'},{clipPath:'circle(145% at 50% 108%)'}],s0-.35,.7,'cubic-bezier(.5,0,.2,1)');
+  scenes.push({el,a:s0-(i?.35:0),b:s0+D+.4});
+  q('.r1').forEach((e)=>up(e,s0+.1));
+  const hl=(e,a)=>an(e,[{backgroundSize:'0 78%'},{backgroundSize:'100% 78%'}],a,.8);
+  if(i==0){an(q('.a0 .q')[0],[{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],0,.8);up(q('.a0 .by')[0],.4);
+   an(q('.a0 .d')[0],[{opacity:1},{opacity:.3}],.8,.6);an(q('.a0')[0],[{opacity:1},{opacity:0}],word('افتح')-.25,.35,'linear');
+   an(q('.p1')[0],[{opacity:0,transform:'translateY(260px)'},{opacity:1,transform:'none'}],word('افتح')-.1,.7);tap(q('.tap')[0],word('التفسير'))}
+  if(i==1){up(q('.r2')[0],s0+.5);hl(q('.hl')[0],word('هو'))}
+  if(i==2){q('.n').forEach((e,k)=>an(e,[{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'none'}],s0+.7+k*(D-2)/9,.4));up(q('.r2')[0],s0+.6)}
+  if(i==3){up(q('.r2')[0],s0+.4);hl(q('.hl')[0],word('الترجيح'));up(q('.r3')[0],word('لتتابع')-.7);hl(q('.h2')[0],word('لتتابع'))}
+  if(i==4){q('.morph span').forEach((e,k)=>right(e,s0+.35+k*.18));up(q('.r3')[0],word('هو')-.6);up(q('.r4')[0],word('هو')-.1);hl(q('.hl')[0],word('فَوعَل'))}
+  if(i==5){an(q('.w')[0],[{opacity:0,transform:'translateY(120px)'},{opacity:1,transform:'none'}],s0+.15,.8);an(q('.w')[0].querySelector('img'),[{transform:'none'},{transform:'translateY(-14px)'}],s0+1,D-1,'ease-in-out')}
+  if(i==6){an(q('.num')[0],[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],s0+.1);q('.num')[0].style.display='inline-block';
+   q('.chip').forEach((e,k)=>right(e,word('على')+k*.13));an(q('.p2')[0],[{opacity:0,transform:'translateY(200px)'},{opacity:1,transform:'none'}],s0+.4,.8);
+   const im=q('.lib')[0],m=word('ومعها');an(im,[{transform:'translateY(-900px)'},{transform:'translateY(-1750px)',offset:.6},{transform:'translateY(-535px)'}],s0+.8,m+.5-s0-.8,'ease-in-out')}
+  if(i==7){up(q('h2')[0],s0+.1);an(q('.p2')[0],[{opacity:0,transform:'translateY(200px)'},{opacity:1,transform:'none'}],s0+.05,.8);
+   const m=word('ثم');an(q('.read')[0],[{transform:'translateY(-215px)'},{transform:'translateY(-215px)',offset:.35},{transform:'translateY(-560px)'}],s0+.8,m-s0-.9,'ease-in-out');
+   q('.back')[0].style.top='0';an(q('.back')[0],[{opacity:0},{opacity:1}],m-.1,.4,'linear');tap(q('.tap')[0],word('حيث'))}
+  if(i==8){an(q('.hub')[0],[{opacity:0},{opacity:1}],s0+.1);q('.bk').forEach((e,k)=>up(e,word('وأربعة')-.2+k*.25))}
+  if(i==9){q('.pe').forEach((e,k)=>an(e,[{strokeDashoffset:100},{strokeDashoffset:0}],s0+.1+k*.08,1.4,'ease-in-out'));an(q('.mark')[0],[{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'none'}],s0+.1,.7);up(q('.r2')[0],s0+.6);up(q('.yu')[0],s0+2)}
+  t+=D});
+ function tap(e,a){an(e,[{opacity:0,transform:'scale(1.8)'},{opacity:1,transform:'scale(1)',offset:.35},{opacity:0,transform:'scale(1.9)'}],a,.9,'ease-out')}
+ await document.fonts.ready;await Promise.all([...document.fonts].map((f)=>f.load()));await Promise.all([...document.images].map((i)=>i.decode().catch(()=>0)));
+ window.seek=(x)=>{A.forEach((a)=>a.currentTime=x*1000);scenes.forEach((s)=>s.el.style.visibility=x>=s.a&&x<s.b?'visible':'hidden')};
+ seek(0);return t};
+// للمعاينة في المتصفح: افتح الصفحة بـ #play
+if(location.hash==='#play')boot().then((d)=>{const z=performance.now();(function f(){const x=(performance.now()-z)/1000;seek(Math.min(x,d-.01));x<d&&requestAnimationFrame(f)})()});
+</script></body></html>

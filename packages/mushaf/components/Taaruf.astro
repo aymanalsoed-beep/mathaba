@@ -4,24 +4,24 @@
 // وفي «عن مثابة» تبقى المقاطع وحدها لمن أرادها.
 //
 // لإضافة مقطع: ضع public/maqati/<id>.mp4 وصورته <id>.jpg، وأضف سطره في src/data/maqati.json:
-//   section فارغ = مقطع عام له بطاقة في أول الصف؛ أو اسم قسم («مكنز») = زر «شاهد» في بطاقة ذلك القسم.
+//   card = له بطاقة في أول الصف، وsection = اسم قسم («مكنز») فيظهر زر «شاهد» في بطاقته، وratio = أبعاد المقطع.
 // المقطع لا يُحمَّل ولا يعمل إلا بضغط القارئ. ويُجلب كاملًا ثم يُشغَّل من الذاكرة، لأن ملفات Workers الثابتة
-// لا تُجيب طلبات الأجزاء (Range) التي يشترطها Safari لتشغيل الفيديو، فليكن المقطع خفيفًا (٧٢٠×١٢٨٠).
+// لا تُجيب طلبات الأجزاء (Range) التي يشترطها Safari لتشغيل الفيديو، فليكن المقطع خفيفًا (عرضه ٧٢٠).
 import maqati from '../../../src/data/maqati.json';
 import { SITES } from '../lib/sites';
 import { url } from '../lib/data';
 interface Props { strip?: boolean }
 const { strip = false } = Astro.props;
-type Clip = { id: string; title: string; note: string; section: string; added: string };
+type Clip = { id: string; title: string; note: string; section: string; card: boolean; ratio: string; added: string };
 const clips = maqati as Clip[];
-const general = strip ? clips.filter((c) => !c.section) : clips;
+const general = strip ? clips.filter((c) => c.card) : clips;
 const ABOUT: Record<string, string> = {
   مرقوم: 'الرسم والضبط والعدّ والوقف', فسر: 'التفسير والغريب والإعراب', مكنز: 'القراءات والتجويد والأداء', أفنان: 'علوم القرآن',
 };
 const cards = [...SITES.map((s) => ({ name: s.name, home: s.home, about: ABOUT[s.name] })),
   { name: 'أعلام', home: url.page('أعلام'), about: 'تراجم القراء والمفسرين' }]
   .map((c) => ({ ...c, clip: clips.find((x) => x.section === c.name) }));
-const data = (c: Clip) => ({ 'data-clip': url.asset(`maqati/${c.id}.mp4`), 'data-poster': url.asset(`maqati/${c.id}.jpg`), 'data-title': c.title });
+const data = (c: Clip) => ({ 'data-clip': url.asset(`maqati/${c.id}.mp4`), 'data-poster': url.asset(`maqati/${c.id}.jpg`), 'data-title': c.title, 'data-ratio': c.ratio });
 ---
 <section class:list={['taaruf', { 'taaruf-strip': strip }]} id={strip ? 'taaruf' : undefined} aria-label="تعرّف على مثابة" hidden={strip}>
   {strip && <div class="taaruf-h"><h2>تعرّف على مثابة</h2><button type="button" class="taaruf-x" id="taaruf-x" aria-label="أغلق التعريف">✕</button></div>}
@@ -29,7 +29,7 @@ const data = (c: Clip) => ({ 'data-clip': url.asset(`maqati/${c.id}.mp4`), 'data
     {general.map((c) => (
       <div role="listitem"><button type="button" class="taaruf-k taaruf-v" {...data(c)}>
         <span class="taaruf-p" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
-        <span><b>{strip ? 'شاهد المقطع' : c.title}</b>{c.note}</span>
+        <span><b>{c.title}</b>{c.note}</span>
       </button></div>
     ))}
     {strip && cards.map((c) => (
@@ -60,6 +60,7 @@ const data = (c: Clip) => ({ 'data-clip': url.asset(`maqati/${c.id}.mp4`), 'data
     const ctl = job = new AbortController();
     $('taaruf-dt').textContent = b.dataset.title!;
     m.textContent = 'يُحمَّل المقطع…';
+    d.style.setProperty('--r', b.dataset.ratio!);
     v.poster = b.dataset.poster!;
     v.load(); // داخل الضغطة نفسها، ليسمح Safari بالتشغيل بعد التحميل
     d.showModal();
@@ -103,15 +104,15 @@ const data = (c: Clip) => ({ 'data-clip': url.asset(`maqati/${c.id}.mp4`), 'data
   .taaruf-k a::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
   .taaruf-k:hover { border-color: var(--accent); }
   .taaruf-n { display: block; font: 700 30px/1.4 "Aref Ruqaa", serif; }
-  .taaruf-a { display: flex; align-items: center; justify-content: space-between; font-size: 15px; color: var(--ink-muted); }
-  .taaruf-a button { position: relative; z-index: 1; min-height: 44px; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+  .taaruf-a { display: flex; align-items: center; justify-content: space-between; gap: 4px; white-space: nowrap; font-size: 15px; color: var(--ink-muted); }
+  .taaruf-a button { position: relative; z-index: 1; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
   .taaruf-v { display: flex; width: 100%; font-family: inherit; background: var(--mth-logo, #14213D); color: #F3EBD3; border: 0; cursor: pointer; }
-  .taaruf-v b { display: block; font-size: 18px; }
+  .taaruf-v b { display: block; font-size: 18px; line-height: 1.4; }
   .taaruf-p { width: 48px; height: 48px; border-radius: 50%; background: #E9B44C; color: #14213D; display: grid; place-items: center; }
-  .taaruf-d { margin: auto; padding: 4px 6px 10px 6px; border: 0; border-radius: 18px; background: #14213D; color: #F3EBD3; width: min(94vw, 420px, calc((100dvh - 110px) * .5625 + 12px)); }
+  .taaruf-d { margin: auto; padding: 4px 6px 10px 6px; border: 0; border-radius: 18px; background: #14213D; color: #F3EBD3; width: min(94vw, 420px, calc((100dvh - 110px) * var(--r, 720/1280) + 12px)); }
   .taaruf-d::backdrop { background: rgb(0 0 0 / .7); }
   .taaruf-d h2 { padding-inline-start: 10px; }
-  .taaruf-d video { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 12px; background: #0d1628; }
+  .taaruf-d video { display: block; width: 100%; aspect-ratio: var(--r, 720/1280); border-radius: 12px; background: #0d1628; }
   .taaruf-d p { margin: 0; padding: 6px 10px 0; font-size: 15px; }
   .taaruf-d p:empty { display: none; }
 </style>

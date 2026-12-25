@@ -1,0 +1,10 @@
+---
+// رأس صفحة المصحف، واحد في مثابة وفسر وأفنان (بياناته من lib/pagehead.ts)
+import { ar, type pageHead } from '../lib/pagehead';
+interface Props { h: ReturnType<typeof pageHead> }
+const { h } = Astro.props;
+---
+<div class="pg-h">
+  <span>سورة {h.name} <small>{h.surah}</small></span>
+  <span>الجزء {ar(h.juz)} · {h.quarter} <small>· {h.pos}</small></span>
+</div>

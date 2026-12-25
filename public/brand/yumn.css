@@ -12,6 +12,20 @@
 .ymn-lg { display: inline-flex; align-items: center; gap: 8px; }
 .ymn-lg img { display: block; height: 30px; width: auto; background: var(--ymn-m); border-radius: 7px; padding: 3px; box-sizing: border-box; }
 .ymn-home { display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; color: var(--ymn-t); text-decoration: none; }
+/* الشريط يبقى أعلى الشاشة عند النزول، وتحته رأس القسم وما يلتصق بأعلى الصفحة. القياسات من public/topbar.js.
+   ترتيبه فوق رأس القسم (١٠، وفي مكنز ٢٠) لتنسدل قوائمه فوقه، وتحت اللوحات المنبثقة. */
+.ymn-top.ymn-top { position: sticky; top: calc(0px - var(--mth-bar-cut, 0px)); z-index: 12; }
+.ymn-top.ymn-top:has(~ header.top) { z-index: 21; }
+html body > :is(header.hdr, header.top[data-ms-top]) { top: calc(var(--mth-bar-h, 0px) - var(--mth-hdr-cut, 0px)); }
+html { scroll-padding-top: var(--mth-bar-h, 0px); }
+html .ms-top { top: calc(8px + max(var(--mth-stick, 0px), env(safe-area-inset-top, 0px))); }
+@media (min-width: 900px) { html .ms-fx { top: max(var(--ms-top, 0px), var(--mth-bar-h, 0px)); } }
+@media (min-width: 1100px) { html.mt-dock.mt-dock :is(.panel[data-base]:not(.inline), .mt-sheet) { top: max(var(--ms-top, 0px), var(--mth-bar-h, 0px)); } }
+@media (min-width: 961px) { html .pane-wrap { top: calc(var(--mth-stick, 64px) + 12px); max-height: calc(100vh / var(--ui-z, 1) - var(--mth-stick, 64px) - 28px); } }
+@media (min-width: 1001px) { html .mp-side { top: calc(var(--mth-stick, 64px) + 12px); max-height: calc(100vh / var(--ui-z, 1) - var(--mth-stick, 64px) - 28px); } }
+html .tah-form { top: calc(var(--mth-stick, 64px) + 12px); max-height: calc(100vh / var(--ui-z, 1) - var(--mth-stick, 64px) - 26px); }
+/* قائمة الحساب والتنبيهات أطول من الشاشة أحيانًا، والشريط ملتصق فلا تُبلَغ بالنزول */
+.ymn-top .acct-menu { max-height: calc(100vh / var(--ui-z, 1) - 70px); overflow-y: auto; }
 /* هوية مثابة الواحدة: شعار رأس الآية (شعار مرقوم المعتمد كما هو) واسم «مثابة» وأسماء الأقسام بخط الرقعة، بلا شعارات للأقسام ولا ألوان */
 .ymn-wm, .ymn-s a span { font-family: "Aref Ruqaa", "Amiri", serif; font-weight: 700; }
 .ymn-wm { font-size: 24px; line-height: 1; }
@@ -89,6 +103,8 @@
    فيأخذ الشريط العلوي هامش شريط الحالة بلونه، وتبتعد الصفحة عن النتوء في الوضع الأفقي. على غير ذلك القيم صفر. */
 @media (display-mode: standalone) {
   .ymn-top.ymn-top { padding-top: env(safe-area-inset-top, 0px); }
+  /* لون الشريط خلف شريط الحالة حين يخرج أوله من أعلى الشاشة */
+  .ymn-top.ymn-top::before { content: ""; position: fixed; top: 0; inset-inline: 0; height: env(safe-area-inset-top, 0px); background: var(--ymn-bg, #0F172A); }
   body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 }
 
@@ -165,7 +181,7 @@
 .frame .ln.hdr { z-index: auto; }
 .frame .hdr .fr { color: var(--mth-frame) !important; }
 .frame .hdr .nm { color: var(--mth-sn) !important; }
-.frame .mk:not(.kh) { color: var(--mth-num) !important; }
+:is(.frame, .pf) .mk:not(.kh) { color: var(--mth-num) !important; }
 
 /* ===== شعار مثابة في استعمالاته الحية (packages/mushaf/lib/rosette.js) ===== */
 /* الشعار زر الرجوع إلى الآية (public/return.js): اسم الآية تحت «مثابة» */

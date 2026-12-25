@@ -663,6 +663,7 @@
   }
   addEventListener('keydown', (e) => {
     if (e.target.closest?.('input,select,textarea,[contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (X && !X.active()) return; // خارج المصحف (تبويبات مكنز الأخرى) لا يقلّب الإطار الصفحة
     if (D.querySelector('dialog[open]')) return;
     const keys = localStorage.getItem('mathaba-keys') !== '0';
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (!keys) return; e.stopImmediatePropagation(); step(e.key === 'ArrowLeft' ? 1 : -1); }
@@ -680,7 +681,7 @@
     if (x0 == null) return;
     const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
     if (Math.abs(dx) <= 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    if (vertical || !e.target.closest?.('.spread, .pg')) return;
+    if (vertical || (X && !X.active()) || !e.target.closest?.('.spread, .pg')) return;
     e.stopImmediatePropagation(); step(dx > 0 ? 1 : -1);
   }, { capture: true });
   addEventListener('popstate', () => { if (!swap) return; const n = urlPage(); if (n !== p) vertical ? goV(n) : show(n, { push: false }); });

@@ -37,15 +37,9 @@ for (const line of fs.readFileSync(path.resolve(process.cwd(), 'data/core/words.
 // أوائل أرباع الأحزاب الـ240 (سورة:آية)، مستخرجة من مرقوم بـ scripts/core/quarters.py
 export const quarters: string[] = read('quarters.json');
 export const quarterOfAyah = new Map(quarters.map((k, i) => [k, i + 1]));
-// اسم الربع كما في هامش المصحف: «الحزب ٣» أو «¼ الحزب ٣»، ومع أول الجزء رقمه
-export const quarterLabel = (q: number) => {
-  const h = Math.floor((q - 1) / 4) + 1, r = (q - 1) % 4;
-  return (r ? ['', '¼', '½', '¾'][r] + ' ' : '') + `الحزب ${ar(h)}`;
-};
+export { quarterLabel, madani } from './pagehead';
 // مواضع السجود الخمسة عشر في مصحف المدينة
 export const sajdas = ['7:206', '13:15', '16:50', '17:109', '19:58', '22:18', '22:77', '25:60', '27:26', '32:15', '38:24', '41:38', '53:62', '84:21', '96:19'];
-// السور المدنية كما في عناوين مصحف المدينة، وما سواها مكي
-export const madani = new Set([2, 3, 4, 5, 8, 9, 13, 22, 24, 33, 47, 48, 49, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 76, 98, 99, 110]);
 export const juzOfPage = (p: number) => { let j = 1; for (let i = 1; i <= 30; i++) if (juzStart[i] <= p) j = i; return j; };
 export const hizbOfPage = (p: number) => { let h = 1; for (let i = 1; i <= 60; i++) if (hizbStart[i] <= p) h = i; return h; };
 

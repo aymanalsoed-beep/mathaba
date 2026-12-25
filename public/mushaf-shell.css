@@ -167,7 +167,7 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 .mt-toast { position: fixed; z-index: 45; left: 50%; transform: translateX(-50%); bottom: calc(130px + var(--ms-bottom, 0px)); background: var(--ms-ink); color: var(--ms-surface); padding: 6px 14px; border-radius: 20px; font-size: 14px; }
 
 /* لوحة الآية في مصاحف الأقسام: درج جانبي، وعلى الجوال لوحة سفلية */
-.mt-sheet { position: fixed; z-index: 32; top: 0; bottom: 0; inset-inline-start: 0; width: min(460px, 100%); display: flex; flex-direction: column; background: var(--ms-bg); border-inline-end: 1px solid var(--ms-line); box-shadow: 0 0 30px rgba(15, 23, 42, .15); transform: translateX(105%); transition: transform .22s ease; visibility: hidden; }
+.mt-sheet { position: fixed; z-index: 32; top: 0; bottom: 0; inset-inline-start: 0; width: min(440px, 100%); display: flex; flex-direction: column; background: var(--ms-bg); border-inline-end: 1px solid var(--ms-line); box-shadow: 0 0 30px rgba(15, 23, 42, .15); transform: translateX(105%); transition: transform .22s ease; visibility: hidden; }
 .mt-sheet.open { transform: none; visibility: visible; }
 .mt-sh { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--ms-line); }
 .mt-sh b { margin-inline-end: auto; }
@@ -181,8 +181,12 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 /* معلومة الكلمة في مصحف مثابة: اسم كل قسم قبل ما فيه */
 .mt-tip .mt-tg { display: inline-block; font-size: 12px; line-height: 1.5; padding: 0 7px; border-radius: 99px; background: var(--c); color: #fff; vertical-align: 1px; }
 /* إطار السورة يُضغط فتظهر علومها (mushaf-tap.js) */
-.ms-on .ln.hdr { cursor: pointer; }
-.ms-on .ln.hdr:hover .nm { opacity: .8; }
+/* وشكله واحد في الأقسام: بلا الخلفية والخط اللذين يأخذهما من .hdr (رأس الموقع) */
+.ln.hdr { background: none; border: 0; }
+/* رأس الصفحة سطر واحد على الجوال: السورة والجزء والربع، بلا التفصيل الصغير */
+@media (max-width: 640px) { .pg-h small { display: none; } }
+.ms-on :is(.ln.hdr, .ln.sh) { cursor: pointer; }
+.ms-on :is(.ln.hdr, .ln.sh):hover .nm { opacity: .8; }
 /* لوحة الآية عمودًا ثابتًا على اليسار (mathaba-panel = dock، mushaf-tap.js): في مثابة .panel وفي الأقسام .mt-sheet */
 @media (min-width: 1100px) {
   .mt-dock :is(.panel[data-base]:not(.inline), .mt-sheet) { inset-inline-start: auto; inset-inline-end: 0; top: var(--ms-top, 0px); bottom: calc(64px + var(--ms-bottom, 0px)); height: auto;

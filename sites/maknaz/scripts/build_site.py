@@ -12,6 +12,8 @@
 """
 import csv, io, json, os, re, shutil, subprocess, sys
 from collections import defaultdict
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tahrirat_kutub import books as kutub_books
 
 # علامات الضبط تُحذف من أسماء السور في الواجهة لأن خطها لا يحمل علامات المصحف
 # مصاحف الروايات المتوفرة نصًّا في مرقوم: اسم الراوي -> (رقم الطبعة في مرقوم، ملف الخط، رقم العدّ)
@@ -355,6 +357,7 @@ def tahrirat(out):
         d = json.load(open(os.path.join(src, f), encoding='utf-8'))
         qiyud[d['id']] = [dict(r, title=it['title'], **{k: it[k] for k in ('from', 'to', 'notes') if k in it})
                           for it in d['items'] for r in it.get('rules', []) if r.get('q')]
+        if d.get('qiyud_only'): continue  # نصه في كتب التحريرات (kutub)
         for it in d['items']:
             for s in range(it['from'][0], it['to'][0] + 1):
                 b = by.setdefault(s, {'surah': s, 'sources': {}, 'items': []})
@@ -365,6 +368,23 @@ def tahrirat(out):
         dump(os.path.join(out, 'data', 'tahrirat', f'{s}.json'), b)
     if qiyud: dump(os.path.join(out, 'data', 'tahrirat', 'qiyud.json'), qiyud)
     return sorted(by)
+
+
+def tahrirat_kutub(out, meta):
+    """كتب التحريرات بنصوصها (data/tahrirat/kutub/*.txt، من scripts/tahrirat_kutub.py): ملف لكل قسم من الكتاب
+    data/tahrirat/kutub/{كتاب}-{قسم}.json، وفهرس لكل سورة data/tahrirat/kutub/{s}.json بمواضعها وعناوينها بلا نص:
+    يعرض لوح الآية العناوين، ولا يحمّل النص إلا إذا فُتح الموضع."""
+    by, meta['tahrirat_kutub'] = {}, []
+    for w, secs in kutub_books():
+        for n, sec in enumerate(secs):
+            dump(os.path.join(out, 'data', 'tahrirat', 'kutub', f"{w['id']}-{n}.json"), sec)
+            for i, it in enumerate(sec['items']):
+                for s in {s for a, b in it['r'] for s in range(a[0], b[0] + 1)}:
+                    by.setdefault(s, []).append({'b': w['id'], 'n': n, 'i': i, **{k: it[k] for k in 'rpt'}})
+        meta['tahrirat_kutub'].append({**w, 'secs': [x.get('s') or x.get('t') or 0 for x in secs]})
+    for s, items in by.items():
+        dump(os.path.join(out, 'data', 'tahrirat', 'kutub', f'{s}.json'), items)
+    meta['tahrirat_kutub_surahs'] = sorted(by)
 
 
 def tahrir_nashr(out):
@@ -678,6 +698,7 @@ def main(db, marqum, out):
     meta['athar'] = athar(out)
     takbir(out)
     meta['tahrirat_surahs'] = tahrirat(out)
+    tahrirat_kutub(out, meta)
     meta['tahrir_nashr_surahs'] = tahrir_nashr(out)
     meta['ghayth_surahs'] = ghayth(out)
     meta['nusus'] = nusus(out)

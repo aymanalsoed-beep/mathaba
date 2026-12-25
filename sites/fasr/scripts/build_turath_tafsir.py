@@ -114,6 +114,7 @@ BOOKS = {
     'sahih-masbur': dict(id=22912, kind='quotes', q='('),
     'tafsir-mamun': dict(id=147666, kind='quotes'),
     'fi-zilal': dict(id=66703, kind='brackets', deep=400),  # ليس في تراث: يُجهَّز ملفاه أولًا بـgolden_raw.py
+    'rumuz-kunuz': dict(id=22510, kind='quotes', refs=True, start=134, suras=[3, 4, *range(6, 115)]),  # كسابقه، ومخطوطه من آل عمران ١٣ وليس فيه المائدة
 }
 
 D = '٠١٢٣٤٥٦٧٨٩'

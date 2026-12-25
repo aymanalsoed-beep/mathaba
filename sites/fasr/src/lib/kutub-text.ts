@@ -4,7 +4,7 @@ export type Pages = [number, number, number, number]; // [ج، ص، ج إلى، 
 export type Edition = { text: string; shamela: number; multiVol: boolean; unpaged?: boolean; source?: { name: string; url: string } }; // unpaged: ترقيم النسخة آلي، فلا يُذكر للنص جزء ولا صفحة
 /** نسخة الكتاب التي أُخذ منها النص ورابطها: «تراث»، إلا ما ذُكر مصدره في بطاقته */
 export const copyOf = (e: Edition) => e.source ?? { name: 'نسختها في تراث', url: `https://app.turath.io/book/${e.shamela}` };
-export type Local = Record<string, number[]>; // كتاب مستضاف في public/data/tafsir: {سورة: [أول آية في كل ملف بعد الأول]}
+export type Local = Record<string, number[]> | [number, number][]; // ملفات النص في public/data/tafsir (انظر fetchText)
 export type TBook = { slug: string; cat: string; title: string; author: string; death?: number; cover?: number; about?: string; edition?: Edition; local?: Local; from?: 'qul' };
 /** كتاب بُني نصه هنا من نسخة طبعته، لا من نسخ QUL (ومنها ما هو مستضاف أيضًا، from: 'qul') */
 export const ours = (b: { local?: unknown; from?: string }) => !!b.local && b.from !== 'qul';
@@ -15,34 +15,31 @@ const HARAKAT = /[ً-ْٰ]/g;
 /** حاشية في النص بين [[ ]] */
 export const noNotes = (t: string) => t.replace(/\[\[[\s\S]+?\]\]/g, '').trim();
 
-const cache = new Map<string, Promise<string>>();
-const files = new Map<string, Promise<[number, number, string][]>>();
-/** نص الآية من ملف السورة المستضاف: مقاطع [من، إلى، النص] (يبنيه scripts/build_turath_tafsir.py) */
-async function localText(home: string, local: Local, slug: string, s: number, a: number): Promise<string> {
-  const first = (local[s] ?? []).filter((x) => x <= a).pop();
-  const u = `${home}data/tafsir/${slug}/${s}${first ? `-${first}` : ''}.json`;
+type Row = [number, number, string] | [number, number, number, string];
+const files = new Map<string, Promise<Row[]>>();
+/** نص الآية من ملفات الموقع، وهي على صورتين بحسب local:
+ *  {سورة: …} ملفات لكل سورة، فيها [من، إلى، النص] (يبنيها scripts/build_turath_tafsir.py)،
+ *  [[سورة، آية]، …] أوائل حزم p0 وp1 … تجمع السور القصيرة، فيها [سورة، من، إلى، النص] (يبنيها scripts/build_qul_tafsir.py) */
+export async function fetchText(home: string, slug: string, s: number, a: number, local?: Local): Promise<string> {
+  if (!local) return '';
+  const packed = Array.isArray(local);
+  let name: string;
+  if (packed) {
+    const k = local.filter(([x, y]) => x < s || (x === s && y <= a)).length - 1;
+    if (k < 0) return '';
+    name = `p${k}`;
+  } else {
+    const first = (local[s] ?? []).filter((x) => x <= a).pop();
+    name = `${s}${first ? `-${first}` : ''}`;
+  }
+  const u = `${home}data/tafsir/${slug}/${name}.json`;
   if (!files.has(u)) {
     const job = fetch(u).then((r) => { if (!r.ok) throw new Error('تعذر جلب النص'); return r.json(); });
-    job.catch(() => files.delete(u));
+    job.catch(() => files.delete(u)); // يُعاد الجلب في المحاولة التالية
     files.set(u, job);
   }
-  return (await files.get(u)!).find(([f, t]) => f <= a && a <= t)?.[2] ?? '';
-}
-export function fetchText(src: { version: string; home: string }, slug: string, s: number, a: number, local?: Local): Promise<string> {
-  if (local) return localText(src.home, local, slug, s, a);
-  const p = `tafsir/${slug}/${s}/${a}.json`;
-  if (!cache.has(p)) {
-    const urls = [`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@${src.version}/${p}`, `https://raw.githubusercontent.com/spa5k/tafsir_api/${src.version}/${p}`];
-    const job = (async () => {
-      for (const u of urls) {
-        try { const r = await fetch(u); if (r.ok) return ((await r.json()).text ?? '') as string; if (r.status === 404) return ''; } catch {}
-      }
-      throw new Error('تعذر جلب النص');
-    })();
-    job.catch(() => cache.delete(p)); // يُعاد الجلب في المحاولة التالية
-    cache.set(p, job);
-  }
-  return cache.get(p)!;
+  const row = (await files.get(u)!).find((r) => (packed ? r[0] === s && r[1] <= a && a <= (r[2] as number) : r[0] <= a && a <= r[1]));
+  return (row?.[row.length - 1] as string) ?? '';
 }
 
 export function renderText(text: string, tashkil: boolean): string {

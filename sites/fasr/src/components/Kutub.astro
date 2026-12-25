@@ -1,8 +1,7 @@
 ---
 // «كتب التفسير»: عرض تفسير الآية كتابًا كتابًا على طريقة الباحث القرآني.
 // الفهرس (الكتب والتصنيف ومدى كل مقطع) يُبنى مع الصفحة، والنص يُجلب على جهة العميل
-// من نسخة QUL المثبتة (spa5k/tafsir_api) آيةً آية، فلا يثقل الموقع؛
-// والكتب ذات الحقل local نصها في public/data/tafsir (من «تراث»، انظر scripts/build_turath_tafsir.py).
+// من public/data/tafsir، يبنيها scripts/build_qul_tafsir.py (نسخ QUL) وscripts/build_turath_tafsir.py (من «تراث»).
 import '../styles/kutub.css';
 import { tafsirMeta, tafsirSpansFor, tafsirMissingFor, tafsirPagesFor, url } from '../lib/data';
 interface Props { s: number; a: number; ayahCount: number }
@@ -48,7 +47,7 @@ const cfg = { s, a, n: ayahCount, u: url.ayah(0, 0).replace(/0\/0\/$/, ''), h: u
 
   for (const root of document.querySelectorAll<HTMLElement>('.kutub')) {
     const raw = JSON.parse(root.dataset.cfg!) as { s: number; a: number; n: number; u: string; h: string; sp: Record<string, [number, number]>; x: number[]; pg: Record<string, Pages> };
-    const cfg = { s: raw.s, a: raw.a, ayahCount: raw.n, ayahUrl: raw.u, home: raw.h, version: META.source.version,
+    const cfg = { s: raw.s, a: raw.a, ayahCount: raw.n, ayahUrl: raw.u, home: raw.h,
       books: (META.books as Omit<Book, 'span' | 'none'>[]).map((b, i) => ({ ...b, span: raw.sp[b.slug] ?? [raw.a, raw.a], none: raw.x.includes(i), pg: raw.pg[i] })) as Book[] };
     // ترتيب العرض مستقل عن ترتيب الفهرس، لأن مواضع الصفحات والغياب تعتمد على أرقام الكتب.
     const categoryOrder = new Map(META.categories.map((c, i) => [c.id, i]));
@@ -96,7 +95,7 @@ const cfg = { s, a, n: ayahCount, u: url.ayah(0, 0).replace(/0\/0\/$/, ''), h: u
       size: saved.size ?? 19,
       all: false,
     };
-    const fetchText = (slug: string) => fetchAyah(cfg, slug, cfg.s, cfg.a, bySlug.get(slug)?.local);
+    const fetchText = (slug: string) => fetchAyah(cfg.home, slug, cfg.s, cfg.a, bySlug.get(slug)?.local);
     const render = (text: string) => renderText(text, st.tashkil);
     const loc = (b: Book) => pageLoc(b.pg, b.edition);
     function citeLine(b: Book): string {

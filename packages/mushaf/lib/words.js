@@ -29,23 +29,18 @@ export async function ayahText(s, a) {
 const TF_KEY = 'fasr-kutub'; // مشترك مع صفحة الآية في فسر
 const tfBook = () => { try { return JSON.parse(localStorage.getItem(TF_KEY) || '{}').book; } catch { return null; } };
 const tfCache = {};
-// كتاب مستضاف في فسر: ملف السورة مقاطع [من، إلى، النص]، والسورة الطويلة ملفات يُعرف أولها من فهرس الكتب
-async function tfLocal(parts, slug, s, a) {
-  const first = (parts[s] ?? []).filter((x) => x <= a).pop();
-  const url = `${site.fasr.home}data/tafsir/${slug}/${s}${first ? `-${first}` : ''}.json`;
-  const rows = await (tfCache[url] ??= fetch(url).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch(() => { delete tfCache[url]; throw new Error('تعذّر جلب النص'); }));
-  return rows.find(([f, t]) => f <= a && a <= t)?.[2] ?? '';
-}
-function tfText(meta, slug, s, a) {
+// نصوص الكتب من ملفات فسر، وأماكنها في فهرس الكتب على صورتين (انظر fetchText في sites/fasr/src/lib/kutub-text.ts):
+// {سورة: [أول آية في كل ملف بعد الأول]}، أو [[سورة، آية]، …] أوائل الحزم p0 وp1 …
+async function tfText(meta, slug, s, a) {
   const parts = meta.books.find((b) => b[0] === slug)?.[5];
-  if (parts) return tfLocal(parts, slug, s, a);
-  const p = `tafsir/${slug}/${s}/${a}.json`;
-  return (tfCache[p] ??= (async () => {
-    for (const u of [`https://cdn.jsdelivr.net/gh/${meta.repo}@${meta.version}/${p}`, `https://raw.githubusercontent.com/${meta.repo}/${meta.version}/${p}`]) {
-      try { const r = await fetch(u); if (r.ok) return (await r.json()).text ?? ''; if (r.status === 404) return ''; } catch {}
-    }
-    delete tfCache[p]; throw new Error('تعذّر جلب النص');
-  })());
+  if (!parts) return '';
+  const packed = Array.isArray(parts);
+  const k = packed && parts.filter(([x, y]) => x < s || (x === s && y <= a)).length - 1;
+  if (packed && k < 0) return '';
+  const first = !packed && (parts[s] ?? []).filter((x) => x <= a).pop();
+  const url = `${site.fasr.home}data/tafsir/${slug}/${packed ? `p${k}` : `${s}${first ? `-${first}` : ''}`}.json`;
+  const rows = await (tfCache[url] ??= fetch(url).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch(() => { delete tfCache[url]; throw new Error('تعذّر جلب النص'); }));
+  return rows.find((r) => (packed ? r[0] === s && r[1] <= a && a <= r[2] : r[0] <= a && a <= r[1]))?.at(-1) ?? '';
 }
 function tfHtml(text) {
   if (!text) return '<p class="muted">لا كلام لهذا الكتاب على الآية.</p>';

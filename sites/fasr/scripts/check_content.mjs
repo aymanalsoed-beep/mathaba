@@ -50,7 +50,8 @@ for (const f of fs.existsSync(FAWAID) ? fs.readdirSync(FAWAID).filter((x) => x.e
     for (const i of g.items) if (!i.paras.length || i.paras.some((p) => !p.t || !/^ج\d+\/ص\d+$/.test(p.p) || !p.pg)) errors.push(`${at} (${i.n}): فقرة بلا نص أو موضع`);
   }
 }
-// التفاسير المستضافة (public/data/tafsir): كل آية في مقطع واحد أو في قائمة ما لا كلام عليه، والملفات كما في الفهرس
+// التفاسير المستضافة (public/data/tafsir): كل آية في مقطع واحد أو في قائمة ما لا كلام عليه، والملفات كما في الفهرس؛
+// ونسخ QUL (from: qul) قد يبقى منها مقاطع لم تُعرف صفحتها
 const TAFSIR = path.join(root, 'content/tafsir');
 const [tb, tsp, tpg] = ['books', 'spans', 'pages'].map((f) => JSON.parse(fs.readFileSync(path.join(TAFSIR, `${f}.json`), 'utf8')));
 for (const b of tb.books.filter((x) => x.local)) {
@@ -64,7 +65,7 @@ for (const b of tb.books.filter((x) => x.local)) {
       if (!fs.existsSync(p)) return errors.push(`${f}: غير موجود`);
       for (const [from, to, t] of JSON.parse(fs.readFileSync(p, 'utf8'))) {
         if (from > to || from < (first || 1) || to > ayat || to >= (firsts[k + 1] ?? Infinity) || !t?.trim()) errors.push(`${f}: مقطع غير سليم ${from}-${to}`);
-        if (!b.edition.unpaged && !tpg.pages[b.slug][`${n}:${from}`]) errors.push(`${f}: ${from} بلا صفحة`);
+        if (b.from !== 'qul' && !b.edition.unpaged && !tpg.pages[b.slug][`${n}:${from}`]) errors.push(`${f}: ${from} بلا صفحة`);
         if (to > from && !tsp.spans[b.slug][n]?.some(([x, y]) => x === from && y === to)) errors.push(`${f}: مدى ${from}-${to} ليس في spans.json`);
         for (let a = from; a <= to; a++) { if (seen.has(a)) errors.push(`${f}: الآية ${a} في مقطعين`); seen.add(a); }
       }

@@ -5,7 +5,9 @@ export type Edition = { text: string; shamela: number; multiVol: boolean; unpage
 /** نسخة الكتاب التي أُخذ منها النص ورابطها: «تراث»، إلا ما ذُكر مصدره في بطاقته */
 export const copyOf = (e: Edition) => e.source ?? { name: 'نسختها في تراث', url: `https://app.turath.io/book/${e.shamela}` };
 export type Local = Record<string, number[]>; // كتاب مستضاف في public/data/tafsir: {سورة: [أول آية في كل ملف بعد الأول]}
-export type TBook = { slug: string; cat: string; title: string; author: string; death?: number; cover?: number; about?: string; edition?: Edition; local?: Local };
+export type TBook = { slug: string; cat: string; title: string; author: string; death?: number; cover?: number; about?: string; edition?: Edition; local?: Local; from?: 'qul' };
+/** كتاب بُني نصه هنا من نسخة طبعته، لا من نسخ QUL (ومنها ما هو مستضاف أيضًا، from: 'qul') */
+export const ours = (b: { local?: unknown; from?: string }) => !!b.local && b.from !== 'qul';
 
 export const AR = (n: number | string) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
 export const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);

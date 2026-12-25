@@ -26,6 +26,7 @@ CHUNK = 220_000  # أقصى حجم تقريبي للملف الواحد بالب
 # refs = أرقام الآيات داخل ﴿ ﴾ وحدها، وما سواها إحالات حواش
 # unpaged = ترقيم النسخة آلي لا يوافق المطبوع، فلا تُذكر للقارئ صفحة
 # front = صفحات العنوان في أول كل مجلد، وليست من كلام المؤلف
+# deep = أقصى ما يُبحث فيه من أسطر المقطع عن نص الآيات في صدره، لكتاب تطول مقدمات سوره
 # at = موضع السورة الصحيح حيث أخطأ الفهرس {السورة: (الصفحة، أول السطر)}
 # quotes: q = صورة الاقتباس (﴿ أو « أو قوس، n = بعد «وقوله» بلا أقواس، b = سطر أوله نص الآية بلا أقواس)، flow = الكلام متصل فيُقطع عند أول الآية في أثناء السطر
 BOOKS = {
@@ -112,6 +113,7 @@ BOOKS = {
     'muntakhab': dict(id=836, kind='pages', bare=True),
     'sahih-masbur': dict(id=22912, kind='quotes', q='('),
     'tafsir-mamun': dict(id=147666, kind='quotes'),
+    'fi-zilal': dict(id=66703, kind='brackets', deep=400),  # ليس في تراث: يُجهَّز ملفاه أولًا بـgolden_raw.py
 }
 
 D = '٠١٢٣٤٥٦٧٨٩'
@@ -249,7 +251,7 @@ def lines_of(pages, kind):
 # عناوين مقاطع أخطأ رقمها في النسخة، صُححت بما في صدر المقطع نفسه من نص الآيات {(السورة، أول العنوان): (من، إلى)}
 # (أو بما بلغه كلام المؤلف قبل العنوان التالي)
 FIX = {'ibn-abi-hatim': {(37, 166): (164, 166)}, 'lubab-khazin': {(2, 102): (101, 102), (6, 135): (135, 137), (7, 195): (195, 199), (22, 48): (48, 53), (25, 65): (65, 70),
-       (56, 93): (93, 96), (91, 9): (9, 15), (96, 2): (2, 8)}}
+       (56, 93): (93, 96), (91, 9): (9, 15), (96, 2): (2, 8)}, 'fi-zilal': {(50, 1): (1, 45)}}
 BR = re.compile(r'\u2039\s*\[سورة ([^(\]]+)\(([٠-٩]+)\)\s*:\s*(?:آية|الآيات|الآية)\s*([٠-٩]+)(?:\s*(?:الى|إلى|الي)\s*([٠-٩]+))?\s*\]?\s*\u203a')
 SURA = re.compile(r'\u2039\s*\(?\s*(?:ومن |من )?س[\u064b-\u0652]*و[\u064b-\u0652]*ر[\u064b-\u0652]*[ةه]')
 
@@ -684,14 +686,17 @@ def finish(segs, kind, rep):
         out[s] = r
     return out
 
-def text_of(ls, s, a, b, kind, rep, refs=False):
+def text_of(ls, s, a, b, kind, rep, refs=False, deep=60):
     ls = [marks(re.sub(r'[\u2039\u203a]', '', re.sub(r'\)\u203a(?=[\u0621-\u064a])', ') ', l)), s, rep, refs).strip() for l, _, _ in ls]
     if kind == 'brackets':
         # نص الآيات في صدر المقطع: أسطر متتابعة آخرها رقم الآية الأخيرة، تُجمع بين ﴿ ﴾
-        for z, k in [(z, k) for z in (b, *range(b + 8, b, -1), b - 1) for k in range(min(len(ls), 60))]:  # غير b: عنوان صُحح في FIX
+        for z, k in [(z, k) for z in (b, *range(b + 8, b, -1), b - 1) for k in range(min(len(ls), deep))]:  # غير b: عنوان صُحح في FIX
             m = list(re.finditer(NUM, ls[k]))
             if m and num(m[-1][1]) == z:
                 st = next((x for x in range(k + 1) if re.search(NUM, ls[x]) or ls[x].startswith('بِسْمِ')), k)
+                if deep > 60:  # المقدمة قد تبدأ ببسملة، وقد يُحال فيها إلى أرقام آيات: فأول الصدر آخر سطر فيه رقم أول آية، وبسملته إن قاربته
+                    st = next((x for x in range(k, -1, -1) if (f := re.search(NUM, ls[x])) and num(f[1]) == a), st)
+                    st = next((x for x in range(st, max(st - 4, -1), -1) if ls[x].startswith('بِسْمِ')), st)
                 q = ' '.join(ls[st:k] + [ls[k][:m[-1].end()]])
                 got = [num(x) for x in re.findall(NUM, q)]
                 if got == list(range(a, num(m[-1][1]) + 1)):
@@ -839,7 +844,7 @@ def run(slug, c):
     for s in range(1, 115):
         rows, have = [], set()
         for a, b, ls in G.get(s, []):
-            t = text_of(ls, s, a, b, kind, rep, c.get('refs'))
+            t = text_of(ls, s, a, b, kind, rep, c.get('refs'), c.get('deep', 60))
             if not t: continue
             assert not have & set(range(a, b + 1)), (s, a, b)
             have |= set(range(a, b + 1)); total += len(t)

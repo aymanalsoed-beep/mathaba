@@ -6,6 +6,7 @@ import Base from '../../layouts/Base.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import '../../styles/kutub.css';
 import { tafsirMeta, tafsirIndex, tafsirCover, surahs, url, ar } from '../../lib/data';
+import { copyOf } from '../../lib/kutub-text';
 export function getStaticPaths() { return tafsirMeta.books.map((b) => ({ params: { slug: b.slug } })); }
 const slug = Astro.params.slug!;
 const b = tafsirMeta.books.find((x) => x.slug === slug)!;
@@ -49,7 +50,7 @@ const opts = (l: typeof tafsirMeta.books) => l.map((x) => ({ v: x.slug, t: `${x.
     <p class="tr-step"><button type="button" class="ku-btn" id="tr-prev" hidden>المقطع السابق ↑</button></p>
     <div id="tr-list" class="ku-pane"></div>
     <p class="tr-step" id="tr-end"></p>
-    <p class="meta">{full ? '' : 'لا يتكلم هذا الكتاب على كل الآيات، فما لا كلام له عليه يُتجاوز. '}{b.local ? <>النص من <a href={`https://app.turath.io/book/${b.edition!.shamela}`}>نسخة الكتاب في تراث</a>.</> : <>النصوص من نسخ <a href="https://qul.tarteel.ai">QUL</a> المنشورة في <a href={`https://github.com/${tafsirMeta.source.repo}`}>tafsir_api</a>.</>}</p>
+    <p class="meta">{full ? '' : 'لا يتكلم هذا الكتاب على كل الآيات، فما لا كلام له عليه يُتجاوز. '}{b.local ? <>النص من <a href={copyOf(b.edition!).url}>{b.edition!.source?.name ?? 'نسخة الكتاب في تراث'}</a>.</> : <>النصوص من نسخ <a href="https://qul.tarteel.ai">QUL</a> المنشورة في <a href={`https://github.com/${tafsirMeta.source.repo}`}>tafsir_api</a>.</>}</p>
   </div>
 </Base>
 

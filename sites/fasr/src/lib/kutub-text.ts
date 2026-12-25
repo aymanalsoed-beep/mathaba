@@ -1,7 +1,9 @@
 // نصوص كتب التفسير على جهة العميل: جلب نص الآية من النسخة المثبتة أو من ملفات الموقع، وعرضه بحواشيه، وعزوه.
 // يستعملها قسم «كتب التفسير» في صفحة الآية (Kutub.astro) والقراءة المتصلة (pages/تفسير/[slug].astro).
 export type Pages = [number, number, number, number]; // [ج، ص، ج إلى، ص إلى]
-export type Edition = { text: string; shamela: number; multiVol: boolean; unpaged?: boolean }; // unpaged: ترقيم النسخة آلي، فلا يُذكر للنص جزء ولا صفحة
+export type Edition = { text: string; shamela: number; multiVol: boolean; unpaged?: boolean; source?: { name: string; url: string } }; // unpaged: ترقيم النسخة آلي، فلا يُذكر للنص جزء ولا صفحة
+/** نسخة الكتاب التي أُخذ منها النص ورابطها: «تراث»، إلا ما ذُكر مصدره في بطاقته */
+export const copyOf = (e: Edition) => e.source ?? { name: 'نسختها في تراث', url: `https://app.turath.io/book/${e.shamela}` };
 export type Local = Record<string, number[]>; // كتاب مستضاف في public/data/tafsir: {سورة: [أول آية في كل ملف بعد الأول]}
 export type TBook = { slug: string; cat: string; title: string; author: string; death?: number; cover?: number; about?: string; edition?: Edition; local?: Local };
 

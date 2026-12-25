@@ -156,19 +156,15 @@
     if (!tf.juz.has(j)) tf.juz.set(j, fetch(`${ROOT}تعاهد/ج/${j}.json`).then((r) => r.json()).catch((e) => { tf.juz.delete(j); throw e; }));
     return (await tf.juz.get(j))[n] || [];
   }
-  // نصوص كتب التفسير من ملفات فسر، وأماكنها في فهرس الكتب على صورتين (انظر fetchText في sites/fasr/src/lib/kutub-text.ts):
-  // {سورة: [أول آية في كل ملف بعد الأول]}، أو [[سورة، آية]، …] أوائل الحزم p0 وp1 …
+  // نصوص كتب التفسير من ملفات فسر، وفي فهرس الكتب أوائل حزمها p0 وp1 … [[سورة، آية]، …] (انظر fetchText في sites/fasr/src/lib/kutub-text.ts)
   async function tafsirText(meta, slug, s, a) {
     const parts = (meta.books.find((b) => b[0] === slug) || [])[5];
-    if (!parts) return '';
-    const packed = Array.isArray(parts);
-    const k = packed && parts.filter(([x, y]) => x < s || (x === s && y <= a)).length - 1;
-    if (packed && k < 0) return '';
-    const first = !packed && (parts[s] || []).filter((x) => x <= a).pop();
-    const u = `${ROOT}فسر/data/tafsir/${slug}/${packed ? `p${k}` : `${s}${first ? `-${first}` : ''}`}.json`;
+    const k = (parts || []).filter(([x, y]) => x < s || (x === s && y <= a)).length - 1;
+    if (k < 0) return '';
+    const u = `${ROOT}فسر/data/tafsir/${slug}/p${k}.json`;
     if (!tf.cache.has(u)) tf.cache.set(u, fetch(u).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch(() => { tf.cache.delete(u); throw new Error('تعذّر جلب التفسير'); }));
-    const row = (await tf.cache.get(u)).find((r) => (packed ? r[0] === s && r[1] <= a && a <= r[2] : r[0] <= a && a <= r[1]));
-    return row ? row[row.length - 1] : '';
+    const row = (await tf.cache.get(u)).find((r) => r[0] === s && r[1] <= a && a <= r[2]);
+    return row ? row[3] : '';
   }
   function render(t) {
     const notes = [];

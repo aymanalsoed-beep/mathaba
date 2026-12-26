@@ -3,7 +3,7 @@
 // - لوح «الكل»: لمحات قصيرة من الأقسام كلها عن الآية بعضها تحت بعض، والتفصيل في لوح كل قسم.
 // - بطاقة الكلمة ومعلومتها المختصرة عند المرور (public/mushaf-tap.js).
 // يستورده لوح الآية في مثابة، ويُحزم مع lenses.js لمصاحف الأقسام (src/pages/mushaf-lenses.js.ts).
-import { sites, site, fill, getJSON, esc, ar, plural, marqumWords } from './lenses.js';
+import { sites, site, fill, getJSON, esc, ar, plural, marqumWords, fasilaText } from './lenses.js';
 import { loader } from './rosette.js';
 
 // جذر مثابة: مسار فسر بلا «فسر/»
@@ -201,7 +201,8 @@ export async function wordCard(key, p) {
   const sp = (kh?.spans || []).filter((x) => x.keys.includes(key));
   if (sp.length) out.push(`<section style="--c:${site.maknaz.color}"><h4>مكنز</h4><p>${sp.map((x) => x.wujuh.map((v) => `<span class="q">${esc(v.text)}</span>`).join(' / ')).join('، ')}</p><a class="more" href="${site.maknaz.home}#w/${key}">الخلاف فيها في مكنز ←</a></section>`);
   const mw = mq?.find((x) => x.key === key);
-  if (mw?.diff.length) out.push(`<section style="--c:${site.marqum.color}"><h4>مرقوم</h4><p>يختلف رسمها: ${mw.diff.map(([r, t]) => `${esc(r)} <span class="q">${esc(t)}</span>`).join('، ')}</p></section>`);
+  const mqH = [mw?.fas?.yes && `خلاف في العدّ: ${fasilaText(mw.fas)}.`, mw?.diff.length && `يختلف رسمها: ${mw.diff.map(([r, t]) => `${esc(r)} <span class="q">${esc(t)}</span>`).join('، ')}`].filter(Boolean);
+  if (mqH.length) out.push(`<section style="--c:${site.marqum.color}"><h4>مرقوم</h4>${mqH.map((x) => `<p>${x}</p>`).join('')}</section>`);
   return { t: w.t || '', html: out.join('') || '<p class="muted">لا بيانات لهذه الكلمة في الأقسام بعد.</p>' };
 }
 
@@ -236,6 +237,7 @@ export async function wordBrief(key, sec = 'hub', p = 0) {
   }
   if (want('marqum')) {
     const mw = mq?.find((x) => x.key === key);
+    if (mw?.fas && (mw.fas.yes || sec === 'marqum')) rows.push(`${tag('marqum')}${mw.fas.yes ? 'خلاف في العدّ: ' : ''}${fasilaText(mw.fas)}`);
     if (mw?.diff.length) rows.push(`${tag('marqum')}يختلف رسمها: ${mw.diff.slice(0, 4).map(([r, t]) => `${esc(r)} <span class="q">${esc(t)}</span>`).join('، ')}`);
     else if (sec === 'marqum' && mq) rows.push('<span class="muted">رسمها واحد في مصاحف الروايات</span>');
   }

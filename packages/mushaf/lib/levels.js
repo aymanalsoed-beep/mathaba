@@ -1,7 +1,7 @@
 // مستويات لوحة المصحف: الكلمة، والصفحة، وعلوم السورة (ومستوى الآية هو ألواح الأقسام في lenses.js).
 // لكل مستوى تبويبات ثابتة، وكل تبويب يقرأ ما ينشره قسمه من بيانات، وما لم يُدخل بعد يقال إنه لم يُدخل،
 // لا إنه غير موجود. حيث يكون للعلم أكثر من مصدر تظهر أزرار المصادر فيختار القارئ (srcs أدناه).
-import { site, getJSON, esc, ar, plural, marqumWords } from './lenses.js';
+import { site, getJSON, esc, ar, plural, marqumWords, fasilaText } from './lenses.js';
 import { ROOT, balaghaFor, balaghaLink } from './words.js';
 
 const fasrData = (s) => getJSON(`${site.fasr.home}data/s/${s}.json`);
@@ -213,9 +213,9 @@ export const WORD = {
     const mw = mq?.find((x) => x.key === key);
     if (!mq) return muted('تعذّر جلب بيانات مرقوم لهذه الصفحة.');
     if (!mw) return muted('لم تُطابق الكلمة في بيانات مرقوم.');
-    const body = mw.diff.length
+    const body = (mw.fas ? `<p><b>${mw.fas.all ? 'العدّ' : 'خلاف في العدّ'}:</b> ${fasilaText(mw.fas)}.</p>` : '') + (mw.diff.length
       ? `<p>يختلف رسمها في مصاحف الروايات:</p><ul>${mw.diff.map(([r, t]) => `<li>${esc(r)}: <span class="q">${esc(t)}</span></li>`).join('')}</ul>`
-      : '<p>لا يختلف رسم حروفها في مصاحف الروايات السبع في مرقوم.</p>';
+      : '<p>لا يختلف رسم حروفها في مصاحف الروايات السبع في مرقوم.</p>');
     return body + `<a class="more" href="${site.marqum.home}">مرقوم ←</a>`;
   },
   async stats(key, s, a, p, w) {

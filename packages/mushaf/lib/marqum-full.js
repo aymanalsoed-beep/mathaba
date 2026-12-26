@@ -1,7 +1,7 @@
 // ما في مرقوم كله عن آية، لصفحة الآية داخل مصحف مرقوم (?embed=marqum): لا ملخص ولا «المزيد».
 // الأعداد الستة، وكل كلمة يختلف رسمها في مصاحف الروايات، ثم أحكام كتب الوقف والابتداء على كلمات الآية
 // بنصوصها ومواضعها (من data/waqf/<سورة>.json الذي يقرأ منه جدول المقارنة في مرقوم).
-import { site, getJSON, esc, ar, plural, bare } from './lenses.js';
+import { site, getJSON, esc, ar, plural, bare, khilafAdd } from './lenses.js';
 
 export async function marqumFull(s, a, p) {
   const H = site.marqum.home;
@@ -13,7 +13,7 @@ export async function marqumFull(s, a, p) {
     if (words.length) {
       const nums = meta.count_systems.map((c, i) => [c.name, words[0].a[i]]);
       h += `<h4>العدّ</h4>` + (nums.every(([, n]) => n === a) ? `<p>رقمها ${ar(a)} في الأعداد الستة.</p>`
-        : `<p>${nums.map(([n, v]) => `${esc(n)}: ${v == null ? 'غير معدودة' : ar(v)}`).join('، ')}.</p>`);
+        : `<p>${nums.map(([n, v]) => `${esc(n)}: ${v == null ? 'غير معدودة' : ar(v)}`).join('، ')}.</p>`) + khilafAdd(words, meta);
       const riw = Object.fromEntries(meta.riwayat.map((r) => [r.id, r.name]));
       const font = Object.fromEntries(meta.riwayat.map((r) => [r.id, r.font]));
       if (!document.getElementById('rw-fonts')) {

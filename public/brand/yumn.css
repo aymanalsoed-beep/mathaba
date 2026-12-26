@@ -221,3 +221,47 @@ img[src$="brand/mathaba.svg"] { content: url("/brand/mathaba-mark.svg"); backgro
 .msh-sel, .tpop { zoom: var(--ui-u, 1); }
 /* الصفحة داخل إطار (لوحة الآية، والمشغّل الثابت) تكبّر نفسها، فلا يكبّرها حاملها مرة ثانية */
 iframe { zoom: var(--ui-u, 1); }
+
+/* ===== الجوال: الأشرطة والقوائم وحدها أصغر قليلًا (نحو ٩٠٪)، بلا ضبط من القارئ (طلب صاحب المستودع، 2026-12-26).
+   نص المصحف ونصوص القراءة لا تمسّ. المقاسات صريحة لا zoom، فيبقى «حجم الواجهة» في الإعدادات يكبّرها معه كما كان.
+   لا ينزل خط هنا عن 12px، ولا زر في الشريط السفلي عن 34px. */
+@media (max-width: 700px) {
+  .ymn-top .ymn-in { padding-block: 3px; gap: 3px 6px; }
+  .ymn-top .ymn-id { gap: 6px; }
+  .ymn-top .ymn-wm { font-size: 21px; }
+  .ymn-top .ymn-home.mth-back .ymn-wm { font-size: 16px; }
+  .ymn-top :is(.ymn-home, .ymn-lg) img { height: 26px; }
+  .ymn-top .ymn-home img { width: 26px; }
+  .ymn-top .ymn-lg span { font-size: 12px; }
+  .ymn-top .ymn-s a span { font-size: 15px; }
+  .ymn-top .ymn-s a { padding: 2px 5px 7px !important; }
+  .ymn-q :is(input, select, button) { font-size: 12px; }
+  .ymn-q button { height: 24px; }
+  .ymn-top .ymn-tools :is(.ymn-ic, .icon-btn, .acct-btn, .bell-btn), .ymn-top .ymn-ic { height: 30px; font-size: 12px; }
+  .ymn-top .ymn-tools :is(.ymn-ic, .icon-btn, .bell-btn), .ymn-top .ymn-ic { width: 30px; }
+  .mth-crumb { font-size: 21px; }
+  .mth-crumb img { width: 30px; height: 30px; }
+  .mn-b.mn-b.mn-b.mn-b { font-size: 14px; padding: 4px 5px 9px !important; }
+  .mn-l.mn-l.mn-l.mn-l > :is(a, button) { font-size: 15.5px; min-height: 40px; padding: 7px 12px !important; }
+  .vbar .seg button { font-size: 14px; padding: 4px 10px 9px !important; }
+  /* الشريط السفلي وشريط الصفحات */
+  .ms-on .ms-bar { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .ms-on .ms-bar .ms-b { height: 36px; }
+  .ms-on .ms-bar .ms-b:has(svg) { width: 34px; }
+  .ms-on .ms-bar .ms-label { height: 36px; font-size: 13px; }
+  .ms-on .ms-bar svg { width: 18px; height: 18px; }
+  .ms-on .ms-strip button { font-size: 12px; }
+  .ms-on .ms-st-sl output { font-size: 12px; }
+  .ms-on .ms-fx { bottom: calc(var(--ms-bottom, 0px) + var(--ms-barh, 50px)); }
+  .ms-strip-on .ms-strip { padding-block: 3px; }
+  /* رأس كل قسم وما فيه من قوائم مختصرة */
+  .hdr-in, header.top.top, .site-h.site-h { padding-block: 5px; }
+  .site-h .ctrls :is(select, .ib) { font-size: 13px; height: 36px; padding-block: 4px; }
+  .site-h .ctrls .fld span { font-size: 12px; }
+  .hdr-in > .icon-btn { width: 34px; height: 34px; }
+  /* مشغّل مكنز */
+  .lens.lens .pl-in { padding-block: 4px; }
+  .lens .player .pl-b { height: 30px; }
+  .lens.lens #plRec { height: 30px; }
+  .lens .lens-tg { font-size: 13px; min-height: 0; height: 30px; }
+}

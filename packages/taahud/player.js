@@ -142,7 +142,7 @@ export function createPlayer(box, { base, names, onAyah }) {
       </div>
       ${msg ? `<p class="tp-msg">${esc(msg)}</p>` : ''}
       <div class="tp-opts"${P.open ? '' : ' hidden'}>
-        <label>القارئ <select data-f="rec">${list.map((r) => `<option value="${r.id}"${r.id === cur?.id ? ' selected' : ''}>${esc(r.reciter)}${r.style && r.style !== 'مرتل' ? ` (${esc(r.style)})` : ''}</option>`).join('')}</select></label>
+        <label>القارئ <select data-f="rec">${list.map((r) => `<option value="${r.id}"${r.id === cur?.id ? ' selected' : ''}>${esc(r.label || r.reciter)}</option>`).join('')}</select></label>
         <div>الطريقة ${seg('mode', [['listen', 'استماع'], ['teach', 'المصحف المعلم'], ['test', 'اختبرني']])}</div>
         ${cfg.mode === 'test' ? '<p class="meta">يقرأ القارئ أول الآية ثم يسكت لتكملها أنت، ثم يقرأ تمامها لتتحقق.</p>' : ''}
         ${cfg.mode !== 'listen' ? `<div>${cfg.mode === 'test' ? 'مهلة الإكمال' : 'سكتة الترديد'} ${seg('gap', [[1, 'بقدر الآية'], [1.5, 'مرة ونصف'], [2, 'ضعفها']])}</div>` : ''}

@@ -5,6 +5,7 @@
 المصاحف لا تُستضاف: الملفات الصوتية تبقى على خوادم mp3quran ويُشغّلها المتصفح منها، كما في «لقط».
 كل مصحف يُنسب إلى رواية من روايات مكنز بـ(القارئ، الراوي)، ومصاحف الجمع تُعلَّم بـjam.
 صيغة التوقيت: [[بداية، نهاية] لكل آية بالمللي ثانية]، والعنصر 0 لما قبل الآية الأولى (الاستعاذة والبسملة).
+اسم المصحف في قوائم الاختيار (label): القارئ · الرواية · ما يميّزه، من بيانات mp3quran وحدها (انظر label_items).
 رقم الآية فيه على عدّ القارئ، والواجهة تطابقه بعدد آي السورة في كل عدّ.
 
 الفشل لا يوقف بناء الموقع: إن تعذّر الجلب كُتب فهرس فارغ، والتوقيت الناقص تطلبه الواجهة من الواجهة البرمجية مباشرة.
@@ -34,6 +35,8 @@ RAWI_NAMES = {'حفص': 'حفص', 'شعبة': 'شعبة', 'ورش': 'ورش', '�
 QARI_NAMES = {'عاصم': 'عاصم', 'نافع': 'نافع', 'ابن كثير': 'ابن كثير', 'أبي عمرو': 'أبو عمرو', 'ابي عمرو': 'أبو عمرو',
               'ابن عامر': 'ابن عامر', 'حمزة': 'حمزة', 'الكسائي': 'الكسائي'}
 
+AR = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+
 
 def get(url):
     err = None
@@ -58,6 +61,52 @@ def riwaya_of(m):
         return (qari, rawi, None) if qari and rawi else None
     qari, rawi = REWAYA[rid]
     return qari, rawi, TARIQ.get(rid)
+
+
+def label_items(items):
+    """يضيف لكل مصحف note (ما يميّزه: الطريق والنوع والوجه وسنة التسجيل) وlabel (الاسم الكامل في القوائم).
+
+    «مرتل» لا تُذكر إلا إن كان للقارئ في الرواية نفسها مصحف آخر. وإن تطابق مصحفان في كل ذلك مُيّزا بمدة
+    سورة البقرة من توقيت الآيات، وإلا فبترتيبهما.
+    """
+    def riwaya(x):
+        if x['rawi']:
+            q = {'أبو عمرو': 'أبي عمرو', 'أبو جعفر': 'أبي جعفر'}.get(x['qari'], x['qari'])
+            return f"{x['rawi']} عن {q}"
+        return ' '.join(x['name'].split(' - ')[0].split())
+    same = {}
+    for x in items:
+        same.setdefault((x['reciter'], riwaya(x)), []).append(x)
+    for (reciter, rw), xs in same.items():
+        for x in xs:
+            head, *rest = x['name'].replace(' هـ - ', ' هـ / ').split(' - ')  # تاريخ التسجيل بالهجري والميلادي معًا
+            # الوجه قد يأتي بين شرطتين ملصقتين بالرواية: «قالون عن نافع -بالقصر مع السكون- - مرتل»
+            parts = re.findall(r'-\s*([^-]+?)\s*-', head) + [p.strip(' -') for p in rest]
+            parts = [p for p in parts if p and p != 'مرتل']
+            if len(xs) > 1 and not any('المصحف' in p for p in parts) and 'مرتل' in x['style']:
+                parts.insert(0, 'مرتل')
+            parts.sort(key=lambda p: 'المصحف' not in p and p != 'مرتل')  # النوع ثم الوجه
+            x['note'] = '، '.join(([x['tariq']] if x.get('tariq') else []) + parts).translate(AR)
+        for x in xs:
+            twins = sorted((y for y in xs if y['note'] == x['note']), key=lambda y: y['id'])
+            if len(twins) > 1:
+                x['_twin'] = twins.index(x) + 1
+        twins = [x for x in xs if '_twin' in x]
+        extra = {}
+        try:
+            for x in twins:
+                if not x['timing']: raise ValueError('بلا توقيت')
+                m = max(r['end_time'] for r in get(f"{API}/ayat_timing?surah=2&read={x['id']}")) // 60000
+                extra[x['id']] = f'مدة البقرة {m // 60}:{m % 60:02d}'.translate(AR)
+        except Exception:  # noqa: BLE001
+            extra = {}
+        if len(set(extra.values())) < len(twins):
+            extra = {x['id']: 'التسجيل ' + str(x['_twin']).translate(AR) for x in twins}
+        for x in twins:
+            del x['_twin']
+            x['note'] = '، '.join(p for p in (x['note'], extra[x['id']]) if p)
+        for x in xs:
+            x['label'] = ' · '.join(p for p in (reciter, rw, x['note']) if p)
 
 
 def main():
@@ -86,6 +135,7 @@ def main():
                 'timing': int(m['id']) in reads,
             })
     items.sort(key=lambda x: (not x['timing'], x['surahs'] is not None, x['reciter']))
+    label_items(items)
     doc = {'source': {'name': 'mp3quran', 'url': 'https://mp3quran.net/'},
            'fetched': time.strftime('%Y-%m-%d'), 'items': items}
     with open(os.path.join(out, 'data', 'recitations.json'), 'w', encoding='utf-8') as f:

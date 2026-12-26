@@ -61,6 +61,7 @@ function clean(node, inQ = false) {
   if (c.contains('mt-b') || c.contains('bayt')) return `<div class="v">${[...node.children].map((x) => `<span>${clean(x, false).replace(/^<[^>]+>|<\/span>$/g, '')}</span>`).join('')}</div>`;
   if (c.contains('mt-n')) return '';
   if ('vv' in node.dataset) return `<div class="vv nb">${kids()}</div>`;
+  if ('nb' in node.dataset) return `<div class="nb">${kids()}</div>`; // قسم لا تقطعه الصفحة
   if (c.contains('zyd-h')) return `<h4>${kids()}</h4>`;
   const q = inQ || c.contains('q') || c.contains('qt') || c.contains('ayah');
   let h = kids(q); if (!h.trim() && T !== 'BR') return '';
@@ -199,7 +200,7 @@ function paginate(c, H) {
   const out = [];
   for (let i = 0; i < rows.length;) {
     let j = i; while (j + 1 < rows.length && rows[j + 1].bot - rows[i].top <= H) j++;
-    if (j + 1 < rows.length) { let k = j; while (k > i && j - k < 14 && bad(k)) k--; if (k > i && !bad(k)) j = k; }
+    if (j + 1 < rows.length) { let k = j; while (k > i && j - k < 24 && bad(k)) k--; if (k > i && !bad(k)) j = k; }
     out.push({ y0: rows[i].top, y1: rows[j].bot, rows: rows.slice(i, j + 1) }); i = j + 1;
   }
   if (out.length) out[0].y0 = 0;

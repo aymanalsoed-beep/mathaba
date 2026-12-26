@@ -141,6 +141,8 @@
     '.msh-c.rows .wh{font:700 4.3cqw/1.6 msh-serif,serif;color:var(--n);margin-top:2.2cqw}.msh-c.rows .wh:first-child{margin-top:0}.msh-c.rows .wh .q{font-size:5cqw}' +
     '.msh-c.rows .wr{display:grid;grid-template-columns:26cqw minmax(0,1fr);gap:2cqw;padding:.7cqw 0;border-top:1px solid var(--l)}.msh-c.rows .wr b,.msh-c.rows .wp b{color:var(--a)}' +
     '.msh-c.rows .wp{padding:1cqw 0;line-height:1.7}.msh-story .msh-c.rows .t,.msh-story .msh-c.rows .bt{font-size:5cqw!important}.msh-story .msh-c.rows .wh{font-size:5.6cqw}' +
+    // «بطاقة واحدة» للمقارنة: تطول بقدر ما فيها ولا يصغر خطها
+    '.msh-dlg .msh-c.tall{aspect-ratio:auto;height:auto}.msh-dlg .msh-c.tall .ft{margin-top:3cqw}' +
     // الطولي (حالة): مساحة أكبر فالخط أكبر
     '.msh-story .msh-c .ay0{font-size:10cqw}.msh-story .msh-c .t{font-size:8.4cqw}.msh-story .m6 .t,.msh-story .m8 .t{font-size:7cqw}' +
     '.msh-story .msh-c .bt{font-size:7cqw}.msh-story .msh-c .ref{font-size:4cqw}.msh-story .msh-c.long .t{font-size:6.2cqw!important}.msh-story .msh-c.xlong .t{font-size:5cqw!important}';
@@ -306,7 +308,7 @@
     var ft = '<div class="ft">' + who + (f.cite && (!f.rows || i === n - 1) ? '<div class="ref">' + esc(f.cite) + '</div>' : '') +
       '<div class="br"><i class="logo"></i><span class="nm">مثابة</span>' + (n > 1 ? '<span class="no">' + ar(i + 1) + ' / ' + ar(n) + '</span>' : '') + '<span class="qr">' + qr(f.url || urlOf(f.ay)) + '</span></div></div>';
     // ما على البطاقة كله يحدد حجم خطها، والآية الطويلة تأخذ من مكان النص
-    var t = f.rows ? (i && i === n - 1 && !list[i] ? '<div class="wh">المصادر</div>' : table(list[i])) : rich(list[i]), total = len + ln * 1.3, big = 'msh-c m' + (m + 5) + (f.rows ? ' rows' : total > 420 && !f.plain ? ' xlong' : total > 220 ? ' long' : '');
+    var t = f.rows ? (i && i === n - 1 && !list[i] ? '<div class="wh">المصادر</div>' : table(list[i])) : rich(list[i]), total = len + ln * 1.3, big = 'msh-c m' + (m + 5) + (f.rows ? ' rows' + (st.series ? '' : ' tall') : total > 420 && !f.plain ? ' xlong' : total > 220 ? ' long' : '');
     var body, bayt = i === n - 1 && f.bayt;
     if (m === 0) body = ay + (f.plain ? '' : '<div class="mk">”</div>') + '<div class="t">' + t + '</div>' + ft;
     else if (m === 1) body = '<div class="pg">' + ay + '<div class="orn">✦</div><div class="t">' + t + '</div>' + ft + '</div>';
@@ -435,6 +437,23 @@
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 20000);
   }
+  // البطاقات الكثيرة ملف مضغوط واحد: المتصفحات تمنع تنزيل ملفات متتابعة بضغطة واحدة أو تحفظ آخرها وحده. (صيغة ZIP بلا ضغط، فالصور مضغوطة أصلًا)
+  function zip(blobs, names) {
+    var T = []; for (var i = 0; i < 256; i++) { var c = i; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[i] = c >>> 0; }
+    var crc = function (u) { var c = 0xFFFFFFFF; for (var i = 0; i < u.length; i++) c = T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    var rec = function (f) { var b = new DataView(new ArrayBuffer(f.reduce(function (n, x) { return n + x[0]; }, 0))), o = 0; f.forEach(function (x) { x[0] === 2 ? b.setUint16(o, x[1], true) : b.setUint32(o, x[1], true); o += x[0]; }); return b.buffer; };
+    var d = new Date(), tm = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1, dt = d.getFullYear() - 1980 << 9 | d.getMonth() + 1 << 5 | d.getDate();
+    return Promise.all(blobs.map(function (b) { return b.arrayBuffer(); })).then(function (bufs) {
+      var out = [], dir = [], at = 0, dl = 0;
+      bufs.forEach(function (b, i) {
+        var u = new Uint8Array(b), nm = new TextEncoder().encode(names[i]), h = [[2, 20], [2, 0x800], [2, 0], [2, tm], [2, dt], [4, crc(u)], [4, u.length], [4, u.length], [2, nm.length], [2, 0]];
+        out.push(rec([[4, 0x04034b50]].concat(h)), nm, u);
+        dir.push(rec([[4, 0x02014b50], [2, 20]].concat(h, [[2, 0], [2, 0], [2, 0], [4, 0], [4, at]])), nm);
+        at += 30 + nm.length + u.length; dl += 46 + nm.length;
+      });
+      return new Blob(out.concat(dir, [rec([[4, 0x06054b50], [2, 0], [2, 0], [2, bufs.length], [2, bufs.length], [4, dl], [4, at], [2, 0]])]), { type: 'application/zip' });
+    });
+  }
   function caption() { // نص الفائدة كاملًا بآياته وعزوه ورابطه
     var a = shownAys().map(function (x) { return '﴿' + ayPart(x) + '﴾ [' + x.surah + ': ' + ar(x.a) + ']'; });
     var who = F.who ? F.who.name : '';
@@ -450,18 +469,29 @@
     if (kind === 'pdf') { var d = toDoc(), c = st.c; close(); return malaf(d, c); }
     if (kind === 'copy') { return navigator.clipboard.writeText(caption()).then(function () { say('نُسخ النص بعزوه ورابطه.'); }, function () { say('تعذّر النسخ.'); }); }
     say('تُرسم الصورة…');
-    render().then(function (blobs) {
+    // ما رُسم يُحفظ حتى يتغير شيء من البطاقات، فالضغطة الثانية فورية
+    var key = dlg.querySelector('.msh-off').innerHTML.replace(/font-size:[^;"]*;?/g, '') + st.c + st.s, f0 = F;
+    (F.done && F.done.key === key ? Promise.resolve(F.done.blobs) : render().then(function (b) { f0.done = { key: key, blobs: b }; return b; })).then(function (blobs) {
+      if (F !== f0) return;
       var n = blobs.length, names = blobs.map(function (b, i) { return fileName(i, n); });
-      var save = function () { blobs.forEach(function (b, i) { setTimeout(function () { download(b, names[i]); }, i * 350); }); say(n > 1 ? 'حُفظت الصور.' : 'حُفظت الصورة.'); };
-      if (kind === 'save') return save();
+      var save = function () {
+        if (n === 1) { download(blobs[0], names[0]); return say('حُفظت الصورة.'); }
+        return zip(blobs, names).then(function (z) { download(z, fileName(0, 1).replace('.png', '.zip')); say('حُفظت البطاقات في ملف واحد مضغوط، افتحه تجد فيه ' + ar(n) + ' صورة.'); });
+      };
+      // على الجوال تُحفظ الصور الكثيرة في ألبومه من نافذة المشاركة، وعلى الحاسب ملف واحد
+      if (kind === 'save' && !(n > 1 && matchMedia('(pointer: coarse)').matches)) return save();
       var files = blobs.map(function (b, i) { return new File([b], names[i], { type: 'image/png' }); });
       if (navigator.canShare && navigator.canShare({ files: files })) {
-        return navigator.share({ files: files, text: F.url || urlOf(F.ay) }).then(function () { say(''); }, function () { say(''); });
+        return navigator.share({ files: files, text: F.url || urlOf(F.ay) }).then(function () { say(''); }, function (e) {
+          if (e.name === 'NotAllowedError') return say('البطاقات جاهزة، اضغط الزر مرة أخرى.'); // طال الرسم فانتهت مهلة الضغطة
+          if (e.name === 'AbortError') return say('');
+          return save();
+        });
       }
       if (n === 1 && navigator.clipboard && window.ClipboardItem) {
         return navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blobs[0] })]).then(function () { say('نُسخت الصورة، الصقها حيث تشاء.'); }, save);
       }
-      save();
+      return save();
     }).catch(function () { say('تعذّر رسم الصورة، حاول مرة أخرى.'); });
   }
   function onClick(e) {

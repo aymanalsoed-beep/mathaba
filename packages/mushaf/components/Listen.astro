@@ -37,7 +37,7 @@ const D = { mk: SITES.find((x) => x.id === 'maknaz')?.home || '/', base: url.hom
   async function fillRecs() {
     if (rec.options.length) return;
     const list = await E.recs();
-    rec.innerHTML = list.map((x: any) => `<option value="${x.id}">${x.reciter}${x.style ? ` (${x.style})` : ''}</option>`).join('');
+    rec.innerHTML = list.map((x: any) => `<option value="${x.id}">${x.label || x.reciter}</option>`).join('');
     const it = E.pick(cfg.rec); if (it) rec.value = String(it.id);
   }
   const mark = (k: string | null) => {

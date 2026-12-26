@@ -331,12 +331,13 @@ kbd { font-family: "IBM Plex Sans Arabic", Zain, sans-serif; font-size: 14px; bo
 .lsn[hidden] { display: none; }
 .lsn label { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-muted); }
 .lsn select { font: inherit; padding: 2px 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); max-width: 11em; }
+.lsn #lsn-rec { max-width: min(24em, calc(70vw / var(--ui-z, 1))); }
 .lsn-t { font-weight: 600; }
 .lsn-mk { font-weight: 700; font-size: 13px; color: var(--accent); white-space: nowrap; }
 .lsn-msg { color: #b91c1c; flex-basis: 100%; text-align: center; }
 .lsn-msg:empty { display: none; }
 .pg .say { background: color-mix(in srgb, #0F766E 22%, transparent); border-radius: 4px; }
-@media (max-width: 640px) { .lsn label:has(#lsn-spd) { display: none; } }
+@media (max-width: 640px) { .lsn label:has(#lsn-spd) { display: none; } .lsn label:has(#lsn-rec) { flex: 1 1 100%; font-size: 0; min-width: 0; max-width: 100%; } .lsn #lsn-rec { flex: 1; width: 0; min-width: 0; max-width: none; font-size: 12px; padding: 2px 0; } }
 
 /* ملاحظات القارئ وتظليله ومجموعاته (lib/notes.js) */
 .pg .w.hl { background: color-mix(in srgb, var(--hl) 70%, transparent); }

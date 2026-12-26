@@ -20,7 +20,10 @@ const Player = (() => {
   const ridOf = it => it.rawi && META.riwayat.find(r => r.qari === it.qari && r.rawi === it.rawi)?.id;
   const item = id => P.items.find(x => x.id === id);
   const hasSurah = (it, s) => !it.surahs || it.surahs.includes(s);
-  const label = it => `${it.reciter}${it.style && it.style !== 'مرتل' ? ' (' + it.style + ')' : ''}${it.tariq ? ' ' + it.tariq : ''}`;
+  const rwOf = r => `${r.rawi} عن ${({'أبو عمرو': 'أبي عمرو', 'أبو جعفر': 'أبي جعفر'})[r.qari] || r.qari}`;
+  // الاسم في القوائم: القارئ · الرواية · ما يميّز المصحف (يولّده scripts/fetch_recitations.py)
+  const label = it => it.label || it.reciter;
+  const named = it => [it.reciter, it.note].filter(Boolean).join(' · ');  // حيث الرواية مذكورة بجانبه
 
   // المصاحف المعروضة: مصاحف الروايات المختارة في العدسة، أو حفص إن لم يُختر أحد، أو الكل
   function shown() {
@@ -39,7 +42,7 @@ const Player = (() => {
     if (!list.some(x => x.id === P.cur)) P.cur = (list[0] || {}).id || null;
     const groups = new Map();
     for (const it of list) {
-      const g = it.jam ? 'مصاحف الجمع' : it.rawi ? `${it.rawi} عن ${it.qari}` : it.qari;
+      const g = it.jam ? 'مصاحف الجمع' : it.rawi ? rwOf(it) : it.qari;
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push(it);
     }
@@ -268,7 +271,7 @@ const Player = (() => {
     const badges = [it.timing ? '<span class="rb-t">تظليل الآيات</span>' : '',
       it.surahs ? `<span class="rb-p">${ar(it.surahs.length)} سورة</span>` : ''].join('');
     return `<div class="rcard${it.id === P.cur ? ' cur' : ''}"><div class="rc-n">${esc(it.reciter)}</div>
-      <div class="rc-d">${esc([it.style, it.tariq].filter(Boolean).join(' · ') || 'مرتل')}</div>
+      <div class="rc-d">${esc([it.rw, it.note].filter(Boolean).join(' · ') || 'مرتل')}</div>
       <div class="rc-b">${badges}</div>
       <div class="lkb"><button type="button" class="btn o rc-go" data-rec="${it.id}">استمع</button>
       <button type="button" class="lnk" data-lkn="${it.id}" title="يُحفظ هذا المصحف ويُتابع من حيث توقفت">اختم به استماعًا</button></div></div>`;
@@ -287,7 +290,7 @@ const Player = (() => {
   function khatmaBlock() {
     const groups = new Map();
     for (const it of P.items) {
-      const g = it.jam ? 'مصاحف الجمع' : it.rawi ? `${it.rawi} عن ${it.qari}` : it.qari;
+      const g = it.jam ? 'مصاحف الجمع' : it.rawi ? rwOf(it) : it.qari;
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push(it);
     }
@@ -340,7 +343,7 @@ const Player = (() => {
     }
     const jam = items.filter(it => it.jam);
     h += `<section class="ix-q"><h2>مصاحف الجمع</h2><p class="muted">يُقرأ فيها بأكثر من رواية في التلاوة الواحدة، ولا تُظلَّل فيها الآيات بعد.</p>
-      ${jam.length ? `<div class="rgrid">${jam.map(it => card({...it, style: [it.rawi ? `${it.rawi} عن ${it.qari}` : `رواة ${it.qari}`, it.style].filter(Boolean).join(' · ')})).join('')}</div>` : '<div class="none">لا شيء.</div>'}</section></div>`;
+      ${jam.length ? `<div class="rgrid">${jam.map(it => card({...it, rw: it.rawi ? rwOf(it) : `رواة ${it.qari}`})).join('')}</div>` : '<div class="none">لا شيء.</div>'}</section></div>`;
     el.innerHTML = h;
     const qi = $('#ixQ');
     qi.oninput = () => { IX.q = qi.value; const pos = qi.selectionStart; renderIndex(); const n = $('#ixQ'); n.focus(); n.setSelectionRange(pos, pos); };
@@ -357,7 +360,7 @@ const Player = (() => {
     save: L => localStorage.setItem('maknaz.sama', JSON.stringify(L)),
     get: id => LK.raw().find(x => x.id === id),
     set(id, f) { const L = LK.raw(), x = L.find(y => y.id === id); if (x) { f(x); LK.save(L); } },
-    title: x => { const it = item(x.rec); return it ? `${label(it)}${it.rawi ? ' · ' + it.rawi + ' عن ' + it.qari : ''}` : ''; },
+    title: x => { const it = item(x.rec); return it ? label(it) : ''; },
     at(id, k) {
       const [s, a] = k.split(':').map(Number), x = LK.get(id);
       if (!x || x.pos === `${s}:${a}`) return;
@@ -449,7 +452,7 @@ const Player = (() => {
     el.innerHTML = `<div class="lay"><h3>الصوت</h3><div class="wau">${list.map(g => {
       const x0 = g[0][1], sel = pick(g), key = `${x0.qari}|${x0.rawi}`;
       const opts = g.slice().sort((a, b) => a[1].reciter.localeCompare(b[1].reciter, 'ar'))
-        .map(([id, x]) => `<option value="${id}"${id === sel ? ' selected' : ''}>${esc(x.reciter)}</option>`).join('');
+        .map(([id, x]) => `<option value="${id}"${id === sel ? ' selected' : ''}>${esc(item(+id) ? named(item(+id)) : x.reciter)}</option>`).join('');
       return `<div class="wa-r"><button type="button" class="btn o wa-b" data-wg="${esc(key)}">${play} ${esc(x0.rawi)}</button>${g.length > 1
         ? `<select class="wa-s" data-ws="${esc(key)}" aria-label="الشيخ في رواية ${esc(x0.rawi)}">${opts}</select>` : `<small class="muted">${esc(x0.reciter)}</small>`}</div>`;
     }).join('')}</div>
@@ -517,11 +520,11 @@ const Player = (() => {
     function draw() {
       run++;
       const rows = mode === 'r'
-        ? list.map(({r, it}) => row(it, `${r.rawi} عن ${r.qari}`, it.reciter, mine.has(r.id) || (!mine.size && list.length <= 3))).join('')
-        : timed.filter(it => it.rid === rq).map((it, i) => row(it, it.reciter, it.style || '', i < 3)).join('');
+        ? list.map(({r, it}) => row(it, rwOf(r), named(it), mine.has(r.id) || (!mine.size && list.length <= 3))).join('')
+        : timed.filter(it => it.rid === rq).map((it, i) => row(it, it.reciter, it.note || '', i < 3)).join('');
       el.innerHTML = `<div class="cmp-m" role="tablist"><button type="button" class="chip" data-cm="r" aria-pressed="${mode === 'r'}">بين الروايات</button>` +
         (many.length ? `<button type="button" class="chip" data-cm="q" aria-pressed="${mode === 'q'}">بين القراء</button>` : '') +
-        (mode === 'q' ? `<select id="cmpR" aria-label="الرواية">${many.map(r => `<option value="${r.id}"${r.id === rq ? ' selected' : ''}>${esc(r.rawi)} عن ${esc(r.qari)}</option>`).join('')}</select>` : '') + '</div>' +
+        (mode === 'q' ? `<select id="cmpR" aria-label="الرواية">${many.map(r => `<option value="${r.id}"${r.id === rq ? ' selected' : ''}>${esc(rwOf(r))}</option>`).join('')}</select>` : '') + '</div>' +
         `<p class="muted">${mode === 'r' ? 'اختر الروايات ثم «استمع متتابعًا»، أو استمع لكل رواية وحدها. المختار في العدسة مؤشَّر عليه.'
           : 'الآية نفسها بأصوات قرّاء الرواية الواحدة: اختر القراء ثم «استمع متتابعًا»، أو استمع لكل قارئ وحده.'}</p>
         <div class="cmp">${rows}</div>

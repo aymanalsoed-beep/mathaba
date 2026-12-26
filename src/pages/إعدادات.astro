@@ -394,9 +394,9 @@ const parts = [
         // المصاحف المرتلة المفضلة أولًا
         const fav = (window as any).mathabaFav?.list('rec') || [];
         const favItems = (d.items || []).filter((x: any) => fav.some((f: any) => f.id === String(x.id)));
-        if (favItems.length) sel.insertAdjacentHTML('beforeend', `<optgroup label="المفضلة">${favItems.map((x: any) => `<option value="${x.id}">★ ${F.esc(x.reciter)}${x.style && x.style !== 'مرتل' ? ` (${F.esc(x.style)})` : ''}</option>`).join('')}</optgroup>`);
+        if (favItems.length) sel.insertAdjacentHTML('beforeend', `<optgroup label="المفضلة">${favItems.map((x: any) => `<option value="${x.id}">★ ${F.esc(x.label || x.reciter)}</option>`).join('')}</optgroup>`);
         sel.insertAdjacentHTML('beforeend', keys.map((g) => `<optgroup label="${F.esc(g)}">${groups[g].map((x) =>
-          `<option value="${x.id}">${F.esc(x.reciter)}${x.style && x.style !== 'مرتل' ? ` (${F.esc(x.style)})` : ''}${x.tariq ? ` ${F.esc(x.tariq)}` : ''}</option>`).join('')}</optgroup>`).join(''));
+          `<option value="${x.id}">${F.esc(x.label || x.reciter)}</option>`).join('')}</optgroup>`).join(''));
         sel.value = localStorage.getItem('maknaz.rec') || '';
       }).catch(() => { sel.disabled = true; sel.options[0].textContent = 'تعذّر تحميل قائمة القرّاء'; });
       sel.onchange = () => { if (sel.value) localStorage.setItem('maknaz.rec', sel.value); else localStorage.removeItem('maknaz.rec'); };

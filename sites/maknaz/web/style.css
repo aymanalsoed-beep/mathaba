@@ -208,7 +208,7 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .pl-b{width:34px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font-size:18px;line-height:1}
 .pl-b.main{width:42px;background:var(--fay);color:var(--on-accent,#fff);border-color:var(--fay);font-size:16px}
 .pl-b:hover{border-color:var(--fay)}
-#plRec{background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:8px;height:32px;padding:0 8px;max-width:min(360px,calc(60vw / var(--ui-z, 1)))}
+#plRec{background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:8px;height:32px;padding:0 8px;max-width:min(420px,calc(60vw / var(--ui-z, 1)))}
 .pl-all{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:4px;cursor:pointer}
 .pl-st{font-size:13px;color:var(--muted)}
 /* منصة التحضير */
@@ -489,7 +489,7 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .wa-b{display:inline-flex;align-items:center;gap:6px;padding:4px 10px}
 .wa-b small{font-size:12px}
 .wa-r{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
-.wa-s{border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--card,#fff);font:inherit;font-size:13px;max-width:190px}
+.wa-s{border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--card,#fff);font:inherit;font-size:13px;max-width:min(260px,60vw)}
 .pl-o{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;height:32px;padding:0 10px;cursor:pointer;font-size:14px}
 .pl-o.on{background:var(--paper);border-color:var(--fay)}
 .pl-opt{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;padding:4px clamp(14px,3vw,32px) 10px;max-width:1280px;margin:0 auto}
@@ -581,7 +581,8 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
   .lens .pl-in{padding:6px 10px;gap:8px}
   .lens:not(.open) :is(.pl-all,.pl-o,.pl-opt,#plSt,.pl-in .mth-star){display:none}
   .lens:not(.open) .pl-in{flex-wrap:nowrap}
-  .lens:not(.open) #plRec{flex:1;min-width:0;max-width:none}
+  .lens:not(.open) #plRec{flex:1;min-width:0;max-width:none;font-size:12px;padding:0 6px;appearance:none}
+  .lens.open #plRec{flex:1 1 100%;order:-1;max-width:100%}
 }
 .ix-f select{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;max-width:420px}
 /* لوحة الكلمة: زر المرجع، ومجموعتا الفرش والأصول، ونصوص الكتب */

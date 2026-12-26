@@ -4,7 +4,7 @@ export type Pages = [number, number, number, number]; // [ج، ص، ج إلى، 
 export type Edition = { text: string; shamela: number; multiVol: boolean; unpaged?: boolean; source?: { name: string; url: string }; parts?: [number, string, string][]; missing?: string }; // unpaged: ترقيم النسخة آلي، فلا يُذكر للنص جزء ولا صفحة. parts: أجزاء حُققت مفرّقة [الجزء، ما فيه، محققه]. missing: ما لم يوجد من الكتاب
 /** نسخة الكتاب التي أُخذ منها النص ورابطها: «تراث»، إلا ما ذُكر مصدره في بطاقته */
 export const copyOf = (e: Edition) => e.source ?? { name: 'نسختها في تراث', url: `https://app.turath.io/book/${e.shamela}` };
-export type Local = Record<string, number[]> | [number, number][]; // ملفات النص في public/data/tafsir (انظر fetchText)
+export type Local = [number, number][]; // أوائل حزم النص في public/data/tafsir (انظر fetchText)
 export type TBook = { slug: string; cat: string; title: string; author: string; death?: number; cover?: number; about?: string; edition?: Edition; local?: Local; from?: 'qul' };
 /** كتاب بُني نصه هنا من نسخة طبعته، لا من نسخ QUL (ومنها ما هو مستضاف أيضًا، from: 'qul') */
 export const ours = (b: { local?: unknown; from?: string }) => !!b.local && b.from !== 'qul';
@@ -15,31 +15,20 @@ const HARAKAT = /[ً-ْٰ]/g;
 /** حاشية في النص بين [[ ]] */
 export const noNotes = (t: string) => t.replace(/\[\[[\s\S]+?\]\]/g, '').trim();
 
-type Row = [number, number, string] | [number, number, number, string];
+type Row = [number, number, number, string]; // [سورة، من، إلى، النص]
 const files = new Map<string, Promise<Row[]>>();
-/** نص الآية من ملفات الموقع، وهي على صورتين بحسب local:
- *  {سورة: …} ملفات لكل سورة، فيها [من، إلى، النص] (يبنيها scripts/build_turath_tafsir.py)،
- *  [[سورة، آية]، …] أوائل حزم p0 وp1 … تجمع السور القصيرة، فيها [سورة، من، إلى، النص] (يبنيها scripts/build_qul_tafsir.py) */
+/** نص الآية من ملفات الموقع: حزم p0 وp1 … متصلة على ترتيب المصحف، وlocal أوائلها [[سورة، آية]، …]
+ *  (يبنيها scripts/build_turath_tafsir.py وscripts/build_qul_tafsir.py) */
 export async function fetchText(home: string, slug: string, s: number, a: number, local?: Local): Promise<string> {
-  if (!local) return '';
-  const packed = Array.isArray(local);
-  let name: string;
-  if (packed) {
-    const k = local.filter(([x, y]) => x < s || (x === s && y <= a)).length - 1;
-    if (k < 0) return '';
-    name = `p${k}`;
-  } else {
-    const first = (local[s] ?? []).filter((x) => x <= a).pop();
-    name = `${s}${first ? `-${first}` : ''}`;
-  }
-  const u = `${home}data/tafsir/${slug}/${name}.json`;
+  const k = (local ?? []).filter(([x, y]) => x < s || (x === s && y <= a)).length - 1;
+  if (k < 0) return '';
+  const u = `${home}data/tafsir/${slug}/p${k}.json`;
   if (!files.has(u)) {
     const job = fetch(u).then((r) => { if (!r.ok) throw new Error('تعذر جلب النص'); return r.json(); });
     job.catch(() => files.delete(u)); // يُعاد الجلب في المحاولة التالية
     files.set(u, job);
   }
-  const row = (await files.get(u)!).find((r) => (packed ? r[0] === s && r[1] <= a && a <= (r[2] as number) : r[0] <= a && a <= r[1]));
-  return (row?.[row.length - 1] as string) ?? '';
+  return (await files.get(u)!).find((r) => r[0] === s && r[1] <= a && a <= r[2])?.[3] ?? '';
 }
 
 /** أبواب ابن النقيب في كل طائفة من الآيات، كلٌّ منها في سطر وحده: تُطوى، ويُفتح منها التفسير */

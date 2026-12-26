@@ -2,8 +2,8 @@
 
 الاستعمال: python3 -I sites/fasr/scripts/build_turath_tafsir.py [مجلد_التنزيل [أسماء كتب بأعيانها…]]
 لكل كتاب في BOOKS يُنزَّل ملفان (النص كاملًا، والفهرس) إن لم يكونا في المجلد، ثم يُكتب:
-  public/data/tafsir/<slug>/<سورة>.json          مقاطع [من، إلى، النص]
-  public/data/tafsir/<slug>/<سورة>-<آية>.json    تتمة السورة الطويلة، تبدأ من هذه الآية
+  public/data/tafsir/<slug>/p0.json وp1.json …   مقاطع [سورة، من، إلى، النص] متصلةً في حزم متقاربة الحجم،
+                                                 لا ملفًا لكل سورة، لأن عدد ملفات الموقع محدود
   content/tafsir/{books,spans,pages}.json         بيانات هذه الكتب وحدها، وما سواها لا يُمسّ
 
 القاعدة: لا يُنسب مقطع إلى آية إلا بعلامة في الكتاب نفسه (رقم الآية أو عنوان المقطع) يوافقها نص الآية؛
@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(os.path.dirname(ROOT))
 RAW = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else '/tmp/turath-tafsir'
 OUT = f'{ROOT}/public/data/tafsir'
-CHUNK = 220_000  # أقصى حجم تقريبي للملف الواحد بالبايت، كي لا تُحمَّل سورة طويلة كلها لآية
+CHUNK = 300_000  # أقصى حجم تقريبي للحزمة بالبايت (كما في build_qul_tafsir.py)
 
 # kind: brackets = عناوين «[سورة كذا (٢): الآيات ١ الى ٥]» في النص،
 #       numbers  = رقم الآية معلَّم في آخر نصها، inline = رقمها بعد «وقوله: …» بلا تعليم، pages = لكل آية صفحة رقمية،
@@ -853,7 +853,7 @@ def run(slug, c):
     if late:  # كتاب اختلفت نسخته: من هذه السورة إلى آخره بطريقة أخرى
         segs = [g for g in segs if g[0] < late[0]] + [g for g in segments(slug, {**c, **late[1]}, rep, bad)[1] if g[0] >= late[0]]
     G = finish(segs, kind, rep)
-    pgs, spn, miss, cover, chunks, total = {}, {}, {}, 0, {}, 0
+    pgs, spn, miss, cover, total, files, size = {}, {}, {}, 0, 0, [], 0
     shutil.rmtree(f'{OUT}/{slug}', ignore_errors=True); os.makedirs(f'{OUT}/{slug}')
     for s in range(1, 115):
         rows, have = [], set()
@@ -870,17 +870,15 @@ def run(slug, c):
         gone = [a for a in range(1, AYAT[s] + 1) if a not in have]
         if gone: miss[str(s)] = gone if have else 'all'
         cover += len(have)
-        files, size = [], 0
         for r in rows:
             n = len(r[2].encode())
             if not files or size + n > CHUNK: files.append([]); size = 0
-            files[-1].append(r); size += n
-        if len(files) > 1: chunks[str(s)] = [f[0][0] for f in files[1:]]
-        for k, f in enumerate(files or [[]]):  # سورة لا كلام عليها: ملف خالٍ، فلا يلتبس على القارئ بتعذر التحميل
-            with open(f"{OUT}/{slug}/{s}{f'-{f[0][0]}' if k else ''}.json", 'w', encoding='utf-8') as h:
-                json.dump(f, h, ensure_ascii=False, separators=(',', ':'))
+            files[-1].append([s, *r]); size += n
+    for k, f in enumerate(files):
+        with open(f'{OUT}/{slug}/p{k}.json', 'w', encoding='utf-8') as h:
+            json.dump(f, h, ensure_ascii=False, separators=(',', ':'))
     print(slug, 'آيات', cover, 'مقاطع', sum(map(len, G.values())), 'سور بلا كلام', [s for s in miss if miss[s] == 'all'], 'حروف', total, rep, 'علامات مردودة', len(bad))
-    return dict(pages=pgs, spans=spn, miss=miss, cover=cover, chunks=chunks), bad
+    return dict(pages=pgs, spans=spn, miss=miss, cover=cover, local=[f[0][:2] for f in files]), bad
 
 def main():
     global BOOKS
@@ -892,7 +890,7 @@ def main():
         for b in bad: print('   مردودة', *b)
         b = next((b for b in books['books'] if b['slug'] == slug), None)
         if not b: print('   تنبيه: الكتاب غير معرّف في books.json:', slug); continue
-        b['cover'] = r['cover']; b['local'] = r['chunks']  # local: النص مستضاف في الموقع، ومعه أوائل الملفات التالية للسور الطويلة
+        b['cover'] = r['cover']; b['local'] = r['local']  # أوائل الحزم [[سورة، آية]، …]
         sp['spans'][slug], sp['cover'][slug], pg['pages'][slug] = r['spans'], r['cover'], r['pages']
         sp['miss'].pop(slug, None)
         if r['miss']: sp['miss'][slug] = r['miss']

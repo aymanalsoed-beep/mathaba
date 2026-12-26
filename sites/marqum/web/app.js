@@ -377,6 +377,12 @@ function showWord(id) {
   let h = `<h2>سورة ${esc(sur.name)}</h2><p class="loc">${w.bas ? 'البسملة' : `الآية ${ar(ku)} في العدّ الكوفي`}</p>
     <div class="big" style="font-family:'rw-${RW[S.rw].font}'">${esc(textOf(w, S.rw) || big)}</div>`;
 
+  // هل الكلمة رأس آية: من عدّها ومن لم يعدّها، تحت الكلمة مباشرة (وتفصيل العدّ وشواهده في قسمه أدناه)
+  if (w.d) {
+    const by = v => META.count_systems.filter(c => c.id in w.d && !!w.d[c.id] === v).map(c => c.name).join(' و');
+    h += `<div class="callout kh-add"><b>خلاف في العدّ:</b> عدّها رأس آية <b>${by(true)}</b>، ولم يعدّها ${by(false)}.</div>`;
+  } else if (w.e && META.count_systems.every(c => w.e[c.id])) h += `<div class="callout kh-add">رأس آية في الأعداد كلها، ولا خلاف في عدّها.</div>`;
+
   // الوقف والابتداء: أول ما في اللوحة، ليُعرف بضغطة هل يُوقف هنا
   h += wqHtml(w);
 

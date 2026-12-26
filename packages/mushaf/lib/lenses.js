@@ -14,6 +14,18 @@ const cache = {};
 export const getJSON = (u) => (cache[u] ??= fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null));
 export const plural = (n, one, few, many, two) => (n === 2 && two ? two : `${ar(n)} ${n === 1 ? one : n > 2 && n < 11 ? few : many}`);
 
+// هل الكلمة رأس آية؟ w كلمة من صفحة مرقوم، وd فيها: من عدّها (true) ومن لم يعدّها. يرجع {yes، no} في موضع الخلاف،
+// و{all} إن كانت رأس آية في الأعداد كلها، وإلا null
+export function fasila(w, meta) {
+  const cs = meta.count_systems;
+  if (w.d) return { yes: cs.filter((c) => w.d[c.id]).map((c) => c.name), no: cs.filter((c) => c.id in w.d && !w.d[c.id]).map((c) => c.name) };
+  return w.e && cs.every((c) => w.e[c.id]) ? { all: true } : null;
+}
+export const fasilaText = (f) => (f.all ? 'رأس آية في الأعداد كلها، ولا خلاف في عدّها'
+  : `عدّها رأس آية ${f.yes.map(esc).join(' و')}، ولم يعدّها ${f.no.map(esc).join(' و')}`);
+// كلمات الآية المختلف في عدّها، لألواح الآية
+export const khilafAdd = (words, meta) => words.filter((w) => w.d).map((w) => `<p><b>خلاف في العدّ:</b> <span class="q">${esc(w.h)}</span> ${fasilaText(fasila(w, meta))}.</p>`).join('');
+
 // ما يعرضه كل لوح عن الآية (s, a) في صفحة المصحف p.
 export const fill = {
   async marqum(s, a, p) {
@@ -36,6 +48,7 @@ export const fill = {
     const diff = words.map((w) => ({ w, d: Object.entries(w.t || {}).filter(([, t]) => bare(t) !== bare(w.h)) })).filter((x) => x.d.length);
     let h = same ? `<p>رقمها ${ar(a)} في الأعداد الستة.</p>`
       : `<p>رقمها في الأعداد: ${nums.map(([n, v]) => `${esc(n)} ${v == null ? '—' : ar(v)}`).join('، ')}.</p>`;
+    h += khilafAdd(words, meta);
     if (diff.length) h += `<p>${plural(diff.length, 'كلمة', 'كلمات', 'كلمة', 'كلمتان')} يختلف رسمها في مصاحف الروايات:</p><ul>` +
       diff.slice(0, 8).map(({ w, d }) => `<li><span class="q">${esc(w.h)}</span>: ${d.map(([r, t]) => `${esc(riw[r] || r)} <span class="q" style="font-family:'rw-${font[r]}','Amiri Quran',serif">${esc(t)}</span>`).join('، ')}</li>`).join('') + '</ul>';
     else h += '<p>لا يختلف رسم كلماتها بين مصاحف الروايات السبع.</p>';
@@ -85,7 +98,7 @@ export async function marqumWords(p) {
     if (!w.s || !w.h || !w.a || w.a[KI] == null) continue;
     const a = `${w.s}:${w.a[KI]}`; n[a] = (n[a] || 0) + 1;
     const d = Object.entries(w.t || {}).filter(([, t]) => bare(t) !== bare(w.h)).map(([r, t]) => [riw[r] || r, t]);
-    out.push({ key: `${a}:${n[a]}`, ayah: a, h: w.h, diff: d, nums: n[a] === 1 ? meta.count_systems.map((c, i) => [c.name, w.a[i]]) : null });
+    out.push({ key: `${a}:${n[a]}`, ayah: a, h: w.h, diff: d, fas: fasila(w, meta), nums: n[a] === 1 ? meta.count_systems.map((c, i) => [c.name, w.a[i]]) : null });
   }
   return out;
 }

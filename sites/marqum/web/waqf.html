@@ -97,8 +97,9 @@ function guideHTML(b, g) {
   if (G.intro) h += `<h3>منهجه بلفظه</h3><blockquote>${esc(G.intro.q)}</blockquote>${src(G.intro)}`;
   if (G.note) h += `<p>${esc(G.note)}</p>`;
   if (G.terms && G.terms.length) h += `<h3>مصطلحاته ورموزه</h3>` + G.terms.map(t => `<div class="gt${t === on ? ' on' : ''}"><h4><span class="tag g">${esc(t.k)}</span> ${esc(t.name || '')}</h4><blockquote>${esc(t.q)}</blockquote>${src(t)}</div>`).join('');
+  else if (b.about) h += `<blockquote>${esc(b.about.q)}</blockquote>${src(b.about)}`;
   else if (!G.intro) h += '<p class="muted">لم يُدخل شرح منهجه بعد.</p>';
-  h += '<p class="muted">الشرح منقول بلفظ المؤلف من مقدمة كتابه، وما بين المعقوفين زيادة المحقق.</p>';
+  if (!b.about) h += '<p class="muted">الشرح منقول بلفظ المؤلف من مقدمة كتابه، وما بين المعقوفين زيادة المحقق.</p>';
   return h;
 }
 function openGuide(b, g) {
@@ -111,7 +112,12 @@ const link = (p, i) => `./#v2/${p}/1/w${i}`;
 const KEY = 'marqum.waqf.compare';
 // بدايات الأجزاء من packages/mushaf/data/quarters.json، أول ربع من كل ثمانية.
 const JUZ = ["1:1","2:142","2:253","3:93","4:24","4:148","5:82","6:111","7:88","8:41","9:93","11:6","12:53","15:1","17:1","18:75","21:1","23:1","25:21","27:56","29:46","33:31","36:28","39:32","41:47","46:1","51:31","58:1","67:1","78:1"].map(x => x.split(':').map(Number));
-const juz = (s, a) => JUZ.reduce((n, [bs, ba], i) => s > bs || s === bs && a >= ba ? i + 1 : n, 1);
+// بدايات الأحزاب من الملف نفسه، أول ربع من كل أربعة
+const HIZB = ["1:1","2:75","2:142","2:203","2:253","3:15","3:93","3:171","4:24","4:88","4:148","5:27","5:82","6:36","6:111","7:1","7:88","7:171","8:41","9:34","9:93","10:26","11:6","11:84","12:53","13:19","15:1","16:51","17:1","17:99","18:75","20:1","21:1","22:1","23:1","24:21","25:21","26:111","27:56","28:51","29:46","31:22","33:31","34:24","36:28","37:145","39:32","40:41","41:47","43:24","46:1","48:18","51:31","55:1","58:1","62:1","67:1","72:1","78:1","87:1"].map(x => x.split(':').map(Number));
+const nth = (L, s, a) => L.reduce((n, [bs, ba], i) => s > bs || s === bs && a >= ba ? i + 1 : n, 1);
+const juz = (s, a) => nth(JUZ, s, a), hizb = (s, a) => nth(HIZB, s, a);
+// وقف الهبطي لا كتاب له مدخل: وقوفه علامة «صه» في مصحفي قالون وورش، فتُقرأ منهما ويُقارن بها كالكتب
+const HB = 'habti', habti = (q, w) => { const x = q && q.includes('صه'), y = w && w.includes('صه'); return x || y ? {b: HB, g: 'صه', q: '', l: x && y ? 'مصحفا قالون وورش' : x ? 'مصحف قالون وحده' : 'مصحف ورش وحده'} : null; };
 
 function main(W, T, M) {
   const S = n => M.surahs[n - 1].name;
@@ -119,28 +125,31 @@ function main(W, T, M) {
   const RI = {}; T.riwayat.forEach((r, j) => RI[r] = j);
   // صفوف الجدول: كل كلمة فيها علامة وقف في مصحف أو نقل من كتاب
   const rows = T.rows.map(([i, s, a, p, t, m]) => ({i, s, a, p, t, m: m.map(v => v == null ? null : v.split(' ').filter(x => x && x !== '۝')), end: m.map(v => (v || '').includes('۝')), e: []}));
-  const byId = {}; rows.forEach(r => byId[r.i] = r);
-  const cnt = W.counts;
+  const byId = {}; rows.forEach(r => { byId[r.i] = r; r.hb = habti(r.m[RI[2]], r.m[RI[5]]); if (r.hb) r.e = [r.hb]; });
+  const cnt = {...W.counts, [HB]: rows.filter(r => r.hb).length};
   const books = W.books.filter(b => cnt[b.key]);
   // أحكام الكتب ملف لكل سورة (data/waqf/<السورة>.json)، تُجلب للسور التي يعرضها الجدول
   const got = {};
-  const need = () => st.mode === 'surah' ? [Number(st.v)] : st.mode === 'juz' ? [...new Set(rows.filter(r => juz(r.s, r.a) === Number(st.v)).map(r => r.s))]
-    : st.mode === 'page' ? [...new Set(rows.filter(r => r.p === Number(st.v)).map(r => r.s))] : W.surahs;
-  const load = list => Promise.all(list.filter(n => W.surahs.includes(n) && !got[n]).map(n => got[n] = J(`data/waqf/${n}.json`).then(x => { rows.forEach(r => { if (r.s === n) r.e = x.w[r.i] || []; }); })));
+  const PART = {juz: r => juz(r.s, r.a), hizb: r => hizb(r.s, r.a), page: r => r.p};
+  const need = () => st.mode === 'surah' || st.mode === 'ayat' ? [Number(st.v)] : PART[st.mode] ? [...new Set(rows.filter(r => PART[st.mode](r) === Number(st.v)).map(r => r.s))] : W.surahs;
+  const load = list => Promise.all(list.filter(n => W.surahs.includes(n) && !got[n]).map(n => got[n] = J(`data/waqf/${n}.json`).then(x => { rows.forEach(r => { if (r.s === n) r.e = [...(x.w[r.i] || []), ...(r.hb ? [r.hb] : [])]; }); })));
 
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
   const st = Object.assign({books: books.map(b => b.key), rw: [1], grades: Object.keys(GRADES), marks: MK.slice(), mode: 'all', v: '', a1: '', a2: '', diff: false, sort: 'old'}, saved);
+  if (saved.books && !saved.hb && !st.books.includes(HB)) st.books = [...st.books, HB];   // من حفظ اختياره قبل إضافة الهبطي
+  st.hb = 1;
+  if (st.mode === 'surah' && (st.a1 || st.a2)) st.mode = 'ayat';
   // ترتيب الكتب في الاختيار وأعمدة الجدول: بوفاة المؤلف، الأقدم أولًا أو الأحدث أولًا (وما لا وفاة له آخرًا)
   // waqf.html#2:255 (من لوحة الآية ولوحة الكلمة): الآية وحدها في كل الكتب بكل الأحكام، ولا يُحفظ ذلك فوق اختيار القارئ
   const ayahs = s => M.surahs[s - 1].ayat[6];
   const hashAyah = () => { const m = decodeURIComponent(location.hash).match(/^#(\d{1,3}):(\d{1,3})$/); if (!m) return null; const s = +m[1], a = +m[2]; return s >= 1 && s <= 114 && a >= 1 && a <= ayahs(s) ? [s, a] : null; };
   let one = hashAyah();
-  const allOf = ([s, a]) => ({books: books.map(b => b.key), grades: Object.keys(GRADES), marks: MK.slice(), mode: 'surah', v: String(s), a1: String(a), a2: String(a), diff: false});
+  const allOf = ([s, a]) => ({books: books.map(b => b.key), grades: Object.keys(GRADES), marks: MK.slice(), mode: 'ayat', v: String(s), a1: String(a), a2: String(a), diff: false});
   if (one) Object.assign(st, allOf(one));
   const byDeath = () => { const d = b => b.death || (st.sort === 'new' ? -1 : 1e4); books.sort((x, y) => st.sort === 'new' ? d(y) - d(x) : d(x) - d(y)); };
   byDeath();
 
-  const MODES = [['all', 'القرآن كله'], ['surah', 'سورة'], ['juz', 'جزء'], ['page', 'صفحة']];
+  const MODES = [['all', 'القرآن كله'], ['surah', 'سورة'], ['ayat', 'آيات'], ['page', 'صفحة'], ['hizb', 'حزب'], ['juz', 'جزء']];
   const chip = (name, val, label, on, extra = '') => `<label><input type="checkbox" name="${name}" value="${esc(val)}"${on ? ' checked' : ''}> ${label}${extra}</label>`;
   let h = `<div class="one" id="one" hidden><h2 id="one-t"></h2><button type="button" id="one-p">الآية السابقة</button><button type="button" id="one-n">الآية التالية</button></div>
   <details class="cf-d" id="cf-d"${one ? '' : ' open'}><summary>تصفية الجدول</summary><form class="cf" id="cf" aria-label="تصفية الجدول" novalidate>
@@ -163,7 +172,7 @@ function main(W, T, M) {
   <div class="tw"><table class="wqt" id="cmp"><thead></thead><tbody></tbody></table></div><button type="button" id="more" hidden>عرض المزيد</button>`;
 
   h += `<h2>الكتب ومنهجها</h2><div class="tw"><table class="wqt"><thead><tr><th>الكتاب</th><th>المؤلف</th><th>ما أُدخل منه</th></tr></thead><tbody>
-  ${[...W.books].sort((x, y) => (x.death || 1e4) - (y.death || 1e4)).map(b => `<tr><td><b>${b.guide ? `<button type="button" class="bk-btn" data-guide="${b.key}">${esc(b.title)}</button>` : esc(b.title)}</b>${b.method ? `<br><span class="muted">${esc(b.method)}</span>` : ''}</td><td>${esc(b.author)}${b.death ? ` (ت ${ar(b.death)}هـ)` : ''}</td><td>${b.status === 'partial' ? esc(b.scope) : b.status === 'done' ? 'كاملًا' + (b.scope ? `<br><span class="muted">${esc(b.scope)}</span>` : '') : '<span class="muted">لم يُدخل بعد</span>'}</td></tr>`).join('')}
+  ${[...W.books].sort((x, y) => (x.death || 1e4) - (y.death || 1e4)).map(b => `<tr><td><b>${b.guide || b.about ? `<button type="button" class="bk-btn" data-guide="${b.key}">${esc(b.title)}</button>` : esc(b.title)}</b>${b.method ? `<br><span class="muted">${esc(b.method)}</span>` : ''}</td><td>${esc(b.author)}${b.death ? ` (ت ${ar(b.death)}هـ)` : ''}</td><td>${b.key === HB ? `علامات الوقف في المصحفين (${ar(cnt[HB])} موضعًا)` : b.status === 'partial' ? esc(b.scope) : b.status === 'done' ? 'كاملًا' + (b.scope ? `<br><span class="muted">${esc(b.scope)}</span>` : '') : '<span class="muted">لم يُدخل بعد</span>'}</td></tr>`).join('')}
   </tbody></table></div>
   <h2>المصاحف</h2><p>علامات الوقف مأخوذة من نص مصاحف مجمع الملك فهد الرقمية نفسها. وفيها نظامان:</p>
   <ul>${W.mushafs.map(m => `<li><b>${esc(m.name)}</b> (${m.riwayat.map(r => RWN[r]).join('، ')}): ${esc(m.desc)}</li>`).join('')}</ul>
@@ -184,19 +193,22 @@ function main(W, T, M) {
     const ch = $('bch'); books.forEach(b => ch.append(ch.querySelector(`input[value="${b.key}"]`).closest('label')));
     update();
   });
+  const SUR = new Set(['surah', 'ayat']);
   function options() {
     const m = mode.value;
-    $('pick').hidden = m === 'all'; $('ay').hidden = m !== 'surah';
+    $('pick').hidden = m === 'all'; $('ay').hidden = m !== 'ayat';
     val.innerHTML = m === 'juz' ? Array.from({length:30}, (_, i) => `<option value="${i + 1}">الجزء ${ar(i + 1)}</option>`).join('')
+      : m === 'hizb' ? Array.from({length:60}, (_, i) => `<option value="${i + 1}">الحزب ${ar(i + 1)}</option>`).join('')
       : m === 'page' ? Array.from({length:604}, (_, i) => `<option value="${i + 1}">الصفحة ${ar(i + 1)}</option>`).join('')
       : Array.from({length:114}, (_, i) => `<option value="${i + 1}">${ar(i + 1)}. ${esc(S(i + 1))}</option>`).join('');
-    if (st.v && m === st.mode) val.value = st.v;
+    if (st.v && (m === st.mode || SUR.has(m) && SUR.has(st.mode))) val.value = st.v;
+    if (m === 'ayat' && !a1.value && !a2.value) a1.value = a2.value = 1;
   }
-  options(); a1.value = st.a1; a2.value = st.a2;
+  a1.value = st.a1; a2.value = st.a2; options();
 
   // عنوان المقارنة إذا كان المعروض آية واحدة، ومعه الآية السابقة والتالية
   function head() {
-    const s = Number(st.v), a = Number(st.a1), on = st.mode === 'surah' && a && a === Number(st.a2);
+    const s = Number(st.v), a = Number(st.a1), on = st.mode === 'ayat' && a && a === Number(st.a2);
     $('one').hidden = !on;
     if (!on) return;
     $('one-t').textContent = `مقارنة كتب الوقف: سورة ${S(s)}، الآية ${ar(a)}`;
@@ -209,6 +221,7 @@ function main(W, T, M) {
   function read() {
     const all = n => [...document.querySelectorAll(`input[name="${n}"]:checked`)].map(x => x.value);
     Object.assign(st, {sort: $('bsort').value, books: all('books'), rw: all('rw').map(Number), grades: all('grades'), marks: all('marks'), mode: mode.value, v: val.value, a1: a1.value, a2: a2.value, diff: $('diff').checked});
+    if (st.mode === 'ayat') { const top = ayahs(Number(st.v)); a1.max = a2.max = top; for (const k of ['a1', 'a2']) if (Number(st[k]) > top) st[k] = $(k).value = String(top); }
     if (Number(st.a1) && Number(st.a2) && Number(st.a1) > Number(st.a2)) [st.a1, st.a2] = [st.a2, st.a1];
     if (!one) try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
     head();
@@ -217,19 +230,21 @@ function main(W, T, M) {
     const v = Number(st.v), lo = Number(st.a1) || 0, hi = Number(st.a2) || 1e9;
     const B = new Set(st.books), G = new Set(st.grades), K = new Set(st.marks);
     return rows.filter(r => {
-      if (st.mode === 'surah' && (r.s !== v || r.a < lo || r.a > hi)) return false;
-      if (st.mode === 'juz' && juz(r.s, r.a) !== v) return false;
-      if (st.mode === 'page' && r.p !== v) return false;
-      const es = r.e.filter(e => B.has(e.b) && G.has(GRADE(e.g)));
+      if (st.mode === 'surah' && r.s !== v) return false;
+      if (st.mode === 'ayat' && (r.s !== v || r.a < lo || r.a > hi)) return false;
+      if (PART[st.mode] && PART[st.mode](r) !== v) return false;
+      const es = r.e.filter(e => B.has(e.b) && (e.b === HB || G.has(GRADE(e.g))));   // علامة الهبطي بلا مرتبة، فلا تحجبها تصفية المراتب
       const ms = st.rw.filter(x => (r.m[RI[x]] || []).some(k => K.has(k)));
       if (!es.length && !ms.length) return false;
       if (st.diff) {
         // خلاف: اختلفت مراتب أحكام الكتب المختارة، أو اختلفت علامات المصاحف المختارة، أو وقف في بعضها دون بعض
-        const g = new Set(r.e.filter(e => B.has(e.b)).map(e => GRADE(e.g)));
+        // وعلامة الهبطي لا مرتبة لها: تخالف الكتاب إذا منع الوقف، وتقابَل بالمصاحف إذا اختيرت وحدها
+        const hb = B.has(HB) && !!r.hb, only = B.has(HB) && B.size === 1, bs = st.books.filter(b => b !== HB);
+        const g = new Set(r.e.filter(e => B.has(e.b) && e.b !== HB).map(e => GRADE(e.g)));
         const m = new Set(st.rw.filter(x => r.m[RI[x]] != null).map(x => r.m[RI[x]].join(' ')));
-        const stopB = r.e.some(e => B.has(e.b) && GRADE(e.g) !== 'قبيح'), stopM = st.rw.some(x => (r.m[RI[x]] || []).some(k => k !== 'لا'));
-        const silentB = st.books.length && st.books.some(b => !r.e.some(e => e.b === b));
-        if (!(g.size > 1 || m.size > 1 || (st.books.length && st.rw.length && stopB !== stopM && !silentB))) return false;
+        const stopB = r.e.some(e => B.has(e.b) && e.b !== HB && GRADE(e.g) !== 'قبيح'), stopM = st.rw.some(x => (r.m[RI[x]] || []).some(k => k !== 'لا'));
+        const silentB = bs.length && bs.some(b => !r.e.some(e => e.b === b));
+        if (!(g.size > 1 || m.size > 1 || hb && g.has('قبيح') || (only && st.rw.length && hb !== stopM) || (bs.length && st.rw.length && stopB !== stopM && !silentB))) return false;
       }
       return true;
     });
@@ -252,18 +267,18 @@ function main(W, T, M) {
     $('more').textContent = `عرض المزيد (${ar(sel.length - shown)} باقية)`;
   }
   // تصدير المقارنة المعروضة بطاقةً أو ملفًّا، بما اختاره القارئ من الكتب والأحكام والمصاحف (/malaf/waqf.js)
-  const XMAX = {card: 12, pdf: 400};
+  const XMAX = {card: 24, pdf: 400};
   const exp = async (kind, list, sub, id) => {
     const G = new Set(st.grades), say = t => { $('x-st').textContent = t; };
     if (!list.length) return say('لا مواضع بهذه التصفية.');
-    if (list.length > XMAX[kind]) return say(`المعروض ${ar(list.length)} موضعًا، و${kind === 'card' ? 'البطاقة' : 'الملف'} يسع ${ar(XMAX[kind])}: ضيّق النطاق إلى ${kind === 'card' ? 'آية' : 'سورة أو صفحة أو آيات'}.`);
+    if (list.length > XMAX[kind] && list.some(r => r.s !== list[0].s || r.a !== list[0].a)) return say(`المعروض ${ar(list.length)} موضعًا، و${kind === 'card' ? 'البطاقة' : 'الملف'} يسع ${ar(XMAX[kind])}: ضيّق النطاق إلى ${kind === 'card' ? 'آية' : 'سورة أو صفحة أو آيات'}.`);
     say('يُجمع…');
     try {
-      await window.mathabaWaqf({rows: list.map(r => ({i: r.i, s: r.s, a: r.a, t: r.t, m: r.m, end: r.end, e: id ? r.e : r.e.filter(e => G.has(GRADE(e.g)))})), books: id ? null : st.books, rw: st.rw, sub, id}, kind);
+      await window.mathabaWaqf({rows: list.map(r => ({i: r.i, s: r.s, a: r.a, t: r.t, m: r.m, end: r.end, e: id ? r.e : r.e.filter(e => e.b === HB || G.has(GRADE(e.g)))})), books: id ? null : st.books, rw: st.rw, sub, id}, kind);
       say('');
     } catch (e) { console.error(e); say('تعذّر، أعد المحاولة.'); }
   };
-  const subOf = () => { const v = Number(st.v), a = Number(st.a1), b = Number(st.a2); return st.mode === 'surah' ? `سورة ${S(v)}${a || b ? `، الآيات ${ar(a || 1)}–${ar(b || ayahs(v))}` : ''}` : st.mode === 'juz' ? `الجزء ${ar(v)}` : st.mode === 'page' ? `الصفحة ${ar(v)}` : ''; };
+  const subOf = () => { const v = Number(st.v), a = Number(st.a1), b = Number(st.a2); return st.mode === 'surah' ? `سورة ${S(v)}` : st.mode === 'ayat' ? `سورة ${S(v)}، ${a && a === b ? `الآية ${ar(a)}` : `الآيات ${ar(a || 1)}–${ar(b || ayahs(v))}`}` : st.mode === 'hizb' ? `الحزب ${ar(v)}` : st.mode === 'juz' ? `الجزء ${ar(v)}` : st.mode === 'page' ? `الصفحة ${ar(v)}` : ''; };
   $('body').addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (b) exp(b.dataset.x, sel, subOf()); });
   $('word-content').addEventListener('click', e => { const b = e.target.closest('[data-xw]'); if (!b) return; $('word-detail').close(); const w = byId[Number(b.dataset.i)]; exp(b.dataset.xw, rows.filter(r => r.s === w.s && r.a === w.a && (r.e.length || r.i === w.i)), '', w.i); });
   let ver = 0;
@@ -282,7 +297,7 @@ function main(W, T, M) {
   }
   $('body').addEventListener('change', e => {
     if (e.target.name === 'mode') options();
-    if (e.target === val) a1.value = a2.value = '';   // آيات سورة لا تصلح لغيرها
+    if (e.target === val) a1.value = a2.value = mode.value === 'ayat' ? 1 : '';   // آيات سورة لا تصلح لغيرها
     if (e.target.closest('.cf')) update();
   });
   // زر «قارن» أو Enter: يحدّث الجدول وينزل إليه
@@ -292,11 +307,20 @@ function main(W, T, M) {
     const x = hashAyah(); if (!x) return;
     one = x; Object.assign(st, allOf(x));
     for (const n of ['books', 'grades', 'marks']) document.querySelectorAll(`input[name="${n}"]`).forEach(i => i.checked = true);
-    document.querySelector('input[name="mode"][value="surah"]').checked = true;
+    document.querySelector('input[name="mode"][value="ayat"]').checked = true;
     $('diff').checked = false; options(); a1.value = a2.value = x[1]; $('cf-d').open = false; update();
   });
   // السابق والتالي: السورة أو الجزء أو الصفحة المجاورة
-  const step = d => { const j = val.selectedIndex + d; if (j < 0 || j >= val.options.length) return; val.selectedIndex = j; a1.value = a2.value = ''; update(); };
+  // وفي الآيات: ما قبل النطاق أو ما بعده بعدد آياته
+  const step = d => {
+    if (mode.value === 'ayat') {
+      const top = ayahs(Number(val.value)), a = Number(a1.value) || 1, n = (Number(a2.value) || top) - a + 1, x = d > 0 ? a + n : Math.max(1, a - n);
+      if (d > 0 ? x > top : a <= 1) return;
+      a1.value = x; a2.value = Math.min(top, x + n - 1);
+      if (one) history.replaceState(null, '', n === 1 ? `#${val.value}:${x}` : location.pathname);
+      return update();
+    }
+    const j = val.selectedIndex + d; if (j < 0 || j >= val.options.length) return; val.selectedIndex = j; a1.value = a2.value = ''; update(); };
   $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
   $('body').addEventListener('click', e => {
     const all = e.target.dataset.all, none = e.target.dataset.none;
@@ -317,7 +341,7 @@ function main(W, T, M) {
     let html = `<p>الجزء ${ar(juz(r.s, r.a))} · <a href="${link(r.p, r.i)}">فتح الكلمة في المصحف</a></p>`;
     html += `<h3>علامات المصاحف</h3><ul>${T.riwayat.map(x => { const m = r.m[RI[x]]; return `<li>${RWN[x]}: ${m == null ? 'لا نص' : m.length ? m.map(k => `${esc(k)} (${esc(MKN[k])})`).join('، ') : 'لا علامة'}${r.end[RI[x]] ? '، رأس آية' : ''}</li>`; }).join('')}</ul>`;
     html += '<h3>أحكام الكتب في الكلمة</h3>';
-    html += r.e.length ? r.e.map(e => `<article><h4>${esc(bk[e.b].title)} — ${esc(e.g)}</h4><blockquote>${esc(e.q)}</blockquote>${(t => t ? `<p class="muted">«${esc(e.g)}» عند ${esc(bk[e.b].short)}${t.name ? ': ' + esc(t.name) : ''} · <button type="button" class="lk" data-guide="${e.b}" data-g="${esc(e.g)}">معناه بلفظه</button></p>` : '')(termOf(bk[e.b], e.g))}<p>${esc(e.l)}${e.source_url ? ` · <a href="${esc(e.source_url)}">المصدر</a>` : ''}${e.n ? ' · ' + esc(e.n) : ''}</p></article>`).join('') : '<p>لم تُنقل أحكام للكتب في هذه الكلمة.</p>';
+    html += r.e.length ? r.e.map(e => `<article><h4>${esc(bk[e.b].title)} — ${esc(e.g)}</h4>${e.q ? `<blockquote>${esc(e.q)}</blockquote>` : ''}${(t => t ? `<p class="muted">«${esc(e.g)}» عند ${esc(bk[e.b].short)}${t.name ? ': ' + esc(t.name) : ''} · <button type="button" class="lk" data-guide="${e.b}" data-g="${esc(e.g)}">معناه بلفظه</button></p>` : '')(termOf(bk[e.b], e.g))}<p>${esc(e.l)}${e.source_url ? ` · <a href="${esc(e.source_url)}">المصدر</a>` : ''}${e.n ? ' · ' + esc(e.n) : ''}</p></article>`).join('') : '<p>لم تُنقل أحكام للكتب في هذه الكلمة.</p>';
     html += '<p class="muted">تُقرأ درجات الوقف مع سياق النقل وشروطه؛ اختلاف التسمية وحده لا يثبت اختلاف الحكم.</p>';
     if (r.e.length) html += `<div class="one"><button type="button" data-xw="card" data-i="${r.i}">بطاقة المقارنة</button><button type="button" data-xw="pdf" data-i="${r.i}">ملف PDF</button></div>`;
     $('word-content').innerHTML = html;

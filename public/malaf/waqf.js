@@ -6,7 +6,11 @@ const DATA = new URL('../مرقوم/data/', import.meta.url), KIT = window.matha
 const got = {}, J = (f) => (got[f] ??= fetch(new URL(f, DATA)).then((r) => { if (!r.ok) throw new Error(f); return r.json(); }).catch((e) => { delete got[f]; throw e; }));
 const RWN = { 1: 'حفص', 6: 'شعبة', 3: 'البزي', 4: 'الدوري', 7: 'السوسي', 2: 'قالون', 5: 'ورش' };
 const MKN = { م: 'وقف لازم', لا: 'وقف ممنوع', ج: 'وقف جائز', صلى: 'الوصل أولى', قلى: 'الوقف أولى', '∴': 'تعانق الوقف', صه: 'وقف الهبطي' };
+const HBSRC = 'وقف الهبطي: من علامات مصحفي قالون وورش، مجمع الملك فهد';
 const num = (t) => String(t ?? '').replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+// وقف الهبطي: علامة «صه» في مصحفي قالون وورش، تُقرأ من صف العلامات بترتيب المصاحف T.riwayat (كما في waqf.html)
+const HB = 'habti';
+const habti = (m, R) => { const at = (r) => !!m[R.indexOf(r)]?.includes('صه'), q = at(2), w = at(5); return q || w ? { b: HB, g: 'صه', q: '', l: q && w ? 'مصحفا قالون وورش' : q ? 'مصحف قالون وحده' : 'مصحف ورش وحده' } : null; };
 const died = (b) => (b.death ? ` (ت ${ar(b.death)}هـ)` : '');
 const uniq = (xs) => [...new Set(xs)];
 // مصطلح الكتاب الموافق للحكم المنقول، كما في صفحة الوقف في مرقوم (waqf.html)
@@ -23,9 +27,11 @@ async function place(rows, ay, text) {
 /** صفوف آية: [{i, s, a, t, e: أحكام الكتب, m: علامات المصاحف, end}] */
 async function rowsOf(key) {
   const [s, a] = key.split(':').map(Number), [d, T] = await Promise.all([J(`waqf/${s}.json`), J('waqf-table.json').catch(() => null)]);
-  const ids = Object.keys(d.k || {}).filter((k) => k.startsWith(`${s}:${a}:`)).sort((x, y) => x.split(':')[2] - y.split(':')[2]).map((k) => d.k[k]);
+  const R = T?.riwayat || [], ids = Object.keys(d.k || {}).filter((k) => k.startsWith(`${s}:${a}:`)).sort((x, y) => x.split(':')[2] - y.split(':')[2]).map((k) => d.k[k]);
   const at = new Map((T?.rows || []).filter((r) => r[1] === s && r[2] === a).map((r) => [r[0], r]));
-  return ids.filter((i) => d.w[i]?.length).map((i) => { const m = at.get(i)?.[5] || []; return { i, s, a, t: d.ctx[i]?.[3] || at.get(i)?.[4] || '', e: d.w[i], m: m.map((v) => (v == null ? null : v.split(' ').filter((x) => x && x !== '۝'))), end: m.map((v) => (v || '').includes('۝')) }; });
+  // وما ليس فيه إلا علامة الهبطي يدخل بترتيبه في الآية
+  const all = [...new Set([...ids, ...[...at.keys()].filter((i) => habti(at.get(i)[5], R))])].sort((x, y) => x - y);
+  return all.map((i) => [i, at.get(i)?.[5] || []]).map(([i, m]) => [i, m, [...(d.w[i] || []), habti(m, R)].filter(Boolean)]).filter(([, , e]) => e.length).map(([i, m, e]) => { return { i, s, a, t: d.ctx[i]?.[3] || at.get(i)?.[4] || '', e, m: m.map((v) => (v == null ? null : v.split(' ').filter((x) => x && x !== '۝'))), end: m.map((v) => (v || '').includes('۝')) }; });
 }
 
 export async function open(q, kind, was) {
@@ -57,10 +63,10 @@ export async function open(q, kind, was) {
       .filter((r) => r.by.length || r.mk.some(([, v]) => v.length));
     const terms = [], lack = [];
     for (const b of bs) {
-      const gs = uniq(list.flatMap((r) => r.by.filter(([y]) => y === b).flatMap(([, es]) => es.map((e) => e.g)))), ts = uniq(gs.map((g) => termOf(b, g)).filter(Boolean)), no = gs.filter((g) => !termOf(b, g));
+      const gs = uniq(list.flatMap((r) => r.by.filter(([y]) => y === b).flatMap(([, es]) => es.map((e) => e.g)))).filter(() => b.key !== HB), ts = uniq(gs.map((g) => termOf(b, g)).filter(Boolean)), no = gs.filter((g) => !termOf(b, g));
       if (ts.length) terms.push([b, ts]); if (no.length) lack.push([b, no]);
     }
-    return { list, bs: bs.filter((b) => list.some((r) => r.by.some(([y]) => y === b))), add, terms, lack, signs: uniq(list.flatMap((r) => r.mk.flatMap(([, v]) => v))) };
+    return { list, bs: bs.filter((b) => list.some((r) => r.by.some(([y]) => y === b))), add, terms, lack, signs: uniq([...list.flatMap((r) => r.mk.flatMap(([, v]) => v)), ...(list.some((r) => r.by.some(([b]) => b.key === HB)) ? ['صه'] : [])]) };
   };
   const lackOf = (l) => l.map(([b, gs]) => `${b.short} (${gs.join('، ')})`).join('، ');
 
@@ -71,23 +77,23 @@ export async function open(q, kind, was) {
       const sign = (v, end) => (v.length ? `<td><b>${v.map(esc).join('، ')}</b></td><td class="muted">${[...v.map((k) => esc(MKN[k] || '')), ...(end ? ['رأس آية'] : [])].join('، ')}</td>` : `<td>لا علامة</td><td class="muted">${end ? 'رأس آية' : '—'}</td>`);
       parts.push({ t: 'الأحكام', html: c.list.map((r) => `${head(r)}<table>${r.by.map(([b, es]) => `<tr><td><b>${esc(b.short)}</b> <small>${died(b).trim()}</small></td><td>${uniq(es.map((e) => e.g)).map(esc).join('، ')}</td><td class="muted">${uniq(es.map((e) => num(e.l))).map(esc).join('، ')}</td></tr>`).join('')
         }${r.mk.map(([m, v, end]) => `<tr><td>${esc(m.name)}</td>${sign(v, end)}</tr>`).join('')}</table>`).join('') || '<p>لا أحكام فيما اخترته.</p>' });
-      if (c.add.has('quotes') && c.bs.length) parts.push({ t: 'نصوص الكتب', html: c.list.filter((r) => r.by.length).map((r) => head(r) + r.by.map(([b, es]) => es.map((e) => `<p><b>${esc(b.short)}:</b> «${esc(e.q)}»</p><p class="muted">${esc(b.title)}، ${esc(num(e.l))}</p>`).join('')).join('')).join('') });
+      if (c.add.has('quotes') && c.bs.length) parts.push({ t: 'نصوص الكتب', html: c.list.filter((r) => r.by.some(([, es]) => es.some((e) => e.q))).map((r) => head(r) + r.by.map(([b, es]) => es.filter((e) => e.q).map((e) => `<p><b>${esc(b.short)}:</b> «${esc(e.q)}»</p><p class="muted">${esc(b.title)}، ${esc(num(e.l))}</p>`).join('')).join('')).join('') });
       if (c.add.has('terms') && (c.terms.length || c.lack.length || c.signs.length)) parts.push({ t: 'المصطلحات الواردة', html: c.terms.map(([b, ts]) => `<h4>عند ${esc(b.short)}</h4>${ts.map((t) => `<p><b>${esc(t.k)}${t.name ? ` (${esc(t.name)})` : ''}:</b> «${esc(t.q)}»</p><p class="muted">${esc(b.title)}، ${esc(num(t.l))}</p>`).join('')}`).join('')
         + (c.signs.length ? `<h4>علامات المصاحف</h4><p>${c.signs.map((k) => `${esc(k)}: ${esc(MKN[k] || '')}`).join('، ')}.</p>` : '')
         + (c.lack.length ? `<p class="muted">ألفاظ لم يُنقل بعدُ تعريفها من كتبها: ${esc(lackOf(c.lack))}.</p>` : '') });
-      return { hl: [...sel], kicker: word ? 'مقارنة الوقف والابتداء' : '', title: name, cls: 'wq', sub: at, ay, url, parts, src: c.bs.map((b) => `${b.title}، ${b.author}${died(b)}`), file: `الوقف والابتداء ${one ? `${S(s)} ${ar(a)}` : at}` };
+      return { hl: [...sel], kicker: word ? 'مقارنة الوقف والابتداء' : '', title: name, cls: 'wq', sub: at, ay, url, parts, src: c.bs.map((b) => (b.key === HB ? HBSRC : `${b.title}، ${b.author}${died(b)}`)), file: `الوقف والابتداء ${one ? `${S(s)} ${ar(a)}` : at}` };
     } });
   }
 
   // البطاقة: لكل كلمة الأحكام مجموعةً، كل حكم ومن قال به
-  const f = { ay, url, plain: true, lead: true, hl: sel, marked: marked.size ? marked : null, text: '', groups: items };
+  const f = { ay, url, plain: true, rows: true, hl: sel, marked: marked.size ? marked : null, text: '', groups: items };
   f.compose = () => {
     const c = chosen(), out = [];
     for (const r of c.list) {
       const g = new Map(); r.by.forEach(([b, es]) => uniq(es.map((e) => e.g)).forEach((v) => g.set(v, [...(g.get(v) || []), b.short])));
       r.mk.forEach(([m, v]) => v.forEach((k) => { const n = `علامة «${k}»`; g.set(n, [...(g.get(n) || []), m.name]); }));
       out.push([`الوقف على ﴿${r.t}﴾${one ? '' : ` ${S(r.s)} ${ar(r.a)}`}`, ...[...g].map(([v, bs]) => `${v}: ${bs.join('، ')}`)].join('\n'));
-      if (c.add.has('quotes')) r.by.forEach(([b, es]) => es.forEach((e) => out.push(`${b.short}: «${e.q}»`)));
+      if (c.add.has('quotes')) r.by.forEach(([b, es]) => es.filter((e) => e.q).forEach((e) => out.push(`${b.short}: «${e.q}»`)));
     }
     if (c.add.has('terms')) {
       const l = c.terms.flatMap(([b, ts]) => ts.map((t) => `${t.k} عند ${b.short}: «${t.q}»`));
@@ -95,7 +101,7 @@ export async function open(q, kind, was) {
       if (c.lack.length) l.push(`لم يُنقل تعريفه بعد: ${lackOf(c.lack)}`);
       if (l.length) { l[0] = `المصطلحات الواردة\n${l[0]}`; out.push(...l); f.brk = out.length - l.length; } else f.brk = -1;
     } else f.brk = -1;
-    f.cite = c.bs.map((b) => `${b.title}، ${b.short}، ${uniq(c.list.flatMap((r) => r.by.filter(([y]) => y === b).flatMap(([, es]) => es.map((e) => num(e.l).replace('/', '/\u2060'))))).slice(0, 3).join(' و')}`).join('؛ ');
+    f.cite = c.bs.map((b) => b.key === HB ? HBSRC : `${b.title}، ${b.short}، ${uniq(c.list.flatMap((r) => r.by.filter(([y]) => y === b).flatMap(([, es]) => es.map((e) => num(e.l).replace('/', '/\u2060'))))).slice(0, 3).join(' و')}`).join('؛ ');
     return out.length ? out : ['لا أحكام فيما اخترته.'];
   };
   f.toPDF = () => open(q, 'pdf', { items, sel });

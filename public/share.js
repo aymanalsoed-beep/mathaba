@@ -134,7 +134,13 @@
     '.m10 .t{font-size:6.4cqw;line-height:1.7}' +
     // النص الطويل يصغر خطه
     '.msh-c.long .t{font-size:4.6cqw!important;line-height:1.6!important}.msh-c.xlong .t{font-size:3.8cqw!important}' +
+    '.msh-dlg .msh-c .bt{display:block}' + // لصفحات الأقسام نمط باسم bt لأبيات المتون
     '.msh-c.long .bt{font-size:4.4cqw}' +
+    // بطاقة المقارنة: صفوف مسطّرة، الحكم في عمود ومن قال به في عمود
+    '.msh-c.rows .t,.msh-c.rows .bt{font:400 3.7cqw/1.6 msh-sans,sans-serif;color:var(--i);text-align:right;white-space:normal}.msh-c.rows .t{width:100%}.msh-c.rows .t:empty,.msh-dlg .msh-c.rows .bt:empty{display:none}' +
+    '.msh-c.rows .wh{font:700 4.3cqw/1.6 msh-serif,serif;color:var(--n);margin-top:2.2cqw}.msh-c.rows .wh:first-child{margin-top:0}.msh-c.rows .wh .q{font-size:5cqw}' +
+    '.msh-c.rows .wr{display:grid;grid-template-columns:26cqw minmax(0,1fr);gap:2cqw;padding:.7cqw 0;border-top:1px solid var(--l)}.msh-c.rows .wr b,.msh-c.rows .wp b{color:var(--a)}' +
+    '.msh-c.rows .wp{padding:1cqw 0;line-height:1.7}.msh-story .msh-c.rows .t,.msh-story .msh-c.rows .bt{font-size:5cqw!important}.msh-story .msh-c.rows .wh{font-size:5.6cqw}' +
     // الطولي (حالة): مساحة أكبر فالخط أكبر
     '.msh-story .msh-c .ay0{font-size:10cqw}.msh-story .msh-c .t{font-size:8.4cqw}.msh-story .m6 .t,.msh-story .m8 .t{font-size:7cqw}' +
     '.msh-story .msh-c .bt{font-size:7cqw}.msh-story .msh-c .ref{font-size:4cqw}.msh-story .msh-c.long .t{font-size:6.2cqw!important}.msh-story .msh-c.xlong .t{font-size:5cqw!important}';
@@ -231,7 +237,17 @@
   }
   function shownAys() { return (F.ays || []).filter(function (x) { return x.on && x.text; }); }
   // الآيات داخل النص بخط المصحف ولونه، بحروفها كما كتبها صاحب النص
-  function rich(t) { var h = esc(t); if (F && F.lead) h = h.replace(/^([^:\n﴿]{1,60}):/gm, '<b style="color:var(--a)">$1:</b>'); return h.split(/(﴿[^﴾]*﴾)/).map(function (x) { return x[0] === '﴿' ? '<span class="q">' + x + '</span>' : x.replace(/[^\s<>&;]*[\u0671\u0656-\u065F\u06D6-\u06ED\u08D3-\u08FF][^\s<>&;]*/g, function (w) { return '<span class="q">' + w + '</span>'; }); }).join(''); }
+  function rich(t) { return esc(t).split(/(﴿[^﴾]*﴾)/).map(function (x) { return x[0] === '﴿' ? '<span class="q">' + x + '</span>' : x.replace(/[^\s<>&;]*[\u0671\u0656-\u065F\u06D6-\u06ED\u08D3-\u08FF][^\s<>&;]*/g, function (w) { return '<span class="q">' + w + '</span>'; }); }).join(''); }
+  // بطاقة المقارنة (F.rows): كل سطر صف له موضعه، الكلمة عنوان، والحكم في عمود ومن قال به في عمود يليه
+  function table(t) {
+    if (!t) return '';
+    return t.split('\n').map(function (l) {
+      var m = /^([^:«﴿]{1,60}): (.*)$/.exec(l) || /^(علامة «[^»]+»): (.*)$/.exec(l);
+      if (/^الوقف على ﴿/.test(l) || l === 'المصطلحات الواردة') return '<div class="wh">' + rich(l) + '</div>';
+      if (m && /^«/.test(m[2])) return '<div class="wp"><b>' + esc(m[1]) + ':</b> ' + rich(m[2]) + '</div>';
+      return m ? '<div class="wr"><b>' + esc(m[1]) + '</b><span>' + rich(m[2]) + '</span></div>' : '<div class="wp">' + rich(l) + '</div>';
+    }).join('');
+  }
   // النص الطويل سلسلةً: يُقطع عند نهاية جملة أو فاصلة أو بين كلمتين، ولا يُقطع داخل آية
   function chunks(t, max) {
     var out = [];
@@ -247,16 +263,31 @@
     if (t) out.push(t);
     return out;
   }
-  // ما يُجمع بحسب اختيار القارئ (malaf/waqf.js): أقسامه تُضم إلى البطاقة ما وسعتها، والمصطلحات تبدأ بطاقةً جديدة
+  // ما يُجمع بحسب اختيار القارئ (malaf/waqf.js): تُضم أقسامه إلى البطاقة ما وسعتها بحجم خطها، بالقياس لا بعدد الحروف،
+  // والآية الطويلة تنفرد بالأولى، والمصطلحات تبدأ بطاقةً جديدة، والمصادر في الأخيرة
   function composed() {
-    var l = F.compose(), max = st.s ? 420 : 300, out = [], tot = l.join('\n').length;
-    F.text = l.join('\n');
-    if (!st.series || tot <= LONG) return [F.text];
-    l.forEach(function (x, i) {
+    var l = F.compose(); F.text = l.join('\n');
+    if (!st.series) return [F.text];
+    var off = dlg.querySelector('.msh-off'), out = [];
+    var fits = function (i, x, end) {
+      var list = out.slice(0, i); list[i] = x; if (!end) list.push('');
+      off.innerHTML = card(st.m, F, i, list); var c = off.firstChild; c.setAttribute('style', vars(st.c)); return !over(c);
+    };
+    if (fits(0, F.text, true)) return [F.text];
+    var add = function (x, brk) {
       var k = out.length - 1;
-      if (k >= 0 && i !== F.brk && out[k].length + x.length < max) out[k] += '\n' + x;
-      else out.push.apply(out, x.length > max * 1.4 ? chunks(x, max) : [x]);
-    });
+      if (k >= 0 && !brk && fits(k, out[k] ? out[k] + '\n' + x : x)) { out[k] = out[k] ? out[k] + '\n' + x : x; return; }
+      if (k < 0) { if (fits(0, x) || !shownAys().length) { out.push(x); return; } out.push(''); return add(x, true); }
+      if (fits(k + 1, x)) { out.push(x); return; }
+      // قسم لا تسعه بطاقة: صفوف الكلمة تتوزع ويتكرر عنوانها، والنقل الطويل يُقطع عند نهاية جملة
+      var ls = x.split('\n'), h = Math.ceil(ls.length / 2);
+      if (ls.length > 3) { add(ls.slice(0, h).join('\n'), brk); add(ls[0] + '\n' + ls.slice(h).join('\n')); return; }
+      var p = x.length > 120 ? chunks(x, Math.ceil(x.length / 2) + 20) : [x];
+      if (p.length < 2) out.push(x); else p.forEach(function (y, i) { add(y, brk && !i); });
+    };
+    l.forEach(function (x, i) { add(x, i === F.brk); });
+    // المصادر في آخر بطاقة: إن لم تسعها مع ما فيها فبطاقة لها وحدها
+    if (out.length > 1 && !fits(out.length - 1, out[out.length - 1], true)) out.push('');
     return out;
   }
   function pieces() {
@@ -267,21 +298,21 @@
   }
   function card(m, f, i, list) {
     var n = list.length, ays = i ? [] : shownAys(), len = list[i].length, ln = ays.reduce(function (c, x) { return c + ayPart(x).length; }, 0);
-    var cls = ln > 420 ? ' sm' : ln > 170 ? ' md' : '';
+    var cls = ln > (f.rows ? 240 : 420) ? ' sm' : ln > 170 ? ' md' : '';
     var ay = ays.map(function (x) { return '<div class="ay0' + cls + '">﴿' + ayMarked(x) + '﴾<small>' + esc(x.surah) + ' ' + ar(x.a) + '</small></div>'; }).join('');
     var who = f.who ? '<div class="who">' + esc(f.who.name) + (f.who.line ? '<small>' + esc(f.who.line) + '</small>' : '') + '</div>' : '';
     if (who && st.w === 'first') { ay = who + ay; who = ''; }
     if (!i && f.head && f.headOn) ay = '<div class="hd0">' + esc(f.head) + '</div>' + ay;
-    var ft = '<div class="ft">' + who + (f.cite ? '<div class="ref">' + esc(f.cite) + '</div>' : '') +
+    var ft = '<div class="ft">' + who + (f.cite && (!f.rows || i === n - 1) ? '<div class="ref">' + esc(f.cite) + '</div>' : '') +
       '<div class="br"><i class="logo"></i><span class="nm">مثابة</span>' + (n > 1 ? '<span class="no">' + ar(i + 1) + ' / ' + ar(n) + '</span>' : '') + '<span class="qr">' + qr(f.url || urlOf(f.ay)) + '</span></div></div>';
     // ما على البطاقة كله يحدد حجم خطها، والآية الطويلة تأخذ من مكان النص
-    var t = rich(list[i]), total = len + ln * 1.3, big = 'msh-c m' + (m + 5) + (total > 420 && !f.plain ? ' xlong' : total > 220 ? ' long' : '');
+    var t = f.rows ? (i && i === n - 1 && !list[i] ? '<div class="wh">المصادر</div>' : table(list[i])) : rich(list[i]), total = len + ln * 1.3, big = 'msh-c m' + (m + 5) + (f.rows ? ' rows' : total > 420 && !f.plain ? ' xlong' : total > 220 ? ' long' : '');
     var body, bayt = i === n - 1 && f.bayt;
     if (m === 0) body = ay + (f.plain ? '' : '<div class="mk">”</div>') + '<div class="t">' + t + '</div>' + ft;
     else if (m === 1) body = '<div class="pg">' + ay + '<div class="orn">✦</div><div class="t">' + t + '</div>' + ft + '</div>';
     else if (m === 2) body = ay + (bayt ? '<div class="t">' + t + '</div><div class="bt">' + esc(f.bayt) + '</div>' : '<div class="bt">' + t + '</div>') + ft;
     else if (m === 3) body = ay + '<div class="dv"><i></i></div><div class="t">' + t + '</div>' + ft;
-    else if (m === 4) body = ay + '<div class="t"><span>' + t + '</span></div>' + ft;
+    else if (m === 4) body = ay + '<div class="t">' + (f.rows ? t : '<span>' + t + '</span>') + '</div>' + ft;
     else body = ay + '<div class="clip"><div class="t">' + (f.plain ? t : '«' + t + '»') + '</div></div>' + ft;
     return '<div class="' + big + '">' + body + '</div>';
   }
@@ -357,19 +388,22 @@
     fit(pv.firstChild);
     off.classList.toggle('msh-story', st.s);
     var pn = dlg.querySelector('.msh-pn'); pn.hidden = list.length < 2; pn.querySelector('span').textContent = 'بطاقة ' + ar(st.i + 1) + ' من ' + ar(list.length);
-    var lg = dlg.querySelector('.msh-lg'); if (lg) lg.hidden = F.text.length <= LONG;
+    var lg = dlg.querySelector('.msh-lg'); if (lg) lg.hidden = !F.rows && F.text.length <= LONG;
     var press = function (sel, on) { [].forEach.call(dlg.querySelectorAll(sel), function (b) { b.setAttribute('aria-pressed', String(on(b.dataset))); }); };
     press('[data-m]', function (d) { return +d.m === st.m; }); press('[data-c]', function (d) { return +d.c === st.c; });
     press('[data-s]', function (d) { return !!+d.s === st.s; }); press('[data-w]', function (d) { return d.w === st.w; }); press('[data-l]', function (d) { return !!+d.l === st.series; });
     var sv = dlg.querySelector('[data-go=save]'); sv.textContent = list.length > 1 ? 'حفظ الصور (' + ar(list.length) + ')' : 'حفظ الصورة';
+    // القياس يحتاج خطوط البطاقة محمّلة: يُعاد التقسيم متى حضرت
+    if (F.rows && document.fonts && document.fonts.status === 'loading') { var f = F; document.fonts.ready.then(function () { if (F === f) draw(); }); }
     put('mathaba-share', JSON.stringify({ m: st.m, s: st.s, w: st.w }));
   }
   // إن فاض ما على البطاقة عنها صُغّر خط النص والآية معًا حتى يسعهما
+  function over(c) { var box = c.querySelector('.pg') || c; return box.scrollHeight > box.clientHeight + 1 || c.scrollHeight > c.clientHeight + 1; }
   function fit(c) {
-    var box = c.querySelector('.pg') || c, els = [].slice.call(c.querySelectorAll('.t,.bt,.ay0'));
+    var els = [].slice.call(c.querySelectorAll('.t,.bt,.ay0'));
     [c].concat(els).forEach(function (e) { e.style.removeProperty('font-size'); });
     var sz = els.map(function (e) { return parseFloat(getComputedStyle(e).fontSize); });
-    for (var k = .94, n = 0; n < 22 && (box.scrollHeight > box.clientHeight + 1 || c.scrollHeight > c.clientHeight + 1); n++, k *= .94)
+    for (var k = .94, n = 0; n < 22 && over(c); n++, k *= .94)
       els.forEach(function (e, i) { e.style.setProperty('font-size', sz[i] * k + 'px', 'important'); });
   }
   function say(t) { var e = dlg && dlg.querySelector('.msh-st'); if (e) e.textContent = t; }

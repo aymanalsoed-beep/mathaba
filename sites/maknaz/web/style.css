@@ -406,7 +406,7 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .mt-col{background:var(--card,#fff);border:1px solid var(--line);border-top:3px solid var(--fay);border-radius:10px;padding:6px 12px;font-size:16px;min-width:0}
 .mt-col h4,.mt-headsh h4{margin:4px 0;color:var(--nili);font-size:16px}.mt-col h4 small,.mt-headsh h4 small{color:var(--muted);font-weight:400;font-size:13px}
 .mt-col p,.mt-read p,.mt-tl p,.mt-headsh p{margin:6px 0;line-height:1.9}
-.mt-on{font-size:13px;color:var(--fay);margin-top:8px}
+.mt-onb{font-size:13px;color:var(--fay);margin-top:8px}
 .mt-pg{font-size:12.5px;color:var(--muted);text-align:left}
 .mt-tl{list-style:none;margin:2px 1.2em 12px 0;padding:0 0 0 0;border-inline-start:2px solid var(--fay-l)}
 .mt-tl li{position:relative;padding:2px 14px 6px 0}

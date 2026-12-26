@@ -111,7 +111,7 @@ async function renderBab(m, si, at) {
     const lo = b[0][0], hi = b[b.length - 1][0];
     const gs = segs.filter(g => g.t >= lo && g.t <= hi).sort((x, y) => rank[x.s] - rank[y.s] || x.f - y.f);
     const per = groupBySrc(gs), verses = b.map(vrow).join('');
-    const label = g => (g.f !== lo || g.t !== hi) ? `<div class="mt-on">${range(g.f, g.t, 'على البيت', 'على الأبيات')}</div>` : '';
+    const label = g => (g.f !== lo || g.t !== hi) ? `<div class="mt-onb">${range(g.f, g.t, 'على البيت', 'على الأبيات')}</div>` : '';
     const txt = list => list.map(g => label(g) + (g.bayan ? `<div class="bayan"><b>بيان مرقوم:</b> ${esc(g.bayan)}</div>` : '') + para(g.x)
       + (g.note ? `<div class="note">${esc(g.note)}</div>` : '') + (g.pg ? `<div class="mt-pg">${esc(src[g.s].short)}، ${esc(g.pg)}</div>` : '')).join('');
     if (view === 'a') return `<div class="mt-blk mt-va"><div>${verses}</div><aside class="mt-list" aria-label="الشروح">${

@@ -131,7 +131,7 @@ const Mutun = (() => {
       const pre = heads[lo] && !b.vs[0].secHead ? headHTML(groupBySrc(heads[lo]), src) : '';
       const gs = segs.filter(g => !isHead(g) && g.t >= lo && g.t <= hi).sort((x, y) => rank[x.src] - rank[y.src] || x.f - y.f);
       const per = groupBySrc(gs), verses = b.vs.map(r => r.h).join(''), k = bi++;
-      const label = (g) => (g.f !== lo || g.t !== hi) ? `<div class="mt-on">${g.f === g.t ? `على البيت ${ar(g.f)}` : `على الأبيات ${ar(g.f)}–${ar(g.t)}`}</div>` : '';
+      const label = (g) => (g.f !== lo || g.t !== hi) ? `<div class="mt-onb">${g.f === g.t ? `على البيت ${ar(g.f)}` : `على الأبيات ${ar(g.f)}–${ar(g.t)}`}</div>` : '';
       const txt = list => list.map(g => label(g) + bodyOf(g) + `<div class="mt-pg">${pgTxt(g.pg)}</div>`).join('');
       if (view === 'a') return pre + `<div class="mt-blk mt-va"><div class="mt-vv">${verses}</div><aside class="mt-list" aria-label="شروح ${lo === hi ? 'البيت' : 'الأبيات'}">${
           per.length ? per.map(([s]) => `<button data-blk="${k}" data-s="${s.id}"><b>${esc(s.short)}</b><small>${s.death ? `ت ${ar(s.death)}هـ` : ''}</small></button>`).join('') : '<span class="muted">لا شرح هنا</span>'}</aside></div>

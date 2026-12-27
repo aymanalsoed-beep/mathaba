@@ -164,33 +164,11 @@
    "file": "data/usul/bahja_p10-15.txt",
    "line": 2
   },
-  "bd_ghalab": {
-   "source": "البدور الزاهرة",
-   "volume": "1",
-   "page": "82",
-   "file": "data/budur/takmila.txt",
-   "line": 61
-  },
-  "bd_yasin": {
-   "source": "البدور الزاهرة",
-   "volume": "1",
-   "page": "264",
-   "file": "data/budur/takmila.txt",
-   "line": 62
-  },
-  "bd_nun": {
-   "source": "البدور الزاهرة",
-   "volume": "1",
-   "page": "325",
-   "file": "data/budur/takmila.txt",
-   "line": 63
-  },
-  "bd_tasim2": {
-   "source": "البدور الزاهرة",
-   "volume": "1",
-   "page": "239",
-   "file": "data/budur/takmila.txt",
-   "line": 65
+  "sakt": {
+   "source": "البهجة المرضية",
+   "page": "44",
+   "file": "data/usul/bahja_p44.txt",
+   "line": 1
   }
  },
  "rules": [
@@ -290,7 +268,8 @@
       },
       {
        "p": "خلف",
-       "text": "bd_ghalab"
+       "text": "bahja_asl",
+       "note": "لم يذكره في الدرة فهو على أصله رواية خلف عن حمزة: الإظهار، وكذلك في البدور الزاهرة ص٨٢"
       }
      ],
      "hafs": true
@@ -1180,18 +1159,7 @@
       },
       {
        "p": "أبو جعفر",
-       "text": "bd_yasin",
-       "only": [
-        "36:1:1"
-       ],
-       "note": "مع السكت على الحرف"
-      },
-      {
-       "p": "أبو جعفر",
-       "text": "bd_nun",
-       "only": [
-        "68:1:1"
-       ],
+       "text": "sakt",
        "note": "مع السكت على الحرف"
       }
      ],
@@ -1646,7 +1614,7 @@
       },
       {
        "p": "أبو جعفر",
-       "text": "bd_tasim2",
+       "text": "sakt",
        "note": "مع السكت على الحرف"
       }
      ]

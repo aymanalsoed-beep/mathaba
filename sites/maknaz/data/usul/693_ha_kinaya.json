@@ -139,14 +139,14 @@
    "volume": "1",
    "page": "51",
    "file": "data/budur/takmila.txt",
-   "line": 66
+   "line": 57
   },
   "bd_turz": {
    "source": "البدور الزاهرة",
    "volume": "1",
    "page": "163",
    "file": "data/budur/takmila.txt",
-   "line": 67
+   "line": 58
   }
  },
  "rules": [
@@ -1300,6 +1300,19 @@
       {
        "p": "الكسائي",
        "text": "bd_yadih"
+      },
+      {
+       "p": "أبو جعفر",
+       "text": "bd_yadih"
+      },
+      {
+       "p": "خلف",
+       "text": "bd_yadih"
+      },
+      {
+       "p": "روح",
+       "qari": "يعقوب",
+       "text": "bd_yadih"
       }
      ]
     },
@@ -1321,6 +1334,11 @@
        "p": "رويس",
        "qari": "يعقوب",
        "text": "b_yadih"
+      },
+      {
+       "p": "رويس",
+       "qari": "يعقوب",
+       "text": "bd_yadih"
       }
      ]
     }
@@ -1384,6 +1402,19 @@
       {
        "p": "الكسائي",
        "text": "bd_turz"
+      },
+      {
+       "p": "يعقوب",
+       "text": "bd_turz"
+      },
+      {
+       "p": "خلف",
+       "text": "bd_turz"
+      },
+      {
+       "p": "ابن جماز",
+       "qari": "أبو جعفر",
+       "text": "bd_turz"
       }
      ]
     },
@@ -1405,6 +1436,11 @@
        "p": "ابن وردان",
        "qari": "أبو جعفر",
        "text": "b_tarzuqanih"
+      },
+      {
+       "p": "ابن وردان",
+       "qari": "أبو جعفر",
+       "text": "bd_turz"
       }
      ]
     }

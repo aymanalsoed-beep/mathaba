@@ -1393,6 +1393,7 @@ INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rule
 -- هاء «بيده»: 4 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'هاء الكناية'), 'هاء «بيده»', '«بيده» حيث وقع (أربعة مواضع): يقصر رويس الهاء، والباقون بالإشباع.', '{"fn": "ha_words", "args": {"keys": ["2:237:20", "2:249:24", "23:88:3", "36:83:3"]}}', (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:b_yadih'));
 INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'هاء «بيده»' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('رويس'), riwaya('يعقوب', 'رويس'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'هاء «بيده»' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('رويس'), riwaya('يعقوب', 'رويس'), false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('2:237:20', '2:237:20', 'بِيَدِهِۦ'),
@@ -1413,14 +1414,18 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
          (person('ابن عامر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_yadih'), '1'::text, '51'::text, NULL::text, NULL::text[], NULL::text[]),
          (person('عاصم'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_yadih'), '1'::text, '51'::text, NULL::text, NULL::text[], NULL::text[]),
          (person('حمزة'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_yadih'), '1'::text, '51'::text, NULL::text, NULL::text[], NULL::text[]),
-         (person('الكسائي'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_yadih'), '1'::text, '51'::text, NULL::text, NULL::text[], NULL::text[])
+         (person('الكسائي'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_yadih'), '1'::text, '51'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('أبو جعفر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_yadih'), '1'::text, '51'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('خلف'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_yadih'), '1'::text, '51'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('روح'), riwaya('يعقوب', 'روح'), false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_yadih'), '1'::text, '51'::text, NULL::text, NULL::text[], NULL::text[])
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 SELECT 1 FROM i;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, COALESCE((SELECT x.f FROM (VALUES ('2:237:20', 'بِيَدِهِ'), ('2:249:24', 'بِيَدِهِۚ'), ('23:88:3', 'بِيَدِهِ'), ('36:83:3', 'بِيَدِهِ')) x(k, f) WHERE x.k = o.k1), o.t), 'usul', (SELECT id FROM abwab WHERE name = 'هاء الكناية'), false, 'بقصر الهاء' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
        SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
-         (person('رويس'), riwaya('يعقوب', 'رويس'), false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:b_yadih'), NULL::text, '20'::text, NULL::text, NULL::text[], NULL::text[])
+         (person('رويس'), riwaya('يعقوب', 'رويس'), false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:b_yadih'), NULL::text, '20'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('رويس'), riwaya('يعقوب', 'رويس'), false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_yadih'), '1'::text, '51'::text, NULL::text, NULL::text[], NULL::text[])
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 21) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 158);
@@ -1428,6 +1433,7 @@ INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rule
 
 -- هاء «ترزقانه»: 1 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'هاء الكناية'), 'هاء «ترزقانه»', '«ترزقانه» (يوسف): يقصر ابن وردان الهاء منفردًا، والباقون بالإشباع.', '{"fn": "ha_words", "args": {"keys": ["12:37:5"]}}', (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:b_tarzuqanih'));
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'هاء «ترزقانه»' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('ابن وردان'), riwaya('أبو جعفر', 'ابن وردان'), false) ON CONFLICT DO NOTHING;
 INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'هاء «ترزقانه»' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('ابن وردان'), riwaya('أبو جعفر', 'ابن وردان'), false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
@@ -1446,14 +1452,18 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
          (person('ابن عامر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_turz'), '1'::text, '163'::text, NULL::text, NULL::text[], NULL::text[]),
          (person('عاصم'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_turz'), '1'::text, '163'::text, NULL::text, NULL::text[], NULL::text[]),
          (person('حمزة'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_turz'), '1'::text, '163'::text, NULL::text, NULL::text[], NULL::text[]),
-         (person('الكسائي'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_turz'), '1'::text, '163'::text, NULL::text, NULL::text[], NULL::text[])
+         (person('الكسائي'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_turz'), '1'::text, '163'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('يعقوب'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_turz'), '1'::text, '163'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('خلف'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_turz'), '1'::text, '163'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ابن جماز'), riwaya('أبو جعفر', 'ابن جماز'), false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_turz'), '1'::text, '163'::text, NULL::text, NULL::text[], NULL::text[])
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 SELECT 1 FROM i;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, COALESCE((SELECT x.f FROM (VALUES ('12:37:5', 'تُرۡزَقَانِهِ')) x(k, f) WHERE x.k = o.k1), o.t), 'usul', (SELECT id FROM abwab WHERE name = 'هاء الكناية'), false, 'بقصر الهاء' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
        SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
-         (person('ابن وردان'), riwaya('أبو جعفر', 'ابن وردان'), false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:b_tarzuqanih'), NULL::text, '20'::text, NULL::text, NULL::text[], NULL::text[])
+         (person('ابن وردان'), riwaya('أبو جعفر', 'ابن وردان'), false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:b_tarzuqanih'), NULL::text, '20'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('ابن وردان'), riwaya('أبو جعفر', 'ابن وردان'), false, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '693_ha_kinaya:bd_turz'), '1'::text, '163'::text, NULL::text, NULL::text[], NULL::text[])
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 21) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 158);

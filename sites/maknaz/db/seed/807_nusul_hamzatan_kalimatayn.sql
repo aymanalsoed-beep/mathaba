@@ -422,7 +422,7 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 201);
 INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'الهمزتان: المفتوحة ثم المضمومة من كلمتين' AND COALESCE(conditions->>'marja', 'sd') = 'tayyiba'), sid FROM occ;
 
--- الهمزتان: المضمومة ثم المفتوحة من كلمتين: 8 موضعًا
+-- الهمزتان: المضمومة ثم المفتوحة من كلمتين: 11 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'الهمزتان من كلمتين'), 'الهمزتان: المضمومة ثم المفتوحة من كلمتين', 'المختلفتان: سهّل الثانية نافع وابن كثير وأبو عمرو وأبو جعفر ورويس، وحققهما الباقون.', '{"fn": "hamzatan2", "args": {"kind": "DF"}, "marja": "tayyiba"}', (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '807_nashr_hamzatan_kalimatayn:mukh'));
 INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'الهمزتان: المضمومة ثم المفتوحة من كلمتين' AND COALESCE(conditions->>'marja', 'sd') = 'tayyiba'), person('نافع'), NULL, false) ON CONFLICT DO NOTHING;
 INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'الهمزتان: المضمومة ثم المفتوحة من كلمتين' AND COALESCE(conditions->>'marja', 'sd') = 'tayyiba'), person('ابن كثير'), NULL, false) ON CONFLICT DO NOTHING;
@@ -437,6 +437,9 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('9:37:25', '9:37:26', 'سُوٓءُ أَعۡمَٰلِهِمۡۗ'),
   ('11:44:5', '11:44:6', 'وَيَٰسَمَآءُ أَقۡلِعِي'),
   ('12:43:17', '12:43:18', 'ٱلۡمَلَأُ أَفۡتُونِي'),
+  ('14:27:18', '14:28:1', 'يَشَآءُ أَلَمۡ'),
+  ('27:32:3', '27:32:4', 'ٱلۡمَلَؤُاْ أَفۡتُونِي'),
+  ('27:38:3', '27:38:4', 'ٱلۡمَلَؤُاْ أَيُّكُمۡ'),
   ('41:28:2', '41:28:3', 'جَزَآءُ أَعۡدَآءِ'),
   ('60:4:27', '60:4:28', 'وَٱلۡبَغۡضَآءُ أَبَدًا');
 UPDATE occ SET sid = span_for_bab(k1, k2, 'الهمزتان من كلمتين', 'tayyiba');
@@ -518,7 +521,7 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 201) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 202);
 INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'الهمزتان: المكسورة ثم المفتوحة من كلمتين' AND COALESCE(conditions->>'marja', 'sd') = 'tayyiba'), sid FROM occ;
 
--- الهمزتان: المضمومة ثم المكسورة من كلمتين: 18 موضعًا
+-- الهمزتان: المضمومة ثم المكسورة من كلمتين: 21 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'الهمزتان من كلمتين'), 'الهمزتان: المضمومة ثم المكسورة من كلمتين', 'المضمومة ثم المكسورة (يشاء إلى): لمسهّلي الثانية وجهان: إبدالها واوًا مكسورة (مذهب جمهور القراء قديمًا)، وجعلها بين بين (مذهب النحاة وجمهور القراء حديثًا).', '{"fn": "hamzatan2", "args": {"kind": "DK"}, "marja": "tayyiba"}', (SELECT id FROM sources WHERE short_title = 'النشر'), (SELECT id FROM source_texts WHERE notes = '807_nashr_hamzatan_kalimatayn:mukh5'));
 INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'الهمزتان: المضمومة ثم المكسورة من كلمتين' AND COALESCE(conditions->>'marja', 'sd') = 'tayyiba'), person('نافع'), NULL, true) ON CONFLICT DO NOTHING;
 INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'الهمزتان: المضمومة ثم المكسورة من كلمتين' AND COALESCE(conditions->>'marja', 'sd') = 'tayyiba'), person('ابن كثير'), NULL, true) ON CONFLICT DO NOTHING;
@@ -540,13 +543,16 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('6:83:10', '6:83:11', 'نَّشَآءُۗ إِنَّ'),
   ('7:188:21', '7:188:22', 'ٱلسُّوٓءُۚ إِنۡ'),
   ('10:25:8', '10:25:9', 'يَشَآءُ إِلَىٰ'),
+  ('11:87:16', '11:87:17', 'نَشَٰٓؤُاْۖ إِنَّكَ'),
   ('12:100:42', '12:100:43', 'يَشَآءُۚ إِنَّهُۥ'),
   ('22:5:31', '22:5:32', 'نَشَآءُ إِلَىٰٓ'),
   ('24:6:7', '24:6:8', 'شُهَدَآءُ إِلَّآ'),
   ('24:45:25', '24:45:26', 'يَشَآءُۚ إِنَّ'),
   ('24:46:8', '24:46:9', 'يَشَآءُ إِلَىٰ'),
+  ('27:29:3', '27:29:4', 'ٱلۡمَلَؤُاْ إِنِّيٓ'),
   ('35:1:18', '35:1:19', 'يَشَآءُۚ إِنَّ'),
   ('35:15:4', '35:15:5', 'ٱلۡفُقَرَآءُ إِلَى'),
+  ('35:28:13', '35:28:14', 'ٱلۡعُلَمَٰٓؤُاْۗ إِنَّ'),
   ('42:27:13', '42:27:14', 'يَشَآءُۚ إِنَّهُۥ'),
   ('42:49:10', '42:49:11', 'يَشَآءُ إِنَٰثࣰا'),
   ('42:51:19', '42:51:20', 'يَشَآءُۚ إِنَّهُۥ');

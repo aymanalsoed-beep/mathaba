@@ -51,7 +51,8 @@ function MUSHAF() {
 // ولا أثر له خارج عرض المصحف: التحضير ومصحف الجمع وصفحة الآية تتبع اختياراتها
 const MODES = ['s', 'h', 'q', 'tj'];
 const HAFS_MODE = () => S.view === 'mushaf' && (S.mode === 's' || S.mode === 'h');
-const TWO = () => innerWidth >= 1150 && !(S.view === 'mushaf' && S.mode === 'h');  // الهامش يأخذ موضع الوجه الثاني
+// الهامش يأخذ موضع الوجه الثاني. وشرط العرض يُكتب في مواضعه الثلاثة بلفظه: يبدّله بناء مثابة (scripts/sections/build.py)
+const ONE = () => S.view === 'mushaf' && S.mode === 'h';
 const RW = () => { const M = MUSHAF(); return {...M.r, count: M.count}; };
 const rwName = r => `${r.rawi} عن ${r.qari}`;
 const spanOf = new Map();  // المعرّف -> موضع الخلاف (الفرش أولى)
@@ -273,7 +274,7 @@ function fit(pg) {
 
 let seq = 0;
 async function renderMushaf() {
-  const my = ++seq, two = TWO(), hm = HAFS_MODE() && S.mode === 'h';
+  const my = ++seq, two = innerWidth >= 1150 && !ONE(), hm = HAFS_MODE() && S.mode === 'h';
   S.page = Math.min(Math.max(1, S.page), META.pages);
   const pages = two ? (S.page % 2 ? [S.page, S.page + 1] : [S.page - 1, S.page]).filter(p => p >= 1 && p <= META.pages) : [S.page];
   syncNav();
@@ -1371,8 +1372,8 @@ async function init() {
   $('#surah').innerHTML = META.surahs.map(s => `<option value="${s.n}">${ar(s.n)}. ${esc(s.name)}</option>`).join('');
   $('#surah').onchange = e => go(META.surahs[e.target.value - 1].page);
   $('#page').onchange = e => go(+e.target.value);
-  $('#prev').onclick = () => go(S.page - (S.view !== 'jm' && TWO() ? 2 : 1));
-  $('#next').onclick = () => go(S.page + (S.view !== 'jm' && TWO() ? 2 : 1));
+  $('#prev').onclick = () => go(S.page - (S.view !== 'jm' && innerWidth >= 1150 && !ONE() ? 2 : 1));
+  $('#next').onclick = () => go(S.page + (S.view !== 'jm' && innerWidth >= 1150 && !ONE() ? 2 : 1));
   $('#closeP').onclick = closePanel;
   try { S.tjPicks = (JSON.parse(localStorage.getItem('maknaz.tjpicks')) || []).filter(i => META.riwayat.some(r => r.id === i)); } catch (e) { S.tjPicks = []; }
   document.querySelectorAll('.tops [data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));

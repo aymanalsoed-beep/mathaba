@@ -58,8 +58,8 @@ WITH f AS (SELECT id FROM wujuh WHERE span_id = span('39:6:18') AND text = hafs_
          (person('خلف'), NULL::int, NULL::int, false, NULL::text)
        ) v(p, r, t, k, n))
 SELECT 1 FROM w;
-WITH f AS (SELECT id FROM wujuh WHERE span_id = span('39:6:18') AND text = 'إِمِّهِٰتِكُمۡ' AND is_hafs = false ORDER BY id LIMIT 1),
-     i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('39:6:18'), 'إِمِّهِٰتِكُمۡ', 'farsh', NULL, false, 'بكسر الهمزة والميم وصلًا' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
+WITH f AS (SELECT id FROM wujuh WHERE span_id = span('39:6:18') AND text = 'إِمِّهَٰتِكُمۡ' AND is_hafs = false ORDER BY id LIMIT 1),
+     i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT span('39:6:18'), 'إِمِّهَٰتِكُمۡ', 'farsh', NULL, false, 'بكسر الهمزة والميم وصلًا' WHERE NOT EXISTS (SELECT 1 FROM f) RETURNING id),
      w AS (SELECT id FROM f UNION ALL SELECT id FROM i),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, tariq_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
        SELECT w.id, v.p, v.r, v.t, 'mutawatir', v.k, (SELECT id FROM sources WHERE short_title = 'البدور الزاهرة'), (SELECT id FROM source_texts WHERE notes = '085_sd_zumar:ummahat'), '1', '274', v.n

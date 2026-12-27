@@ -30,6 +30,7 @@ INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT 
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), NULL, '33', 'يعنى أن مرموز همزة أذ وهو أبو جعفر قرأ بإظهار الثاء عند الذال من ﴿يلهث ذلك﴾ بالأعراف بلا خلاف كورش ومن معه', '702_huruf_qarubat:y9');
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), NULL, '33', 'يعنى أن مرموزى فاء فشا وهمزة ألا وهما خلف وأبو جعفر قرآ بإظهار الباء عند الميم من ﴿اركب معنا﴾ بهود كابن عامر ومن وافقه', '702_huruf_qarubat:y10');
 INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), NULL, '10-11', 'أى إن خالف واحد من هؤلاء الثلاثة أصله فى الحروف المختلف فيها ذكره مع ترجمته ورمزه أو صريحه، وإن لم يخالفه بأن اتفق معه فى الترجمة أهمل ذكره وأحال إلى ما ذكر لأصله فى الشاطبية مثلاً إن خالف أبو جعفر نافعاً ذكره، وإن اتفق معه أهمل ذكره.', '702_huruf_qarubat:bahja_asl');
+INSERT INTO source_texts (source_id, volume, page, text, notes) VALUES ((SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), NULL, '44', 'يعنى أن مرموز همزة ألا وهو أبو جعفر قرأ منفرداً بفصل حروف التهجى الواقعة فى فواتح السور بسكتة لطيفة على كل حرف. وذلك يستلزم إظهارها عندما بعدها نحو: طسم يس والقرآن - ون والقلم - وإثبات همزة الوصل نحو ﴿الم الله﴾:', '702_huruf_qarubat:sakt');
 INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الشاطبية'), 277, 'وَإِدْغَامُ بَاءِ الْجَزْمِ فِي الْفَاءِ قَدْ رَسَا', 'حَمِيداً وَخَيِّرْ فِي يَتُبْ قاَصِداً وَلَا', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
 INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الدرة'), 39, 'وَهَلْ بَلْ فَتىً هَلْ مَعْ تَرَى وَلِبَا بِفَا', 'نَبَذْتُ وَكَاغْفِرْ لِي يُرِدْ صَادَ حُوِّلَا', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
 INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT id FROM sources WHERE short_title = 'الطيبة'), 265, 'إِدْغَامُ بَاءِ الْجَزْمِ فِى الْفَا لِيْ قَلاَ', 'خُلْفُهُمَا رُمْ حُزْ يُعَذِّبْ مَنْ حَلاَ', NULL) ON CONFLICT (source_id, verse_no) DO NOTHING;
@@ -53,10 +54,10 @@ INSERT INTO matn_verses (source_id, verse_no, sadr, ajuz, rumuz) VALUES ((SELECT
 
 -- إدغام الباء المجزومة في الفاء: 5 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), 'إدغام الباء المجزومة في الفاء', 'يدغم الباء المجزومة في الفاء في المواضع الخمسة أبو عمرو والكسائي وخلاد (وله الوجهان في «يتب» بالحجرات)، ويظهرها الباقون.', '{"fn": "fixed", "args": {"occ": [["4:74:17", "4:74:18", "يَغۡلِب فَّسَوۡفَ"], ["13:5:2", "13:5:3", "تَعۡجَب فَّعَجَبࣱ"], ["17:63:2", "17:63:3", "ٱذۡهَب فَّمَن"], ["20:97:2", "20:97:3", "فَٱذۡهَب فَّإِنَّ"], ["49:11:36", "49:11:37", "يَتُب فَّأُوْلَٰٓئِكَ"]]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w1'));
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء المجزومة في الفاء'), person('أبو عمرو'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء المجزومة في الفاء'), person('الكسائي'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء المجزومة في الفاء'), person('خلاد'), riwaya('حمزة', 'خلاد'), false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء المجزومة في الفاء'), person('خلاد'), riwaya('حمزة', 'خلاد'), true) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء المجزومة في الفاء' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('أبو عمرو'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء المجزومة في الفاء' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('الكسائي'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء المجزومة في الفاء' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('خلاد'), riwaya('حمزة', 'خلاد'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء المجزومة في الفاء' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('خلاد'), riwaya('حمزة', 'خلاد'), true) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('4:74:17', '4:74:18', 'يَغۡلِب فَّسَوۡفَ'),
@@ -64,7 +65,7 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('17:63:2', '17:63:3', 'ٱذۡهَب فَّمَن'),
   ('20:97:2', '20:97:3', 'فَٱذۡهَب فَّإِنَّ'),
   ('49:11:36', '49:11:37', 'يَتُب فَّأُوْلَٰٓئِكَ');
-UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها');
+UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها', 'sd');
 DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), true, 'بالإظهار' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -76,7 +77,8 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
          (person('خلف'), riwaya('حمزة', 'خلف'), false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w2'), NULL::text, '135'::text, NULL::text, NULL::text[], NULL::text[]),
          (person('خلاد'), riwaya('حمزة', 'خلاد'), true, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w2'), NULL::text, '135'::text, NULL::text, ARRAY['49:11:36']::text[], NULL::text[]),
          (person('يعقوب'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:y1'), NULL::text, '31-32'::text, NULL::text, NULL::text[], NULL::text[]),
-         (person('أبو جعفر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:bahja_asl'), NULL::text, '10-11'::text, 'لم يذكره في الدرة فهو على أصله نافع: الإظهار'::text, NULL::text[], NULL::text[])
+         (person('أبو جعفر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:bahja_asl'), NULL::text, '10-11'::text, 'لم يذكره في الدرة فهو على أصله نافع: الإظهار'::text, NULL::text[], NULL::text[]),
+         (person('خلف'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:bahja_asl'), NULL::text, '10-11'::text, 'لم يذكره في الدرة فهو على أصله رواية خلف عن حمزة: الإظهار، وكذلك في البدور الزاهرة ص٨٢'::text, NULL::text[], NULL::text[])
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 277) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 39) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 265);
@@ -90,11 +92,11 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 277) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 39) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 265);
-INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الباء المجزومة في الفاء'), sid FROM occ;
+INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الباء المجزومة في الفاء' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), sid FROM occ;
 
 -- إدغام لام يفعل المجزوم في ذال ذلك: 6 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), 'إدغام لام يفعل المجزوم في ذال ذلك', 'يدغم أبو الحارث عن الكسائي اللام المجزومة من «يفعل» في ذال «ذلك» في المواضع الستة، ويظهرها الباقون.', '{"fn": "fixed", "args": {"occ": [["2:231:16", "2:231:17", "يَفۡعَل ذَّٰلِكَ"], ["3:28:10", "3:28:11", "يَفۡعَل ذَّٰلِكَ"], ["4:30:2", "4:30:3", "يَفۡعَل ذَّٰلِكَ"], ["4:114:18", "4:114:19", "يَفۡعَل ذَّٰلِكَ"], ["25:68:19", "25:68:20", "يَفۡعَل ذَّٰلِكَ"], ["63:9:13", "63:9:14", "يَفۡعَل ذَّٰلِكَ"]]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w3'));
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام لام يفعل المجزوم في ذال ذلك'), person('أبو الحارث'), riwaya('الكسائي', 'أبو الحارث'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام لام يفعل المجزوم في ذال ذلك' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('أبو الحارث'), riwaya('الكسائي', 'أبو الحارث'), false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('2:231:16', '2:231:17', 'يَفۡعَل ذَّٰلِكَ'),
@@ -103,7 +105,7 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('4:114:18', '4:114:19', 'يَفۡعَل ذَّٰلِكَ'),
   ('25:68:19', '25:68:20', 'يَفۡعَل ذَّٰلِكَ'),
   ('63:9:13', '63:9:14', 'يَفۡعَل ذَّٰلِكَ');
-UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها');
+UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها', 'sd');
 DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), true, 'بالإظهار' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -128,21 +130,21 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 278) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 266);
-INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام لام يفعل المجزوم في ذال ذلك'), sid FROM occ;
+INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام لام يفعل المجزوم في ذال ذلك' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), sid FROM occ;
 
 -- إدغام الذال في التاء في عذت ونبذتها: 3 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), 'إدغام الذال في التاء في عذت ونبذتها', 'يدغم الذال في التاء في «عذت» (غافر والدخان) و«فنبذتها» (طه) أبو عمرو وحمزة والكسائي، ويظهرها الباقون.', '{"fn": "fixed", "args": {"occ": [["40:27:4", "40:27:4", "عُذتُّ"], ["44:20:2", "44:20:2", "عُذتُّ"], ["20:96:12", "20:96:12", "فَنَبَذتُّهَا"]]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w6'));
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في عذت ونبذتها'), person('أبو عمرو'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في عذت ونبذتها'), person('حمزة'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في عذت ونبذتها'), person('الكسائي'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في عذت ونبذتها'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في عذت ونبذتها'), person('خلف'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في عذت ونبذتها' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('أبو عمرو'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في عذت ونبذتها' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('حمزة'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في عذت ونبذتها' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('الكسائي'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في عذت ونبذتها' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في عذت ونبذتها' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('خلف'), NULL, false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('40:27:4', '40:27:4', 'عُذتُّ'),
   ('44:20:2', '44:20:2', 'عُذتُّ'),
   ('20:96:12', '20:96:12', 'فَنَبَذتُّهَا');
-UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها');
+UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها', 'sd');
 DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), true, 'بالإظهار' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -168,19 +170,19 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 279) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 39) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 40) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 267) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 268);
-INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في عذت ونبذتها'), sid FROM occ;
+INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في عذت ونبذتها' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), sid FROM occ;
 
 -- إدغام الثاء في التاء في أورثتموها: 2 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), 'إدغام الثاء في التاء في أورثتموها', 'يدغم الثاء في التاء في «أورثتموها» (الأعراف والزخرف) أبو عمرو وهشام وحمزة والكسائي، ويظهرها الباقون.', '{"fn": "fixed", "args": {"occ": [["7:43:33", "7:43:33", "أُورِثتُّمُوهَا"], ["43:72:4", "43:72:4", "أُورِثتُّمُوهَا"]]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w7'));
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في أورثتموها'), person('أبو عمرو'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في أورثتموها'), person('هشام'), riwaya('ابن عامر', 'هشام'), false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في أورثتموها'), person('حمزة'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في أورثتموها'), person('الكسائي'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في أورثتموها' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('أبو عمرو'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في أورثتموها' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('هشام'), riwaya('ابن عامر', 'هشام'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في أورثتموها' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('حمزة'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في أورثتموها' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('الكسائي'), NULL, false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('7:43:33', '7:43:33', 'أُورِثتُّمُوهَا'),
   ('43:72:4', '43:72:4', 'أُورِثتُّمُوهَا');
-UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها');
+UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها', 'sd');
 DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), true, 'بالإظهار' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -205,12 +207,12 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 279) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 280) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 40) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 269);
-INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في أورثتموها'), sid FROM occ;
+INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في أورثتموها' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), sid FROM occ;
 
 -- إدغام الراء الساكنة في اللام: 52 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), 'إدغام الراء الساكنة في اللام', 'يدغم السوسي الراء المجزومة في اللام، وللدوري عن أبي عمرو الوجهان، ويظهرها الباقون.', '{"fn": "fixed", "args": {"occ": [["2:58:16", "2:58:17", "نَّغۡفِر لَّكُمۡ"], ["2:286:41", "2:286:42", "وَٱغۡفِر لَّنَا"], ["3:16:6", "3:16:7", "فَٱغۡفِر لَّنَا"], ["3:31:9", "3:31:10", "وَيَغۡفِر لَّكُمۡ"], ["3:147:8", "3:147:9", "ٱغۡفِر لَّنَا"], ["3:159:17", "3:159:18", "وَٱسۡتَغۡفِر لَّهُمۡ"], ["3:193:12", "3:193:13", "فَٱغۡفِر لَّنَا"], ["5:118:6", "5:118:7", "تَغۡفِر لَّهُمۡ"], ["7:23:7", "7:23:8", "تَغۡفِر لَّنَا"], ["7:149:14", "7:149:15", "وَيَغۡفِر لَّنَا"], ["7:151:3", "7:151:4", "ٱغۡفِر لِّي"], ["7:155:36", "7:155:37", "فَٱغۡفِر لَّنَا"], ["7:161:16", "7:161:17", "نَّغۡفِر لَّكُمۡ"], ["8:29:13", "8:29:14", "وَيَغۡفِر لَّكُمۡۗ"], ["8:38:6", "8:38:7", "يُغۡفَر لَّهُم"], ["8:70:20", "8:70:21", "وَيَغۡفِر لَّكُمۡۚ"], ["9:80:1", "9:80:2", "ٱسۡتَغۡفِر لَّهُمۡ"], ["9:80:5", "9:80:6", "تَسۡتَغۡفِر لَّهُمۡ"], ["9:80:8", "9:80:9", "تَسۡتَغۡفِر لَّهُمۡ"], ["11:47:14", "11:47:15", "تَغۡفِر لِّي"], ["12:97:3", "12:97:4", "ٱسۡتَغۡفِر لَّنَا"], ["14:41:2", "14:41:3", "ٱغۡفِر لِّي"], ["18:16:10", "18:16:11", "يَنشُر لَّكُمۡ"], ["19:65:7", "19:65:8", "وَٱصۡطَبِر لِّعِبَٰدَتِهِۦۚ"], ["20:26:1", "20:26:2", "وَيَسِّر لِّيٓ"], ["23:109:9", "23:109:10", "فَٱغۡفِر لَّنَا"], ["24:62:33", "24:62:34", "وَٱسۡتَغۡفِر لَّهُمُ"], ["26:86:1", "26:86:2", "وَٱغۡفِر لِّأَبِيٓ"], ["28:16:6", "28:16:7", "فَٱغۡفِر لِّي"], ["31:12:6", "31:12:7", "ٱشۡكُر لِّلَّهِۚ"], ["31:14:13", "31:14:14", "ٱشۡكُر لِّي"], ["33:71:4", "33:71:5", "وَيَغۡفِر لَّكُمۡ"], ["38:35:3", "38:35:4", "ٱغۡفِر لِّي"], ["40:7:20", "40:7:21", "فَٱغۡفِر لِّلَّذِينَ"], ["40:55:6", "40:55:7", "وَٱسۡتَغۡفِر لِّذَنۢبِكَ"], ["46:31:7", "46:31:8", "يَغۡفِر لَّكُم"], ["47:19:7", "47:19:8", "وَٱسۡتَغۡفِر لِّذَنۢبِكَ"], ["48:11:9", "48:11:10", "فَٱسۡتَغۡفِر لَّنَاۚ"], ["52:48:1", "52:48:2", "وَٱصۡبِر لِّحُكۡمِ"], ["57:28:17", "57:28:18", "وَيَغۡفِر لَّكُمۡۚ"], ["59:10:7", "59:10:8", "ٱغۡفِر لَّنَا"], ["60:5:7", "60:5:8", "وَٱغۡفِر لَّنَا"], ["60:12:32", "60:12:33", "وَٱسۡتَغۡفِر لَّهُنَّ"], ["61:12:1", "61:12:2", "يَغۡفِر لَّكُمۡ"], ["63:5:5", "63:5:6", "يَسۡتَغۡفِر لَّكُمۡ"], ["63:6:7", "63:6:8", "تَسۡتَغۡفِر لَّهُمۡ"], ["64:17:8", "64:17:9", "وَيَغۡفِر لَّكُمۡۚ"], ["66:8:39", "66:8:40", "وَٱغۡفِر لَّنَآۖ"], ["68:48:1", "68:48:2", "فَٱصۡبِر لِّحُكۡمِ"], ["71:4:1", "71:4:2", "يَغۡفِر لَّكُم"], ["71:28:2", "71:28:3", "ٱغۡفِر لِّي"], ["76:24:1", "76:24:2", "فَٱصۡبِر لِّحُكۡمِ"]]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w8'));
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الراء الساكنة في اللام'), person('السوسي'), riwaya('أبو عمرو', 'السوسي'), false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الراء الساكنة في اللام'), person('الدوري'), riwaya('أبو عمرو', 'الدوري'), true) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الراء الساكنة في اللام' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('السوسي'), riwaya('أبو عمرو', 'السوسي'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الراء الساكنة في اللام' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('الدوري'), riwaya('أبو عمرو', 'الدوري'), true) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('2:58:16', '2:58:17', 'نَّغۡفِر لَّكُمۡ'),
@@ -265,7 +267,7 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('71:4:1', '71:4:2', 'يَغۡفِر لَّكُم'),
   ('71:28:2', '71:28:3', 'ٱغۡفِر لِّي'),
   ('76:24:1', '76:24:2', 'فَٱصۡبِر لِّحُكۡمِ');
-UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها');
+UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها', 'sd');
 DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), true, 'بالإظهار' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -291,22 +293,22 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 280) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 39) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 266);
-INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الراء الساكنة في اللام'), sid FROM occ;
+INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الراء الساكنة في اللام' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), sid FROM occ;
 
 -- إدغام النون في الواو في يس والقرآن ون والقلم: 2 موضعًا
-INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), 'إدغام النون في الواو في يس والقرآن ون والقلم', 'يظهر النون عند الواو في «يس والقرآن» و«ن والقلم» قالون وابن كثير وأبو عمرو وحمزة وحفص، ولورش الإدغام في يس والوجهان في ن، ويدغمها الباقون.', '{"fn": "fixed", "args": {"occ": [["36:1:1", "36:2:1", "يسٓ وَّٱلۡقُرۡءَانِ"], ["68:1:1", "68:1:2", "نٓ وَّٱلۡقَلَمِ"]]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w9'));
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم'), person('ورش'), riwaya('نافع', 'ورش'), false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم'), person('ورش'), riwaya('نافع', 'ورش'), true) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم'), person('ابن عامر'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم'), person('شعبة'), riwaya('عاصم', 'شعبة'), false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم'), person('الكسائي'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم'), person('خلف'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم'), person('يعقوب'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), 'إدغام النون في الواو في يس والقرآن ون والقلم', 'يظهر النون عند الواو في «يس والقرآن» و«ن والقلم» قالون وابن كثير وأبو عمرو وحمزة وحفص وأبو جعفر (مع السكت على الحرف)، ولورش الإدغام في يس والوجهان في ن، ويدغمها الباقون.', '{"fn": "fixed", "args": {"occ": [["36:1:1", "36:2:1", "يسٓ وَّٱلۡقُرۡءَانِ"], ["68:1:1", "68:1:2", "نٓ وَّٱلۡقَلَمِ"]]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w9'));
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('ورش'), riwaya('نافع', 'ورش'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('ورش'), riwaya('نافع', 'ورش'), true) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('ابن عامر'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('شعبة'), riwaya('عاصم', 'شعبة'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('الكسائي'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('خلف'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('يعقوب'), NULL, false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('36:1:1', '36:2:1', 'يسٓ وَّٱلۡقُرۡءَانِ'),
   ('68:1:1', '68:1:2', 'نٓ وَّٱلۡقَلَمِ');
-UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها');
+UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها', 'sd');
 DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), true, 'بالإظهار' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -316,7 +318,8 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
          (person('أبو عمرو'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w9'), NULL::text, '136'::text, NULL::text, NULL::text[], NULL::text[]),
          (person('حمزة'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w9'), NULL::text, '136'::text, NULL::text, NULL::text[], NULL::text[]),
          (person('حفص'), riwaya('عاصم', 'حفص'), false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w9'), NULL::text, '136'::text, NULL::text, NULL::text[], NULL::text[]),
-         (person('ورش'), riwaya('نافع', 'ورش'), true, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w10'), NULL::text, '136-137'::text, NULL::text, ARRAY['68:1:1']::text[], NULL::text[])
+         (person('ورش'), riwaya('نافع', 'ورش'), true, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w10'), NULL::text, '136-137'::text, NULL::text, ARRAY['68:1:1']::text[], NULL::text[]),
+         (person('أبو جعفر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:sakt'), NULL::text, '44'::text, 'مع السكت على الحرف'::text, NULL::text[], NULL::text[])
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 281) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 41) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 270) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 271);
@@ -333,21 +336,21 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 281) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 41) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 270) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 271);
-INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم'), sid FROM occ;
+INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام النون في الواو في يس والقرآن ون والقلم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), sid FROM occ;
 
 -- إدغام الدال في الذال والثاء في كهيعص ذكر ويرد ثواب: 3 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), 'إدغام الدال في الذال والثاء في كهيعص ذكر ويرد ثواب', 'يظهر الدال عند الذال في «كهيعص ذكر» وعند الثاء في «يرد ثواب» (موضعي آل عمران) نافع وابن كثير وعاصم، ويدغمها الباقون.', '{"fn": "fixed", "args": {"occ": [["19:1:1", "19:2:1", "كٓهيعٓصٓ ذِّكۡرُ"], ["3:145:12", "3:145:13", "يُرِد ثَّوَابَ"], ["3:145:18", "3:145:19", "يُرِد ثَّوَابَ"]]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w11'));
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الدال في الذال والثاء في كهيعص ذكر ويرد ثواب'), person('أبو عمرو'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الدال في الذال والثاء في كهيعص ذكر ويرد ثواب'), person('ابن عامر'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الدال في الذال والثاء في كهيعص ذكر ويرد ثواب'), person('حمزة'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الدال في الذال والثاء في كهيعص ذكر ويرد ثواب'), person('الكسائي'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الدال في الذال والثاء في كهيعص ذكر ويرد ثواب'), person('خلف'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الدال في الذال والثاء في كهيعص ذكر ويرد ثواب' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('أبو عمرو'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الدال في الذال والثاء في كهيعص ذكر ويرد ثواب' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('ابن عامر'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الدال في الذال والثاء في كهيعص ذكر ويرد ثواب' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('حمزة'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الدال في الذال والثاء في كهيعص ذكر ويرد ثواب' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('الكسائي'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الدال في الذال والثاء في كهيعص ذكر ويرد ثواب' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('خلف'), NULL, false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('19:1:1', '19:2:1', 'كٓهيعٓصٓ ذِّكۡرُ'),
   ('3:145:12', '3:145:13', 'يُرِد ثَّوَابَ'),
   ('3:145:18', '3:145:19', 'يُرِد ثَّوَابَ');
-UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها');
+UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها', 'sd');
 DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), true, 'بالإظهار' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -371,15 +374,15 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 282) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 39) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 268);
-INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الدال في الذال والثاء في كهيعص ذكر ويرد ثواب'), sid FROM occ;
+INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الدال في الذال والثاء في كهيعص ذكر ويرد ثواب' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), sid FROM occ;
 
 -- إدغام الثاء في التاء في لبثت ولبثتم: 14 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), 'إدغام الثاء في التاء في لبثت ولبثتم', 'يظهر الثاء عند التاء في «لبثت» وما تصرف منه نافع وابن كثير وعاصم، ويدغمها الباقون.', '{"fn": "fixed", "args": {"occ": [["2:259:25", "2:259:25", "لَبِثتَّۖ"], ["2:259:27", "2:259:27", "لَبِثتُّ"], ["2:259:34", "2:259:34", "لَّبِثتَّ"], ["10:16:12", "10:16:12", "لَبِثتُّ"], ["17:52:7", "17:52:7", "لَّبِثتُّمۡ"], ["18:19:9", "18:19:9", "لَبِثتُّمۡۖ"], ["18:19:20", "18:19:20", "لَبِثتُّمۡ"], ["20:40:25", "20:40:25", "فَلَبِثتَّ"], ["20:103:4", "20:103:4", "لَّبِثتُّمۡ"], ["20:104:10", "20:104:10", "لَّبِثتُّمۡ"], ["23:112:3", "23:112:3", "لَبِثتُّمۡ"], ["23:114:3", "23:114:3", "لَّبِثتُّمۡ"], ["26:18:6", "26:18:6", "وَلَبِثتَّ"], ["30:56:7", "30:56:7", "لَبِثتُّمۡ"]]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w11'));
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في لبثت ولبثتم'), person('أبو عمرو'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في لبثت ولبثتم'), person('ابن عامر'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في لبثت ولبثتم'), person('حمزة'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في لبثت ولبثتم'), person('الكسائي'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في لبثت ولبثتم'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في لبثت ولبثتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('أبو عمرو'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في لبثت ولبثتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('ابن عامر'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في لبثت ولبثتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('حمزة'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في لبثت ولبثتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('الكسائي'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في لبثت ولبثتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('2:259:25', '2:259:25', 'لَبِثتَّۖ'),
@@ -396,7 +399,7 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('23:114:3', '23:114:3', 'لَّبِثتُّمۡ'),
   ('26:18:6', '26:18:6', 'وَلَبِثتَّ'),
   ('30:56:7', '30:56:7', 'لَبِثتُّمۡ');
-UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها');
+UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها', 'sd');
 DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), true, 'بالإظهار' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -420,16 +423,17 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 282) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 40) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 269) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 270);
-INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في لبثت ولبثتم'), sid FROM occ;
+INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في التاء في لبثت ولبثتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), sid FROM occ;
 
 -- إدغام نون سين في ميم طسم: 2 موضعًا
-INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), 'إدغام نون سين في ميم طسم', 'يظهر حمزة نون «سين» عند الميم في «طسم» أول الشعراء والقصص، ويدغمها الباقون.', '{"fn": "fixed", "args": {"occ": [["26:1:1", "26:1:1", "طَا سِينۡ مِيمۡ"], ["28:1:1", "28:1:1", "طَا سِينۡ مِيمۡ"]]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w12'));
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام نون سين في ميم طسم'), person('حمزة'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), 'إدغام نون سين في ميم طسم', 'يظهر حمزة نون «سين» عند الميم في «طسم» أول الشعراء والقصص، وكذا أبو جعفر لسكته على الحروف، ويدغمها الباقون.', '{"fn": "fixed", "args": {"occ": [["26:1:1", "26:1:1", "طَا سِينۡ مِيمۡ"], ["28:1:1", "28:1:1", "طَا سِينۡ مِيمۡ"]]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w12'));
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام نون سين في ميم طسم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('حمزة'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام نون سين في ميم طسم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('26:1:1', '26:1:1', 'طَا سِينۡ مِيمۡ'),
   ('28:1:1', '28:1:1', 'طَا سِينۡ مِيمۡ');
-UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها');
+UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها', 'sd');
 DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), true, 'بالإدغام' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -448,23 +452,24 @@ INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN mat
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, o.t, 'usul', (SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), false, 'بالإظهار' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
        SELECT i.id, v.p, v.r, 'mutawatir', v.k, v.s, v.st, v.vol, v.pg, v.n FROM i JOIN occ o ON o.sid = i.span_id CROSS JOIN (VALUES
-         (person('حمزة'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w12'), NULL::text, '137'::text, NULL::text, NULL::text[], NULL::text[])
+         (person('حمزة'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w12'), NULL::text, '137'::text, NULL::text, NULL::text[], NULL::text[]),
+         (person('أبو جعفر'), NULL::int, false, (SELECT id FROM sources WHERE short_title = 'البهجة المرضية'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:sakt'), NULL::text, '44'::text, 'مع السكت على الحرف'::text, NULL::text[], NULL::text[])
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 283) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 41) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 272);
-INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام نون سين في ميم طسم'), sid FROM occ;
+INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام نون سين في ميم طسم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), sid FROM occ;
 
 -- إدغام الذال في التاء في أخذتم واتخذتم: 17 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), 'إدغام الذال في التاء في أخذتم واتخذتم', 'يظهر الذال عند التاء في «أخذتم» و«اتخذتم» وما تصرف منهما حفص وابن كثير، ويدغمها الباقون.', '{"fn": "fixed", "args": {"occ": [["2:51:7", "2:51:7", "ٱتَّخَذتُّمُ"], ["2:80:9", "2:80:9", "أَتَّخَذتُّمۡ"], ["2:92:6", "2:92:6", "ٱتَّخَذتُّمُ"], ["3:81:22", "3:81:22", "وَأَخَذتُّمۡ"], ["8:68:8", "8:68:8", "أَخَذتُّمۡ"], ["11:92:8", "11:92:8", "وَٱتَّخَذتُّمُوهُ"], ["13:16:9", "13:16:9", "أَفَٱتَّخَذتُّم"], ["13:32:10", "13:32:10", "أَخَذتُّهُمۡۖ"], ["22:44:8", "22:44:8", "أَخَذتُّهُمۡۖ"], ["22:48:9", "22:48:9", "أَخَذتُّهَا"], ["23:110:1", "23:110:1", "فَٱتَّخَذتُّمُوهُمۡ"], ["25:27:8", "25:27:8", "ٱتَّخَذتُّ"], ["26:29:3", "26:29:3", "ٱتَّخَذتَّ"], ["29:25:3", "29:25:3", "ٱتَّخَذتُّم"], ["35:26:2", "35:26:2", "أَخَذتُّ"], ["40:5:18", "40:5:18", "فَأَخَذتُّهُمۡۖ"], ["45:35:3", "45:35:3", "ٱتَّخَذتُّمۡ"]]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w13'));
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم'), person('نافع'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم'), person('أبو عمرو'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم'), person('ابن عامر'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم'), person('شعبة'), riwaya('عاصم', 'شعبة'), false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم'), person('حمزة'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم'), person('الكسائي'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم'), person('روح'), riwaya('يعقوب', 'روح'), false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم'), person('خلف'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('نافع'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('أبو عمرو'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('ابن عامر'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('شعبة'), riwaya('عاصم', 'شعبة'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('حمزة'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('الكسائي'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('روح'), riwaya('يعقوب', 'روح'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('خلف'), NULL, false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('2:51:7', '2:51:7', 'ٱتَّخَذتُّمُ'),
@@ -484,7 +489,7 @@ INSERT INTO occ (k1, k2, t) VALUES
   ('35:26:2', '35:26:2', 'أَخَذتُّ'),
   ('40:5:18', '40:5:18', 'فَأَخَذتُّهُمۡۖ'),
   ('45:35:3', '45:35:3', 'ٱتَّخَذتُّمۡ');
-UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها');
+UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها', 'sd');
 DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), true, 'بالإظهار' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -510,22 +515,22 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 283) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 40) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 272);
-INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم'), sid FROM occ;
+INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الذال في التاء في أخذتم واتخذتم' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), sid FROM occ;
 
 -- إدغام الباء في الميم في اركب معنا: 1 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), 'إدغام الباء في الميم في اركب معنا', 'يدغم الباء في الميم في «اركب معنا» بهود قنبل وأبو عمرو وعاصم والكسائي، وللبزي وقالون وخلاد الوجهان، ويظهرها ابن عامر وخلف وورش.', '{"fn": "fixed", "args": {"occ": [["11:42:14", "11:42:15", "ٱرۡكَبۡ مَعَنَا"]]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w15'));
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا'), person('ابن عامر'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا'), person('خلف'), riwaya('حمزة', 'خلف'), false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا'), person('ورش'), riwaya('نافع', 'ورش'), false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا'), person('البزي'), riwaya('ابن كثير', 'البزي'), true) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا'), person('قالون'), riwaya('نافع', 'قالون'), true) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا'), person('خلاد'), riwaya('حمزة', 'خلاد'), true) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا'), person('خلف'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('ابن عامر'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('خلف'), riwaya('حمزة', 'خلف'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('ورش'), riwaya('نافع', 'ورش'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('البزي'), riwaya('ابن كثير', 'البزي'), true) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('قالون'), riwaya('نافع', 'قالون'), true) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('خلاد'), riwaya('حمزة', 'خلاد'), true) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('خلف'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('11:42:14', '11:42:15', 'ٱرۡكَبۡ مَعَنَا');
-UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها');
+UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها', 'sd');
 DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), true, 'بالإدغام' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -555,19 +560,19 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 284) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 41) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 267);
-INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا'), sid FROM occ;
+INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الباء في الميم في اركب معنا' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), sid FROM occ;
 
 -- إدغام الثاء في الذال في يلهث ذلك: 1 موضعًا
 INSERT INTO usul_rules (bab_id, title, rule, conditions, source_id, source_text_id) VALUES ((SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), 'إدغام الثاء في الذال في يلهث ذلك', 'يظهر الثاء عند الذال في «يلهث ذلك» بالأعراف هشام وابن كثير وورش، ولقالون الوجهان، ويدغمها الباقون.', '{"fn": "fixed", "args": {"occ": [["7:176:20", "7:176:21", "يَلۡهَثۡ ذَٰلِكَ"]]}}', (SELECT id FROM sources WHERE short_title = 'الوافي'), (SELECT id FROM source_texts WHERE notes = '702_huruf_qarubat:w16'));
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في الذال في يلهث ذلك'), person('هشام'), riwaya('ابن عامر', 'هشام'), false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في الذال في يلهث ذلك'), person('ابن كثير'), NULL, false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في الذال في يلهث ذلك'), person('ورش'), riwaya('نافع', 'ورش'), false) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في الذال في يلهث ذلك'), person('قالون'), riwaya('نافع', 'قالون'), true) ON CONFLICT DO NOTHING;
-INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في الذال في يلهث ذلك'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في الذال في يلهث ذلك' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('هشام'), riwaya('ابن عامر', 'هشام'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في الذال في يلهث ذلك' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('ابن كثير'), NULL, false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في الذال في يلهث ذلك' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('ورش'), riwaya('نافع', 'ورش'), false) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في الذال في يلهث ذلك' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('قالون'), riwaya('نافع', 'قالون'), true) ON CONFLICT DO NOTHING;
+INSERT INTO usul_rule_persons (rule_id, person_id, riwaya_id, with_khulf) VALUES ((SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في الذال في يلهث ذلك' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), person('أبو جعفر'), NULL, false) ON CONFLICT DO NOTHING;
 DROP TABLE IF EXISTS occ; CREATE TEMP TABLE occ (k1 text, k2 text, t text, sid bigint);
 INSERT INTO occ (k1, k2, t) VALUES
   ('7:176:20', '7:176:21', 'يَلۡهَثۡ ذَٰلِكَ');
-UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها');
+UPDATE occ SET sid = span_for_bab(k1, k2, 'حروف قربت مخارجها', 'sd');
 DELETE FROM occ WHERE sid IS NULL;
 WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description) SELECT o.sid, hafs_text(o.k1, o.k2), 'usul', (SELECT id FROM abwab WHERE name = 'حروف قربت مخارجها'), true, 'بالإدغام' FROM occ o ORDER BY o.sid RETURNING id, span_id),
      a AS (INSERT INTO attributions (wajh_id, person_id, riwaya_id, grade, with_khulf, source_id, source_text_id, volume, page, notes)
@@ -594,6 +599,6 @@ WITH i AS (INSERT INTO wujuh (span_id, text, kind, bab_id, is_hafs, description)
        ) v(p, r, k, s, st, vol, pg, n, only_k, except_k)
        WHERE (v.only_k IS NULL OR o.k1 = ANY(v.only_k)) AND (v.except_k IS NULL OR NOT o.k1 = ANY(v.except_k)))
 INSERT INTO shawahid (matn_verse_id, wajh_id) SELECT mv.id, i.id FROM i JOIN matn_verses mv ON (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 284) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الشاطبية') AND mv.verse_no = 285) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الدرة') AND mv.verse_no = 41) OR (mv.source_id = (SELECT id FROM sources WHERE short_title = 'الطيبة') AND mv.verse_no = 271);
-INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في الذال في يلهث ذلك'), sid FROM occ;
+INSERT INTO rule_occurrences (rule_id, span_id) SELECT (SELECT id FROM usul_rules WHERE title = 'إدغام الثاء في الذال في يلهث ذلك' AND COALESCE(conditions->>'marja', 'sd') = 'sd'), sid FROM occ;
 
 UPDATE source_texts SET notes = NULL WHERE notes LIKE '702_huruf_qarubat:%';

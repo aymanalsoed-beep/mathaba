@@ -732,10 +732,16 @@ details.rwm[open]>summary{margin-bottom:8px}
 .jm-pg input{width:72px}
 
 /* مصاحف الروايات: أزرار الرواية فوق المصحف، صف واحد يُسحب على الجوال */
-.rwb{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
-.rwb button{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.rwb{display:flex;gap:8px 14px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.rwq{display:inline-flex;align-items:center;gap:4px;flex:none}
+.rwq b{font-size:13px;font-weight:400;color:var(--muted,#6b6b6b);margin-inline-end:2px}
+.rwb button{flex:none;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.rwb button.tk{border-style:dashed}
 .rwb button[aria-pressed=true]{background:var(--accent,#14213D);border-color:var(--accent,#14213D);color:var(--on-accent,#fff);font-weight:700}
-.lens.no-pick #lensBody{display:none}
+.tkn{max-width:900px;margin:0 auto 14px;padding:8px 14px;border:1px dashed var(--line);border-radius:10px;font-size:14px;line-height:1.8}
+.tkk{display:flex;flex-wrap:wrap;gap:2px 18px}
+.tkk span{display:inline-flex;align-items:center;gap:6px}
+.tkk i{font-style:normal;font-size:24px;line-height:1.7}
 @media (max-width:700px){.rwb{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}}
 
 /* القراءات في الهامش (hamish.js): الوجه ثابت والهامش بجانبه، وعلى الشاشة الضيقة تحته */

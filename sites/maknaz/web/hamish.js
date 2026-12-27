@@ -1,6 +1,6 @@
 'use strict';
-// مكنز: القراءات في الهامش. صفحة المصحف بنص حفص، وبجانبها (وتحتها على الجوال) قراءات الصفحة كلها ملوّنة:
-// الفرش موضعًا موضعًا، ثم الأصول كلها بابًا بابًا بمواضعها في الصفحة، على «الشاطبية والدرة» أو «الطيبة».
+// مكنز: القراءات. صفحة المصحف بنص حفص وكلمات الفرش فيها بالأحمر، وبجانبها (وتحتها على الجوال) قراءات الصفحة كلها
+// في ثلاثة أقسام على طريقة مصحف الكويت: القراءات (الفرش كلمة كلمة)، والأصول (جدول بالأبواب)، والشواهد؛ على «الشاطبية والدرة» أو «الطيبة».
 // البيانات من data/khilaf كسائر مكنز، ولا يُكتب «الباقون» إلا إذا اكتملت نسبة الرواة العشرين في الموضع.
 const Hamish = (() => {
   const name = a => {
@@ -23,18 +23,49 @@ const Hamish = (() => {
   function lines(sp, text) {
     const L = lensSpan(sp, LENS()), ws = [...L.wujuh].sort((x, y) => !!x.hafs - !!y.hafs), hafs = ws.filter(w => w.hafs), rest = hafs.length === 1 && ws.length > 1 && full(ws);
     return ws.map(w => `<p class="${w.hafs ? 'hm-r' : ''}">${text ? `<span class="hm-q">${qtext(w.text)}</span> ` : ''}${w.desc ? esc(w.desc) + ': ' : ''}${w.hafs && rest ? 'الباقون' : who(w)}.</p>`).join('') +
-      (L.other ? `<p class="hm-r"><small>النسبة هنا من «${LENS() === 'sd' ? 'النشر' : 'البدور الزاهرة'}»؛ لم يُدخل الموضع من مصدر المرجع المختار بعد.</small></p>` : '');
+      (L.other ? otherNote() : '');
   }
+  const otherNote = () => `<p class="hm-r"><small>النسبة هنا من «${LENS() === 'sd' ? 'النشر' : 'البدور الزاهرة'}»؛ لم يُدخل الموضع من مصدر المرجع المختار بعد.</small></p>`;
   // علامة الإمالة لا يرسمها خط حفص في غير موضعها، فتُكتب الكلمة التي هي فيها بخط أميري القرآني
   const qtext = t => /\u06EA/.test(t) ? `<span class="hm-am">${esc(t)}</span>` : esc(t);
   const wbtn = (sp, t) => `<button type="button" class="hm-w" data-hk="${sp.keys.join(' ')}">${esc(t)}<small>${ar(ayahNo(sp.keys[0]))}</small></button>`;
   const ayahNo = k => k.split(':')[1];
   const wtext = sp => sp.keys.map(k => words.get(k)?.h || '').join(' ');
 
-  // ألوان الكلمة في الوجه: الفرش بلونه، والأصول بخط تحتها
-  function cls(k) {
-    const sps = (spansOf.get(k) || []).filter(sp => inLens(sp) && lensSpan(sp, LENS()).wujuh.some(w => !w.hafs));
-    return sps.some(isFarsh) ? ['hm-f'] : sps.length ? ['hm-u'] : [];
+  const TABS = [['q', 'القراءات'], ['u', 'الأصول'], ['s', 'الشواهد']];
+  const COUNT = ['', '', 'قراءتان', 'ثلاث قراءات', 'أربع قراءات', 'خمس قراءات', 'ست قراءات', 'سبع قراءات', 'ثماني قراءات', 'تسع قراءات', 'عشر قراءات'];
+  let tab = localStorage.getItem('maknaz.hm');
+  if (!TABS.some(([t]) => t === tab)) tab = 'q';
+
+  // لا يُعلَّم في الوجه إلا الفرش؛ والأصول في جدولها
+  const cls = k => (spansOf.get(k) || []).some(sp => isFarsh(sp) && lensSpan(sp, LENS()).wujuh.some(w => !w.hafs)) ? ['rwd'] : [];
+
+  // مواضع الفرش المتفقة لفظًا وقراءة في الصفحة تُجمع في بند واحد. قراءة حفص أولًا بالأخضر، وما بعدها بالأزرق
+  function farshItems(own) {
+    const g = new Map();
+    for (const sp of own) {
+      const ws = [...lensSpan(sp, LENS()).wujuh].sort((x, y) => !!y.hafs - !!x.hafs), body = ws.map(w =>
+        `<p class="${w.hafs ? 'hm-1' : 'hm-2'}"><span class="hm-q">${qtext(w.text)}</span> ${w.desc ? esc(w.desc) + ': ' : ''}${who(w)}.</p>`).join('');
+      const id = wtext(sp) + body;
+      if (!g.has(id)) g.set(id, {sp, sps: [], n: ws.length, body});
+      g.get(id).sps.push(sp);
+    }
+    return [...g.values()].map(x => ({...x, note: lensSpan(x.sp, LENS()).other}));
+  }
+  const word = t => `<span class="hm-h">﴿${esc(t)}﴾</span>`;
+  // الشواهد من متون المرجع: كل بيت مرة واحدة، وفوقه الكلمات التي يشهد لها (أو قواعد الأصول)
+  function shawahid(list) {
+    const srcs = LENS_MATN().map(m => META.matn[m]), g = new Map();
+    for (const {sp, d, label, s} of list) for (const w of lensSpan(sp, LENS()).wujuh) for (const v of w.shawahid) {
+      const b = d.verses[v];
+      if (!b || !srcs.includes(b.src)) continue;
+      const id = `${b.src}:${b.no}`;
+      // بيت ياءات الإضافة في آخر السورة يذكرها جملةً، ورموزه لغيرها
+      const coll = w.bab === 'ياءات الإضافة' && META.sources[b.src]?.short === 'الشاطبية' && b.no >= 445;
+      if (!g.has(id)) g.set(id, {b, coll: true, labels: new Set()});
+      const x = g.get(id); x.labels.add(label); x.coll &&= coll;
+    }
+    return [...g.values()].map(({b, coll, labels}) => `<div class="hm-s">${[...labels].join(' ')}${baytHTML(b, coll)}</div>`).join('');
   }
 
   async function render(el, pd) {
@@ -43,45 +74,62 @@ const Hamish = (() => {
     const bySurah = new Map();
     for (const k of keys) { const s = surahOfKey(k); if (!bySurah.has(s)) bySurah.set(s, []); bySurah.get(s).push(k); }
     const at = sp => Math.min(...sp.keys.map(k => pos.get(k) ?? Infinity));
-    let farsh = '', nf = 0; const abwab = new Map();
+    let farsh = '', nf = 0; const abwab = new Map(), shF = [], shU = [];
     for (const [s, ks] of bySurah) {
       const {d, spans} = await spansFor(ks);
       const own = linkFarsh(spans).filter(sp => lensSpan(sp, LENS()).wujuh.length).sort((x, y) => at(x) - at(y));
       if (own.length && bySurah.size > 1) farsh += `<h3>سورة ${esc(surahName(s))}</h3>`;
-      for (const sp of own) { nf++; farsh += `<div class="hm-i" data-hk="${sp.keys.join(' ')}"><span class="hm-n">${ar(ayahNo(sp.keys[0]))}</span>${lines(sp, true)}</div>`; }
-      for (const sp of spans.filter(sp => !isFarsh(sp) && inLens(sp) && lensSpan(sp, LENS()).wujuh.some(w => !w.hafs))) {
+      for (const {sp, sps, n, body, note} of farshItems(own)) {
+        nf++;
+        const ay = [...new Set(sps.map(x => ayahNo(x.keys[0])))].map(ar);
+        farsh += `<div class="hm-i" data-hk="${sps.flatMap(x => x.keys).join(' ')}"><p>${word(wtext(sp))} <small>(${ar(nf)})${COUNT[n] ? ` فيها ${COUNT[n]}` : ''}، ${ay.length > 1 ? 'الآيات' : 'الآية'} ${ay.join('، ')}</small></p>${body}${note ? otherNote() : ''}</div>`;
+      }
+      for (const sp of own) shF.push({sp, d, label: word(wtext(sp))});
+      for (const sp of spans.filter(sp => !isFarsh(sp) && inLens(sp) && lensSpan(sp, LENS()).wujuh.some(w => !w.hafs)).sort((x, y) => at(x) - at(y))) {
         const b = babOf(sp), t = (sp.rule != null && d.rules[sp.rule]?.title) || b;
         if (!abwab.has(b)) abwab.set(b, new Map());
         const id = sp.rule != null ? t : `s${sp.id}`, g = abwab.get(b);
         if (!g.has(id)) g.set(id, {t, sps: []});
         g.get(id).sps.push(sp);
+        shU.push({sp, d, label: `<span class="hm-t">${esc(t)}</span>`, b});
       }
     }
     const order = b => { const i = META.abwab.indexOf(b); return i < 0 ? 99 : i; };
-    const usul = [...abwab].sort((x, y) => order(x[0]) - order(y[0])).map(([b, g]) => `<details open class="hm-b" style="--h:${order(b) * 47 % 360}"><summary>${esc(b)}</summary>${[...g.values()].map(({t, sps}) => {
-      sps.sort((x, y) => at(x) - at(y));
+    const rows = [...abwab].sort((x, y) => order(x[0]) - order(y[0])).flatMap(([b, g]) => [...g.values()].map(({t, sps}) => {
       const one = sps.length === 1;
-      return `<div class="hm-i" data-hk="${sps.flatMap(sp => sp.keys).join(' ')}">${t !== b ? `<h4>${esc(t)}</h4>` : ''}<div class="hm-ws">${sps.map(sp => wbtn(sp, wtext(sp))).join('')}</div>${lines(sps[0], one && new Set(sps[0].wujuh.map(w => w.text)).size > 1)}</div>`;
-    }).join('')}</details>`).join('');
-    const amm = Abwab.page(keys), allUsul = amm.first + usul + amm.last;
-    el.innerHTML = `<div class="pmseg" role="radiogroup" aria-label="المرجع">${[['sd', 'الشاطبية والدرة'], ['tayyiba', 'الطيبة']].map(([m, t]) =>
+      return `<tr class="hm-i" data-hk="${sps.flatMap(sp => sp.keys).join(' ')}"><th scope="row">${esc(t)}${t !== b ? `<small>${esc(b)}</small>` : ''}</th><td><div class="hm-ws">${sps.map(sp => wbtn(sp, wtext(sp))).join('')}</div>${lines(sps[0], one && new Set(sps[0].wujuh.map(w => w.text)).size > 1)}</td></tr>`;
+    })).join('');
+    const amm = Abwab.page(keys), usul = amm.first + (rows ? `<table class="hm-tb">${rows}</table>` : '') + amm.last;
+    shU.sort((x, y) => order(x.b) - order(y.b));
+    const sf = shawahid(shF), su = shawahid(shU), none = t => `<p class="muted">${t}</p>`;
+    const body = {q: nf ? farsh : none('لا خلاف في الفرش في هذه الصفحة.'), u: usul || none('لا خلاف في الأصول في هذه الصفحة.'),
+      s: (sf ? `<h3>شواهد الفرش</h3>${sf}` : '') + (su ? `<details${sf ? '' : ' open'}><summary>شواهد الأصول</summary>${su}</details>` : '') || none('لا شواهد مدخلة لهذه الصفحة.')};
+    el.innerHTML = `<div class="hm-tabs" role="tablist">${TABS.map(([t, n]) => `<button type="button" role="tab" id="hmt-${t}" data-ht="${t}" aria-controls="hmp-${t}">${n}</button>`).join('')}</div>
+      <div class="pmseg" role="radiogroup" aria-label="المرجع">${[['sd', 'الشاطبية والدرة'], ['tayyiba', 'الطيبة']].map(([m, t]) =>
       `<button type="button" data-hpm="${m}" class="${LENS() === m ? 'on' : ''}" role="radio" aria-checked="${LENS() === m}">${t}</button>`).join('')}</div>
-      <section class="hm-farsh"><h2>الفرش</h2>${nf ? farsh : '<p class="muted">لا خلاف في الفرش في هذه الصفحة.</p>'}</section>
-      <section><h2>الأصول</h2>${allUsul || '<p class="muted">لا خلاف في الأصول في هذه الصفحة.</p>'}</section>`;
+      ${TABS.map(([t]) => `<section role="tabpanel" id="hmp-${t}" aria-labelledby="hmt-${t}">${body[t]}</section>`).join('')}`;
+    open(tab);
+    el.querySelectorAll('[data-ht]').forEach(b => b.onclick = () => { open(b.dataset.ht); localStorage.setItem('maknaz.hm', tab); });
     el.querySelectorAll('[data-hpm]').forEach(b => b.onclick = () => { S.pm = b.dataset.hpm; localStorage.setItem('maknaz.pm', S.pm); applyLens(); });
     el.querySelectorAll('.hm-w').forEach(b => b.onclick = () => { const k = b.dataset.hk.split(' ')[0]; history.replaceState(null, '', `#w/${k}`); openWord(k); });
   }
+  function open(t) {
+    tab = t;
+    document.querySelectorAll('.hm [data-ht]').forEach(b => b.setAttribute('aria-selected', b.dataset.ht === t));
+    document.querySelectorAll('.hm [role=tabpanel]').forEach(p => p.hidden = p.id !== `hmp-${t}`);
+  }
 
-  // الضغط على كلمة في الوجه يُبرز ما لها في الهامش وينتقل إلى أوله؛ وما ليس له فيه شيء تُفتح لوحته
+  // الضغط على كلمة في الوجه يُبرز ما لها في القسم المفتوح (وإلا فقسمها) وينتقل إلى أوله؛ وما ليس له فيه شيء تُفتح لوحته
   function show(k) {
     if (innerWidth <= 900) return false;  // الهامش تحت الوجه: لوحة الكلمة أقرب من النزول إليه
     const has = e => e.dataset.hk.split(' ').includes(k), hits = [...document.querySelectorAll('.hm .hm-i')].filter(has);
-    document.querySelectorAll('.hm-i.on,.hm-w.on,.hm-on .w.on').forEach(e => e.classList.remove('on'));
+    document.querySelectorAll('#mushaf .on:not(.pmseg .on)').forEach(e => e.classList.remove('on'));
     if (!hits.length) return false;
     closePanel();
+    if (!hits.some(e => e.closest('[role=tabpanel]').id === `hmp-${tab}`)) open(hits[0].closest('[role=tabpanel]').id.slice(4));
     document.querySelectorAll(`#mushaf .w[data-k="${k}"]`).forEach(e => e.classList.add('on'));
     hits.forEach(e => { e.classList.add('on'); e.closest('details')?.setAttribute('open', ''); e.querySelectorAll('.hm-w').forEach(b => b.classList.toggle('on', has(b))); });
-    hits[0].scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    hits.find(e => e.offsetParent).scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
     return true;
   }
   return {cls, render, show};

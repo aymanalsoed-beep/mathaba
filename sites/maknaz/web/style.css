@@ -748,6 +748,16 @@ details.rwm[open]>summary{margin-bottom:8px}
 .rwk{margin:14px auto;font-size:13.5px;text-align:center;color:var(--muted)}
 .w.rwd{color:#C2183C}
 [data-theme=dark] .w.rwd{color:#FF8DA1}
+.w.rwt{color:#14803C}
+[data-theme=dark] .w.rwt{color:#7FD69A}
+.pmseg small{font-size:.86em;white-space:nowrap}
+@media (max-width:700px){.pmseg small{display:block}.pmseg{border-radius:18px}.pmseg button{border-radius:15px}}
+.rwm{margin:0 auto 6px;max-width:100%}
+.rwm button{min-height:36px}
+.hm-z{color:var(--hm-1);font-weight:600}
+.hm-ty{padding:4px 12px 14px}
+.hm-key{color:var(--muted);font-size:14px}
+.hm-key .w{cursor:default;font-weight:700}
 .tkn summary{cursor:pointer;font-weight:700}
 .tkn{max-width:900px;margin:0 auto 14px;padding:8px 14px;border:1px dashed var(--line);border-radius:10px;font-size:14px;line-height:1.8}
 .tkk{display:flex;flex-wrap:wrap;gap:2px 18px}

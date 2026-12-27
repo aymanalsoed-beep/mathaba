@@ -24,13 +24,20 @@ const Tarkib = (() => {
   // أول الكلمة الثانية من الهمزتين: ألف بنقطة في موضع الهمزة، وتبقى الحركة في الإبدال وحده
   const second = (t, ibdal) => t.replace(/^ءَا/, '\u0876\u0670').replace(/^أ([َُ])/, (m, v) => '\u0876' + (ibdal ? v : ''))
     .replace(/^إِ/, '\u0879' + (ibdal ? 'ِ' : ''));
+  const ALIF = /^إمالة «(يوحى إليهم|توفاه رسلنا|ويرى فرعون)»/;  // ألف ليست في نص حفص («يوحى إليهم»، «ويرى فرعون»): صورتها من الفرش، ولا يُزاد من الأصول إلا الإمالة
   const OPS = [
     [/^(مراتب المد المنفصل)/, /بقصر المنفصل/, w => { w[0] = w[0].replace(/ٓ(?=[^ٓ]*$)/, ''); }],
     [/^المنفصل /, /بقصر المنفصل/, w => { w[0] = w[0].replace('ٓ', ''); }],
+    [ALIF, /بالإمالة الكبرى/, w => { w[0] = w[0].replace(/\u064e(?=ى\u0670)/, IMALA); }],
     [/^الهمزتان من كلمة/, /بتسهيل الثانية/, (w, d) => { w[0] = tashil(w[0], /مع الإدخال/.test(d)); }],
     [/^الهمزتان من كلمة/, /بتحقيق الهمزتين مع الإدخال/, w => { w[0] = tahqiqIdkhal(w[0]); }],
     [null, /بتسهيل الهمزة الثانية/, w => { w[0] = w[0].replace('رَءَيۡ', 'رَ\u0670' + ISHMAM + 'يۡ'); }],  // أرأيت
-    [/من كلمتين$|^«هؤلاء إن»/, /بتسهيل الثانية|بإبدال الثانية [وي]/, (w, d) => { w[1] = second(w[1], /بإبدال/.test(d)); }],
+    [null, /بالاستفهام وتسهيل الثانية|بإبدال الأولى واوًا وتسهيل الثانية/, w => { w[0] = w[0].replace(/^([ءو]َ)أَٰ/, '$1\u0876\u0670'); }],  // ءآمنتم: لا إدخال فيه
+    [/«ءأمنتم» في الملك/, /بإبدال الأولى واوًا/, w => { w[0] = w[0].replace(/^وَأَ/, 'وَ\u0876'); }],
+    [null, /بإثبات الألف وتسهيل الهمزة/, w => { w[0] = w[0].replace(/^(هَٰٓ?)أَ/, '$1\u0876'); }],  // ها أنتم
+    [/^تسهيل همزة «/, /بتسهيل الهمزة/, w => { w[0] = w[0].replace('ءِ', '\u0887').replace('ئِ', 'ى' + IMALA); }],  // إسرائيل وكائن
+    [null, /بتسهيل الهمزة بين بين/, w => { w[0] = w[0].replace(/ءِ$/, '\u0887'); }],  // اللائي
+    [/من كلمتين$|^«(هؤلاء|بالسوء) إ/, /بتسهيل الثانية|بإبدال الثانية [وي]/, (w, d) => { w[1] = second(w[1], /بإبدال/.test(d)); }],
     [/^إدغام النون الساكنة والتنوين/, /بلا غنة/, w => { w[1] = w[1].replace(/^([وي])(?!ّ)/, '$1ّ'); }],
     [null, /بإشمام.*الصاد|بالصاد مشم/, w => { w.forEach((t, i) => { w[i] = t.replace(/ص(\u06e3|\u06ec)?ۡ?/, 'ص' + ISHMAM); }); }],
     [null, /بإشمام (الضم كسر|الكسرة|كسرة (?!التاء))/, w => { w[0] = w[0].replace(/ِ(?=ي)/, ISHMAM); }],
@@ -62,7 +69,8 @@ const Tarkib = (() => {
       const kubra = sp.wujuh.find(x => /بالإمالة الكبرى/.test(x.desc || ''));
       if (kubra) { t = kubra.text; mark = TAQLIL; }
     }
-    return t.replace(/\u0670\u06ea/g, mark + 'ـ\u0670').replace(/\u06ea/g, mark);
+    // الشدة قبل الحركة كما في نص المصحف، وبعض وجوه الفرش مدخلة بالعكس
+    return t.replace(/([\u064b-\u0650])\u0651/g, '\u0651$1').replace(/\u0670\u06ea/g, mark + 'ـ\u0670').replace(/\u06ea/g, mark);
   }
 
   // ——— المقابلة: فروق النص عن الأصل، لكل موضع من حروف الأصل ما يُزاد قبله وما يُبدل به ———
@@ -128,7 +136,10 @@ const Tarkib = (() => {
   // ما اطّرد من الأصول ولم يُدخل موضعه (رءوس الآي خاصة، وما اجتمع فيه موضعان): ابن كثير وأبو جعفر ورويس فيه على قاعدة واحدة
   // تظهر في مصحف البزي: صلة ميم الجمع، وتغيير الثانية من الهمزتين المختلفتين من كلمتين. والهمزتان من كلمة على قاعدة الراوي
   const HAMZ = new Set([4, 15, 16, 17]), IDKHAL = new Set([15, 16]), SILA = new Set([4, 15, 16]);
+  const HISHAM = 7;
   function complete(t, x, all, i, r) {
+    // ما كُرّر استفهامه ليس لهشام فيه إلا الإدخال، ومثله «أئذا ما مت» في مريم
+    if (r.id === HISHAM) return /^أَ[ئء]ِ(ذَا|نَّا)/.test(t) && !x.k.startsWith('50:3:') ? tahqiqIdkhal(t) : t;
     const bz = x.t?.[3];
     if (bz && SILA.has(r.id) && /مُۥ/.test(bz) && /م(ۡ|ُ)?$/.test(t) && /مۡ?$/.test(x.b)) t = t.replace(/م(ۡ|ُ)?$/, 'مُۥ');
     const two = bz && bz.match(/^([\u0876\u0879])([َُِ]?)/);
@@ -188,14 +199,28 @@ const Tarkib = (() => {
         let at = sp.keys.map(k => idx.get(k)).filter(i => i != null);
         if (!at.length) continue;
         const text = textFor(sp, w, title).replace(SIGNS, '').trim(), vs = text.split(/\s+/), mine = opsFor(title, w.desc);
+        if (ALIF.test(title || '')) { for (const o of mine) ops.push([o[2], at, w.desc]); continue; }
         // القراءة الممتدة مدخلة على كل كلمة من كلماتها بنصها كاملًا: تُقابل مرة واحدة بكلماتها كلها
         if (!title && vs.length > at.length) {
           if (done.has(text)) continue;
           done.add(text);
-          at = [...new Set(list.filter(x => !x.title && textFor(x.sp, x.w, null).replace(SIGNS, '').trim() === text).flatMap(x => x.sp.keys.map(k => idx.get(k))))];
+          at = [...new Set(list.filter(x => !x.title && textFor(x.sp, x.w, null).replace(SIGNS, '').trim() === text).flatMap(x => x.sp.keys.map(k => idx.get(k))))].sort((x, y) => x - y);
+          // ما تكرر في الآية نفسها (﴿ولكن الله قتلهم﴾ و﴿ولكن الله رمى﴾) يُقابل كل موضع منه وحده
+          const runs = at.reduce((r, i) => { if (r.length && r.at(-1).at(-1) === i - 1) r.at(-1).push(i); else r.push([i]); return r; }, []);
+          if (runs.length > 1 && runs.every(r => r.length === vs.length)) {
+            runs.forEach(r => r.forEach((i, n) => {
+              const e = diff(all[i].b, vs[n]);
+              for (const [p, v] of Object.entries(e.ins)) put(ed[i].ins, p, v, sp, title);
+              for (const [p, v] of Object.entries(e.sub)) put(ed[i].sub, p, v, sp, title);
+            }));
+            continue;
+          }
         }
         // ﴿فإن الله الغني﴾: نص الوجه ما بعد الكلمة المحذوفة
         if (!title && at.length === 1 && text === all[at[0] + 1]?.b) { ed[at[0]].drop = true; continue; }
+        // ﴿ولأدراكم﴾ و﴿لأقسم﴾: كلمتان عند حفص وكلمة واحدة في الوجه، وهو مدخل على كلتيهما بنصه
+        const next = !title && at.length === 1 && vs.length === 1 && list.find(x => !x.title && idx.get(x.sp.keys[0]) === at[0] + 1);
+        if (next && next.w.text === w.text && next.w.desc === w.desc && all[at[0]].b !== all[at[0] + 1].b) { ed[at[0]].drop = true; continue; }
         const [i0, i1] = window_(all, at, vs), ws = all.slice(i0, i1 + 1);
         let changed = false;
         if (ws.length === vs.length) ws.forEach((x, n) => {
@@ -233,7 +258,7 @@ const Tarkib = (() => {
       f(w, desc);
       at.forEach((i, n) => { res[i] = w[n]; });
     }
-    if (HAMZ.has(r.id)) all.forEach((x, i) => { res[i] = complete(res[i], x, all, i, r); });
+    if (HAMZ.has(r.id) || r.id === HISHAM) all.forEach((x, i) => { res[i] = complete(res[i], x, all, i, r); });
     // من قصر المنفصل لا مد عنده في آخر الكلمة قبل همز، ولو كانت رأس آية
     const qasr = ops.some(([, , d]) => /بقصر المنفصل/.test(d));
     if (qasr) all.forEach((x, i) => { if (/^[أإء\u0876\u0879]/.test(res[i + 1] || '') && !/[ؤئء]/.test(res[i].slice(-3))) res[i] = res[i].replace(/([\u06e5\u06e6اىٰوي])ٓ(اْ)?$/, '$1$2'); });

@@ -52,7 +52,9 @@ function MUSHAF() {
 const MODES = ['s', 'h', 'q', 'tj'];
 const HAFS_MODE = () => S.view === 'mushaf' && (S.mode === 's' || S.mode === 'h');
 // الهامش يأخذ موضع الوجه الثاني. وشرط العرض يُكتب في مواضعه الثلاثة بلفظه: يبدّله بناء مثابة (scripts/sections/build.py)
-const ONE = () => S.view === 'mushaf' && S.mode === 'h';
+const ONE = () => S.view === 'mushaf' && (S.mode === 'h' || RW_TAY());
+// مصحف راوٍ واحد على الطيبة (العشر الكبرى): بجانبه ما زادته له
+const RW_TAY = () => S.view === 'mushaf' && S.mode === 'q' && S.picks.length === 1 && S.picks[0].startsWith('tayyiba:');
 const RW = () => { const M = MUSHAF(); return {...M.r, count: M.count}; };
 const rwName = r => `${r.rawi} عن ${r.qari}`;
 const spanOf = new Map();  // المعرّف -> موضع الخلاف (الفرش أولى)
@@ -224,7 +226,7 @@ function lineHTML(L, glyph) {
     // مصحف التجويد بلا علامات الخلاف بين القراء
     if (w.k && HAFS_MODE()) { if (S.mode === 'h') cls.push(...Hamish.cls(w.k)); }
     else if (w.k && !S.tajweed) {
-      if (S.view === 'mushaf' && S.mode === 'q' && S.picks.length === 1) { if (rwDiffers(w, r)) cls.push('rwd'); }
+      if (S.view === 'mushaf' && S.mode === 'q' && S.picks.length === 1) { if (RW_TAY() && tayAdds(w.k).some(({sp}) => !RW_PLAIN.has(babOf(sp)))) cls.push('rwt'); else if (rwDiffers(w, r)) cls.push('rwd'); }
       else if (differs(w.k)) cls.push('x' + (w.x || 'f'));
       if (waqfDiffers(w.k)) cls.push('wq');
     }
@@ -275,7 +277,7 @@ function fit(pg) {
 
 let seq = 0;
 async function renderMushaf() {
-  const my = ++seq, two = innerWidth >= 1150 && !ONE(), hm = HAFS_MODE() && S.mode === 'h';
+  const my = ++seq, two = innerWidth >= 1150 && !ONE(), hm = ONE();
   S.page = Math.min(Math.max(1, S.page), META.pages);
   const pages = two ? (S.page % 2 ? [S.page, S.page + 1] : [S.page - 1, S.page]).filter(p => p >= 1 && p <= META.pages) : [S.page];
   syncNav();
@@ -302,7 +304,7 @@ async function renderMushaf() {
   sp.innerHTML = datas.map(d => pageHTML(d, glyph)).join('') + (hm ? '<aside class="hm" aria-label="القراءات في الهامش"></aside>' : '');
   sp.querySelectorAll('.pg').forEach(fit);
   if (r.tk) tarkibKey();
-  if (hm) await Hamish.render(sp.querySelector('.hm'), datas[0]);
+  if (hm) await Hamish[S.mode === 'h' ? 'render' : 'rawi'](sp.querySelector('.hm'), datas[0]);
   if (my !== seq) return;
   if (typeof Player !== 'undefined') Player.paint();
   // تحميل الصفحات المجاورة مسبقًا
@@ -1128,28 +1130,60 @@ function markMode() {
 }
 // فوق المصحف: مفتاح «المصحف، القراءات، الروايات»، ومع الروايات زر الرواية المعروضة يفتح قائمة المصاحف: كل قارئ وراوياه،
 // واختيار الراوي يفتح مصحفه وحده على الصفحة نفسها. سبعة منها نصها مصحف المجمع المطبوع، والباقي مركّب (tarkib.js) وعليه تنبيهه
+const MARJA = [['sd', 'الشاطبية والدرة <small>(العشر الصغرى)</small>'], ['tayyiba', 'الطيبة <small>(العشر الكبرى)</small>']];
 const RW_SEG = [['s', 'المصحف'], ['h', 'القراءات'], ['q', 'الروايات']];
 const rwCur = () => S.picks.length === 1 ? META.riwayat.find(r => r.id === +S.picks[0].split(':')[1]) : S.picks.length ? null : META.riwayat.find(r => r.rawi === 'حفص');
 function rwbarHTML() {
   let h = `<div class="rwseg" role="group" aria-label="عرض المصحف">${RW_SEG.map(([m, t]) =>
     `<button type="button" data-seg="${m}" aria-pressed="${S.mode === m}">${t}</button>`).join('')}</div>`;
   if (S.mode !== 'q') return h;
-  const cur = rwCur();
+  const cur = rwCur(), tay = S.picks[0]?.startsWith('tayyiba:');
   if (S.rwList) {
     const qurra = new Map();
     for (const r of META.riwayat) { if (!qurra.has(r.qari)) qurra.set(r.qari, []); qurra.get(r.qari).push(r); }
-    return h + `<h2>اختر المصحف</h2><div class="rwl">${[...qurra].map(([q, rs]) => `<div class="rwq"><b>${esc(q === 'خلف' ? 'خلف العاشر' : q)}</b><div>${rs.map(r =>
+    return h + `<div class="pmseg rwm" role="group" aria-label="المرجع">${MARJA.map(([m, t]) => `<button type="button" data-rwm="${m}" class="${(m === 'tayyiba') === !!tay ? 'on' : ''}" aria-pressed="${(m === 'tayyiba') === !!tay}">${t}</button>`).join('')}</div>
+      <h2>اختر المصحف</h2><div class="rwl">${[...qurra].map(([q, rs]) => `<div class="rwq"><b>${esc(q === 'خلف' ? 'خلف العاشر' : q)}</b><div>${rs.map(r =>
       `<button type="button" data-rw="${r.id}" class="${r.ed ? '' : 'tk'}" aria-pressed="${r === cur}">${esc(r.rawi)}</button>`).join('')}</div></div>`).join('')}</div>
-      <p class="rwk">الإطار المتصل: مصحف مجمع الملك فهد. والمتقطع: مركّب في مكنز، مسودة تحتاج مراجعة متخصص.</p>`;
+      <p class="rwk">الإطار المتصل: مصحف مجمع الملك فهد. والمتقطع: مركّب في مكنز، مسودة تحتاج مراجعة متخصص.${tay ? ' ونص الصفحة على العشر الصغرى، وتُعلَّم فيه المواضع التي زادت فيها الطيبة، وتُذكر أوجهها بجانبها.' : ''}</p>`;
   }
-  return h + `<button type="button" class="rwnow" data-rwlist>${cur ? `${esc(cur.rawi)} عن ${esc(cur.qari === 'خلف' ? 'خلف العاشر' : QARI_GEN[cur.qari] || cur.qari)}` : `${ar(S.picks.length)} رواة مختارون`} <small>غيّر الرواية ▾</small></button>` +
+  return h + `<button type="button" class="rwnow" data-rwlist>${cur ? `${esc(cur.rawi)} عن ${esc(cur.qari === 'خلف' ? 'خلف العاشر' : QARI_GEN[cur.qari] || cur.qari)}` : `${ar(S.picks.length)} رواة مختارون`}${tay && cur ? '، الطيبة' : ''} <small>غيّر الرواية ▾</small></button>` +
     (cur && !cur.ed ? tarkibNote(cur) : '');
 }
 // ما خالفت فيه الرواية حفصًا يُكتب بالأحمر: كل خلاف يظهر في الوصل، إلا المد فلا يُلوَّن (وتفصيله في لوحة الكلمة)
 const RW_PLAIN = new Set(['المد والقصر', 'وقف حمزة وهشام على الهمز', 'إمالة هاء التأنيث وما قبلها في الوقف', 'الوقف على مرسوم الخط']);
+// ما زادته الطيبة للراوي المختار على مرجعه (الشاطبية أو الدرة) في الكلمة: مواضعها وأوجهها الزائدة.
+// الفرش موضع واحد للمرجعين، والأصول لكل مرجع مواضعه فتُقابل بلفظ الوجه ووصفه في الباب نفسه.
+// وما لا ذكر له في مرجعه فهو فيه على وجه حفص
+// ووجه الفرش قد يُدخل مرتين باختلاف صورة التنوين أو الوصف، فيُقابل بلفظه، وبما لا يظهر في اللفظ من إشمام ونحوه
+const farshSig = w => [...w.text.replace(/[ࣰٗ]/g, 'ً').replace(/[ࣱٞ]/g, 'ٌ').replace(/[ࣲٖ]/g, 'ٍ').replace(/ٱ/g, 'ا').replace(/ؤ/g, 'ء').replace(/[\u06d6-\u06dc\u06e0\u06e1\u0652\u0653\u0640]/g, '')
+  .matchAll(/[^\u064b-\u065f\u0670\u06dd-\u06ed\u08f0-\u08f2][\u064b-\u065f\u0670\u06dd-\u06ed\u08f0-\u08f2]*/g)].map(([c]) => c[0] + [...c.slice(1)].sort().join('')).join('') +
+  '|' + ['إشمام', 'اختلاس', 'روم', 'تسهيل', 'سكت', 'إدخال'].filter(t => (w.desc || '').includes(t)).join();
+const sameFarsh = (x, y) => { const [a, p] = farshSig(x).split('|'), [b, q] = farshSig(y).split('|'); return p === q && (a === b || a.startsWith(b + ' ') || b.startsWith(a + ' ') || a.endsWith(' ' + b) || b.endsWith(' ' + a)); };
+const TAY = {};
+function tayAdds(k) {
+  const x = SEL()[0], y = {...x, m: x.matn}, id = `${x.id}:${k}`;
+  if (TAY[id]) return TAY[id];
+  const sps = spansOf.get(k) || [], sig = w => `${w.text}/${w.desc || ''}`, out = [];
+  for (const sp of sps) {
+    if (k === '3:80:2') continue;  // ﴿ولا يأمركم﴾: رفع الراء في النشر مقابل النصب، وأبو عمرو فيه على أصله في الإسكان والاختلاس
+    if (!usulOk(sp, 'tayyiba') || lensSpan(sp, 'tayyiba').other) continue;
+    const mine = wajhOf(sp, x);
+    let had;
+    if (isFarsh(sp)) { const h = wajhOf(sp, y); if (!h.length) continue; had = w => h.some(o => sameFarsh(o, w)); }
+    else {
+      const old = sps.filter(o => !isFarsh(o) && babOf(o) === babOf(sp) && o.keys.join() === sp.keys.join()).flatMap(o => wajhOf(o, y)), h = new Set(old.map(sig));
+      had = w => h.has(sig(w)) || (w.hafs && (!old.length || old.some(o => o.hafs)));
+    }
+    const add = mine.filter(w => !had(w));
+    if (add.length) out.push({sp, add});
+  }
+  return TAY[id] = out;
+}
 function rwDiffers(w, r) {
-  if (r.rawi === 'حفص') return false;
-  const x = SEL()[0], t = textOf(w, r);
+  const x = {...SEL()[0]};
+  if (x.rawi === 'حفص') return false;
+  x.m = x.matn;  // نص الصفحة على مرجع الراوي من الشاطبية أو الدرة ولو اختيرت الطيبة
+  const t = textOf(w, r);
   return (t != null && letters(t) !== letters(w.h)) || (spansOf.get(w.k) || []).some(sp => (isFarsh(sp) || !RW_PLAIN.has(babOf(sp))) && wajhOf(sp, x).some(v => !v.hafs));
 }
 // تنبيه النص المركّب، ومفتاح العلامات التي ترد في الوجه المعروض (يُملأ بعد رسمه)
@@ -1176,9 +1210,17 @@ function renderLegend() {
   B.querySelector('[data-rwlist]')?.addEventListener('click', () => { S.rwList = true; closePanel(); renderLegend(); });
   B.querySelectorAll('[data-rw]').forEach(b => b.onclick = () => {
     const r = META.riwayat.find(x => x.id === +b.dataset.rw);
-    S.matn = r.matn; S.picks = [pk(r.matn, r.id)]; S.tariq = null; S.rwList = false;
-    saveLens(); renderBar(); applyLens();
+    S.rwList = false; rwPick(r, S.picks[0]?.startsWith('tayyiba:')); applyLens();
   });
+  B.querySelectorAll('[data-rwm]').forEach(b => b.onclick = () => {
+    rwPick(rwCur() || META.riwayat.find(r => r.rawi === 'حفص'), b.dataset.rwm === 'tayyiba'); renderLegend();
+  });
+}
+// اختيار الرواية ومرجعها: ولوحة الكلمة على المرجع نفسه
+function rwPick(r, tay) {
+  S.matn = tay ? 'tayyiba' : r.matn; S.picks = [pk(S.matn, r.id)]; S.tariq = null;
+  S.pm = tay ? 'tayyiba' : 'sd'; localStorage.setItem('maknaz.pm', S.pm);
+  saveLens(); renderBar();
 }
 function applyLens() {
   renderLegend();

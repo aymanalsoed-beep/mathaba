@@ -105,12 +105,42 @@ const Hamish = (() => {
     const body = {q: nf ? farsh : none('لا خلاف في الفرش في هذه الصفحة.'), u: usul || none('لا خلاف في الأصول في هذه الصفحة.'),
       s: (sf ? `<h3>شواهد الفرش</h3>${sf}` : '') + (su ? `<details${sf ? '' : ' open'}><summary>شواهد الأصول</summary>${su}</details>` : '') || none('لا شواهد مدخلة لهذه الصفحة.')};
     el.innerHTML = `<div class="hm-tabs" role="tablist">${TABS.map(([t, n]) => `<button type="button" role="tab" id="hmt-${t}" data-ht="${t}" aria-controls="hmp-${t}">${n}</button>`).join('')}</div>
-      <div class="pmseg" role="radiogroup" aria-label="المرجع">${[['sd', 'الشاطبية والدرة'], ['tayyiba', 'الطيبة']].map(([m, t]) =>
+      <div class="pmseg" role="radiogroup" aria-label="المرجع">${MARJA.map(([m, t]) =>
       `<button type="button" data-hpm="${m}" class="${LENS() === m ? 'on' : ''}" role="radio" aria-checked="${LENS() === m}">${t}</button>`).join('')}</div>
       ${TABS.map(([t]) => `<section role="tabpanel" id="hmp-${t}" aria-labelledby="hmt-${t}">${body[t]}</section>`).join('')}`;
     open(tab);
     el.querySelectorAll('[data-ht]').forEach(b => b.onclick = () => { open(b.dataset.ht); localStorage.setItem('maknaz.hm', tab); });
     el.querySelectorAll('[data-hpm]').forEach(b => b.onclick = () => { S.pm = b.dataset.hpm; localStorage.setItem('maknaz.pm', S.pm); applyLens(); });
+    el.querySelectorAll('.hm-w').forEach(b => b.onclick = () => { const k = b.dataset.hk.split(' ')[0]; history.replaceState(null, '', `#w/${k}`); openWord(k); });
+  }
+  // بجانب مصحف الراوي على الطيبة: ما زادته له في الصفحة على الشاطبية (أو الدرة) قاعدةً قاعدة، ثم شواهده من الطيبة
+  async function rawi(el, pd) {
+    const keys = pd.l.flatMap(L => (L.k || []).map(w => w.k).filter(Boolean)), r = SEL()[0], g = new Map(), sh = [];
+    await loadAyahWords(keys);
+    for (const [s, ks] of Map.groupBy(keys, surahOfKey)) {
+      const d = await khilafOf(s), seen = new Set();
+      for (const k of ks) for (const {sp, add} of tayAdds(k)) {
+        if (seen.has(sp.id)) continue;
+        seen.add(sp.id);
+        const f = isFarsh(sp), b = f ? 'الفرش' : babOf(sp), t = f ? wtext(sp) : (sp.rule != null && d.rules[sp.rule]?.title) || b;
+        const all = wajhOf(sp, r).map(w => {
+          const notes = [...new Set(w.attrs.filter(a => forRiwaya(a, r) && /طريق|رواية|الجمهور|وصل|وقف/.test(a.notes || '') && !/المطبوع/.test(a.notes)).map(a => a.notes))];
+          return `<p class="${add.includes(w) ? 'hm-1 hm-z' : 'hm-r'}">${f ? `<span class="hm-q">${qtext(w.text)}</span> ` : ''}${esc(w.desc || (w.hafs ? 'كحفص' : ''))}${notes.length ? ` <small>${esc(notes.join('، '))}</small>` : ''}${add.includes(w) ? '' : ` <small>(في ${MATN[r.matn]} أيضًا)</small>`}</p>`;
+        }).join('');
+        const id = f ? `f${sp.id}` : t + all;
+        if (!g.has(id)) g.set(id, {b, t, f, all, sps: []});
+        g.get(id).sps.push(sp);
+        sh.push({sp, d, label: f ? word(t) : `<span class="hm-t">${esc(t)}</span>`});
+      }
+    }
+    const order = x => x.f ? -1 : META.abwab.indexOf(x.b) + (RW_PLAIN.has(x.b) ? 100 : 0);  // ما لا يُعلَّم في الوجه آخرًا
+    const rows = [...g.values()].sort((x, y) => order(x) - order(y)).map(({b, t, f, all, sps}) =>
+      `<tr class="hm-i" data-hk="${sps.flatMap(sp => sp.keys).join(' ')}"><th scope="row">${f ? 'الفرش' : esc(t)}${!f && t !== b ? `<small>${esc(b)}</small>` : ''}</th><td><div class="hm-ws">${sps.map(sp => wbtn(sp, wtext(sp))).join('')}</div>${all}</td></tr>`).join('');
+    const ver = shawahid(sh);
+    el.innerHTML = `<div class="hm-ty"><h2>ما زادته الطيبة ${r.rawi === 'حفص' ? 'لحفص' : `ل${rwName({...r, qari: QARI_GEN[r.qari] || (r.qari === 'خلف' ? 'خلف العاشر' : r.qari)})}`.replace(/^لال/, 'لل')}</h2>
+      <p class="hm-key"><span class="w rwt">أخضر</span>: زادت فيه الطيبة وجهًا. ${r.rawi === 'حفص' ? '' : '<span class="w rwd">أحمر</span>: يخالف فيه حفصًا على المرجعين.'} وما زادته في المد والوقف في الجدول وحده.</p>
+      ${rows ? `<table class="hm-tb">${rows}</table>` : `<p class="muted">لا زيادة له في الطيبة على ${MATN[r.matn]} في هذه الصفحة.</p>`}
+      ${ver ? `<details><summary>الشواهد من طيبة النشر</summary>${ver}</details>` : ''}</div>`;
     el.querySelectorAll('.hm-w').forEach(b => b.onclick = () => { const k = b.dataset.hk.split(' ')[0]; history.replaceState(null, '', `#w/${k}`); openWord(k); });
   }
   function open(t) {
@@ -132,5 +162,5 @@ const Hamish = (() => {
     hits.find(e => e.offsetParent).scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
     return true;
   }
-  return {cls, render, show};
+  return {cls, render, rawi, show};
 })();

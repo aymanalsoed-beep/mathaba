@@ -63,10 +63,11 @@ const Hamish = (() => {
       const one = sps.length === 1;
       return `<div class="hm-i" data-hk="${sps.flatMap(sp => sp.keys).join(' ')}">${t !== b ? `<h4>${esc(t)}</h4>` : ''}<div class="hm-ws">${sps.map(sp => wbtn(sp, wtext(sp))).join('')}</div>${lines(sps[0], one && new Set(sps[0].wujuh.map(w => w.text)).size > 1)}</div>`;
     }).join('')}</details>`).join('');
+    const amm = Abwab.page(keys), allUsul = amm.first + usul + amm.last;
     el.innerHTML = `<div class="pmseg" role="radiogroup" aria-label="المرجع">${[['sd', 'الشاطبية والدرة'], ['tayyiba', 'الطيبة']].map(([m, t]) =>
       `<button type="button" data-hpm="${m}" class="${LENS() === m ? 'on' : ''}" role="radio" aria-checked="${LENS() === m}">${t}</button>`).join('')}</div>
       <section class="hm-farsh"><h2>الفرش</h2>${nf ? farsh : '<p class="muted">لا خلاف في الفرش في هذه الصفحة.</p>'}</section>
-      <section><h2>الأصول</h2>${usul || '<p class="muted">لا خلاف في الأصول في هذه الصفحة.</p>'}</section>`;
+      <section><h2>الأصول</h2>${allUsul || '<p class="muted">لا خلاف في الأصول في هذه الصفحة.</p>'}</section>`;
     el.querySelectorAll('[data-hpm]').forEach(b => b.onclick = () => { S.pm = b.dataset.hpm; localStorage.setItem('maknaz.pm', S.pm); applyLens(); });
     el.querySelectorAll('.hm-w').forEach(b => b.onclick = () => { const k = b.dataset.hk.split(' ')[0]; history.replaceState(null, '', `#w/${k}`); openWord(k); });
   }

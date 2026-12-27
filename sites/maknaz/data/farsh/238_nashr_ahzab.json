@@ -616,7 +616,7 @@
      ]
     },
     {
-     "text": "HAFSTEXT",
+     "hafs_text": true,
      "desc": "بإثبات الألف في الحالين",
      "who": [
       {
@@ -698,7 +698,7 @@
      ]
     },
     {
-     "text": "HAFSTEXT",
+     "hafs_text": true,
      "desc": "بإثبات الألف في الحالين",
      "who": [
       {
@@ -780,7 +780,7 @@
      ]
     },
     {
-     "text": "HAFSTEXT",
+     "hafs_text": true,
      "desc": "بإثبات الألف في الحالين",
      "who": [
       {

@@ -29,16 +29,22 @@ const MISR = {'نافع': 'madani', 'أبو جعفر': 'madani', 'ابن كثي�
 const MISR_NAME = {madani: 'المدني', makki: 'المكي', basri: 'البصري', shami: 'الشامي', kufi: 'الكوفي'};
 const MISR_DEFAULT = {madani: 'قالون', makki: 'البزي', basri: 'الدوري', shami: 'حفص', kufi: 'حفص'};  // مصحف المِصر إن لم يكن للمختار مصحف
 const COUNT_NAME = {1: 'المدني الأول', 2: 'المدني الأخير', 3: 'المكي', 4: 'الشامي', 5: 'البصري', 6: 'الكوفي'};
+const COUNT_OF = (m, sel) => m === 'madani' ? (sel.every(x => x.qari === 'أبو جعفر') ? 1 : 2) : {makki: 3, basri: 5, shami: 4, kufi: 6}[m];
 function MUSHAF() {
   const sel = META.riwayat.filter(r => RIDS().includes(r.id)), misrs = new Set(sel.map(r => MISR[r.qari] || 'kufi'));
   const hafs = META.riwayat.find(r => r.rawi === 'حفص');
   // مصحف التجويد لحفص وحده، بخط الصفحة الملوّن؛ وكذا المصحف بلا خلافات والقراءات في الهامش: نص حفص مهما اختير من الرواة
   if (S.tajweed || HAFS_MODE()) return {r: hafs, count: 6, glyph: true, misr: 'kufi', mixed: false};
+  // راوٍ واحد ليس لروايته مصحف مطبوع: نصه مركّب من مواضع خلافه (tarkib.js)، في عرض المصحف وحده
+  if (S.view === 'mushaf' && sel.length === 1 && !sel[0].ed) {
+    const m = MISR[sel[0].qari] || 'kufi';
+    return {r: {...sel[0], font: Tarkib.FONT, tk: true}, count: COUNT_OF(m, sel), glyph: false, misr: m, mixed: false};
+  }
   if (misrs.size !== 1) return {r: hafs, count: 6, glyph: true, misr: 'kufi', mixed: sel.length > 0};
   const m = [...misrs][0];
   const def = META.riwayat.find(x => x.rawi === MISR_DEFAULT[m] && x.ed);
   let r = m === 'shami' ? hafs : sel.find(x => x.id === def.id) || sel.find(x => x.ed) || def;
-  const count = m === 'madani' ? (sel.every(x => x.qari === 'أبو جعفر') ? 1 : 2) : {makki: 3, basri: 5, shami: 4, kufi: 6}[m];
+  const count = COUNT_OF(m, sel);
   return {r, count, glyph: r.ed === 1 && count === 6, misr: m, mixed: false};
 }
 // مصحف العرض (قائمة «المصاحف»): s بلا خلافات، h القراءات في الهامش (hamish.js)، q مصاحف الروايات، tj التجويد.
@@ -107,7 +113,9 @@ function spanDiffers(sp) {
   }
   return reads.size > 1;
 }
+const TKT = new Map();  // نص الراوي المركّب: «رقم الراوي:المعرّف» -> نص الكلمة، يُملأ لسور الصفحة قبل رسمها
 const textOf = (w, r) => {
+  if (r.tk) return w.k ? (t => t === '' ? null : t ?? w.h)(TKT.get(`${r.id}:${w.k}`)) : null;
   if (!r.ed || r.ed === 1) return w.h;
   if (w.t && r.ed in w.t) return w.t[r.ed] === 0 ? null : w.t[r.ed];
   return w.h;
@@ -226,7 +234,7 @@ function lineHTML(L, glyph) {
     } else {
       const t = textOf(w, r);
       if (t == null) continue;
-      h += w.k ? `<button class="${cls.join(' ')}" ${attr}>${esc(t)}</button>` : `<span class="w">${esc(t)}</span>`;
+      h += w.k ? `<button class="${cls.join(' ')}" ${attr}${r.tk ? Tarkib.fontStyle(t) : ''}>${esc(t)}</button>` : `<span class="w">${esc(t)}</span>`;
       if (w.e && w.e[r.count]) h += `<span class="mk">۝${ar(w.e[r.count])}</span>`;
     }
   }
@@ -285,11 +293,13 @@ async function renderMushaf() {
     const kd = await khilafOf(s);
     if (kd) { for (const sp of kd.spans) for (const k of sp.keys) addSpan(k, sp); for (const pt of kd.waqf || []) waqfOf.set(pt.k, pt); }
   }
+  if (r.tk) for (const {out} of await Promise.all([...ss].map(s => Tarkib.surah(s, r)))) for (const [k, t] of out) TKT.set(`${r.id}:${k}`, t);
   if (my !== seq) return;
   sp.classList.toggle('two', pages.length > 1);
   sp.classList.toggle('hm-on', hm);
   sp.innerHTML = datas.map(d => pageHTML(d, glyph)).join('') + (hm ? '<aside class="hm" aria-label="القراءات في الهامش"></aside>' : '');
   sp.querySelectorAll('.pg').forEach(fit);
+  if (r.tk) tarkibKey();
   if (hm) await Hamish.render(sp.querySelector('.hm'), datas[0]);
   if (my !== seq) return;
   if (typeof Player !== 'undefined') Player.paint();
@@ -1025,6 +1035,7 @@ function mushafLabel() {
   const M = MUSHAF();
   if (!S.picks.length) return 'لم يُختر أحد: مصحف حفص على الأصل وعدّه الكوفي، بلا علامات خلاف';
   if (M.mixed) return 'اختلفت أمصار المختارين: المصحف الكوفي (حفص) وعدّه، ومواضع خلافهم معلَّمة';
+  if (M.r.tk) return `نص ${rwName(M.r)} مركّب من مواضع الخلاف (مسودة)، والعدّ ${COUNT_NAME[M.count]}`;
   const by = M.misr === 'shami' ? 'لا يتوفر بعدُ مصحف شامي، فالنص نص حفص' : `بنص مصحف ${rwName(M.r)}`;
   return `المصحف ${MISR_NAME[M.misr]} (${by})، والعدّ ${COUNT_NAME[M.count]}`;
 }
@@ -1113,11 +1124,24 @@ function markMode() {
     if (inM && b.dataset.mode === S.mode) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
 }
-// أزرار المصاحف السبعة فوق المصحف: زر واحد ينقل الصفحة إلى الرواية في موضعها، وتبقى مواضع مخالفتها لحفص معلَّمة
+// أزرار الرواة العشرين فوق المصحف، كل قارئ وراوياه: زر واحد ينقل الصفحة إلى الرواية في موضعها، وتبقى مواضع مخالفتها لحفص معلَّمة.
+// سبعة منها نصها مصحف المجمع المطبوع، والباقي مركّب (tarkib.js) وعليه تنبيهه
 function riwayaStrip() {
   const one = S.picks.length === 1 ? +S.picks[0].split(':')[1] : S.picks.length ? 0 : META.riwayat.find(r => r.rawi === 'حفص').id;
-  return `<div class="rwb" role="group" aria-label="الرواية">${[...mushafs()].sort((x, y) => (y.rawi === 'حفص') - (x.rawi === 'حفص')).map(r =>
-    `<button type="button" data-rw="${r.id}" aria-pressed="${r.id === one}">${esc(rwName({...r, qari: QARI_GEN[r.qari] || r.qari}))}</button>`).join('')}</div>`;
+  const qurra = new Map();
+  for (const r of META.riwayat) { if (!qurra.has(r.qari)) qurra.set(r.qari, []); qurra.get(r.qari).push(r); }
+  const cur = META.riwayat.find(r => r.id === one);
+  return `<div class="rwb" role="group" aria-label="الرواية">${[...qurra].map(([q, rs]) => `<span class="rwq"><b>${esc(q === 'خلف' ? 'خلف العاشر' : q)}</b>${rs.map(r =>
+    `<button type="button" data-rw="${r.id}" class="${r.ed ? '' : 'tk'}" aria-pressed="${r.id === one}">${esc(r.rawi)}</button>`).join('')}</span>`).join('')}</div>${cur && !cur.ed ? tarkibNote(cur) : ''}`;
+}
+// تنبيه النص المركّب، ومفتاح العلامات التي ترد في الوجه المعروض (يُملأ بعد رسمه)
+const TK_KEY = [[/\u065c(?!م)/, 'رٜىٰ', 'إمالة'], [/\u06ea/, 'ر۪ىٰ', 'تقليل'], [/\u06dc/, 'لۡۜ', 'سكت'], [/ص\u06ec/, 'ص۬', 'إشمام الصاد زايًا'],
+  [/[قسغجح]\u06ec/, 'ق۬يلَ', 'إشمام الكسر الضم'], [/[\u0876\u0879\u0887]/, 'ءَ\u0876', 'همزة مسهّلة أو مبدلة']];
+const tarkibNote = r => `<div class="tkn"><b>مسودة تحتاج مراجعة متخصص.</b> نص هذه الرواية مركّب من مواضع الفرش والأصول في مكنز على رسم مصحف ${r.rawi === 'قنبل' ? 'البزي' : 'حفص'}، وصلًا لا وقفًا، وعلامات الوقف منه. وما فيه للراوي وجهان كُتب أحدهما، والآخر في لوحة الكلمة.<div class="tkk"></div></div>`;
+function tarkibKey() {
+  const k = $('#rwbar .tkk'); if (!k) return;
+  const t = [...document.querySelectorAll('#mushaf .w')].map(x => x.textContent).join(' ');
+  k.innerHTML = TK_KEY.filter(([re]) => re.test(t)).map(([, s, n]) => `<span><i style="font-family:'rw-${Tarkib.fontOf(s)}'">${s}</i>${n}</span>`).join('');
 }
 const QARI_GEN = {'أبو عمرو': 'أبي عمرو', 'أبو جعفر': 'أبي جعفر'};
 // فوق المصحف: مفتاح الألوان في مصحف التجويد، وأزرار الروايات في مصاحف الروايات، ولا شيء في غيرهما
@@ -1129,6 +1153,7 @@ function renderLegend() {
     : '';
   const B = $('#rwbar'), on = S.view === 'mushaf' && S.mode === 'q';
   B.hidden = !on; B.innerHTML = on ? riwayaStrip() : '';
+  B.querySelector('[aria-pressed=true]')?.scrollIntoView({block: 'nearest', inline: 'center'});  // على الجوال صف واحد يُسحب
   B.querySelectorAll('[data-rw]').forEach(b => b.onclick = () => {
     const r = META.riwayat.find(x => x.id === +b.dataset.rw);
     S.matn = r.matn; S.picks = [pk(r.matn, r.id)]; S.tariq = null;

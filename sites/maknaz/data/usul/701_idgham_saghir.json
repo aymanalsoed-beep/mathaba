@@ -73,6 +73,34 @@
    "page": "10-11",
    "file": "data/usul/bahja_p10-15.txt",
    "line": 2
+  },
+  "bd_t": {
+   "source": "البدور الزاهرة",
+   "volume": "1",
+   "page": "44",
+   "file": "data/budur/takmila.txt",
+   "line": 57
+  },
+  "bd_d": {
+   "source": "البدور الزاهرة",
+   "volume": "1",
+   "page": "177",
+   "file": "data/budur/takmila.txt",
+   "line": 58
+  },
+  "bd_z": {
+   "source": "البدور الزاهرة",
+   "volume": "1",
+   "page": "132",
+   "file": "data/budur/takmila.txt",
+   "line": 59
+  },
+  "bd_j": {
+   "source": "البدور الزاهرة",
+   "volume": "1",
+   "page": "120",
+   "file": "data/budur/takmila.txt",
+   "line": 60
   }
  },
  "rules": [
@@ -197,6 +225,10 @@
        "p": "خلف",
        "text": "x1",
        "qari": "حمزة"
+      },
+      {
+       "p": "خلف",
+       "text": "bd_t"
       }
      ]
     }
@@ -323,6 +355,10 @@
        "p": "ابن ذكوان",
        "text": "x1",
        "qari": "ابن عامر"
+      },
+      {
+       "p": "خلف",
+       "text": "bd_d"
       }
      ]
     }
@@ -400,6 +436,10 @@
       {
        "p": "يعقوب",
        "text": "y1"
+      },
+      {
+       "p": "خلف",
+       "text": "bd_z"
       }
      ]
     },
@@ -529,6 +569,10 @@
       {
        "p": "يعقوب",
        "text": "y1"
+      },
+      {
+       "p": "خلف",
+       "text": "bd_j"
       }
      ]
     },

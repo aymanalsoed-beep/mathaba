@@ -133,6 +133,20 @@
    "page": "10-11",
    "file": "data/usul/bahja_p10-15.txt",
    "line": 2
+  },
+  "bd_yadih": {
+   "source": "البدور الزاهرة",
+   "volume": "1",
+   "page": "51",
+   "file": "data/budur/takmila.txt",
+   "line": 66
+  },
+  "bd_turz": {
+   "source": "البدور الزاهرة",
+   "volume": "1",
+   "page": "163",
+   "file": "data/budur/takmila.txt",
+   "line": 67
   }
  },
  "rules": [
@@ -1258,6 +1272,34 @@
       {
        "p": "خلف",
        "text": "bahja_asl"
+      },
+      {
+       "p": "نافع",
+       "text": "bd_yadih"
+      },
+      {
+       "p": "ابن كثير",
+       "text": "bd_yadih"
+      },
+      {
+       "p": "أبو عمرو",
+       "text": "bd_yadih"
+      },
+      {
+       "p": "ابن عامر",
+       "text": "bd_yadih"
+      },
+      {
+       "p": "عاصم",
+       "text": "bd_yadih"
+      },
+      {
+       "p": "حمزة",
+       "text": "bd_yadih"
+      },
+      {
+       "p": "الكسائي",
+       "text": "bd_yadih"
       }
      ]
     },
@@ -1314,6 +1356,34 @@
       {
        "p": "خلف",
        "text": "bahja_asl"
+      },
+      {
+       "p": "نافع",
+       "text": "bd_turz"
+      },
+      {
+       "p": "ابن كثير",
+       "text": "bd_turz"
+      },
+      {
+       "p": "أبو عمرو",
+       "text": "bd_turz"
+      },
+      {
+       "p": "ابن عامر",
+       "text": "bd_turz"
+      },
+      {
+       "p": "عاصم",
+       "text": "bd_turz"
+      },
+      {
+       "p": "حمزة",
+       "text": "bd_turz"
+      },
+      {
+       "p": "الكسائي",
+       "text": "bd_turz"
       }
      ]
     },

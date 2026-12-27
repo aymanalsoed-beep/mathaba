@@ -90,12 +90,6 @@ body{padding-bottom:130px}
 .fixed{font-size:14px;color:var(--muted);align-self:center}
 .lens-note{font-size:13px;color:var(--muted);align-self:center;flex-basis:100%}
 .lens-note:empty{display:none}
-dialog.choose{border:0;background:var(--card,#fff);color:var(--ink);border-radius:18px;max-width:600px;width:calc(100vw / var(--ui-z, 1) - 24px);padding:22px 26px;box-shadow:0 20px 60px rgba(35,40,79,.3)}
-dialog.choose::backdrop{background:rgba(35,40,79,.55)}
-.ch-ctl{background:var(--card,#fff);color:var(--ink);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
-.ch-ctl .seg{flex-basis:100%;width:max-content}
-.ch-go{text-align:center;margin-top:16px}
-.ch-go .btn{font-size:17px;padding:8px 26px}
 .wajh.mine{background:var(--tint);border-color:var(--fay)}
 .tag.me{background:var(--fay);color:var(--on-accent,#fff);font-weight:700}
 
@@ -557,10 +551,9 @@ dialog#about::backdrop{background:rgba(35,40,79,.45)}
 .pl-lk{border-color:var(--fay)}
 /* شريط العدسة والتلاوة ومنتقي البداية بألوان مثابة (الطراز الذي اختاره القارئ، من read-font.js):
    أرضية الأزرار التي فوق الوجه نفسها، والمختار بلون الطراز، بلا كحلي مكنز وفيروزيه القديمين */
-.lens,.ch-ctl{--nili:var(--card,#fff);--nili2:var(--paper);--on-nili:var(--ink);--fay:var(--accent,#14213D);--fay-l:var(--muted)}
+.lens{--nili:var(--card,#fff);--nili2:var(--paper);--on-nili:var(--ink);--fay:var(--accent,#14213D);--fay-l:var(--muted)}
 .lens{border-top:1px solid var(--line)}
-.ch-ctl{border:1px solid var(--line)}
-.lens :where(button,select,input,.seg,.pq,.player,.lens-pick),.ch-ctl :where(button,select,input,.seg,.pq),.lens #plRec,.lens .fld select,.ch-ctl .fld select,.lens .pl-f :is(select,input),.lens .pq .qb,.ch-ctl .pq .qb{border-color:var(--line)}
+.lens :where(button,select,input,.seg,.pq,.player,.lens-pick),.lens #plRec,.lens .fld select,.lens .pl-f :is(select,input),.lens .pq .qb{border-color:var(--line)}
 .lens .pl-lk{border-color:var(--fay)}
 .pq .qb.half{background:color-mix(in srgb,var(--fay) 22%,transparent)}
 .lens{display:flex;flex-wrap:wrap;align-items:center}
@@ -737,3 +730,40 @@ details.rwm[open]>summary{margin-bottom:8px}
 }
 .jm-su{display:flex;flex-direction:row;align-items:center;gap:8px;margin-bottom:8px}.jm-su select{flex:1}
 .jm-pg input{width:72px}
+
+/* مصاحف الروايات: أزرار الرواية فوق المصحف، صف واحد يُسحب على الجوال */
+.rwb{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.rwb button{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.rwb button[aria-pressed=true]{background:var(--accent,#14213D);border-color:var(--accent,#14213D);color:var(--on-accent,#fff);font-weight:700}
+.lens.no-pick #lensBody{display:none}
+@media (max-width:700px){.rwb{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}}
+
+/* القراءات في الهامش (hamish.js): الوجه ثابت والهامش بجانبه، وعلى الشاشة الضيقة تحته */
+.w.hm-f{color:#0F7F74;background:var(--farsh-bg)}
+.w.hm-u{box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--usul) 55%,transparent)}
+.spread.hm-on{display:grid;grid-template-columns:minmax(0,560px) minmax(300px,520px);gap:20px;align-items:start}
+.hm-on .pg{width:100%;position:sticky;top:var(--mth-stick,0px)}
+.hm{font-size:15.5px;line-height:1.55;overflow-wrap:anywhere}
+.hm h2{font-size:19px;margin:14px 0 6px}
+.hm h3{font-size:15.5px;margin:10px 0 2px;color:var(--muted)}
+.hm h4{font-size:15px;margin:0;font-weight:700}
+.hm p{margin:1px 0}
+.hm small{color:var(--muted);font-size:.86em}
+.hm-i{padding:7px 10px;border-top:1px solid var(--line);scroll-margin-top:calc(var(--mth-stick,0px) + 12px)}
+.hm-i.on{background:color-mix(in srgb,var(--fay) 10%,transparent)}
+.hm-r{color:var(--muted)}
+.hm-q,.hm-w{font-family:'rw-hafs',var(--quran);font-size:21px;line-height:1.7}
+.hm-am{font-family:var(--quran);font-size:.86em}
+.hm-farsh .hm-i{position:relative;padding-inline-start:38px;border-inline-start:4px solid var(--farsh);background:color-mix(in srgb,var(--farsh) 7%,transparent)}
+.hm-farsh .hm-i.on{background:color-mix(in srgb,var(--farsh) 24%,transparent)}
+.hm-farsh p:not(.hm-r) .hm-q{color:#0F7F74}
+.hm-n{position:absolute;inset-inline-start:8px;top:11px;font-weight:700;color:#0F7F74}
+.hm-b{--c:hsl(var(--h) 60% 32%);border-inline-start:4px solid var(--c);margin-bottom:8px;background:color-mix(in srgb,var(--c) 5%,transparent)}
+.hm-b summary{cursor:pointer;padding:5px 10px;color:var(--c);font-weight:800;font-size:16.5px}
+.hm-ws{display:flex;flex-wrap:wrap;gap:0 10px}
+.hm-w{background:none;border:0;padding:0 2px;color:var(--c);cursor:pointer;border-radius:5px}
+.hm-w small{font-family:var(--ui);font-size:12px;margin-inline-start:2px}
+.hm-w.on{outline:2px solid var(--c)}
+[data-theme=dark] :is(.w.hm-f,.hm-farsh p:not(.hm-r) .hm-q,.hm-n){color:#7FD6CB}
+[data-theme=dark] .hm-b{--c:hsl(var(--h) 55% 74%)}
+@media (max-width:900px){.spread.hm-on{grid-template-columns:minmax(0,560px);justify-content:center}.hm-on .pg{position:static}}

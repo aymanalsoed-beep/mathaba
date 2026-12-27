@@ -14,7 +14,7 @@ const WAQF = {kamil: 'كامل', tam: 'تام', kafi: 'كافٍ', hasan: 'حسن
 const WAQF_NO = new Set(['naqis', 'qabih', 'la_waqf', 'mamnu']);
 
 let META;
-const S = {page: 1, sel: null, view: 'mushaf', matn: 'shatibiyya', picks: ['shatibiyya:10'], tariq: null, all: true, pm: localStorage.getItem('maknaz.pm') || 'sd'};
+const S = {page: 1, sel: null, view: 'mushaf', matn: 'shatibiyya', picks: ['shatibiyya:10'], tariq: null, mode: 's', all: true, pm: localStorage.getItem('maknaz.pm') || 'sd'};
 const MATN = {shatibiyya: 'الشاطبية', durra: 'الدرة', tayyiba: 'الطيبة'};
 const MATN_TARIQ = {shatibiyya: 'طريق الشاطبية (التيسير للداني)', durra: 'طريق الدرة (تحبير التيسير)'};
 // المختارون: كل اختيار رواية من متن (الشاطبية أو الدرة أو الطيبة)، وتجتمع اختيارات المتون كلها،
@@ -32,8 +32,8 @@ const COUNT_NAME = {1: 'المدني الأول', 2: 'المدني الأخير'
 function MUSHAF() {
   const sel = META.riwayat.filter(r => RIDS().includes(r.id)), misrs = new Set(sel.map(r => MISR[r.qari] || 'kufi'));
   const hafs = META.riwayat.find(r => r.rawi === 'حفص');
-  // مصحف التجويد لحفص وحده، بخط الصفحة الملوّن
-  if (S.tajweed) return {r: hafs, count: 6, glyph: true, misr: 'kufi', mixed: false};
+  // مصحف التجويد لحفص وحده، بخط الصفحة الملوّن؛ وكذا المصحف بلا خلافات والقراءات في الهامش: نص حفص مهما اختير من الرواة
+  if (S.tajweed || HAFS_MODE()) return {r: hafs, count: 6, glyph: true, misr: 'kufi', mixed: false};
   if (misrs.size !== 1) return {r: hafs, count: 6, glyph: true, misr: 'kufi', mixed: sel.length > 0};
   const m = [...misrs][0];
   const def = META.riwayat.find(x => x.rawi === MISR_DEFAULT[m] && x.ed);
@@ -41,6 +41,11 @@ function MUSHAF() {
   const count = m === 'madani' ? (sel.every(x => x.qari === 'أبو جعفر') ? 1 : 2) : {makki: 3, basri: 5, shami: 4, kufi: 6}[m];
   return {r, count, glyph: r.ed === 1 && count === 6, misr: m, mixed: false};
 }
+// مصحف العرض (قائمة «المصاحف»): s بلا خلافات، h القراءات في الهامش (hamish.js)، q مصاحف الروايات، tj التجويد.
+// ولا أثر له خارج عرض المصحف: التحضير ومصحف الجمع وصفحة الآية تتبع اختياراتها
+const MODES = ['s', 'h', 'q', 'tj'];
+const HAFS_MODE = () => S.view === 'mushaf' && (S.mode === 's' || S.mode === 'h');
+const TWO = () => innerWidth >= 1150 && !(S.view === 'mushaf' && S.mode === 'h');  // الهامش يأخذ موضع الوجه الثاني
 const RW = () => { const M = MUSHAF(); return {...M.r, count: M.count}; };
 const rwName = r => `${r.rawi} عن ${r.qari}`;
 const spanOf = new Map();  // المعرّف -> موضع الخلاف (الفرش أولى)
@@ -208,8 +213,11 @@ function lineHTML(L, glyph) {
     if (w.k) words.set(w.k, w);
     const cls = ['w'];
     // مصحف التجويد بلا علامات الخلاف بين القراء
-    if (w.k && !S.tajweed && differs(w.k)) cls.push('x' + (w.x || 'f'));
-    if (w.k && !S.tajweed && waqfDiffers(w.k)) cls.push('wq');
+    if (w.k && HAFS_MODE()) { if (S.mode === 'h') cls.push(...Hamish.cls(w.k)); }
+    else if (w.k && !S.tajweed) {
+      if (differs(w.k)) cls.push('x' + (w.x || 'f'));
+      if (waqfDiffers(w.k)) cls.push('wq');
+    }
     if (w.k && S.sel === w.k) cls.push('on');
     const attr = w.k ? `data-k="${w.k}" title="${esc(w.h)} (${w.k})"` : '';
     if (glyph) {
@@ -257,7 +265,7 @@ function fit(pg) {
 
 let seq = 0;
 async function renderMushaf() {
-  const my = ++seq, two = innerWidth >= 1150;
+  const my = ++seq, two = TWO(), hm = HAFS_MODE() && S.mode === 'h';
   S.page = Math.min(Math.max(1, S.page), META.pages);
   const pages = two ? (S.page % 2 ? [S.page, S.page + 1] : [S.page - 1, S.page]).filter(p => p >= 1 && p <= META.pages) : [S.page];
   syncNav();
@@ -279,8 +287,11 @@ async function renderMushaf() {
   }
   if (my !== seq) return;
   sp.classList.toggle('two', pages.length > 1);
-  sp.innerHTML = datas.map(d => pageHTML(d, glyph)).join('');
+  sp.classList.toggle('hm-on', hm);
+  sp.innerHTML = datas.map(d => pageHTML(d, glyph)).join('') + (hm ? '<aside class="hm" aria-label="القراءات في الهامش"></aside>' : '');
   sp.querySelectorAll('.pg').forEach(fit);
+  if (hm) await Hamish.render(sp.querySelector('.hm'), datas[0]);
+  if (my !== seq) return;
   if (typeof Player !== 'undefined') Player.paint();
   // تحميل الصفحات المجاورة مسبقًا
   for (const p of [pages[0] - 1, pages[pages.length - 1] + 1]) if (p >= 1 && p <= META.pages) { pageData(p); if (glyph) pageFont(p); }
@@ -1088,42 +1099,47 @@ async function openTajweedWord(k, s, a, w, h) {
   $('#pbody').querySelectorAll('[data-tjclear]').forEach(b => b.onclick = () => { S.tjPicks = []; save(); });
 }
 // المصحفان في القائمة العليا: مصحف القراءات (الأصل) ومصحف التجويد. لكلٍّ مفتاحه ولوحته
-function setMode(tj) {
-  S.tajweed = tj; localStorage.setItem('maknaz.tajweed', tj ? '1' : '');
+function setMode(mode) {
+  S.mode = mode; S.tajweed = mode === 'tj';
+  localStorage.setItem('maknaz.mode', mode);
   if (S.view !== 'mushaf') { location.hash = `#p/${S.page}`; return; }
-  closePanel(); $('#lens').hidden = tj; applyLens(); markMode();
-  if (typeof Player !== 'undefined') Player.render();
+  closePanel(); renderBar(); applyLens(); markMode();
 }
 function markMode() {
   const inM = S.view === 'mushaf';
+  $('#lens').classList.toggle('no-pick', HAFS_MODE());  // لا أثر لاختيار الرواة فيهما: يبقى شريط التلاوة وحده
+  $('#lens').hidden = inM && S.tajweed;
   document.querySelectorAll('.tops [data-mode]').forEach(b => {
-    if (inM && (b.dataset.mode === 'tj') === !!S.tajweed) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    if (inM && b.dataset.mode === S.mode) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
 }
-// مفتاح الألوان في مصحف التجويد وحده؛ ولا شريط في مصحف القراءات
+// أزرار المصاحف السبعة فوق المصحف: زر واحد ينقل الصفحة إلى الرواية في موضعها، وتبقى مواضع مخالفتها لحفص معلَّمة
+function riwayaStrip() {
+  const one = S.picks.length === 1 ? +S.picks[0].split(':')[1] : S.picks.length ? 0 : META.riwayat.find(r => r.rawi === 'حفص').id;
+  return `<div class="rwb" role="group" aria-label="الرواية">${[...mushafs()].sort((x, y) => (y.rawi === 'حفص') - (x.rawi === 'حفص')).map(r =>
+    `<button type="button" data-rw="${r.id}" aria-pressed="${r.id === one}">${esc(rwName({...r, qari: QARI_GEN[r.qari] || r.qari}))}</button>`).join('')}</div>`;
+}
+const QARI_GEN = {'أبو عمرو': 'أبي عمرو', 'أبو جعفر': 'أبي جعفر'};
+// فوق المصحف: مفتاح الألوان في مصحف التجويد، وأزرار الروايات في مصاحف الروايات، ولا شيء في غيرهما
 function renderLegend() {
-  $('#legend').innerHTML = S.tajweed
+  const L = $('#legend');
+  L.innerHTML = S.tajweed
     ? TJ_KEY.map(([c, t]) => `<span><i class="sw" style="background:${c}"></i>${t}</span>`).join('') +
       '<span class="muted">رواية حفص عن عاصم.</span><a class="muted" href="#j">أحكام التجويد ومواضعها</a>'
     : '';
+  const B = $('#rwbar'), on = S.view === 'mushaf' && S.mode === 'q';
+  B.hidden = !on; B.innerHTML = on ? riwayaStrip() : '';
+  B.querySelectorAll('[data-rw]').forEach(b => b.onclick = () => {
+    const r = META.riwayat.find(x => x.id === +b.dataset.rw);
+    S.matn = r.matn; S.picks = [pk(r.matn, r.id)]; S.tariq = null;
+    saveLens(); renderBar(); applyLens();
+  });
 }
 function applyLens() {
   renderLegend();
   if (S.view === 'ayah') route(); else renderMushaf();
   if (!$('#panel').hidden && S.sel) openWord(S.sel);
 }
-function chooser() {
-  const dl = $('#choose');
-  const draw = () => {
-    dl.querySelector('.ch-body').innerHTML = `<p>اختر من تريد من القراء أو الرواة في أي متن: الشاطبية أو الدرة أو الطيبة، وتجتمع اختياراتك من المتون كلها في المصحف. اختيار القارئ يختار راوييه، ويمكن اختيار راوٍ وحده. وإن لم تختر أحدًا ظهر مصحف حفص بلا علامات خلاف. ويمكنك تغيير ذلك متى شئت من الشريط أسفل الصفحة.</p>
-      <div class="ch-ctl">${lensControls('c', true)}</div>`;
-    bindLens(dl, 'c', () => draw());
-  };
-  draw();
-  dl.querySelector('#chGo').onclick = () => { saveLens(); dl.close(); renderBar(); applyLens(); };
-  dl.showModal();
-}
-
 // ——— مصاحف الروايات ———
 // مصاحف المجمع الرقمية المتوفرة في «مرقوم»، ويُجمع منها ما اتفق في كتابة الكلمة أو الآية
 const mushafs = () => META.riwayat.filter(r => r.ed);
@@ -1203,7 +1219,7 @@ async function route() {
     location.replace(`../تعاهد/#متون${id ? `/mk${id[1]}` : ''}`);
     return;
   }
-  $('#lists').hidden = true; $('#isnad').hidden = true; $('#jm').hidden = true; document.body.classList.remove('in-jm');
+  $('#lists').hidden = true; $('#isnad').hidden = true; $('#rwbar').hidden = true; $('#jm').hidden = true; document.body.classList.remove('in-jm');
   const tah = /^t(\/|$)/.test(h);
   $('#pagek').hidden = true; $('#tawjihv').hidden = !/^tj(\/|$)/.test(h);
   $('#tahdir').hidden = !tah; $('#lens').hidden = tah || S.tajweed; $('#legend').hidden = tah; $('#tajweed').hidden = true; $('#mutun').hidden = true;
@@ -1303,7 +1319,7 @@ async function route() {
     const ay = await ayatOf(+m[1]); const x = ay?.a.find(v => v.n === +m[2]); if (x) { S.page = x.p; syncNav(); }
     return;
   }
-  $('#mushaf').hidden = false; $('#ayah').hidden = true; S.view = 'mushaf'; markMode();
+  $('#mushaf').hidden = false; $('#ayah').hidden = true; S.view = 'mushaf'; markMode(); renderLegend();
   document.title = 'مَكْنَز — القرآن كما تُلُقّي';
   if ((m = h.match(/^w\/(\d+):(\d+):(\d+)$/))) {
     const [s, a] = [+m[1], +m[2]];
@@ -1330,12 +1346,11 @@ async function init() {
   $('#surah').innerHTML = META.surahs.map(s => `<option value="${s.n}">${ar(s.n)}. ${esc(s.name)}</option>`).join('');
   $('#surah').onchange = e => go(META.surahs[e.target.value - 1].page);
   $('#page').onchange = e => go(+e.target.value);
-  $('#prev').onclick = () => go(S.page - (S.view !== 'jm' && (innerWidth >= 1150) ? 2 : 1));
-  $('#next').onclick = () => go(S.page + (S.view !== 'jm' && (innerWidth >= 1150) ? 2 : 1));
+  $('#prev').onclick = () => go(S.page - (S.view !== 'jm' && TWO() ? 2 : 1));
+  $('#next').onclick = () => go(S.page + (S.view !== 'jm' && TWO() ? 2 : 1));
   $('#closeP').onclick = closePanel;
-  S.tajweed = !!localStorage.getItem('maknaz.tajweed');
   try { S.tjPicks = (JSON.parse(localStorage.getItem('maknaz.tjpicks')) || []).filter(i => META.riwayat.some(r => r.id === i)); } catch (e) { S.tjPicks = []; }
-  document.querySelectorAll('.tops [data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode === 'tj'));
+  document.querySelectorAll('.tops [data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
   document.addEventListener('click', e => {
     const mk = e.target.closest('#mushaf .mk');
     if (mk && typeof Player !== 'undefined' && Player.has()) {
@@ -1343,6 +1358,7 @@ async function init() {
       if (p) { Player.playKey(p.dataset.k); return; }
     }
     const b = e.target.closest('.w[data-k]');
+    if (b && S.view === 'mushaf' && S.mode === 'h' && b.closest('.pg') && Hamish.show(b.dataset.k)) return;
     if (b && S.view !== 'tahdir' && S.view !== 'jm') { const k = b.dataset.k; history.replaceState(null, '', S.view === 'ayah' ? location.hash : `#w/${k}`); openWord(k); }
   });
   document.addEventListener('keydown', e => {
@@ -1365,10 +1381,12 @@ async function init() {
   addEventListener('hashchange', topTab); topTab();
   addEventListener('hashchange', route);
   const known = loadLens();
+  // من لم يختر مصحفًا بعد: المصحف بلا خلافات، إلا من كان اختار رواة أو مصحف التجويد قبل هذه القائمة
+  const md = localStorage.getItem('maknaz.mode'), other = S.picks.length > 1 || S.picks.some(x => META.riwayat.find(r => r.id === +x.split(':')[1])?.rawi !== 'حفص');
+  S.mode = MODES.includes(md) ? md : localStorage.getItem('maknaz.tajweed') ? 'tj' : known && other ? 'q' : 's';
+  S.tajweed = S.mode === 'tj';
   renderBar();
-  renderLegend();
   route();
-  if (!known && !/^#(t|h|m|sh|x|tj|jm|isnad|th|tn|gn)(\/|$)/.test(location.hash)) chooser();
   if (typeof Player !== 'undefined') Player.init();
 }
 init();

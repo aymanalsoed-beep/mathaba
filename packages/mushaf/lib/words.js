@@ -233,7 +233,11 @@ export async function wordBrief(key, sec = 'hub', p = 0) {
     const sp = (kh?.spans || []).filter((x) => x.keys.includes(key));
     const wj = sp.flatMap((x) => x.wujuh.map((v) => v.text));
     if (wj.length) rows.push(`${tag('maknaz')}${wj.length > 1 ? 'فيها خلاف: ' : ''}${wj.slice(0, 4).map((t) => `<span class="q">${esc(t)}</span>`).join(' / ')}${wj.length > 4 ? ' …' : ''}`);
-    else if (sec === 'maknaz') rows.push('<span class="muted">لا خلاف فيها في المدخل بعد</span>');
+    else if (sec === 'maknaz') {
+      // لا خلاف في فرشها، وقد يكون فيها أصول (مواضعها مضغوطة في occ وعناوينها في rules)
+      const us = [...new Set((kh?.occ || []).filter((o) => o[2].includes(key) && kh.rules?.[o[1]]?.m !== 't').map((o) => kh.rules[o[1]].title))];
+      rows.push(us.length ? `<span class="muted">أصول:</span> ${us.slice(0, 3).map(esc).join('، ')}${us.length > 3 ? ' …' : ''}` : '<span class="muted">لا خلاف فيها في المدخل بعد</span>');
+    }
   }
   if (want('marqum')) {
     const mw = mq?.find((x) => x.key === key);

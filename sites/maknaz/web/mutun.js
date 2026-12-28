@@ -100,7 +100,7 @@ const Mutun = (() => {
 
     h += `<div class="mt-views" role="tablist" aria-label="طريقة عرض الشروح">${VIEWS.map(v =>
       `<button role="tab" aria-selected="${v.k === view}" data-view="${v.k}" title="${v.d}">${v.t}</button>`).join('')}</div>`;
-    if (view === 'a' || view === 'b') h += `<div class="mt-shs"><span>الشروح الظاهرة:</span>${byDeath.map(s =>
+    if ('abe'.includes(view)) h += `<div class="mt-shs"><span>الشروح الظاهرة:</span>${byDeath.map(s =>
       `<label class="chip"><input type="checkbox" data-s="${s.id}"${shown.has(s.id) ? ' checked' : ''}> ${esc(s.short)}</label>`).join('')}</div>`;
     if (view === 'c') h += `<div class="mt-cmp-bar"><span>قارن بين:</span>${byDeath.map(s =>
       `<label class="chip"><input type="checkbox" data-c="${s.id}"${cmp.includes(s.id) ? ' checked' : ''}> ${esc(s.short)} <small>${s.death ? `ت ${ar(s.death)}` : ''}</small></label>`).join('')}
@@ -125,6 +125,7 @@ const Mutun = (() => {
       if (!segs.some(g => !isHead(g) && g.f <= r.n && g.t > r.n)) cur = null;
     }
     let bi = 0;
+    if (view === 'e') mathabaJami.clear();
     const body = blocks.map(b => {
       if (!b.vs) return b.h + (b.head && heads[b.n] ? headHTML(groupBySrc(heads[b.n]), src) : '');
       const ns = b.vs.map(r => r.n), lo = ns[0], hi = ns[ns.length - 1];
@@ -133,6 +134,9 @@ const Mutun = (() => {
       const per = groupBySrc(gs), verses = b.vs.map(r => r.h).join(''), k = bi++;
       const label = (g) => (g.f !== lo || g.t !== hi) ? `<div class="mt-onb">${g.f === g.t ? `على البيت ${ar(g.f)}` : `على الأبيات ${ar(g.f)}–${ar(g.t)}`}</div>` : '';
       const txt = list => list.map(g => label(g) + bodyOf(g) + `<div class="mt-pg">${pgTxt(g.pg)}</div>`).join('');
+      if (view === 'e') return pre + mathabaJami.block({open: ns.includes(at || sec?.f),
+        verses: b.vs.map(r => ({n: r.n, s: r.v.s, a: r.v.a, href: `#m/${id}/${r.n}`, on: at === r.n && at !== sec?.f})),
+        items: per.map(([s, x]) => ({id: s.id, short: s.short, who: who(s), html: () => txt(x), segs: x.map(g => ({f: g.f, t: g.t, x: g.x, pg: pgTxt(g.pg)}))}))});
       if (view === 'a') return pre + `<div class="mt-blk mt-va"><div class="mt-vv">${verses}</div><aside class="mt-list" aria-label="شروح ${lo === hi ? 'البيت' : 'الأبيات'}">${
           per.length ? per.map(([s]) => `<button data-blk="${k}" data-s="${s.id}"><b>${esc(s.short)}</b><small>${s.death ? `ت ${ar(s.death)}هـ` : ''}</small></button>`).join('') : '<span class="muted">لا شرح هنا</span>'}</aside></div>
         <div class="mt-open" id="mo${k}">${per.map(([s, x]) => `<section class="mt-col" data-s="${s.id}" hidden><h4>${esc(s.short)} <small>${who(s)}</small></h4>${txt(x)}</section>`).join('')}</div>`;
@@ -145,6 +149,7 @@ const Mutun = (() => {
     h += `<div class="mt-verses mt-view-${view}">${body}</div>`;
     $('#mutun').innerHTML = h + nav() + '</div>';
     malafBtn(m, d, sec, at, order.length ? order : byDeath.slice(0, 1), byDeath);
+    if (view === 'e') mathabaJami.bind($('#mutun'));
     const re = () => renderMatn(id, at);
     $('#mutun').querySelectorAll('[data-view]').forEach(bt => bt.onclick = () => { st.view = bt.dataset.view; localStorage.setItem('mutun.view', st.view); re(); });
     $('#mutun').querySelectorAll('.mt-shs input').forEach(c => c.onchange = () => {
@@ -237,6 +242,7 @@ const Mutun = (() => {
     {k: 'b', t: 'خط زمني', d: 'تحت كل بيت شروحه على خط الزمن، الأقدم وفاة فالأقدم'},
     {k: 'c', t: 'قارن بين الشروح', d: 'اختر شرحين أو ثلاثة أو الكل لتتجاور تحت كل بيت'},
     {k: 'd', t: 'اقرأ بشرح واحد', d: 'الباب متصلًا بشرح واحد تختاره'},
+    ...(window.mathabaJami ? [{k: 'e', t: 'الجامع', d: 'كلام الشراح كلهم على البيت في موضع واحد، مرتبًا على مطالبه، واضغط لفظًا من البيت لتقرأ ما قالوه فيه'}] : []),
   ];
   const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   const first = t => { const l = t.split('\n')[0]; return l.length > 90 ? l.slice(0, 90) + '…' : l; };
@@ -265,7 +271,7 @@ const Mutun = (() => {
       if (secAt[v.n] && (!sec || v.n !== sec.f)) rows.push({head: true, n: v.n, h: `<h3 class="mt-sec">${esc(secAt[v.n].t)}</h3>`});
       else if (!secs.length && prev && v.n !== prev + 1) rows.push({gap: true, h: '<div class="mt-gap">…</div>'});
       prev = v.n;
-      rows.push({n: v.n, secHead: !!(secAt[v.n] && (!sec || v.n !== sec.f)), h: `<div class="mt-v${at === v.n && at !== sec?.f ? ' on' : ''}" id="mv${v.n}"><a class="mt-n" href="#m/${id}/${v.n}">${ar(v.n)}</a><div class="mt-b"><span>${esc(v.s)}</span><span>${esc(v.a)}</span></div></div>`});
+      rows.push({n: v.n, v, secHead: !!(secAt[v.n] && (!sec || v.n !== sec.f)), h: `<div class="mt-v${at === v.n && at !== sec?.f ? ' on' : ''}" id="mv${v.n}"><a class="mt-n" href="#m/${id}/${v.n}">${ar(v.n)}</a><div class="mt-b"><span>${esc(v.s)}</span><span>${esc(v.a)}</span></div></div>`});
     }
     return rows;
   }

@@ -1,0 +1,22 @@
+/* العرض الجامع لشروح المتون (jami-mutun.js) في مكنز ومرقوم */
+.mj{--jc:var(--card,var(--surface,#fff));--ja:var(--gold,var(--fay,#A6731A));border-top:1px dashed var(--line);padding-bottom:10px}
+.mj .mt-v{border-top:0}
+.mj-w{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;border-radius:5px;text-decoration:underline dotted;text-decoration-color:var(--line);text-underline-offset:.5em}
+.mj-w:hover{text-decoration-color:var(--ja)}
+.mj-w[aria-pressed=true]{background:color-mix(in srgb,var(--ja) 20%,transparent);text-decoration-color:var(--ja)}
+.mj-go{border:1px solid var(--line);background:var(--jc);border-radius:999px;padding:4px 14px;font:inherit;font-size:14.5px;cursor:pointer}.mj-go:hover{border-color:var(--ja)}
+.mj-bar small{color:var(--muted)}
+.mj-sel{margin:4px 0 8px;font-size:15px}.mj-sel button{border:0;background:none;color:var(--ja);font:inherit;font-size:14px;cursor:pointer}
+.mj-ts{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+.mj-ts button{flex:none;border:1px solid var(--line);background:var(--jc);border-radius:999px;padding:4px 13px;font:inherit;font-size:14.5px;cursor:pointer;white-space:nowrap}
+.mj-ts button[aria-selected=true]{border-color:var(--ja);box-shadow:inset 0 0 0 1px var(--ja);font-weight:700}
+.mj-ts .mj-x{margin-inline-start:auto;border:0;background:none;color:var(--muted)}
+.mj-a{background:var(--jc);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0;font-size:16px}
+.mj-a header small{color:var(--muted);font-size:13px}
+.mj-t p{margin:5px 0;line-height:1.95;font-family:var(--serif,inherit)}
+.mj-a.cut .mj-t{max-height:11.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.mj-t mark{background:color-mix(in srgb,var(--ja) 26%,transparent);color:inherit;border-radius:3px}
+.mj-gap{color:var(--muted)}
+.mj-a footer{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:13.5px;color:var(--muted)}
+.mj-a footer button{border:0;background:none;color:var(--ja);font:inherit;padding:4px 0;cursor:pointer}.mj-a footer span{margin-inline-start:auto}
+.mj-by,.mj-no{font-size:13px;color:var(--muted);margin:6px 0 0}

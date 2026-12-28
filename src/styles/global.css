@@ -301,6 +301,11 @@ kbd { font-family: "IBM Plex Sans Arabic", Zain, sans-serif; font-size: 14px; bo
 .hasila .hs-e { margin: 0 0 12px; }
 .hasila .hs-e + .hs-e { border-top: 1px dashed var(--line); padding-top: 8px; }
 .hasila .hs-nk li { margin-bottom: 6px; }
+/* لوح مكنز كاملًا داخل مصحفه (lib/maknaz-full.js) */
+.mk-e { margin: 0 0 12px; }
+.mk-e + .mk-e { border-top: 1px dashed var(--line); padding-top: 10px; }
+.mk-e .wujuh { margin: 4px 0; }
+.mk-b { margin: 6px 0; line-height: 2; }
 .hasila table.mini { width: 100%; border-collapse: collapse; font-size: 13px; }
 .hasila table.mini th, .hasila table.mini td { border-bottom: 1px solid var(--line); padding: 3px 6px; text-align: start; }
 :root[data-theme="dark"] .hasila .hs-s { --c: var(--ink) !important; }

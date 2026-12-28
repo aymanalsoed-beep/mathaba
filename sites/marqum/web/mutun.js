@@ -19,6 +19,7 @@ const VIEWS = [
   {k: 'b', t: 'خط زمني', d: 'تحت كل بيت شروحه على خط الزمن، الأقدم وفاة فالأقدم'},
   {k: 'c', t: 'قارن بين الشروح', d: 'اختر شرحين أو ثلاثة أو الكل لتتجاور تحت كل بيت'},
   {k: 'd', t: 'اقرأ بشرح واحد', d: 'الباب متصلًا بشرح واحد تختاره'},
+  ...(window.mathabaJami ? [{k: 'e', t: 'الجامع', d: 'كلام الشراح كلهم على البيت في موضع واحد، مرتبًا على مطالبه، واضغط لفظًا من البيت لتقرأ ما قالوه فيه'}] : []),
 ];
 const who = s => `${esc(s.author)}${s.death ? ` (ت ${ar(s.death)}هـ)` : ''}`;
 const para = t => esc(t).split('\n').map(p => `<p>${p.replace(/﴿([^﴾]*)﴾/g, '<span class="ay">﴿$1﴾</span>')}</p>`).join('');
@@ -89,7 +90,7 @@ async function renderBab(m, si, at) {
 
   h += `<div class="mt-views" role="tablist" aria-label="طريقة عرض الشروح">${VIEWS.map(v =>
     `<button type="button" role="tab" aria-selected="${v.k === view}" data-view="${v.k}" title="${v.d}">${v.t}</button>`).join('')}</div>`;
-  if (view === 'a' || view === 'b') h += `<div class="mt-shs"><span>الشروح الظاهرة:</span>${byDeath.map(s =>
+  if ('abe'.includes(view)) h += `<div class="mt-shs"><span>الشروح الظاهرة:</span>${byDeath.map(s =>
     `<label class="chip"><input type="checkbox" data-s="${s.id}"${shown.has(s.id) ? ' checked' : ''}> ${esc(s.short)}</label>`).join('')}</div>`;
   if (view === 'c') h += `<div class="mt-bar"><span>قارن بين:</span>${byDeath.map(s =>
     `<label class="chip"><input type="checkbox" data-c="${s.id}"${cmp.includes(s.id) ? ' checked' : ''}> ${esc(s.short)} <small>${s.death ? `ت ${ar(s.death)}` : ''}</small></label>`).join('')}
@@ -107,6 +108,7 @@ async function renderBab(m, si, at) {
     if (!segs.some(g => g.f <= v[0] && g.t > v[0])) cur = null;
   }
   const groupBySrc = gs => order.map(s => [s, gs.filter(g => g.s === s.id)]).filter(([, x]) => x.length);
+  if (view === 'e') mathabaJami.clear();
   const body = blocks.map((b, k) => {
     const lo = b[0][0], hi = b[b.length - 1][0];
     const gs = segs.filter(g => g.t >= lo && g.t <= hi).sort((x, y) => rank[x.s] - rank[y.s] || x.f - y.f);
@@ -114,6 +116,9 @@ async function renderBab(m, si, at) {
     const label = g => (g.f !== lo || g.t !== hi) ? `<div class="mt-onb">${range(g.f, g.t, 'على البيت', 'على الأبيات')}</div>` : '';
     const txt = list => list.map(g => label(g) + (g.bayan ? `<div class="bayan"><b>بيان مرقوم:</b> ${esc(g.bayan)}</div>` : '') + para(g.x)
       + (g.note ? `<div class="note">${esc(g.note)}</div>` : '') + (g.pg ? `<div class="mt-pg">${esc(src[g.s].short)}، ${esc(g.pg)}</div>` : '')).join('');
+    if (view === 'e') return mathabaJami.block({rasm: m.fann !== 'عدّ', open: b.some(v => v[0] === (at || lo0)),
+      verses: b.map(([n, s, a]) => ({n, s, a, href: `#${id}/v${n}`, on: at === n && n !== lo0})),
+      items: per.map(([s, x]) => ({id: s.id, short: s.short, who: who(s), html: () => txt(x), segs: x.map(g => ({f: g.f, t: g.t, x: g.x, pg: g.pg || ''}))}))});
     if (view === 'a') return `<div class="mt-blk mt-va"><div>${verses}</div><aside class="mt-list" aria-label="الشروح">${
         per.length ? per.map(([s]) => `<button type="button" data-blk="${k}" data-s="${s.id}"><b>${esc(s.short)}</b><small>${s.death ? `ت ${ar(s.death)}هـ` : ''}</small></button>`).join('') : '<span class="by">لا شرح هنا</span>'}</aside></div>
       <div class="mt-open" id="mo${k}">${per.map(([s, x]) => `<section class="mt-col" data-s="${s.id}" hidden><h4>${esc(s.short)} <small>${who(s)}</small></h4>${txt(x)}</section>`).join('')}</div>`;
@@ -126,6 +131,7 @@ async function renderBab(m, si, at) {
   $('#mutun').innerHTML = h + `<div class="mt-verses mt-view-${view}">${body}</div>` + nav;
 
   const re = () => renderBab(m, si, at), R = $('#mutun');
+  if (view === 'e') mathabaJami.bind(R);
   R.querySelectorAll('[data-view]').forEach(bt => bt.onclick = () => { st.view = bt.dataset.view; try { localStorage.setItem('mutun.view', st.view); } catch {} re(); });
   R.querySelectorAll('.mt-shs input').forEach(c => c.onchange = () => { st.shown[id] = [...R.querySelectorAll('.mt-shs input:checked')].map(x => x.dataset.s); save('mutun.shown', st.shown); re(); });
   R.querySelectorAll('[data-c]').forEach(c => c.onchange = () => { st.cmp[id] = [...R.querySelectorAll('[data-c]:checked')].map(x => x.dataset.c); save('mutun.cmp', st.cmp); re(); });

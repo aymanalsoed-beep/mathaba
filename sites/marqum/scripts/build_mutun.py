@@ -44,7 +44,7 @@ def shuruh(mid, nums):
         for k in ('book', 'short', 'author', 'items'): assert sh.get(k), (mid, f, k)
         for it in sh['items']: assert it['from'] in nums and it['to'] in nums and it['from'] <= it['to'], (mid, f, it['from'])
         out.append(sh)
-    return sorted(out, key=lambda s: (s.get('death') or 9999, s['id']))  # الأقدم وفاة أولًا
+    return sorted(out, key=lambda s: (s.get('death') or s.get('tartib') or 9999, s['id']))  # الأقدم وفاة أولًا؛ وtartib سنة تقريبية للترتيب وحده لمن لم تثبت وفاته أو المعاصر، ولا تظهر للقارئ
 
 
 def main():

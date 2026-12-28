@@ -748,6 +748,21 @@ details.rwm[open]>summary{margin-bottom:8px}
 .rwk{margin:14px auto;font-size:13.5px;text-align:center;color:var(--muted)}
 .w.rwd{color:#C2183C}
 [data-theme=dark] .w.rwd{color:#FF8DA1}
+/* المصحف الجامع: الشاذ برتقالي، وما اجتمع فيه المتواتر والشاذ أحمر تحته خط برتقالي؛ والزران يخفيان أيهما شاء القارئ */
+:root{--shz:#A85F00}
+[data-theme=dark]{--shz:#F0B35A}
+.w.shz:not(.rwd),.mk-off-m .w.shz{color:var(--shz)}
+.w.shz.rwd{background:linear-gradient(var(--shz),var(--shz)) no-repeat 50% 100%/calc(100% - 4px) 2px}
+.mk-off-m .w.shz.rwd,.mk-off-x .w.shz.rwd{background:none}
+.mk-off-m .w.rwd:not(.shz),.mk-off-x .w.shz:not(.rwd),.mk-off-m.mk-off-x .w{color:inherit}
+#hmp-x{--hm-h:var(--shz)}
+.mkeys{display:flex;justify-content:center;gap:8px;margin:0 0 12px}
+.mkey{--c:#C2183C;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card,#fff);color:var(--ink);font:inherit;font-size:14.5px;cursor:pointer}
+.mkey-x{--c:var(--shz)}
+[data-theme=dark] .mkey-m{--c:#FF8DA1}
+.mkey::before{content:"";width:12px;height:12px;border:2px solid var(--c);border-radius:50%}
+.mkey[aria-pressed=true]::before{background:var(--c)}
+.mkey[aria-pressed=false]{color:var(--muted)}
 .w.rwt{color:#14803C}
 [data-theme=dark] .w.rwt{color:#7FD69A}
 .pmseg small{font-size:.86em;white-space:nowrap}

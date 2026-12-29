@@ -11,12 +11,12 @@
 .ms-tb svg, .ms-auto svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ms-tb[aria-pressed="true"] svg { fill: currentColor; }
 .ms-tb.ms-ok { background: var(--ms-ink); color: var(--ms-surface); }
-.ms-tt { padding: 0 10px; font-weight: 700; font-size: 15px; color: var(--ms-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ms-tt { cursor: pointer; padding: 0 10px; font-weight: 700; font-size: 15px; color: var(--ms-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .ms-off .ms-top, .ms-focus .ms-top { display: none; }
 
 /* إخفاء الأشرطة أثناء القراءة */
-.ms-bar, .ms-strip-on .ms-strip { transition: transform .25s; }
-.ms-hide .ms-bar, .ms-hide.ms-strip-on .ms-strip { transform: translateY(calc(100% + var(--ms-barh, 60px) + 8px)); }
+.ms-bar { transition: transform .25s; }
+.ms-hide .ms-bar { transform: translateY(calc(100% + var(--ms-barh, 60px) + 8px)); }
 .ms-hide .ms-top { transform: translateY(-140%); opacity: 0; pointer-events: none; }
 
 /* تكبير المصحف: تتسع الصفحة، ويُمرَّر أفقيًا إن جاوزت الشاشة */

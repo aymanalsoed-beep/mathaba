@@ -43,11 +43,16 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 .ms-b[aria-pressed="true"] { background: var(--ms-ink); color: var(--ms-surface); border-color: var(--ms-ink); }
 .ms-b[data-t="mark"][aria-pressed="true"] svg { fill: currentColor; }
 .ms-b:disabled { opacity: .35; cursor: default; }
-.ms-label { flex: 0 1 300px; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--ms-line); border-radius: 10px; background: var(--ms-bg); color: var(--ms-ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; padding: 0 10px; }
-.ms-label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* الاستماع والفهرس: أيقونة وتحتها اسمها */
+.ms-label, .ms-b.ms-lb { flex: none; width: auto; min-width: 58px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--ms-ink); font: inherit; cursor: pointer; padding: 0 6px; }
+.ms-b.ms-lb[hidden] { display: none; }
+:is(.ms-label, .ms-lb) small { font-size: 12px; line-height: 1.3; font-weight: 700; }
+.ms-lb svg { fill: currentColor; }
+:is(.ms-label, .ms-lb):hover { background: var(--ms-mark); }
 .ms-label[aria-expanded="true"] { border-color: var(--ms-ink); }
 .ms-sep { width: 1px; height: 26px; background: var(--ms-line); margin-inline: 4px; }
-@media (max-width: 420px) { .ms-bar { gap: 4px; padding-inline: 6px; } .ms-b { width: 36px; } .ms-label { font-size: 14px; padding: 0 6px; gap: 4px; } .ms-sep { margin-inline: 0; } }
+/* على الجوال واللوحي: السحب يقلّب، والعلامة والإعدادات في الشريط العلوي، فيبقى الاستماع والمزلاج والفهرس */
+@media (max-width: 900px) { .ms-bar { gap: 10px; padding-inline: 10px; } .ms-st-sl { flex: 1; } .ms-bar :is([data-go], [data-t="mark"], .ms-sep, .mt-b:not([aria-pressed="true"])) { display: none; } }
 
 /* أكمل من حيث توقفت */
 .ms-resume { position: fixed; inset-inline: 0; bottom: calc(72px + var(--ms-bottom, 0px)); margin: 0 auto; width: max-content; max-width: calc(100vw / var(--ui-z, 1) - 24px); z-index: 16; display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 14px; background: var(--ms-ink); color: var(--ms-surface); border-radius: 14px; box-shadow: 0 8px 30px rgba(15, 23, 42, .25); font-size: 15px; direction: rtl; }
@@ -65,15 +70,18 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
   .ms-fx { box-shadow: none; z-index: 9; }
   body.ms-docked main, body.ms-docked .ftr-in { padding-left: 360px; max-width: none; }
 }
-/* على الجوال والشاشات الضيقة: لوحة سفلية ثابتة الموضع فوق الشريط السفلي، لا درجًا يتبع رأس الصفحة في التمرير
-   (كان يبدأ تحت الرأس ما دام ظاهرًا، فيظهر مرة من أعلى ومرة قرب الأسفل بحسب موضع التمرير) */
+/* على الجوال والشاشات الضيقة: لوح واحد تحت اسم السورة، فوق كل لوح مفتوح */
 @media (max-width: 899px) {
-  .ms-fx, .ms-focus .ms-fx { inset-block: auto calc(64px + var(--ms-bottom, 0px)); inset-inline: 0; width: 100%; height: min(calc(78vh / var(--ui-z, 1)), calc(100dvh / var(--ui-z, 1) - 76px - var(--ms-bottom, 0px)));
-    border-right: 0; border-top: 1px solid var(--ms-line); border-radius: 16px 16px 0 0; transform: translateY(110%); transition: transform .22s ease; padding-top: 18px; }
-  .ms-fx.open { transform: none; }
-  .ms-fx::before { content: ''; position: absolute; top: 6px; left: 50%; width: 42px; height: 4px; margin-left: -21px; border-radius: 4px; background: var(--ms-line); }
+  .ms-on .ms-fx { inset-block: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-bottom)); inset-inline: 8px; width: auto; max-width: 640px; margin-inline: auto; z-index: 38; border: 0; border-radius: 18px; transform: translateY(-14px); opacity: 0; transition: transform .2s, opacity .2s, visibility .2s; }
+  .ms-on .ms-fx.open { transform: none; opacity: 1; }
+  .ms-back { z-index: 37; }
+  .mf .ms-fx { inset-block: calc(var(--mf-toph, 52px) + 6px) calc(30px + env(safe-area-inset-bottom)); padding-top: 12px; }
+  .mf .ms-back { top: var(--mf-toph, 52px); }
+  /* في ملء الشاشة تغلقه العلامة التي في الشريط فوقه */
+  .mf .ms-fx-h { order: 9; margin: 0; padding: 6px 0 8px; justify-content: center; } .mf .ms-fx-h > :is(h2, .ms-close, #mf-none) { display: none; } .mf .ms-fx-h:not(:has(.ms-inst:not([hidden]))) { display: none; } .mf .ms-inst { margin: 0; }
 }
 .ms-fx-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ms-fx-h :is(h2, .ms-inst) { white-space: nowrap; }
 .ms-fx-h h2 { font-size: 20px; margin: 0; }
 .ms-close { margin-inline-start: auto; width: 34px; height: 34px; border: 1px solid var(--ms-line); border-radius: 8px; background: var(--ms-bg); color: var(--ms-ink); cursor: pointer; }
 .ms-inst { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--ms-line); border-radius: 8px; background: var(--ms-bg); color: var(--ms-ink); font: inherit; font-size: 13px; font-weight: 700; padding: 3px 8px; cursor: pointer; }
@@ -82,8 +90,11 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 .ms-inst svg { width: 16px; height: 16px; }
 .ms-go { display: flex; gap: 6px; margin-bottom: 10px; }
 .ms-go input { flex: 1; min-width: 0; border: 1px solid var(--ms-line); border-radius: 8px; background: var(--ms-surface); color: var(--ms-ink); padding: 6px 10px; font: inherit; font-size: 15px; }
-.ms-tabs { display: flex; border: 1px solid var(--ms-line); border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+.ms-go .ms-btn { display: none; } /* مفتاح الإدخال، أو أول النتائج */
+.ms-tabs { order: -1; display: flex; gap: 2px; border-radius: 999px; padding: 4px; margin-bottom: 10px; background: var(--ms-mark); }
+.ms-fx-h { order: -2; }
 .ms-tabs button { flex: 1; border: 0; background: none; padding: 5px 4px; font: inherit; font-size: 15px; font-weight: 700; color: var(--ms-muted); cursor: pointer; }
+.ms-tabs button { border-radius: 999px; }
 .ms-tabs button[aria-selected="true"] { background: var(--ms-ink); color: var(--ms-surface); }
 .ms-list { flex: 1; overflow-y: auto; margin-inline: -14px; padding: 0 6px 16px; overscroll-behavior: contain; }
 .ms-r { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 7px 10px; border-radius: 8px; text-decoration: none; color: var(--ms-ink); }
@@ -93,6 +104,20 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 .ms-s q { font-family: 'hafs', "KFGQPC Hafs", "Amiri Quran", serif; font-size: 15px; quotes: none; }
 .ms-p { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 14px; color: var(--ms-muted); }
 .ms-n { font-style: normal; display: inline-grid; place-items: center; min-width: 26px; height: 26px; border: 1px solid var(--ms-line); border-radius: 50%; font-size: 12px; margin-inline-end: 4px; }
+/* خانة الفهرس: الرقم، والاسم أو أول الكلمات وتحته الموضع، ورقم الصفحة. وموضع القارئ مظلَّل */
+.ms-list { position: relative; }
+.ms-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6px; }
+.ms-c { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px; padding: 6px; border-bottom: 1px solid var(--ms-line); }
+.ms-c .ms-n { grid-row: 1 / span 2; align-self: center; margin: 0; min-width: 28px; height: 28px; font-weight: 700; }
+.ms-c .ms-m { grid-column: 2; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-c .ms-m q { font: 400 19px/1.6 'hafs', "KFGQPC Hafs", "Amiri Quran", serif; quotes: none; }
+.ms-c .ms-s { grid-column: 2; font-size: 12px; line-height: 1.35; }
+.ms-c .ms-p { grid-column: 3; font-size: 13px; }
+.ms-hb { border-bottom: 1px solid var(--ms-line); padding-bottom: 7px; } .ms-hb .ms-c { border: 0; padding-bottom: 2px; }
+.ms-qs { display: flex; gap: 6px; padding-inline: 42px 6px; }
+.ms-r.ms-qt { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid var(--ms-line); border-radius: 9px; font-size: 12.5px; white-space: nowrap; } .ms-qt .ms-p { font-size: 12px; }
+:is(.ms-c, .ms-hb)[aria-current], .ms-qt[aria-current] { background: color-mix(in srgb, #E9B44C 30%, transparent); border-radius: 10px; }
+:is(.ms-c[aria-current], .ms-hb[aria-current] > .ms-c) .ms-n { background: var(--ms-ink); color: var(--ms-surface); border-color: var(--ms-ink); }
 /* حلقة الأحزاب: شعار مثابة فهرسًا، أسنانه الستون للأحزاب */
 .ms-ring { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 8px 12px; }
 .ms-ring-k { position: absolute; inset: 0; pointer-events: none; }
@@ -192,7 +217,6 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
   .mt-dock :is(.panel[data-base]:not(.inline), .mt-sheet) { inset-inline-start: auto; inset-inline-end: 0; top: var(--ms-top, 0px); bottom: calc(64px + var(--ms-bottom, 0px)); height: auto;
     width: 420px; box-shadow: none; border-inline-end: 0; border-inline-start: 1px solid var(--ms-line, #e2e0da); z-index: 9; transform: translateX(-105%); }
   .mt-dock :is(.panel[data-base]:not(.inline), .mt-sheet).open { transform: none; }
-  .ms-strip-on.mt-dock :is(.panel[data-base]:not(.inline), .mt-sheet) { bottom: calc(110px + var(--ms-bottom, 0px)); }
   .mt-dock .panel[data-base]:not(.inline) .panel-h { top: -16px; }
   .mt-dock body:has(:is(.panel[data-base]:not(.inline), .mt-sheet).open) :is(main, .ftr-in) { padding-left: 440px; max-width: none; }
   /* والفهرس معها درج فوقها لا عمود ثانٍ، فيبقى للوجه متسعه */
@@ -208,7 +232,7 @@ html:not(.mf) :is(.mf-only, .hm-x, .mf-hint, #mf-none) { display: none; } /* #mf
 .mf body { padding: var(--mf-pad, 0px) 0 0 !important; background: var(--page, var(--ms-bg)); }
 .mf body > :is(.ymn-top, .ymn-foot, header, footer:not(.lens), p, .legend), .mf .mf-path > :is(header, footer, p, h1, h2, .taaruf, .mbar) { display: none !important; }
 .mf .mf-path { display: block; margin: 0 !important; padding: 0 !important; max-width: none !important; width: auto !important; }
-.mf .spread { margin: 0 !important; padding: 0 !important; gap: 0; min-height: calc(100dvh / var(--ui-z, 1)); max-width: none; }
+.mf .spread { overflow-x: clip; margin: 0 !important; padding: 0 !important; gap: 0; min-height: calc(100dvh / var(--ui-z, 1)); max-width: none; }
 .mf .pg { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0; padding: calc(6px + env(safe-area-inset-top)) 10px calc(6px + env(safe-area-inset-bottom)) !important; margin: 0 auto; }
 .mf .pg-h { border: 0; margin: 0 0 4px; font-size: 14px; color: var(--ms-gold); flex-wrap: nowrap; }
 .mf .pg-h small { display: none; }
@@ -230,8 +254,8 @@ html:not(.mf) :is(.mf-only, .hm-x, .mf-hint, #mf-none) { display: none; } /* #mf
   @keyframes mf-in { from { transform: translateX(calc(var(--mf-dir, 0) * 36px)); opacity: .3; } }
 }
 /* الأدوات مخفية حتى يضغط القارئ */
-.mf :is(.ms-bar, .ms-strip, .lens, .mf-tools) { transition: transform .2s, visibility .2s; }
-.mf:not(.mf-ui) :is(.ms-bar, .ms-strip, .lens), .mf-sheet :is(.ms-bar, .ms-strip, .lens) { transform: translateY(calc(100% + 160px)) !important; visibility: hidden; }
+.mf :is(.ms-bar, .lens, .mf-tools) { transition: transform .2s, visibility .2s; }
+.mf:not(.mf-ui) :is(.ms-bar, .lens), .mf-sheet :is(.ms-bar, .lens) { transform: translateY(calc(100% + 160px)) !important; visibility: hidden; }
 .mf .mf-tools { position: fixed; top: var(--mf-toph, 52px); inset-inline: 0; z-index: 15; margin: 0 !important; padding: 6px 10px; background: var(--ms-bg); border-bottom: 1px solid var(--ms-line); box-shadow: 0 6px 14px rgba(15, 23, 42, .08); }
 .mf:not(.mf-ui) .mf-tools { display: none; }
 .mf .mf-tools > * { margin-block: 0 !important; }
@@ -246,7 +270,7 @@ html:not(.mf) :is(.mf-only, .hm-x, .mf-hint, #mf-none) { display: none; } /* #mf
 .mf.mf-ui .ms-top { transform: none; pointer-events: auto; }
 .mf .ms-top .ms-tt { flex: 1; text-align: center; cursor: pointer; padding: 6px 4px; }
 .mf .ms-top [data-a="share"] { display: none; }
-.mf .ms-bar :is([data-t="find"], [data-t="mark"], [data-t="read"], .ms-sep) { display: none; } /* في الشريط العلوي */
+.mf .ms-bar :is([data-t="focus"], [data-t="read"]) { display: none; } /* في الشريط العلوي */
 @media (max-width: 360px) { .mf .ms-top { gap: 0; padding-inline: 4px; } .mf .ms-top .ms-tb { width: 32px; } .mf .ms-top .ms-tt { font-size: 13px; padding-inline: 0; } }
 .mf .ms-tb.mf-only, .mf .mf-x { display: grid; }
 .mf .mf-x { width: 36px; height: 36px; font-size: 16px; }

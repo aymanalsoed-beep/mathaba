@@ -1,43 +1,23 @@
-/* شريط التنقل السريع فوق شريط المصحف السفلي (public/mushaf-shell.js): صف يُسحب بين السور أو الآيات أو الأجزاء.
-   ارتفاع الشريط السفلي --ms-barh يضعه الإطار، وما تحته من شريط القسم --ms-bottom (مشغّل مكنز). */
-.ms-strip { display: none; }
-.ms-strip-on .ms-strip { position: fixed; inset-inline: 0; bottom: calc(var(--ms-bottom, 0px) + var(--ms-barh, 57px)); z-index: 15;
-  display: flex; align-items: center; gap: 8px; padding: 6px max(10px, env(safe-area-inset-left)); direction: rtl;
-  background: color-mix(in srgb, var(--ms-bg) 94%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--ms-line); }
-.ms-strip-on body.ms-has-bar { padding-bottom: calc(64px + 46px + var(--ms-bottom, 0px)); }
-.ms-off .ms-strip, .ms-focus .ms-strip { display: none !important; }
-.ms-st-tabs { display: flex; flex: none; gap: 2px; }
-.ms-st-tabs button { font: inherit; font-size: 13px; border: 0; background: none; color: var(--ms-muted); padding: 4px 8px; border-radius: 8px; cursor: pointer; }
-.ms-st-tabs button[aria-selected="true"] { color: var(--ms-ink); font-weight: 700; background: var(--ms-mark); }
-.ms-st-row { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
-  overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; padding: 2px 0; }
-.ms-st-row::-webkit-scrollbar { display: none; }
-.ms-st-c { flex: none; scroll-snap-align: center; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
-  padding: 3px 12px; border: 1px solid var(--ms-line); border-radius: 99px; color: var(--ms-ink); text-decoration: none; font-size: 14px; background: var(--ms-bg); }
-.ms-st-c i { font-style: normal; font-size: 12px; color: var(--ms-muted); }
-.ms-st-c:hover { background: var(--ms-mark); }
-.ms-st-c[aria-current] { background: var(--ms-ink); color: var(--ms-surface); border-color: var(--ms-ink); font-weight: 700; }
-.ms-st-c[aria-current] i { color: inherit; opacity: .8; }
-/* مزلاج الصفحات: الأول على اليمين كاتجاه المصحف، ورقم الصفحة وسورتها بجانبه، ويكبر وقت السحب */
-.ms-st-sl { display: none; flex: 1; min-width: 0; align-items: center; gap: 10px; }
-.ms-strip[data-mode="p"] .ms-st-row { display: none; }
-.ms-strip[data-mode="p"] .ms-st-sl { display: flex; }
-/* مسطرة بتدريج: علامة صغيرة لكل ٢٠ صفحة تقريبًا (٣٠ جزءًا)، والمزلاج خط قائم */
-.ms-st-sl { position: relative; }
-.ms-st-sl input { flex: 1; min-width: 0; direction: rtl; accent-color: var(--ms-ink); height: 30px; cursor: pointer; -webkit-appearance: none; appearance: none; background:
-  repeating-linear-gradient(to left, var(--ms-muted) 0 1px, transparent 1px calc(100% / 30)) center / 100% 10px no-repeat,
-  repeating-linear-gradient(to left, var(--ms-line) 0 1px, transparent 1px calc(100% / 120)) center / 100% 6px no-repeat; border-radius: 6px; }
-.ms-st-sl input::-webkit-slider-thumb { -webkit-appearance: none; width: 4px; height: 26px; border-radius: 2px; background: #c0392b; border: 0; }
-.ms-st-sl input::-moz-range-thumb { width: 4px; height: 26px; border-radius: 2px; background: #c0392b; border: 0; }
-.ms-st-sl output { flex: none; font-size: 13px; color: var(--ms-muted); white-space: nowrap; min-width: 9em; text-align: center; display: flex; flex-direction: column; line-height: 1.3; }
-.ms-st-sl output b { font-weight: 400; }
-.ms-st-sl output small { display: none; font-size: 12px; font-family: "Amiri Quran", "Amiri", serif; }
-/* وقت السحب: الصفحة وسورتها وأول آية فيها في بطاقة فوق المسطرة */
-.ms-sliding .ms-st-sl output { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); min-width: 14em; padding: 8px 14px;
-  background: var(--ms-bg); border: 1px solid var(--ms-line); border-radius: 14px; box-shadow: 0 8px 24px rgba(15, 23, 42, .18); white-space: normal; }
-.ms-sliding .ms-st-sl output small { display: block; color: var(--ms-ink); font-size: 16px; margin-top: 2px; }
-.ms-sliding .ms-st-sl output { color: var(--ms-ink); font-weight: 700; }
-@media (max-width: 480px) { .ms-st-tabs button { padding: 4px 5px; font-size: 12px; } .ms-st-c { padding: 3px 10px; } .ms-st-sl output { min-width: 0; font-size: 12px; } }
+/* مزلاج الصفحات في الشريط السفلي (public/mushaf-shell.js): الأول على اليمين كاتجاه المصحف، وتحته السورة والجزء والصفحة. */
+.ms-st-sl { position: relative; flex: 0 1 460px; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 0; direction: rtl; }
+.ms-st-sl input { width: 100%; margin: 0; height: 24px; cursor: pointer; direction: rtl; -webkit-appearance: none; appearance: none; background: none; touch-action: none; }
+.ms-st-sl input::-webkit-slider-runnable-track { height: 5px; border-radius: 9px; background: linear-gradient(to left, var(--ms-ink) var(--v, 0%), color-mix(in srgb, var(--ms-ink) 16%, transparent) var(--v, 0%)); }
+.ms-st-sl input::-moz-range-track { height: 5px; border-radius: 9px; background: linear-gradient(to left, var(--ms-ink) var(--v, 0%), color-mix(in srgb, var(--ms-ink) 16%, transparent) var(--v, 0%)); }
+.ms-st-sl input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7.5px; border-radius: 50%; background: var(--ms-ink); border: 0; }
+.ms-st-sl input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--ms-ink); border: 0; }
+.ms-st-sl input:focus-visible { outline: 2px solid var(--ms-gold); outline-offset: 2px; border-radius: 9px; }
+.ms-st-sl output { font-size: 13px; line-height: 1.3; font-weight: 700; color: var(--ms-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.ms-st-sl output small { display: none; }
+/* وقت السحب: الصفحة وسورتها وأول آية فيها في بطاقة فوق المزلاج */
+.ms-sliding output { position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); min-width: 15em; padding: 8px 16px; font-size: 15px;
+  background: var(--ms-bg); border: 1px solid var(--ms-line); border-radius: 14px; box-shadow: 0 8px 24px rgba(15, 23, 42, .18); }
+.ms-sliding output small { display: block; font-weight: 400; font-family: "Amiri Quran", "Amiri", serif; font-size: 16px; line-height: 1.9; }
+.ms-sliding::after { content: ''; height: 17px; }
+
+/* صف القارئ في مكنز (#lens) لا يظهر في المصحف إلا مع التلاوة */
+.ms-on:not(.ms-lsn):not(.ms-off) #lens { display: none; }
+.ms-lx { flex: none; width: 32px; height: 32px; margin-inline-end: 10px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--ms-ink); color: var(--ms-surface); font: 700 14px/1 system-ui, sans-serif; cursor: pointer; }
+.ms-off .ms-lx { display: none; }
 /* نتائج البحث في الآيات (فهرس المصحف): بطاقة لكل آية، رأسها السورة والآية ورقم الصفحة، ونصها كاملًا بخط المصحف واللفظ مبرز */
 .ms-r.ms-ay { display: block; padding: 10px 12px; border: 1px solid var(--ms-line); border-radius: 12px; margin: 0 0 8px; background: var(--ms-bg); }
 .ms-ay-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
@@ -45,9 +25,6 @@
 .ms-ay-t { display: block; font-family: "Amiri Quran", "quran-common", serif; font-size: 19px; line-height: 2.1; color: var(--ms-ink); }
 .ms-ay-t mark { background: color-mix(in srgb, #E9B44C 45%, transparent); color: inherit; border-radius: 4px; padding: 0 2px; }
 .ms-all { display: block; text-align: center; padding: 10px; margin: 6px 0 12px; border-radius: 10px; color: var(--ms-ink); text-decoration: none; background: var(--ms-mark); font-weight: 700; }
-/* الجوال: لا يتسع زر الفهرس لاسم الصفحة (كان «ا…»)، والاسم ظاهر في الشريط فوقه، فتبقى أيقونته */
-@media (max-width: 480px) { .ms-strip-on:not(.ms-focus) .ms-label span { display: none; } .ms-strip-on:not(.ms-focus) .ms-label { flex: 0 0 44px; } }
-@media print { .ms-strip { display: none !important; } }
 
 /* بحث المصحف: طريقة البحث (اللفظ، الجذر، يبدأ بها) فوق النتائج */
 .ms-sm { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }

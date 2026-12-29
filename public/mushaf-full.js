@@ -18,7 +18,7 @@
   const xB = btn('mf-only mf-x', 'إخفاء الأدوات والعودة إلى ملء الشاشة', '✕');
   top.prepend(menuB); top.append(xB);
   menuB.onclick = () => { menus = true; sync(); scrollTo(0, 0); };
-  xB.onclick = () => { closeSheets(); ui(false); };
+  xB.onclick = () => { if (on('ms-fxon')) return $('.ms-close').click(); closeSheets(); ui(false); }; // والفهرس المفتوح يُغلق وحده
   top.querySelector('.ms-tt').addEventListener('click', () => { if (on('mf')) S.bar.querySelector('.ms-label').click(); });
   // زر التركيز في الشريط السفلي هو زر ملء الشاشة هنا
   addEventListener('click', (e) => {

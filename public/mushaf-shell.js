@@ -121,6 +121,8 @@
 
   // ---------- بيانات الفهرس (السور والأجزاء والأرباع) ----------
   let data = null, tab = 's';
+  let tz = null, tzL = null, qv = localStorage.getItem('mathaba-tahzib') === 't' ? 't' : 'r'; // تبويب الأحزاب: الأرباع أو الأثمان أو الخلاف
+  const tzP = () => (tzL ||= fetch(`${ROOT}tahzib.json`).then((x) => { if (!x.ok) throw new Error(x.status); return x.json(); }).then((d) => (tz = d)).catch((e) => { tzL = null; throw e; }));
   const SMALL = matchMedia('(max-width: 899px)');
   let seek = false; // الانتقال في القائمة إلى موضع القارئ: عند فتح الفهرس أو تغيير تبويبه، لا مع الكتابة
   const dataP = fetch(C.fihris).then((x) => x.json()).then((d) => (data = d));
@@ -436,7 +438,8 @@
       else if (pn) h = row(pn, `الصفحة ${ar(pn)}`, `${nm(surahOfPage(pn))} · الجزء ${ar(juzOfPage(pn))}`);
       const ss = data.s.filter((x) => !v || strip(x[1]).includes(v) || String(x[0]) === v);
       if (ss.length) h += `<div class="ms-g2">${ss.map(([n, name, ayat, pg, m]) => cell(pg, X ? `${n}:1` : '', n, name, `${m ? 'مدنية' : 'مكية'} · ${ar(ayat)} آية`, n === cs)).join('')}</div>`;
-    } else if (tab === 'j') h = data.j.map(([j, pg, s, a, t]) => cell(pg, `${s}:${a}`, j, `<q>${t}</q>`, `${nm(s)} ${ar(a)}`, j === juzOfPage(p))).join('');
+    } else if (tab === 'j') h = data.j.map(([j, pg, s, a, t]) => cell(pg, `${s}:${a}`, j, `<q>${t}</q>`, `${nm(s)} ${ar(a)}${tz && tz.d.includes(j * 8 - 7) ? ' · يختلف في بعض المصاحف' : ''}`, j === juzOfPage(p))).join('');
+    else if (tab === 'q' && tz && qv !== 'r') h = qv === 't' ? athman(nm, cell, cur) : khilaf(nm);
     else if (tab === 'q') for (let i = 0; i < 60; i++) {
       const [z, ...qs] = data.q.slice(i * 4, i * 4 + 4), [n, , pg, s, a, t] = z;
       h += `${i % 2 ? '' : `<h3 class="ms-g">الجزء ${ar(i / 2 + 1)}</h3>`}<div class="ms-hb"${cur(cq >= n && cq < n + 4)}>${cell(pg, `${s}:${a}`, i + 1, `<q>${t}</q>`, `${nm(s)} ${ar(a)}`)}<div class="ms-qs">${qs.map((x, k) =>
@@ -450,12 +453,63 @@
         (m.length ? m.map((x) => row(x.p, x.sn ? `سورة ${x.sn}` : 'الصفحة', new Date(x.t).toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long' }))).join('')
           : '<p class="ms-muted">لا علامات بعد. اضغط زر العلامة لتضع علامة على الصفحة.</p>');
     }
+    if (tab === 'q') h = `<div class="ms-qv" role="group" aria-label="طريقة التحزيب">${[['r', 'الأرباع'], ['t', 'الأثمان'], ['k', 'اختلاف الأحزاب']].map(([k, n]) => `<button type="button" data-qv="${k}" aria-pressed="${qv === k}">${n}</button>`).join('')}</div>${h}`;
     list.innerHTML = h || '<p class="ms-muted">لا نتائج.</p>';
-    if (tab === 'q' && !SMALL.matches) ring(); // على الجوال القائمة وحدها
+    if ((tab === 'q' || tab === 'j') && !tz) tzP().then(() => { seek = qv === 't'; renderFx(); }).catch(() => { if (tab === 'q' && qv !== 'r') { qv = 'r'; renderFx(); } });
+    if (tab === 'q' && qv === 'r' && !SMALL.matches) ring(); // على الجوال القائمة وحدها
     // يفتح الفهرس عند موضع القارئ
-    if (seek && !v) { const c = tab === 'q' && !SMALL.matches ? null : list.querySelector('[aria-current]'); list.scrollTop = c ? c.offsetTop - list.clientHeight / 3 : 0; }
+    if (seek && !v) { const c = tab === 'q' && qv === 'r' && !SMALL.matches ? null : list.querySelector('[aria-current]'); list.scrollTop = c ? c.offsetTop - list.clientHeight / 3 : 0; }
     seek = false;
   }
+  // الأثمان واختلاف المصاحف في التحزيب (public/tahzib.json، يولّده scripts/core/tahzib.py):
+  // m المصاحف، t أوائل أثمان كل مصحف، c المكمَّل منها، x أوائل كلماتها، d الأرباع المختلف فيها، g كلام غيث النفع عليها
+  // تُعرض بنوع المصحف (مشرقي أو مغربي) لا بالرواية: الأثمان على مصحف ورش (m[0])، وهو الموافق للمغربي المطبوع
+  const sa = (k) => k.split(':').slice(0, 2).map(Number);
+  const STAR = '* أول سورة، كُمِّل موضعه من مصحف مغربي مطبوع ومن تساوي الأثمان.';
+  // [[الموضع، المصاحف التي عليه]]: المشرقي في أوائل الأرباع، ثم المغربية: كلها أو أكثرها أو بعضها
+  function places(i) {
+    const at = new Map(), put = (k, m, c) => { const o = at.get(k) || { e: 0, m: 0, c: 0 }; o[m]++; if (c) o.c = 1; at.set(k, o); };
+    if (i % 2 === 0) { const x = data.q[i / 2]; put(`${x[3]}:${x[4]}`, 'e'); }
+    tz.t.forEach((T, j) => put(T[i], 'm', tz.c[j].includes(i + 1)));
+    return [...at].map(([k, o]) => [k, [o.e && 'المصحف المشرقي', o.m && ['بعض المصاحف المغربية', 'أكثر المصاحف المغربية', 'المصاحف المغربية'][o.m - 1]].filter(Boolean).join('، و') + (o.c ? '*' : '')]);
+  }
+  function athman(nm, cell, cur) {
+    const T = tz.t[0], C = new Set(tz.c[0]);
+    const ct = T.reduce((n, k, i) => (pageOf(...sa(k)) <= p ? i : n), 0);
+    const name = (k, i) => `${nm(sa(k)[0])} ${ar(sa(k)[1])}${C.has(i + 1) ? '*' : ''}`;
+    let h = `<p class="ms-qn">أثمان المصحف المغربي. والنقطة ثمن يختلف موضعه في بعض المصاحف المغربية، وتجد اختلافه في «اختلاف الأحزاب».<br>${STAR}</p>`;
+    for (let i = 0; i < 60; i++) {
+      const b = i * 8, k = T[b], [s, a] = sa(k);
+      h += `${i % 2 ? '' : `<h3 class="ms-g">الجزء ${ar(i / 2 + 1)}</h3>`}<div class="ms-hb"${cur(ct >= b && ct < b + 8)}>${cell(pageOf(s, a), `${s}:${a}`, i + 1, `<q>${tz.x[k]}</q>`, name(k, b))}<div class="ms-qs ms-qs8">${T.slice(b + 1, b + 8).map((y, j) => {
+        const n = b + 1 + j, [ys, ya] = sa(y), pg = pageOf(ys, ya);
+        return `<a class="ms-r ms-qt${tz.t.some((o) => o[n] !== y) ? ' ms-dif' : ''}" href="${pageUrl(pg)}#${ys}:${ya}" data-p="${pg}" data-k="${ys}:${ya}"${cur(ct === n)} title="${tz.x[y]}، صفحة ${ar(pg)}">الثمن ${ar(j + 2)}<small>${name(y, n)}</small></a>`;
+      }).join('')}</div></div>`;
+    }
+    return h;
+  }
+  function khilaf(nm) {
+    // i: رقم الثمن من صفر؛ وأوائل الأرباع هي الزوجي منها
+    const one = (i) => {
+      const n = i / 2 + 1, q = i % 2 === 0, g = q && tz.g[n];
+      const title = (i % 16 ? '' : `الجزء ${ar(i / 16 + 1)} · `) + (q ? ['', 'ربع ', 'نصف ', 'ثلاثة أرباع '][(i / 2) % 4] : `الثمن ${ar((i % 8) + 1)} من `) + `الحزب ${ar(Math.floor(i / 8) + 1)}`;
+      return `<div class="ms-kh"><b>${title}</b>${places(i).map(([k, w]) => {
+        const [s, a] = sa(k), pg = pageOf(s, a);
+        return `<a class="ms-r" href="${pageUrl(pg)}#${s}:${a}" data-p="${pg}" data-k="${s}:${a}"><span class="ms-m"><q>${tz.x[k] || data.q[n - 1][5]}</q></span><span class="ms-s">${nm(s)} ${ar(a)} · <b>${w}</b></span><span class="ms-p">${ar(pg)}</span></a>`;
+      }).join('')}${g ? `<details><summary>كلام غيث النفع على منتهى ما قبله</summary><p>${g[0]}<small>الصفاقسي، غيث النفع، ص ${ar(g[1])}</small></p></details>` : ''}</div>`;
+    };
+    const all = Array.from({ length: 480 }, (_, i) => i).filter((i) => places(i).length > 1);
+    const sec = (t, l) => `<h3 class="ms-g">${t} (${ar(l.length)})</h3>${l.map(one).join('')}`;
+    return `<p class="ms-qn">المصحف المشرقي: مصحف المدينة وما جرى على تجزئته. والمصاحف المغربية: ما قُسِّم على الأثمان.<br>${STAR}</p>`
+      + sec('أوائل الأجزاء والأحزاب', all.filter((i) => i % 8 === 0)) + sec('أوائل الأرباع', all.filter((i) => i % 2 === 0 && i % 8)) + sec('أوائل الأثمان', all.filter((i) => i % 2));
+  }
+  list.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-qv]');
+    if (!b) return;
+    qv = b.dataset.qv;
+    try { localStorage.setItem('mathaba-tahzib', qv === 't' ? 't' : 'r'); } catch { /* لا يُحفظ */ }
+    seek = qv !== 'k'; list.scrollTop = 0; renderFx();
+    list.querySelector(`[data-qv="${qv}"]`)?.focus({ preventScroll: true });
+  });
   // حلقة الأحزاب: شعار مثابة نفسه (بلا تغيير في شكله) فهرسًا فوق قائمة الأحزاب. السن الأول في الأعلى للحزب الأول
   // ثم مع عقارب الساعة؛ يضيء حزب الصفحة الحالية، والضغط على موضع (أو السحب ثم الرفع) ينقل المصحف إلى حزبه.
   let rosP = null;
@@ -465,7 +519,7 @@
     const box = D.createElement('div');
     box.className = 'ms-ring';
     box.innerHTML = '<div class="ms-ring-b" role="slider" tabindex="0" aria-label="الأحزاب الستون" aria-valuemin="1" aria-valuemax="60"></div><p></p>';
-    list.prepend(box);
+    list.querySelector('.ms-qv').after(box);
     const el = box.firstChild, out = box.lastChild;
     const mk = D.createElement('i'); mk.className = 'ms-ring-k'; mk.hidden = true;
     let lines = [], pre = 0; // pre: الحزب المعروض قبل الانتقال إليه

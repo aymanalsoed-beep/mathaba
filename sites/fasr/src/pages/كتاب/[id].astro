@@ -23,7 +23,7 @@ const fromLex = lexicon.flatMap((l) => l.entries.filter((e) => e.book === id).ma
       <dl class="kv">
         <dt>ترتيبه</dt><dd>{ARR[b.arrangement!]}</dd>
         {meta.edition && <><dt>الطبعة المعتمدة</dt><dd>{ar(meta.edition)}</dd></>}
-        {meta.source && <><dt>مصدر النص</dt><dd><a href={meta.source}>نسخته في تراث</a>، وقُسم على الآيات آليًا ولم يراجَع بعد.</dd></>}
+        {meta.source && <><dt>مصدر النص</dt><dd><a href={meta.source}>نسخته في تراث</a></dd></>}
       </dl>
     </details>
   ) : (

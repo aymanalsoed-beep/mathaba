@@ -36,7 +36,7 @@ self.addEventListener('fetch', (e) => {
     })));
     return;
   }
-  const page = r.mode === 'navigate' || path === '/fihris.json' || /^\/صفحة\/\d+\/$/.test(path);
+  const page = r.mode === 'navigate' || path === '/fihris.json' || path === '/tahzib.json' || /^\/صفحة\/\d+\/$/.test(path);
   // ما نزّله القارئ من الإعدادات (مخزن ${V}-books): الكتب وفهارسها وفهرس الآيات، من الشبكة أولًا ثم من المحفوظ
   if (!page) {
     if (/^\/(?:[^/]+\/)?(?:data\/(?:lib|search)\/|_astro\/)/.test(path)) e.respondWith(fetch(r).catch(() => caches.match(r, { ignoreSearch: true }).then((m) => m || Response.error())));

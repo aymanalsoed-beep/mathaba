@@ -121,6 +121,8 @@
 
   // ---------- بيانات الفهرس (السور والأجزاء والأرباع) ----------
   let data = null, tab = 's';
+  let tz = null, tzL = null, qv = /^[rt][0-2]$/.test(localStorage.getItem('mathaba-tahzib')) ? localStorage.getItem('mathaba-tahzib') : 'r0'; // تبويب الأحزاب: الأرباع أو الأثمان أو الخلاف، ورقم المصحف
+  const tzP = () => (tzL ||= fetch(`${ROOT}tahzib.json`).then((x) => { if (!x.ok) throw new Error(x.status); return x.json(); }).then((d) => (tz = d)).catch((e) => { tzL = null; throw e; }));
   const SMALL = matchMedia('(max-width: 899px)');
   let seek = false; // الانتقال في القائمة إلى موضع القارئ: عند فتح الفهرس أو تغيير تبويبه، لا مع الكتابة
   const dataP = fetch(C.fihris).then((x) => x.json()).then((d) => (data = d));
@@ -436,7 +438,8 @@
       else if (pn) h = row(pn, `الصفحة ${ar(pn)}`, `${nm(surahOfPage(pn))} · الجزء ${ar(juzOfPage(pn))}`);
       const ss = data.s.filter((x) => !v || strip(x[1]).includes(v) || String(x[0]) === v);
       if (ss.length) h += `<div class="ms-g2">${ss.map(([n, name, ayat, pg, m]) => cell(pg, X ? `${n}:1` : '', n, name, `${m ? 'مدنية' : 'مكية'} · ${ar(ayat)} آية`, n === cs)).join('')}</div>`;
-    } else if (tab === 'j') h = data.j.map(([j, pg, s, a, t]) => cell(pg, `${s}:${a}`, j, `<q>${t}</q>`, `${nm(s)} ${ar(a)}`, j === juzOfPage(p))).join('');
+    } else if (tab === 'j') h = data.j.map(([j, pg, s, a, t]) => cell(pg, `${s}:${a}`, j, `<q>${t}</q>`, `${nm(s)} ${ar(a)}${tz && tz.d.includes(j * 8 - 7) ? ' · يختلف في بعض المصاحف' : ''}`, j === juzOfPage(p))).join('');
+    else if (tab === 'q' && tz && qv[0] !== 'r') h = qv[0] === 't' ? athman(nm, cell, cur) : khilaf(nm);
     else if (tab === 'q') for (let i = 0; i < 60; i++) {
       const [z, ...qs] = data.q.slice(i * 4, i * 4 + 4), [n, , pg, s, a, t] = z;
       h += `${i % 2 ? '' : `<h3 class="ms-g">الجزء ${ar(i / 2 + 1)}</h3>`}<div class="ms-hb"${cur(cq >= n && cq < n + 4)}>${cell(pg, `${s}:${a}`, i + 1, `<q>${t}</q>`, `${nm(s)} ${ar(a)}`)}<div class="ms-qs">${qs.map((x, k) =>
@@ -450,12 +453,55 @@
         (m.length ? m.map((x) => row(x.p, x.sn ? `سورة ${x.sn}` : 'الصفحة', new Date(x.t).toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long' }))).join('')
           : '<p class="ms-muted">لا علامات بعد. اضغط زر العلامة لتضع علامة على الصفحة.</p>');
     }
+    if (tab === 'q') h = `<div class="ms-qv" role="group" aria-label="طريقة التحزيب">${[['r', 'الأرباع'], ['t', 'الأثمان'], ['k', 'اختلاف المصاحف']].map(([k, n]) => `<button type="button" data-qv="${k}" aria-pressed="${qv[0] === k}">${n}</button>`).join('')}</div>${h}`;
     list.innerHTML = h || '<p class="ms-muted">لا نتائج.</p>';
-    if (tab === 'q' && !SMALL.matches) ring(); // على الجوال القائمة وحدها
+    if ((tab === 'q' || tab === 'j') && !tz) tzP().then(() => { seek = qv[0] === 't'; renderFx(); }).catch(() => { if (tab === 'q' && qv[0] !== 'r') { qv = 'r0'; renderFx(); } });
+    if (tab === 'q' && qv[0] === 'r' && !SMALL.matches) ring(); // على الجوال القائمة وحدها
     // يفتح الفهرس عند موضع القارئ
-    if (seek && !v) { const c = tab === 'q' && !SMALL.matches ? null : list.querySelector('[aria-current]'); list.scrollTop = c ? c.offsetTop - list.clientHeight / 3 : 0; }
+    if (seek && !v) { const c = tab === 'q' && qv[0] === 'r' && !SMALL.matches ? null : list.querySelector('[aria-current]'); list.scrollTop = c ? c.offsetTop - list.clientHeight / 3 : 0; }
     seek = false;
   }
+  // الأثمان واختلاف المصاحف في التحزيب (public/tahzib.json، يولّده scripts/core/tahzib.py):
+  // m المصاحف، t أوائل أثمان كل مصحف، c المكمَّل منها، x أوائل كلماتها، d الأرباع المختلف فيها، g كلام غيث النفع عليها
+  const MASH = 'حفص وشعبة والبزي', src = (pg) => `<small>الصفاقسي، غيث النفع، ص ${ar(pg)}</small>`;
+  const sa = (k) => k.split(':').slice(0, 2).map(Number);
+  function athman(nm, cell, cur) {
+    const mi = +qv[1], T = tz.t[mi], C = new Set(tz.c[mi]);
+    const ct = T.reduce((n, k, i) => (pageOf(...sa(k)) <= p ? i : n), 0);
+    const name = (k, i) => `${nm(sa(k)[0])} ${ar(sa(k)[1])}${C.has(i + 1) ? '*' : ''}`;
+    let h = `<div class="ms-qm" role="group" aria-label="المصحف">${tz.m.map((n, i) => `<button type="button" data-qm="${i}" aria-pressed="${i === mi}">${n}</button>`).join('')}</div>
+      <p class="ms-qn">من علامات مصاحف مجمع الملك فهد. وما عليه * أول سورة لا تُعلَّم في ملفاتها، فكُمِّل من مصحف الشاذلي المطبوع برواية ورش ومن تساوي الأثمان. والنقطة ثمن يختلف موضعه بين هذه المصاحف.</p>`;
+    for (let i = 0; i < 60; i++) {
+      const b = i * 8, k = T[b], [s, a] = sa(k);
+      h += `${i % 2 ? '' : `<h3 class="ms-g">الجزء ${ar(i / 2 + 1)}</h3>`}<div class="ms-hb"${cur(ct >= b && ct < b + 8)}>${cell(pageOf(s, a), `${s}:${a}`, i + 1, `<q>${tz.x[k]}</q>`, name(k, b))}<div class="ms-qs ms-qs8">${T.slice(b + 1, b + 8).map((y, j) => {
+        const n = b + 1 + j, [ys, ya] = sa(y), pg = pageOf(ys, ya);
+        return `<a class="ms-r ms-qt${tz.t.some((o) => o[n] !== y) ? ' ms-dif' : ''}" href="${pageUrl(pg)}#${ys}:${ya}" data-p="${pg}" data-k="${ys}:${ya}"${cur(ct === n)} title="${tz.x[y]}، صفحة ${ar(pg)}">الثمن ${ar(j + 2)}<small>${name(y, n)}</small></a>`;
+      }).join('')}</div></div>`;
+    }
+    return h;
+  }
+  function khilaf(nm) {
+    const one = (n) => {
+      const hz = Math.ceil(n / 4), at = new Map(), k0 = `${data.q[n - 1][3]}:${data.q[n - 1][4]}`;
+      for (const [k, who, c] of [[k0, MASH, 0], ...tz.t.map((T, i) => [T[n * 2 - 2], tz.m[i], tz.c[i].includes(n * 2 - 1)])]) { if (!at.has(k)) at.set(k, []); at.get(k).push(who + (c ? '*' : '')); }
+      const g = tz.g[n], x = (k) => (k === k0 ? data.q[n - 1][5] : tz.x[k]);
+      return `<div class="ms-kh"><b>${n % 8 === 1 ? `الجزء ${ar((n + 7) / 8)} · ` : ''}${['', 'ربع ', 'نصف ', 'ثلاثة أرباع '][(n - 1) % 4]}الحزب ${ar(hz)}</b>${[...at].map(([k, w]) => {
+        const [s, a] = sa(k), pg = pageOf(s, a);
+        return `<a class="ms-r" href="${pageUrl(pg)}#${s}:${a}" data-p="${pg}" data-k="${s}:${a}"><span class="ms-m"><q>${x(k)}</q></span><span class="ms-s">${nm(s)} ${ar(a)} · ${w.join('، ')}</span><span class="ms-p">${ar(pg)}</span></a>`;
+      }).join('')}${g ? `<details><summary>كلام غيث النفع على منتهى ما قبله</summary><p>${g[0]}${src(g[1])}</p></details>` : ''}</div>`;
+    };
+    const big = tz.d.filter((n) => n % 4 === 1), rest = tz.d.filter((n) => n % 4 !== 1);
+    return `<p class="ms-qn">أوائل الأقسام التي اختلفت فيها مصاحف مجمع الملك فهد بالروايات السبع. وما عليه * أول سورة لا تُعلَّم في ملفاتها، فكُمِّل من مصحف الشاذلي المطبوع برواية ورش ومن تساوي الأثمان.</p>
+      <h3 class="ms-g">أوائل الأجزاء والأحزاب (${ar(big.length)})</h3>${big.map(one).join('')}<h3 class="ms-g">أوائل الأرباع (${ar(rest.length)})</h3>${rest.map(one).join('')}`;
+  }
+  list.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-qv], [data-qm]');
+    if (!b) return;
+    qv = b.dataset.qv ? b.dataset.qv + qv[1] : qv[0] + b.dataset.qm;
+    try { localStorage.setItem('mathaba-tahzib', qv[0] === 'k' ? `r${qv[1]}` : qv); } catch { /* لا يُحفظ */ }
+    seek = qv[0] !== 'k'; list.scrollTop = 0; renderFx();
+    list.querySelector(b.dataset.qv ? `[data-qv="${qv[0]}"]` : `[data-qm="${qv[1]}"]`)?.focus({ preventScroll: true });
+  });
   // حلقة الأحزاب: شعار مثابة نفسه (بلا تغيير في شكله) فهرسًا فوق قائمة الأحزاب. السن الأول في الأعلى للحزب الأول
   // ثم مع عقارب الساعة؛ يضيء حزب الصفحة الحالية، والضغط على موضع (أو السحب ثم الرفع) ينقل المصحف إلى حزبه.
   let rosP = null;
@@ -465,7 +511,7 @@
     const box = D.createElement('div');
     box.className = 'ms-ring';
     box.innerHTML = '<div class="ms-ring-b" role="slider" tabindex="0" aria-label="الأحزاب الستون" aria-valuemin="1" aria-valuemax="60"></div><p></p>';
-    list.prepend(box);
+    list.querySelector('.ms-qv').after(box);
     const el = box.firstChild, out = box.lastChild;
     const mk = D.createElement('i'); mk.className = 'ms-ring-k'; mk.hidden = true;
     let lines = [], pre = 0; // pre: الحزب المعروض قبل الانتقال إليه

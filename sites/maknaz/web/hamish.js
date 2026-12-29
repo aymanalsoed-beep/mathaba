@@ -55,7 +55,7 @@ const Hamish = (() => {
     document.querySelectorAll('[data-mark]').forEach(b => b.setAttribute('aria-pressed', String(!x.has(b.dataset.mark))));
   }
   const keyHTML = () => `<div class="mkeys" role="group" aria-label="علامات المصحف">${MARKS.map(([m, t]) =>
-    `<button type="button" class="mkey mkey-${m}" data-mark="${m}" aria-pressed="${!off().has(m)}" title="أظهر علامة ${t} أو أخفها">${t}</button>`).join('')}</div>`;
+    `<button type="button" class="mkey mkey-${m}" data-mark="${m}" aria-pressed="${!off().has(m)}" title="أظهر علامة ${t} أو أخفها">${t}</button>`).join('')}<span class="mkey mkey-b">كلاهما</span></div>`;
   function bindKey(root) {
     root.querySelectorAll('[data-mark]').forEach(b => b.onclick = () => {
       const x = off(), m = b.dataset.mark; x.has(m) ? x.delete(m) : x.add(m);
@@ -83,7 +83,7 @@ const Hamish = (() => {
     return h;
   }
 
-  // مواضع الفرش المتفقة لفظًا وقراءة في الصفحة تُجمع في بند واحد. قراءة حفص أولًا بالأخضر، وما بعدها بالأزرق
+  // مواضع الفرش المتفقة لفظًا وقراءة في الصفحة تُجمع في بند واحد. قراءة حفص أولًا، وما بعدها بالأزرق
   function farshItems(own) {
     const g = new Map();
     for (const sp of own) {
@@ -97,9 +97,9 @@ const Hamish = (() => {
   }
   const word = t => `<span class="hm-h">﴿${esc(t)}﴾</span>`;
   // الشواهد من متون المرجع: كل بيت مرة واحدة، وفوقه الكلمات التي يشهد لها (أو قواعد الأصول)
-  function shawahid(list) {
-    const srcs = LENS_MATN().map(m => META.matn[m]), g = new Map();
-    for (const {sp, d, label, s} of list) for (const w of lensSpan(sp, LENS()).wujuh) for (const v of w.shawahid) {
+  function shawahid(list, lens = LENS()) {
+    const srcs = (lens === 'tayyiba' ? ['tayyiba'] : ['shatibiyya', 'durra']).map(m => META.matn[m]), g = new Map();
+    for (const {sp, d, label} of list) for (const w of lensSpan(sp, lens).wujuh) for (const v of w.shawahid) {
       const b = d.verses[v];
       if (!b || !srcs.includes(b.src)) continue;
       const id = `${b.src}:${b.no}`;
@@ -158,10 +158,9 @@ const Hamish = (() => {
     el.querySelectorAll('[data-hpm]').forEach(b => b.onclick = () => { S.pm = b.dataset.hpm; localStorage.setItem('maknaz.pm', S.pm); applyLens(); });
     el.querySelectorAll('.hm-w').forEach(b => b.onclick = () => { const k = b.dataset.hk.split(' ')[0]; history.replaceState(null, '', `#w/${k}`); openWord(k); });
   }
-  // بجانب مصحف الراوي على الطيبة: ما زادته له في الصفحة على الشاطبية (أو الدرة) قاعدةً قاعدة، ثم شواهده من الطيبة
-  async function rawi(el, pd) {
-    const keys = pd.l.flatMap(L => (L.k || []).map(w => w.k).filter(Boolean)), r = SEL()[0], g = new Map(), sh = [];
-    await loadAyahWords(keys);
+  // تبويب «زيادات الطيبة» مع مصحف الراوي على الطيبة: ما زادته له في الصفحة على الشاطبية (أو الدرة) قاعدةً قاعدة، ثم شواهده من الطيبة
+  async function tayPage(keys, r) {
+    const g = new Map(), sh = [];
     for (const [s, ks] of Map.groupBy(keys, surahOfKey)) {
       const d = await khilafOf(s), seen = new Set();
       for (const k of ks) for (const {sp, add} of tayAdds(k)) {
@@ -182,10 +181,57 @@ const Hamish = (() => {
     const rows = [...g.values()].sort((x, y) => order(x) - order(y)).map(({b, t, f, all, sps}) =>
       `<tr class="hm-i" data-hk="${sps.flatMap(sp => sp.keys).join(' ')}"><th scope="row">${f ? 'الفرش' : esc(t)}${!f && t !== b ? `<small>${esc(b)}</small>` : ''}</th><td><div class="hm-ws">${sps.map(sp => wbtn(sp, wtext(sp))).join('')}</div>${all}</td></tr>`).join('');
     const ver = shawahid(sh);
-    el.innerHTML = `<div class="hm-ty"><h2>ما زادته الطيبة ${r.rawi === 'حفص' ? 'لحفص' : `ل${rwName({...r, qari: QARI_GEN[r.qari] || (r.qari === 'خلف' ? 'خلف العاشر' : r.qari)})}`.replace(/^لال/, 'لل')}</h2>
-      <p class="hm-key"><span class="w rwt">أخضر</span>: زادت فيه الطيبة وجهًا. ${r.rawi === 'حفص' ? '' : '<span class="w rwd">أحمر</span>: يخالف فيه حفصًا على المرجعين.'} وما زادته في المد والوقف في الجدول وحده.</p>
+    return `<div class="hm-ty">
+      <p class="hm-key"><span class="w rwt">أزرق</span>: زادت فيه الطيبة وجهًا. ${r.rawi === 'حفص' ? '' : '<span class="w rwd">أخضر</span>: يخالف فيه حفصًا على المرجعين.'} وما زادته في المد والوقف في الجدول وحده.</p>
       ${rows ? `<table class="hm-tb">${rows}</table>` : `<p class="muted">لا زيادة له في الطيبة على ${MATN[r.matn]} في هذه الصفحة.</p>`}
       ${ver ? `<details><summary>الشواهد من طيبة النشر</summary>${ver}</details>` : ''}</div>`;
+  }
+  // بجانب مصحف الراوي (وتحته على الجوال) بيانات روايته في الصفحة: ما خالف فيه حفصًا من الفرش كلمة كلمة، ومن الأصول قاعدة قاعدة، وشواهدهما،
+  // ومعها على الطيبة ما زادته له. ورواية حفص هي نص الصفحة، فيُذكر له الفرش كله ومن وافقه فيه
+  const RTABS = [['q', 'الفرش'], ['u', 'الأصول'], ['s', 'الشواهد'], ['t', 'زيادات الطيبة']];
+  async function rawi(el, pd) {
+    const h0 = META.riwayat.find(x => x.rawi === 'حفص'), r = SEL()[0] || {...h0, m: h0.matn}, tay = r.m === 'tayyiba', lens = tay ? 'tayyiba' : 'sd', hafs = r.id === h0.id;
+    const keys = pd.l.flatMap(L => (L.k || []).map(w => w.k).filter(Boolean)), pos = new Map(keys.map((k, i) => [k, i]));
+    await loadAyahWords(keys);
+    const at = sp => Math.min(...sp.keys.map(k => pos.get(k) ?? Infinity)), mine = sp => wajhOf(sp, r), diff = sp => mine(sp).some(w => !w.hafs);
+    const farsh = new Map(), usul = new Map(), shF = [], shU = [];
+    const khulf = w => { const as = w.attrs.filter(a => forRiwaya(a, r)); return as.length && as.every(a => a.khulf) ? ' <small>بخلف عنه</small>' : ''; };
+    for (const [, ks] of Map.groupBy(keys, surahOfKey)) {
+      const {d, spans} = await spansFor(ks);
+      for (const sp of linkFarsh(spans).filter(sp => hafs ? mine(sp).length : diff(sp)).sort((x, y) => at(x) - at(y))) {
+        const ws = lensSpan(sp, lens).wujuh, his = mine(sp), own = ws.filter(w => his.some(m => m.text === w.text && m.desc === w.desc)), h = ws.find(w => w.hafs);
+        const body = own.map(w => `<p class="hm-2"><span class="hm-q">${qtext(w.text)}</span> ${w.desc ? esc(w.desc) + ': ' : ''}${who(w)}.</p>`).join('') +
+          (!hafs && h && !own.includes(h) ? `<p class="hm-r">وحفص: <span class="hm-q">${qtext(h.text)}</span>${h.desc ? ' ' + esc(h.desc) : ''}.</p>` : '');
+        const id = wtext(sp) + body;
+        if (!farsh.has(id)) farsh.set(id, {sp, body, sps: []});
+        farsh.get(id).sps.push(sp); shF.push({sp, d, label: word(wtext(sp))});
+      }
+      for (const sp of spans.filter(sp => !isFarsh(sp) && diff(sp)).sort((x, y) => at(x) - at(y))) {
+        const b = babOf(sp), t = (sp.rule != null && d.rules[sp.rule]?.title) || b;
+        const all = [...new Set(mine(sp).map(w => `<p>${esc(w.desc || (w.hafs ? 'كحفص' : w.text))}${khulf(w)}</p>`))].join('');
+        const id = b + t + all;
+        if (!usul.has(id)) usul.set(id, {b, t, all, sps: []});
+        usul.get(id).sps.push(sp); shU.push({sp, d, label: `<span class="hm-t">${esc(t)}</span>`});
+      }
+    }
+    const order = b => { const i = META.abwab.indexOf(b); return i < 0 ? 99 : i; };
+    const fh = [...farsh.values()].map(({sp, body, sps}) => { const ay = [...new Set(sps.map(x => ayahNo(x.keys[0])))].map(ar);
+      return `<div class="hm-i" data-hk="${sps.flatMap(x => x.keys).join(' ')}"><p>${word(wtext(sp))} <small>${ay.length > 1 ? 'الآيات' : 'الآية'} ${ay.join('، ')}</small></p>${body}</div>`; }).join('');
+    const uh = [...usul.values()].sort((x, y) => order(x.b) - order(y.b)).map(({b, t, all, sps}) =>
+      `<tr class="hm-i" data-hk="${sps.flatMap(sp => sp.keys).join(' ')}"><th scope="row">${esc(t)}${t !== b ? `<small>${esc(b)}</small>` : ''}</th><td><div class="hm-ws">${sps.map(sp => wbtn(sp, wtext(sp))).join('')}</div>${all}</td></tr>`).join('');
+    const sf = shawahid(shF, lens), su = shawahid(shU, lens), none = t => `<p class="muted">${t}</p>`;
+    const nm = rwName({...r, qari: QARI_GEN[r.qari] || (r.qari === 'خلف' ? 'خلف العاشر' : r.qari)});
+    const body = {
+      q: fh || none(hafs ? 'لا خلاف في الفرش في هذه الصفحة.' : 'لا يخالف حفصًا في فرش هذه الصفحة.'),
+      u: uh ? `<table class="hm-tb">${uh}</table>` : none(hafs ? 'نص الصفحة على رواية حفص.' : 'لا يخالف حفصًا في أصول هذه الصفحة.'),
+      s: (sf ? `<h3>شواهد الفرش</h3>${sf}` : '') + (su ? `<details${sf ? '' : ' open'}><summary>شواهد الأصول</summary>${su}</details>` : '') || none('لا شواهد مدخلة لهذه الصفحة.'),
+      t: tay ? await tayPage(keys, r) : ''};
+    const tabs = RTABS.filter(([t]) => t !== 't' || tay);
+    el.innerHTML = `<div class="hm-tabs" role="tablist">${tabs.map(([t, n]) => `<button type="button" role="tab" id="hmt-${t}" data-ht="${t}" aria-controls="hmp-${t}">${n}</button>`).join('')}</div>
+      <h2 class="hm-nm">${esc(nm)}${tay ? '، من الطيبة' : ''}${hafs ? '' : ' <small>ما خالف فيه حفصًا في الصفحة</small>'}</h2>
+      ${tabs.map(([t]) => `<section role="tabpanel" id="hmp-${t}" aria-labelledby="hmt-${t}">${body[t]}</section>`).join('')}`;
+    open(tabs.some(([t]) => t === tab) ? tab : 'q');
+    el.querySelectorAll('[data-ht]').forEach(b => b.onclick = () => open(b.dataset.ht));
     el.querySelectorAll('.hm-w').forEach(b => b.onclick = () => { const k = b.dataset.hk.split(' ')[0]; history.replaceState(null, '', `#w/${k}`); openWord(k); });
   }
   function open(t) {
@@ -201,7 +247,7 @@ const Hamish = (() => {
     document.querySelectorAll('#mushaf .on:not(.pmseg .on)').forEach(e => e.classList.remove('on'));
     if (!hits.length) return false;
     closePanel();
-    if (!hits.some(e => e.closest('[role=tabpanel]').id === `hmp-${tab}`)) open(['q', 'x', 'u', 's'].find(t => hits.some(e => e.closest('[role=tabpanel]').id === `hmp-${t}`)));  // ما عليه علامة في الوجه أولًا
+    if (!hits.some(e => e.closest('[role=tabpanel]').id === `hmp-${tab}`)) open(['q', 'x', 'u', 't', 's'].find(t => hits.some(e => e.closest('[role=tabpanel]').id === `hmp-${t}`)));  // ما عليه علامة في الوجه أولًا
     document.querySelectorAll(`#mushaf .w[data-k="${k}"]`).forEach(e => e.classList.add('on'));
     hits.forEach(e => { e.classList.add('on'); e.closest('details')?.setAttribute('open', ''); e.querySelectorAll('.hm-w').forEach(b => b.classList.toggle('on', has(b))); });
     hits.find(e => e.offsetParent).scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});

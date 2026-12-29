@@ -52,7 +52,7 @@ function MUSHAF() {
 const MODES = ['h', 'q', 'tj'];
 const HAFS_MODE = () => S.view === 'mushaf' && S.mode === 'h';
 // الهامش يأخذ موضع الوجه الثاني. وشرط العرض يُكتب في مواضعه الثلاثة بلفظه: يبدّله بناء مثابة (scripts/sections/build.py)
-const ONE = () => S.view === 'mushaf' && (S.mode === 'h' || RW_TAY());
+const ONE = () => S.view === 'mushaf' && (S.mode === 'h' || (S.mode === 'q' && S.picks.length < 2));
 // مصحف راوٍ واحد على الطيبة (العشر الكبرى): بجانبه ما زادته له
 const RW_TAY = () => S.view === 'mushaf' && S.mode === 'q' && S.picks.length === 1 && S.picks[0].startsWith('tayyiba:');
 const RW = () => { const M = MUSHAF(); return {...M.r, count: M.count}; };
@@ -1151,7 +1151,7 @@ function rwbarHTML() {
   return h + `<button type="button" class="rwnow" data-rwlist>${cur ? `${esc(cur.rawi)} عن ${esc(cur.qari === 'خلف' ? 'خلف العاشر' : QARI_GEN[cur.qari] || cur.qari)}` : `${ar(S.picks.length)} رواة مختارون`}${tay && cur ? '، الطيبة' : ''} <small>غيّر الرواية ▾</small></button>` +
     (cur && !cur.ed ? tarkibNote(cur) : '');
 }
-// ما خالفت فيه الرواية حفصًا يُكتب بالأحمر: كل خلاف يظهر في الوصل، إلا المد فلا يُلوَّن (وتفصيله في لوحة الكلمة)
+// ما خالفت فيه الرواية حفصًا يُكتب بالأخضر لأنه متواتر، وما زادته الطيبة بالأزرق: كل خلاف يظهر في الوصل، إلا المد فلا يُلوَّن (وتفصيله في لوحة الكلمة)
 const RW_PLAIN = new Set(['المد والقصر', 'وقف حمزة وهشام على الهمز', 'إمالة هاء التأنيث وما قبلها في الوقف', 'الوقف على مرسوم الخط']);
 // ما زادته الطيبة للراوي المختار على مرجعه (الشاطبية أو الدرة) في الكلمة: مواضعها وأوجهها الزائدة.
 // الفرش موضع واحد للمرجعين، والأصول لكل مرجع مواضعه فتُقابل بلفظ الوجه ووصفه في الباب نفسه.
@@ -1448,7 +1448,7 @@ async function init() {
       if (p) { Player.playKey(p.dataset.k); return; }
     }
     const b = e.target.closest('.w[data-k]');
-    if (b && S.view === 'mushaf' && S.mode === 'h' && b.closest('.pg') && Hamish.show(b.dataset.k)) return;
+    if (b && ONE() && b.closest('.pg') && Hamish.show(b.dataset.k)) return;
     if (b && S.view !== 'tahdir' && S.view !== 'jm') { const k = b.dataset.k; history.replaceState(null, '', S.view === 'ayah' ? location.hash : `#w/${k}`); openWord(k); }
   });
   document.addEventListener('keydown', e => {

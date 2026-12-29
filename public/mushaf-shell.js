@@ -26,7 +26,7 @@
   C.fihris ||= `${ROOT}fihris.json`; C.font ||= `${ROOT}fonts/pages/`;
   const D = document, H = D.documentElement;
   // عارضو الصفحات في مرقوم ومكنز: S وgo وrender من سكربت القسم نفسه (سكربتات عادية، فأسماؤها عامة)
-  /* global S, go, goAyah, ayatOf, MUSHAF */
+  /* global S, go, goAyah, ayatOf, MUSHAF, ONE */
   const twoExt = () => innerWidth >= 1150 || matchMedia('(orientation: landscape) and (min-width: 640px)').matches;
   const EXT = {
     marqum: {
@@ -38,7 +38,7 @@
     maknaz: {
       // قبل أن يبدأ سكربت القسم (S.view فارغة أو على أصلها) يُعرف العرض من الرابط: #p و#w وبلا # مصحف، وما عداها (المتون والأسانيد…) ليس مصحفًا
       page: () => S.page, active: () => /^#?(p\/|w\/|$)/.test(location.hash), marks: () => MUSHAF().glyph,
-      step: (d) => go(S.page + d * (twoExt() && !(S.view === 'mushaf' && S.mode === 'h') ? 2 : 1)),  // القراءات في الهامش وجه واحد
+      step: (d) => go(S.page + d * (twoExt() && !ONE() ? 2 : 1)),  // القراءات في الهامش وجه واحد
       go: (n, k) => {
         if (!k) return go(n);
         const [s, a] = k.split(':').map(Number);

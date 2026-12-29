@@ -3,6 +3,7 @@
 // لا إنه غير موجود. حيث يكون للعلم أكثر من مصدر تظهر أزرار المصادر فيختار القارئ (srcs أدناه).
 import { site, getJSON, esc, ar, plural, marqumWords, fasilaText } from './lenses.js';
 import { ROOT, balaghaFor, balaghaLink } from './words.js';
+import { jamiHtml } from './jami.js';
 
 const fasrData = (s) => getJSON(`${site.fasr.home}data/s/${s}.json`);
 const gharibOf = (s) => getJSON(`${ROOT}data/gharib/${s}.json`);
@@ -11,6 +12,7 @@ const tafseelOf = (s) => getJSON(`${ROOT}data/tafseel/${s}.json`);
 const uslubOf = (s) => getJSON(`${ROOT}data/uslub/${s}.json`);
 const jadwalOf = (s) => getJSON(`${ROOT}data/jadwal/${s}.json`);
 const jadwalIrabOf = (s) => getJSON(`${ROOT}data/jadwal-irab/${s}.json`);
+const jamiOf = (s) => getJSON(`${ROOT}data/jami/${s}.json`);
 const kutubOf = (b, part, s) => getJSON(`${ROOT}data/kutub/${b}-${part}/${s}.json`);
 const khilafOf = (s) => getJSON(`${site.maknaz.home}data/khilaf/${s}.json`);
 // القراءات الشاذة من «معجم القراءات» (مكنز: data/shadh/{s}.json)
@@ -157,8 +159,10 @@ export const WORD = {
     return srcs(list);
   },
   async irab(key, s, a) {
-    const [jd, dw, da, ir] = await Promise.all([jadwalIrabOf(s), kutubOf('darwish', 'irab', s), kutubOf('daas', 'irab', s), tafseelOf(s)]);
+    const [jd, dw, da, ir, jm, d] = await Promise.all([jadwalIrabOf(s), kutubOf('darwish', 'irab', s), kutubOf('daas', 'irab', s), tafseelOf(s), jamiOf(s), fasrData(s)]);
     const list = [];
+    const jami = d?.words && jamiHtml(jm, s, a, (k) => d.words[k]?.t || '', key);
+    if (jami) list.push({ name: 'الجامع', html: jami });
     for (const [name, d] of [['الجدول', jd], ['الدرويش', dw], ['الدعاس', da]]) {
       const g = groupAt(d, a);
       if (g?.irab) list.push({ name, html: itemsPane(d, g, g.irab, key, 'الإعراب') });

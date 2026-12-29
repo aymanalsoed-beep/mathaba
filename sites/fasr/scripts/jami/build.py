@@ -12,8 +12,9 @@
 الحكم: r رفع، n نصب، j جر، z جزم، l لا محل لها، أو فراغ إن لم يُنص عليه.
 الكتب: j الجدول، d الدرويش، s الدعاس، t التفصيل. و{6} كلمة من الآية نفسها، و{2:1-3} من آية أخرى في السورة، و{105:5:1} من سورة أخرى.
 
-ويفشل البناء إن كان كتابٌ معزوٌّ إليه لا كلام له على الآية، أو قائلٌ لا ذكر له في كلام الكتاب المعزو إليه،
+ويفشل البناء إن كان كتابٌ معزوٌّ إليه لا كلام له على الآية، أو قائلٌ لا ذكر له في كلام الكتاب المعزو إليه على الآية أو جارتيها،
 أو نقلٌ بين «» بعد «في التفصيل» أو «قال» ليس بلفظه، أو بقيت كلمة من الآية بلا إعراب.
+وإن سمّى الكتاب القائل في آية أبعد كُتب رقمها بعده، نحو: الأخفش@3، فيُبحث عنه فيها وحدها.
 """
 import glob
 import json
@@ -25,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 C = os.path.join(HERE, '..', '..', 'content')
 CORE = os.path.join(HERE, '..', '..', '..', '..', 'data', 'core', 'words.tsv')
 BOOKS = {'j': ('jadwal', 'الجدول'), 'd': ('darwish', 'الدرويش'), 's': ('daas', 'الدعاس'), 't': ('tafseel', 'التفصيل')}
-SKIP = {'وغيره', 'والجمهور', 'وابن', 'ابن', 'بعض', 'فيما', 'رُوي', 'عنه', 'على', 'قول', 'أبو'}
+SKIP = {'صاحب', 'وغيره', 'والجمهور', 'وابن', 'ابن', 'بعض', 'فيما', 'رُوي', 'عنه', 'على', 'قول', 'أبو'}
 
 
 def norm(t):
@@ -90,6 +91,7 @@ for path in sorted(glob.glob(os.path.join(HERE, 'src', '*.txt'))):
                 err('سطر على غير الصيغة')
                 continue
             h, bk, q, t, note = f
+            q, _, at = q.partition('@')
             y = {'b': ''.join(k for k in BOOKS if k in bk), 't': t}
             for k in bk:
                 if (k, a) not in src:
@@ -98,7 +100,7 @@ for path in sorted(glob.glob(os.path.join(HERE, 'src', '*.txt'))):
                 if v:
                     y[k] = v
             hay = ' '.join(src[k, a][0] for k in bk if (k, a) in src)
-            near = ' '.join(src[k, b][0] for k in bk for b in (str(int(a) + i) for i in (-1, 0, 1)) if (k, b) in src)
+            near = ' '.join(src[k, b][0] for k in bk for b in ([at] if at else [str(int(a) + i) for i in (-1, 0, 1)]) if (k, b) in src)
             for w in re.split(r'[\s،]+', q):
                 # «الكوفيون» قد يرد «للكوفيين»، ونسبة القول قد تأتي في الآية التي قبله أو بعده
                 if w and w not in SKIP and norm(re.sub('^و?ال|ون$|ين$', '', w)) not in near:

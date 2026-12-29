@@ -144,9 +144,26 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 .spread.ms-vert .pg { display: flex; }
 
 /* وضع التركيز */
-.ms-focus main { padding-top: 8px; }
-.ms-focus .ms-bar { opacity: .55; transition: opacity .2s; }
-.ms-focus .ms-bar:hover, .ms-focus .ms-bar:focus-within { opacity: 1; }
+.ms-fexit { display: none; }
+.ms-focus body { padding-block: 0 !important; min-height: 0; background: var(--page, var(--ms-bg)); }
+.ms-focus body > :is(.ymn-top, .ymn-foot, header, footer:not(.lens), p, .legend), .ms-focus .mf-path > :is(header, footer, p, h1, h2, .taaruf, .mbar), .ms-focus :is(.ms-top, .ms-resume, .remind) { display: none !important; }
+.ms-focus .mf-path { padding-block: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; box-sizing: border-box; }
+.ms-focus .spread { padding-block: 0 !important; margin-block: 0 !important; }
+.ms-focus.ms-on:not(.ms-zoom) .spread .pg { width: var(--ms-fw, min(50%, 600px)); max-width: none; flex: none; }
+.ms-focus .spread.hm-on > .hm { flex: 0 1 520px; min-width: 300px; }
+.ms-focus .hm { max-height: calc(100dvh / var(--ui-z, 1)); overflow-y: auto; }
+.ms-focus .pg { border-block: 0; box-shadow: none; padding-block: 8px; }
+.ms-focus .pg :is(.frame, .pf) { min-height: 0; }
+.ms-focus .pg-h { flex-wrap: nowrap; white-space: nowrap; font-size: 13px; } .ms-focus .pg-h small { display: none; }
+.ms-focus:not(.ms-fm) .spread .pg { min-height: calc(100dvh / var(--ui-z, 1)); }
+.ms-focus:not(.ms-fm) .pg:is([data-p="1"], [data-p="2"]) :is(.frame, .pf) { justify-content: center; gap: 10px; }
+.ms-fm .spread .pg { align-self: flex-start; }
+.ms-focus .ms-bar { transition: transform .2s, visibility .2s; }
+.ms-focus:not(.ms-fui) .ms-bar { transform: translateY(110%); visibility: hidden; }
+.ms-focus .mf-tools { position: fixed; top: 0; inset-inline: 0; z-index: 14; margin: 0 !important; padding: 8px 64px; background: var(--ms-bg); border-bottom: 1px solid var(--ms-line); transition: transform .2s, visibility .2s; }
+.ms-focus:not(.ms-fui) .mf-tools { transform: translateY(-110%); visibility: hidden; }
+.ms-focus .ms-fexit { display: grid; place-items: center; position: fixed; top: 12px; left: 12px; z-index: 16; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--ms-ink); color: var(--ms-bg); font: 700 17px/1 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; opacity: .75; }
+.ms-focus .ms-fexit:is(:hover, :focus-visible), .ms-fui .ms-fexit { opacity: 1; }
 
 /* بطاقة خطوات التثبيت */
 .ms-inst-d { border: 1px solid var(--ms-line); border-radius: 16px; padding: 20px 22px; max-width: min(460px, calc(92vw / var(--ui-z, 1))); background: var(--ms-bg); color: var(--ms-ink); direction: rtl; }

@@ -512,7 +512,7 @@ const at = (i: number) => { const g = (i / doors.length) * 2 * Math.PI; return `
   }
   panel.querySelectorAll('.door').forEach((b) => b.addEventListener('click', () => {
     lens = b.dataset.lens; localStorage.setItem('mathaba-lens', lens); render();
-    if (!inlineAyah && SHEET.matches) panel.classList.add('full'); // على الجوال تُرفع اللوحة ليظهر كلام القسم تحت الوردة
+    if (!inlineAyah && SHEET.matches) document.getElementById('panel-b').scrollIntoView({ block: 'start', behavior: 'smooth' }); // على الجوال يُمرَّر اللوح إلى كلام القسم تحت الوردة، ويبقى المصحف ظاهرًا فوقه
   }));
   // أدوات الآية مطوية، ومن فتحها بقيت مفتوحة له. وداخل مصحف القسم لا وردة، فتبقى ظاهرة
   {

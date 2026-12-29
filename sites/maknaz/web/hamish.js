@@ -33,6 +33,10 @@ const Hamish = (() => {
   const wtext = sp => sp.keys.map(k => words.get(k)?.h || '').join(' ');
 
   const TABS = [['q', 'القراءات'], ['u', 'الأصول'], ['s', 'الشواهد'], ['x', 'الشاذ']];
+  // تبويبات اللوح: أيقونة واسم على الجوال (كمصحف الكويت)، والاسم وحده على الشاشة العريضة، ومعها زر الإغلاق وزر تفصيل الكلمة المضغوطة
+  const ICON = {q: 'M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11', u: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4', s: 'M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14', x: 'M12 3l9 9-9 9-9-9zM12 8v5M12 16v.5', t: 'M12 5v14M5 12h14'};
+  const tabsHTML = list => `<div class="hm-tabs" role="tablist">${list.map(([t, n]) => `<button type="button" role="tab" id="hmt-${t}" data-ht="${t}" aria-controls="hmp-${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[t]}"/></svg>${n}</button>`).join('')}
+    <button type="button" class="hm-x" data-mf-x aria-label="إغلاق">✕</button></div><button type="button" class="hm-more" hidden></button>`;
   const COUNT = ['', '', 'قراءتان', 'ثلاث قراءات', 'أربع قراءات', 'خمس قراءات', 'ست قراءات', 'سبع قراءات', 'ثماني قراءات', 'تسع قراءات', 'عشر قراءات'];
   let tab = localStorage.getItem('maknaz.hm');
   if (!TABS.some(([t]) => t === tab)) tab = 'q';
@@ -149,7 +153,7 @@ const Hamish = (() => {
     const body = {q: nf ? farsh : none('لا خلاف في الفرش في هذه الصفحة.'), u: usul || none('لا خلاف في الأصول في هذه الصفحة.'),
       s: (sf ? `<h3>شواهد الفرش</h3>${sf}` : '') + (su ? `<details${sf ? '' : ' open'}><summary>شواهد الأصول</summary>${su}</details>` : '') || none('لا شواهد مدخلة لهذه الصفحة.'),
       x: sx ? `${sx}<p class="src">من «معجم القراءات» لعبد اللطيف الخطيب. الشاذ: ما لم يرد في النشر والطيبة والشاطبية والدرة ولو نُسب إلى أحد العشرة.</p>` : none('لا قراءة شاذة مذكورة في هذه الصفحة.')};
-    el.innerHTML = `<div class="hm-tabs" role="tablist">${TABS.map(([t, n]) => `<button type="button" role="tab" id="hmt-${t}" data-ht="${t}" aria-controls="hmp-${t}">${n}</button>`).join('')}</div>
+    el.innerHTML = `${tabsHTML(TABS)}
       <div class="pmseg" role="radiogroup" aria-label="المرجع">${MARJA.map(([m, t]) =>
       `<button type="button" data-hpm="${m}" class="${LENS() === m ? 'on' : ''}" role="radio" aria-checked="${LENS() === m}">${t}</button>`).join('')}</div>
       ${TABS.map(([t]) => `<section role="tabpanel" id="hmp-${t}" aria-labelledby="hmt-${t}">${body[t]}</section>`).join('')}`;
@@ -227,7 +231,7 @@ const Hamish = (() => {
       s: (sf ? `<h3>شواهد الفرش</h3>${sf}` : '') + (su ? `<details${sf ? '' : ' open'}><summary>شواهد الأصول</summary>${su}</details>` : '') || none('لا شواهد مدخلة لهذه الصفحة.'),
       t: tay ? await tayPage(keys, r) : ''};
     const tabs = RTABS.filter(([t]) => t !== 't' || tay);
-    el.innerHTML = `<div class="hm-tabs" role="tablist">${tabs.map(([t, n]) => `<button type="button" role="tab" id="hmt-${t}" data-ht="${t}" aria-controls="hmp-${t}">${n}</button>`).join('')}</div>
+    el.innerHTML = `${tabsHTML(tabs)}
       <h2 class="hm-nm">${esc(nm)}${tay ? '، من الطيبة' : ''}${hafs ? '' : ' <small>ما خالف فيه حفصًا في الصفحة</small>'}</h2>
       ${tabs.map(([t]) => `<section role="tabpanel" id="hmp-${t}" aria-labelledby="hmt-${t}">${body[t]}</section>`).join('')}`;
     open(tabs.some(([t]) => t === tab) ? tab : 'q');
@@ -242,15 +246,22 @@ const Hamish = (() => {
 
   // الضغط على كلمة في الوجه يُبرز ما لها في القسم المفتوح (وإلا فقسمها) وينتقل إلى أوله؛ وما ليس له فيه شيء تُفتح لوحته
   function show(k) {
-    if (innerWidth <= 900) return false;  // الهامش تحت الوجه: لوحة الكلمة أقرب من النزول إليه
+    const full = window.mathabaFull?.on();
+    if (innerWidth <= 900 && !full) return false;  // الهامش تحت الوجه: لوحة الكلمة أقرب من النزول إليه، إلا في ملء الشاشة فهو لوح في النصف الأسفل
     const has = e => e.dataset.hk.split(' ').includes(k), hits = [...document.querySelectorAll('.hm .hm-i')].filter(has);
     document.querySelectorAll('#mushaf .on:not(.pmseg .on)').forEach(e => e.classList.remove('on'));
     if (!hits.length) return false;
     closePanel();
+    if (full) window.mathabaFull.sheet();
+    const more = document.querySelector('.hm-more');
+    more.hidden = false; more.innerHTML = `كل ما في مكنز عن <span class="hm-q">${esc(words.get(k)?.h || '')}</span> ←`; more.onclick = () => { history.replaceState(null, '', `#w/${k}`); openWord(k); };
     if (!hits.some(e => e.closest('[role=tabpanel]').id === `hmp-${tab}`)) open(['q', 'x', 'u', 't', 's'].find(t => hits.some(e => e.closest('[role=tabpanel]').id === `hmp-${t}`)));  // ما عليه علامة في الوجه أولًا
     document.querySelectorAll(`#mushaf .w[data-k="${k}"]`).forEach(e => e.classList.add('on'));
     hits.forEach(e => { e.classList.add('on'); e.closest('details')?.setAttribute('open', ''); e.querySelectorAll('.hm-w').forEach(b => b.classList.toggle('on', has(b))); });
-    hits.find(e => e.offsetParent).scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    const h = hits.find(e => e.getClientRects().length), smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    (h.querySelector('td') || h).append(more);
+    if (full) { const b = h.closest('.hm'); b.scrollTo({top: b.scrollTop + h.getBoundingClientRect().top - b.getBoundingClientRect().top - b.querySelector('.hm-tabs').offsetHeight - 6, behavior: smooth}); }
+    else h.scrollIntoView({block: 'center', behavior: smooth});
     return true;
   }
   return {cls, load, keyHTML, bindKey, render, rawi, show};

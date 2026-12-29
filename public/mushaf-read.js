@@ -28,6 +28,7 @@
   const tt = top.querySelector('.ms-tt');
   function topLabel() {
     const n = S.page(), sn = S.nameOf(n), j = S.juzLabel(n);
+    if (H.classList.contains('mf')) S.data().then((d) => { if (H.classList.contains('mf')) tt.textContent = `${d.s[S.surahOfPage(S.page()) - 1][1]} · ج${ar(S.juzOfPage(S.page()))} · ص${ar(S.page())} ▾`; }).catch(() => {}); // سطر الجوال، والضغط عليه يفتح الفهرس
     tt.textContent = `${sn ? `سورة ${sn}` : ''}${j ? ` · الجزء ${j}` : ''} · ص${ar(n)}`;
     top.querySelector('[data-a="mark"]').setAttribute('aria-pressed', String(S.marked()));
   }
@@ -55,7 +56,7 @@
   // ---------- إخفاء الأشرطة أثناء القراءة: تختفي مع التمرير إلى الأسفل، وتعود بالتمرير إلى الأعلى أو بلمسة على هامش الصفحة ----------
   const hideOn = () => get('mathaba-hidebars', '1') !== '0';
   let lastY = scrollY, hidden = false;
-  function setHidden(h) { hidden = h; H.classList.toggle('ms-hide', h && hideOn()); }
+  function setHidden(h) { if (H.classList.contains('mf')) { hidden = false; H.classList.remove('ms-hide'); if (h) window.mathabaFull?.ui(false); return; } hidden = h; H.classList.toggle('ms-hide', h && hideOn()); }
   function onScroll() {
     const y = scrollY, dy = y - lastY; lastY = y;
     // يظهر بعد أن يتجاوز القارئ أعلى الصفحة، تحت رأس الموقع إن كان ملتصقًا
@@ -70,6 +71,7 @@
   addEventListener('scroll', onScroll, { passive: true });
   // لمسة على موضع فارغ من الصفحة (لا على كلمة أو رابط) تُظهر الأشرطة أو تخفيها
   D.addEventListener('click', (e) => {
+    if (H.classList.contains('mf')) return; // ملء الشاشة له ضغطته (mushaf-full.js)
     if (!hideOn() || !e.target.closest?.('.spread, .ms-tf') || e.target.closest('.w, a, button, input, select, [data-a], .ms-tf-q')) return;
     setHidden(!hidden);
   });
@@ -281,6 +283,7 @@
     <div class="ms-row"><span>لوحة الآية <small class="ms-muted">(العمود على الشاشات العريضة)</small></span><div class="ms-seg" data-k="panel"><button type="button" data-v="tap">بالضغط</button><button type="button" data-v="dock">عمود ثابت</button></div></div>
     <label class="ms-row"><span>التمرير التلقائي</span><input type="checkbox" class="ms-sw" data-k="auto"></label>
     <label class="ms-row ms-rng"><span>سرعته</span><input type="range" min="1" max="4" step="0.5" data-k="speed"><output data-o="speed"></output></label>
+    ${window.matchMedia('(max-width: 900px)').matches ? '<label class="ms-row"><span>المصحف بملء الشاشة</span><input type="checkbox" class="ms-sw" data-k="full"></label>' : ''}
     <label class="ms-row"><span>إخفاء الأشرطة أثناء القراءة</span><input type="checkbox" class="ms-sw" data-k="hide"></label>
     <h3>المظهر والخط</h3>
     ${canTf ? `<label class="ms-row ms-rng"><span>حجم المصحف</span><input type="range" min="1" max="2" step="0.1" data-k="zoom"><output data-o="zoom"></output></label>` : ''}
@@ -295,6 +298,7 @@
     const bk = sheet.querySelector('.ms-rd-books'); if (bk) bk.hidden = !tf.on;
     const q = (k) => sheet.querySelector(`[data-k="${k}"]`);
     q('auto').checked = auto.on; q('hide').checked = hideOn();
+    if (q('full')) q('full').checked = get('mathaba-full', '1') !== '0';
     q('speed').value = speed(); sheet.querySelector('[data-o="speed"]').textContent = `${ar(speed()).replace('.', '٫')}×`;
     if (q('zoom')) { const z = +get('mathaba-zoom', '1') || 1; q('zoom').value = z; sheet.querySelector('[data-o="zoom"]').textContent = pct(z); }
     // التمرير العمودي لا معنى له في عرض التفسير (هو متصل أصلًا)
@@ -337,6 +341,7 @@
   sheet.addEventListener('change', (e) => {
     const k = e.target.dataset.k;
     if (k === 'auto') { autoOn(e.target.checked); if (e.target.checked) sheet.close(); }
+    if (k === 'full') window.mathabaFull?.set(e.target.checked);
     if (k === 'hide') { put('mathaba-hidebars', e.target.checked ? null : '0'); setHidden(false); }
   });
   function openSheet() {

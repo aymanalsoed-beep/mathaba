@@ -198,3 +198,72 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
   /* والفهرس معها درج فوقها لا عمود ثانٍ، فيبقى للوجه متسعه */
   .mt-dock body:has(:is(.panel[data-base]:not(.inline), .mt-sheet).open) .ms-fx { z-index: 19; box-shadow: 0 0 40px rgba(15, 23, 42, .18); }
 }
+
+/* علامة الإغلاق في ألواح المصحف كلها: دائرة ممتلئة بلون الواجهة، ظاهرة في كل موضع من التمرير */
+.ms-on :is(#panel-x, #closeP, .mt-x, .ms-close, .ms-rd-x, .drawer .x, .mf-x, .hm-x) { width: 40px; height: 40px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--ms-ink); color: var(--ms-surface); font: 700 18px/1 system-ui, sans-serif; opacity: 1; box-shadow: 0 2px 8px rgba(15, 23, 42, .25); cursor: pointer; }
+html:not(.mf) :is(.mf-only, .hm-x, .mf-hint, #mf-none) { display: none; } /* #mf-none: لتغلب القاعدة السابقة */
+
+/* المصحف بملء الشاشة على الجوال واللوحي (mushaf-full.js) */
+.mf { --mf-sh: calc(50dvh / var(--ui-z, 1)); }
+.mf body { padding: var(--mf-pad, 0px) 0 0 !important; background: var(--page, var(--ms-bg)); }
+.mf body > :is(.ymn-top, .ymn-foot, header, footer:not(.lens), p, .legend), .mf .mf-path > :is(header, footer, p, h1, h2, .taaruf, .mbar) { display: none !important; }
+.mf .mf-path { display: block; margin: 0 !important; padding: 0 !important; max-width: none !important; width: auto !important; }
+.mf .spread { margin: 0 !important; padding: 0 !important; gap: 0; min-height: calc(100dvh / var(--ui-z, 1)); max-width: none; }
+.mf .pg { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0; padding: calc(6px + env(safe-area-inset-top)) 10px calc(6px + env(safe-area-inset-bottom)) !important; margin: 0 auto; }
+.mf .pg-h { border: 0; margin: 0 0 4px; font-size: 14px; color: var(--ms-gold); flex-wrap: nowrap; }
+.mf .pg-h small { display: none; }
+.mf .pg-f { margin: 2px 0 0; color: var(--ms-gold); }
+.mf :is(.frame, .pf) { border: 0 !important; outline: 0 !important; padding: 0 !important; border-radius: 0; background: none; min-height: 0; }
+.mf .pg .ln { line-height: 1.66; min-height: 1.66em; }
+.mf .pg .ms-dm { display: none; }
+/* مرقوم: الوجه الذي فيه علامات تحزيب أو عدّ يبقى لها هامش ضيق تُرى فيه */
+.mf .pg:has(.mg) { padding-inline-start: 32px !important; }
+.mf .mg { inset-inline-end: calc(100% + 3px); max-width: 28px; }
+@media (orientation: portrait), (max-width: 639px) {
+  .mf:not(.ms-zoom) .spread { display: block; }
+  .mf:not(.ms-zoom) .spread .pg { width: 100%; max-width: max(calc(68dvh / var(--ui-z, 1)), min(100%, 480px)); min-height: calc(100dvh / var(--ui-z, 1)); }
+  .mf .spread.ms-vert .pg { min-height: 0; padding-bottom: 14px !important; }
+  .mf .pg:is([data-p="1"], [data-p="2"]) :is(.frame, .pf) { justify-content: center; gap: 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mf .spread:not(.ms-vert) .pg { animation: mf-in .2s ease-out; }
+  @keyframes mf-in { from { transform: translateX(calc(var(--mf-dir, 0) * 36px)); opacity: .3; } }
+}
+/* الأدوات مخفية حتى يضغط القارئ */
+.mf :is(.ms-bar, .ms-strip, .lens, .mf-tools) { transition: transform .2s, visibility .2s; }
+.mf:not(.mf-ui) :is(.ms-bar, .ms-strip, .lens), .mf-sheet :is(.ms-bar, .ms-strip, .lens) { transform: translateY(calc(100% + 160px)) !important; visibility: hidden; }
+.mf .mf-tools { position: fixed; top: var(--mf-toph, 52px); inset-inline: 0; z-index: 15; margin: 0 !important; padding: 6px 10px; background: var(--ms-bg); border-bottom: 1px solid var(--ms-line); box-shadow: 0 6px 14px rgba(15, 23, 42, .08); }
+.mf:not(.mf-ui) .mf-tools { display: none; }
+.mf .mf-tools > * { margin-block: 0 !important; }
+.mf #rwbar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+.mf:not(.mf-ui) #rwbar, .mf #rwbar[hidden] { display: none; }
+.mf .rwseg { padding: 2px; } .mf .rwseg button { min-height: 32px; padding: 0 14px; } .mf .mkeys { gap: 6px; } .mf .mkey { min-height: 32px; padding: 0 10px; gap: 5px; }
+.mf .rwnow { min-height: 36px; padding: 0 12px; font-size: 15px; } .mf .tkn { width: 100%; padding: 4px 10px; font-size: 13px; }
+.mf #rwbar.open { display: block; bottom: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 24px; z-index: 34; }
+.mf #rwbar.open > * { margin-bottom: 12px !important; }
+.mf #rwbar.open + #mushaf { display: block; }
+.mf .ms-top, .mf.ms-hide .ms-top { top: 0; width: auto; max-width: none; margin: 0; border: 0; border-bottom: 1px solid var(--ms-line); border-radius: 0; background: var(--ms-bg); backdrop-filter: none; box-shadow: none; padding: calc(4px + env(safe-area-inset-top)) 8px 4px; transform: translateY(-110%); opacity: 1; pointer-events: none; }
+.mf.mf-ui .ms-top { transform: none; pointer-events: auto; }
+.mf .ms-top .ms-tt { flex: 1; text-align: center; cursor: pointer; padding: 6px 4px; }
+.mf .ms-top [data-a="share"] { display: none; }
+.mf .ms-bar :is([data-t="find"], [data-t="mark"], [data-t="read"], .ms-sep) { display: none; } /* في الشريط العلوي */
+@media (max-width: 360px) { .mf .ms-top { gap: 0; padding-inline: 4px; } .mf .ms-top .ms-tb { width: 32px; } .mf .ms-top .ms-tt { font-size: 13px; padding-inline: 0; } }
+.mf .ms-tb.mf-only, .mf .mf-x { display: grid; }
+.mf .mf-x { width: 36px; height: 36px; font-size: 16px; }
+/* الألواح في النصف الأسفل، والمصحف فوقها يُمرَّر إلى آخره */
+.mf.mf-sheet body { padding-bottom: var(--mf-sh) !important; }
+.mf :is(.panel:not(.inline), .mt-sheet, .mt-card.mt-bottom) { top: auto; bottom: 0; inset-inline: 0; width: 100%; height: var(--mf-sh); min-height: 0; max-height: var(--mf-sh); z-index: 33; border-radius: 18px 18px 0 0; border-inline: 0; box-shadow: 0 -8px 26px rgba(15, 23, 42, .16); }
+.mf .panel:not(.inline).full { height: calc(88dvh / var(--ui-z, 1)); max-height: none; }
+.mf .hm { display: none; }
+.mf.mf-hm .hm { display: block; position: fixed; inset: auto 0 0; height: var(--mf-sh); overflow-y: auto; overscroll-behavior: contain; z-index: 32; border: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -8px 26px rgba(15, 23, 42, .16); padding-bottom: env(safe-area-inset-bottom); }
+.mf .hm .hm-tabs { top: 0; border-radius: 18px 18px 0 0; align-items: center; padding-inline-end: 8px; }
+.mf .hm .hm-x { display: grid; }
+.mf .hm-tabs button[role="tab"] { display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 58px; padding: 4px 2px; font-size: 13px; box-shadow: none; }
+.mf .hm-tabs svg { display: block; width: 34px; height: 34px; padding: 7px; border-radius: 50%; }
+.mf .hm-tabs button[aria-selected="true"] svg { background: var(--ms-ink); color: var(--ms-surface); }
+.mf .hm-i { scroll-margin-top: 70px; }
+.mf .mf-hint { display: block; position: fixed; inset-inline: 0; bottom: calc(28px + env(safe-area-inset-bottom)); margin: 0 auto; width: max-content; max-width: 88vw; z-index: 45; padding: 8px 16px; border-radius: 999px; background: var(--ms-ink); color: var(--ms-surface); font-size: 15px; text-align: center; pointer-events: none; }
+/* وعلى الشاشة العريضة: اللوح المفتوح يأخذ مكانه بجانب الوجه، فيتنحى له المصحف ولا يُغطّى */
+@media (min-width: 1100px) {
+  .ms-on:not(.ms-off, .mt-dock) body:has(> .panel:not([hidden], [data-base], .inline), .panel[data-base].open:not(.inline), .mt-sheet.open) main { padding-inline-start: 456px !important; max-width: none; }
+}

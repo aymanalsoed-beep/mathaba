@@ -167,7 +167,7 @@
       if (ln.classList.contains('c')) sum += parseFloat(getComputedStyle(ln).columnGap || 0) * (k - 1);
       worst = Math.max(worst, sum / ln.clientWidth);
     });
-    if (worst > 0) fr.style.fontSize = (W / 14 / worst * (H.classList.contains('mf') && SEC !== 'hub' ? 0.905 : 0.965)) + 'px';
+    if (worst > 0) fr.style.fontSize = (W / 14 / worst * 0.965) + 'px';
   }
   const fitAll = () => { if (!X) spread.querySelectorAll('.pg').forEach((pg) => { if (pg.offsetParent) fit(pg); }); };
   addEventListener('resize', fitAll);
@@ -183,7 +183,7 @@
   function marks(pg) {
     if (!data || pg.dataset.msm || C.marks === false || (X?.marks && !X.marks())) return;
     pg.dataset.msm = '1';
-    if (pg.querySelector('.ms-dm')) return; // مرسومة في الصفحة نفسها (مثابة)
+    const own = pg.querySelector('.ms-dm'); // مرسومة في الصفحة نفسها (مثابة)
     const n = +pg.dataset.p, add = (ln, html) => {
       if (!ln) return;
       let m = ln.querySelector(':scope > .ms-dm');
@@ -194,10 +194,13 @@
     for (const [k, name, qp, s, a] of data.q) {
       const w = pg.querySelector(`.w[data-k="${s}:${a}:1"], .w[data-w="${s}:${a}:1"]`) || (qp === n ? pg.querySelector(`:is(.frame, .pf) .w[data-a="${s}:${a}"]`) : null);
       if (!w) continue;
+      if (w.textContent.trim().length > 1) w.classList.add('ms-qw'); // النجمة ملتصقة بالكلمة في خط الصفحة: تُفصل عنها
+      if (own) continue;
       // الهامش ضيق: النجمة وحدها للأرباع، ويُكتب أول الحزب وأول الجزء في سطرين (مثل MushafPage.astro)
       const lab = (k - 1) % 4 ? '' : `<small>${(k - 1) % 8 ? `الحزب<br>${ar((k - 1) / 4 + 1)}` : `الجزء<br>${ar((k - 1) / 8 + 1)}`}</small>`;
       add(w.closest('.ln'), `<span title="${name}"><b>۞</b>${lab}</span>`);
     }
+    if (own) return;
     for (const k of SAJDA) {
       const ws = pg.querySelectorAll(`:is(.frame, .pf) .w[data-a="${k}"], .frame .w[data-k^="${k}:"]`);
       if (ws.length && (ws[0].dataset.k || pageOf(...k.split(':').map(Number)) <= n)) add(ws[ws.length - 1].closest('.ln'), '<span title="موضع سجدة"><b>۩</b><small>سجدة</small></span>');

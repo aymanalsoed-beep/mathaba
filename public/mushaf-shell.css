@@ -15,8 +15,13 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 /* علامات الهامش: الربع (۞) والسجدة، في الهامش الخارجي كما في المصحف المطبوع */
 .ms-on .pg { padding-inline: 34px; }
 .ms-on .ln { position: relative; }
+/* الكلمة لا تنضغط: في فسر وأفنان (min-width: 0) كان السطر يُضغط فيكبر الخط وتتداخل الكلمات */
+.pg .ln > .w, .pg .ln > .mk { flex-shrink: 0; }
 .ms-dm { position: absolute; inset-inline-end: -43px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; align-items: center; width: 28px; pointer-events: none; }
 .ms-dm.ms-r { inset-inline-end: auto; inset-inline-start: -43px; }
+/* نجمة الربع داخل السطر: خط الصفحة يقرّبها من الحرف الأول حتى تدخل فيه (kern)، فيُلغى التقريب */
+.ms-qw { font-kerning: none; }
+.ms-qw::first-letter { margin-inline-end: .06em; }
 .ms-dm > span { pointer-events: auto; cursor: help; display: flex; flex-direction: column; align-items: center; line-height: 1; }
 .ms-dm b { font-family: 'hafs', "rw-hafs", "KFGQPC Hafs", "Amiri Quran", serif; font-weight: 400; font-size: 22px; color: var(--ms-gold); line-height: 1; }
 .ms-dm small { font-size: 9px; font-weight: 700; color: var(--ms-muted); white-space: nowrap; margin-top: 3px; text-align: center; line-height: 1.15; }

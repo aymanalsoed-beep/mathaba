@@ -33,7 +33,7 @@ const COUNT_OF = (m, sel) => m === 'madani' ? (sel.every(x => x.qari === 'أبو
 function MUSHAF() {
   const sel = META.riwayat.filter(r => RIDS().includes(r.id)), misrs = new Set(sel.map(r => MISR[r.qari] || 'kufi'));
   const hafs = META.riwayat.find(r => r.rawi === 'حفص');
-  // مصحف التجويد لحفص وحده، بخط الصفحة الملوّن؛ وكذا المصحف بلا خلافات والقراءات في الهامش: نص حفص مهما اختير من الرواة
+  // مصحف التجويد لحفص وحده، بخط الصفحة الملوّن؛ وكذا المصحف الجامع: نص حفص مهما اختير من الرواة
   if (S.tajweed || HAFS_MODE()) return {r: hafs, count: 6, glyph: true, misr: 'kufi', mixed: false};
   // راوٍ واحد ليس لروايته مصحف مطبوع: نصه مركّب من مواضع خلافه (tarkib.js)، في عرض المصحف وحده
   if (S.view === 'mushaf' && sel.length === 1 && !sel[0].ed) {
@@ -47,12 +47,12 @@ function MUSHAF() {
   const count = COUNT_OF(m, sel);
   return {r, count, glyph: r.ed === 1 && count === 6, misr: m, mixed: false};
 }
-// مصحف العرض (قائمة «المصاحف»): s بلا خلافات، h القراءات في الهامش (hamish.js)، q مصاحف الروايات، tj التجويد.
+// مصحف العرض (قائمة «المصاحف»): h المصحف الجامع (نص حفص، وعلامتا الفرش المتواتر والشاذ، والقراءات بجانبه: hamish.js)، q مصاحف الروايات، tj التجويد.
 // ولا أثر له خارج عرض المصحف: التحضير ومصحف الجمع وصفحة الآية تتبع اختياراتها
-const MODES = ['s', 'h', 'q', 'tj'];
-const HAFS_MODE = () => S.view === 'mushaf' && (S.mode === 's' || S.mode === 'h');
+const MODES = ['h', 'q', 'tj'];
+const HAFS_MODE = () => S.view === 'mushaf' && S.mode === 'h';
 // الهامش يأخذ موضع الوجه الثاني. وشرط العرض يُكتب في مواضعه الثلاثة بلفظه: يبدّله بناء مثابة (scripts/sections/build.py)
-const ONE = () => S.view === 'mushaf' && (S.mode === 'h' || RW_TAY());
+const ONE = () => S.view === 'mushaf' && (S.mode === 'h' || (S.mode === 'q' && S.picks.length < 2));
 // مصحف راوٍ واحد على الطيبة (العشر الكبرى): بجانبه ما زادته له
 const RW_TAY = () => S.view === 'mushaf' && S.mode === 'q' && S.picks.length === 1 && S.picks[0].startsWith('tayyiba:');
 const RW = () => { const M = MUSHAF(); return {...M.r, count: M.count}; };
@@ -224,7 +224,7 @@ function lineHTML(L, glyph) {
     if (w.k) words.set(w.k, w);
     const cls = ['w'];
     // مصحف التجويد بلا علامات الخلاف بين القراء
-    if (w.k && HAFS_MODE()) { if (S.mode === 'h') cls.push(...Hamish.cls(w.k)); }
+    if (w.k && HAFS_MODE()) cls.push(...Hamish.cls(w.k));
     else if (w.k && !S.tajweed) {
       if (S.view === 'mushaf' && S.mode === 'q' && S.picks.length === 1) { if (RW_TAY() && tayAdds(w.k).some(({sp}) => !RW_PLAIN.has(babOf(sp)))) cls.push('rwt'); else if (rwDiffers(w, r)) cls.push('rwd'); }
       else if (differs(w.k)) cls.push('x' + (w.x || 'f'));
@@ -297,6 +297,7 @@ async function renderMushaf() {
     const kd = await khilafOf(s);
     if (kd) { for (const sp of kd.spans) for (const k of sp.keys) addSpan(k, sp); for (const pt of kd.waqf || []) waqfOf.set(pt.k, pt); }
   }
+  if (HAFS_MODE()) await Hamish.load(ss);
   if (r.tk) for (const {out} of await Promise.all([...ss].map(s => Tarkib.surah(s, r)))) for (const [k, t] of out) TKT.set(`${r.id}:${k}`, t);
   if (my !== seq) return;
   sp.classList.toggle('two', pages.length > 1);
@@ -403,7 +404,7 @@ function markRumuz(text, rumuz, state) {
 }
 // coll: بيت ياءات الإضافة في آخر السورة، يذكرها جملةً، ورموزه لكلمات أخرى من الفرش فلا تُعرض
 function baytHTML(b, coll) {
-  const src = META.sources[b.src], rumuz = coll ? [] : b.rumuz;
+  const src = META.sources[b.src], rumuz = coll ? [] : b.rumuz || [];  // بيت لم تُفك رموزه بعد: null
   const s1 = {i: 0, j: 0}, sadr = markRumuz(b.sadr, rumuz, s1);
   const s2 = {i: s1.i, j: 0}, ajuz = markRumuz(b.ajuz, rumuz, s2);
   return `<div class="bayt"><span class="sh">${sadr}</span><span class="sh">${ajuz}</span></div>
@@ -1122,20 +1123,21 @@ function setMode(mode) {
 }
 function markMode() {
   const inM = S.view === 'mushaf';
-  $('#lens').classList.toggle('no-pick', HAFS_MODE());  // لا أثر لاختيار الرواة فيهما: يبقى شريط التلاوة وحده
+  $('#lens').classList.toggle('no-pick', HAFS_MODE());  // لا أثر لاختيار الرواة فيه: يبقى شريط التلاوة وحده
   $('#lens').hidden = inM && S.tajweed;
   document.querySelectorAll('.tops [data-mode]').forEach(b => {
     if (inM && b.dataset.mode === S.mode) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
 }
-// فوق المصحف: مفتاح «المصحف، القراءات، الروايات»، ومع الروايات زر الرواية المعروضة يفتح قائمة المصاحف: كل قارئ وراوياه،
+// فوق المصحف: مفتاح «المصحف الجامع، الروايات»، ومع الجامع زرّان يُظهران علامتيه أو يخفيانهما، ومع الروايات زر الرواية المعروضة يفتح قائمة المصاحف: كل قارئ وراوياه،
 // واختيار الراوي يفتح مصحفه وحده على الصفحة نفسها. سبعة منها نصها مصحف المجمع المطبوع، والباقي مركّب (tarkib.js) وعليه تنبيهه
 const MARJA = [['sd', 'الشاطبية والدرة <small>(العشر الصغرى)</small>'], ['tayyiba', 'الطيبة <small>(العشر الكبرى)</small>']];
-const RW_SEG = [['s', 'المصحف'], ['h', 'القراءات'], ['q', 'الروايات']];
+const RW_SEG = [['h', 'المصحف الجامع'], ['q', 'الروايات']];
 const rwCur = () => S.picks.length === 1 ? META.riwayat.find(r => r.id === +S.picks[0].split(':')[1]) : S.picks.length ? null : META.riwayat.find(r => r.rawi === 'حفص');
 function rwbarHTML() {
   let h = `<div class="rwseg" role="group" aria-label="عرض المصحف">${RW_SEG.map(([m, t]) =>
     `<button type="button" data-seg="${m}" aria-pressed="${S.mode === m}">${t}</button>`).join('')}</div>`;
+  if (S.mode === 'h') return h + Hamish.keyHTML();
   if (S.mode !== 'q') return h;
   const cur = rwCur(), tay = S.picks[0]?.startsWith('tayyiba:');
   if (S.rwList) {
@@ -1149,7 +1151,7 @@ function rwbarHTML() {
   return h + `<button type="button" class="rwnow" data-rwlist>${cur ? `${esc(cur.rawi)} عن ${esc(cur.qari === 'خلف' ? 'خلف العاشر' : QARI_GEN[cur.qari] || cur.qari)}` : `${ar(S.picks.length)} رواة مختارون`}${tay && cur ? '، الطيبة' : ''} <small>غيّر الرواية ▾</small></button>` +
     (cur && !cur.ed ? tarkibNote(cur) : '');
 }
-// ما خالفت فيه الرواية حفصًا يُكتب بالأحمر: كل خلاف يظهر في الوصل، إلا المد فلا يُلوَّن (وتفصيله في لوحة الكلمة)
+// ما خالفت فيه الرواية حفصًا يُكتب بالأخضر لأنه متواتر، وما زادته الطيبة بالأزرق: كل خلاف يظهر في الوصل، إلا المد فلا يُلوَّن (وتفصيله في لوحة الكلمة)
 const RW_PLAIN = new Set(['المد والقصر', 'وقف حمزة وهشام على الهمز', 'إمالة هاء التأنيث وما قبلها في الوقف', 'الوقف على مرسوم الخط']);
 // ما زادته الطيبة للراوي المختار على مرجعه (الشاطبية أو الدرة) في الكلمة: مواضعها وأوجهها الزائدة.
 // الفرش موضع واحد للمرجعين، والأصول لكل مرجع مواضعه فتُقابل بلفظ الوجه ووصفه في الباب نفسه.
@@ -1206,6 +1208,7 @@ function renderLegend() {
   const B = $('#rwbar'), on = S.view === 'mushaf' && S.mode !== 'tj';
   B.hidden = !on; B.innerHTML = on ? rwbarHTML() : '';
   B.classList.toggle('open', on && S.mode === 'q' && !!S.rwList);
+  Hamish.bindKey(B);
   B.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => setMode(b.dataset.seg));
   B.querySelector('[data-rwlist]')?.addEventListener('click', () => { S.rwList = true; closePanel(); renderLegend(); });
   B.querySelectorAll('[data-rw]').forEach(b => b.onclick = () => {
@@ -1445,7 +1448,7 @@ async function init() {
       if (p) { Player.playKey(p.dataset.k); return; }
     }
     const b = e.target.closest('.w[data-k]');
-    if (b && S.view === 'mushaf' && S.mode === 'h' && b.closest('.pg') && Hamish.show(b.dataset.k)) return;
+    if (b && ONE() && b.closest('.pg') && Hamish.show(b.dataset.k)) return;
     if (b && S.view !== 'tahdir' && S.view !== 'jm') { const k = b.dataset.k; history.replaceState(null, '', S.view === 'ayah' ? location.hash : `#w/${k}`); openWord(k); }
   });
   document.addEventListener('keydown', e => {
@@ -1468,9 +1471,9 @@ async function init() {
   addEventListener('hashchange', topTab); topTab();
   addEventListener('hashchange', route);
   const known = loadLens();
-  // من لم يختر مصحفًا بعد: المصحف بلا خلافات، إلا من كان اختار رواة أو مصحف التجويد قبل هذه القائمة
+  // من لم يختر مصحفًا بعد (أو كان على «المصحف بلا خلافات» قبل دمجه): المصحف الجامع، إلا من كان اختار رواة أو مصحف التجويد قبل هذه القائمة
   const md = localStorage.getItem('maknaz.mode'), other = S.picks.length > 1 || S.picks.some(x => META.riwayat.find(r => r.id === +x.split(':')[1])?.rawi !== 'حفص');
-  S.mode = MODES.includes(md) ? md : localStorage.getItem('maknaz.tajweed') ? 'tj' : known && other ? 'q' : 's';
+  S.mode = MODES.includes(md) ? md : md === 's' ? 'h' : localStorage.getItem('maknaz.tajweed') ? 'tj' : known && other ? 'q' : 'h';
   S.tajweed = S.mode === 'tj';
   renderBar();
   route();

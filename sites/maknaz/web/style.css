@@ -746,15 +746,30 @@ details.rwm[open]>summary{margin-bottom:8px}
 .rwq button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .rwq button.tk{border-style:dashed}
 .rwk{margin:14px auto;font-size:13.5px;text-align:center;color:var(--muted)}
-.w.rwd{color:#C2183C}
-[data-theme=dark] .w.rwd{color:#FF8DA1}
-.w.rwt{color:#14803C}
-[data-theme=dark] .w.rwt{color:#7FD69A}
+/* ألوان المصاحف: المتواتر أخضر، والشاذ أحمر، وما اجتمعا فيه أصفر؛ وفي مصاحف الروايات ما خالف حفصًا أخضر (متواتر) وما زادته الطيبة أزرق */
+:root{--mtw:#14803C;--shz:#C2183C;--mjt:#B88A00;--tyz:#1866B4}
+[data-theme=dark]{--mtw:#7FD69A;--shz:#FF8080;--mjt:#FFD84D;--tyz:#8DC1F2}
+.w.rwd{color:var(--mtw)}
+.w.shz{color:var(--shz)}
+.w.shz.rwd{color:var(--mjt)}
+/* زرّا المتواتر والشاذ يخفيان أيهما شاء القارئ، فيبقى لما اجتمعا فيه لون الظاهر */
+.mk-off-m .w.shz.rwd{color:var(--shz)}
+.mk-off-x .w.shz.rwd{color:var(--mtw)}
+.mk-off-m .w.rwd:not(.shz),.mk-off-x .w.shz:not(.rwd),.mk-off-m.mk-off-x .w{color:inherit}
+#hmp-x{--hm-h:var(--shz)}
+.mkeys{display:flex;justify-content:center;gap:8px;margin:0 0 12px}
+.mkey{--c:var(--mtw);display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card,#fff);color:var(--ink);font:inherit;font-size:14.5px;cursor:pointer}
+.mkey-x{--c:var(--shz)}
+.mkey-b{--c:var(--mjt);cursor:default}
+.mkey::before{content:"";width:12px;height:12px;border:2px solid var(--c);border-radius:50%}
+.mkey:is([aria-pressed=true],.mkey-b)::before{background:var(--c)}
+.mkey[aria-pressed=false]{color:var(--muted)}
+.w.rwt{color:var(--tyz)}
 .pmseg small{font-size:.86em;white-space:nowrap}
 @media (max-width:700px){.pmseg small{display:block}.pmseg{border-radius:18px}.pmseg button{border-radius:15px}}
 .rwm{margin:0 auto 6px;max-width:100%}
 .rwm button{min-height:36px}
-.hm-z{color:var(--hm-1);font-weight:600}
+.hm-z{color:var(--tyz);font-weight:600}
 .hm-ty{padding:4px 12px 14px}
 .hm-key{color:var(--muted);font-size:14px}
 .hm-key .w{cursor:default;font-weight:700}
@@ -765,7 +780,7 @@ details.rwm[open]>summary{margin-bottom:8px}
 .tkk i{font-style:normal;font-size:24px;line-height:1.7}
 
 /* القراءات في الهامش (hamish.js): الوجه ثابت والهامش بجانبه، وعلى الشاشة الضيقة تحته */
-.spread.hm-on{display:grid;grid-template-columns:minmax(0,560px) minmax(300px,520px);gap:20px;align-items:start}
+.spread.hm-on{width:100%;justify-content:center;display:grid;grid-template-columns:minmax(0,560px) minmax(300px,520px);gap:20px;align-items:start}
 .hm-on .pg{width:100%;position:sticky;top:var(--mth-stick,0px)}
 .hm{font-size:15.5px;line-height:1.55;overflow-wrap:anywhere}
 .hm h2{font-size:19px;margin:14px 0 6px}
@@ -776,8 +791,9 @@ details.rwm[open]>summary{margin-bottom:8px}
 .hm-i{padding:7px 10px;border-top:1px solid var(--line);scroll-margin-top:calc(var(--mth-stick,0px) + 12px)}
 .hm-i.on{background:color-mix(in srgb,var(--fay) 10%,transparent)}
 .hm-r{color:var(--muted)}
-.hm{border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);--hm-h:#C2183C;--hm-1:#14803C;--hm-2:#1866B4}
-[data-theme=dark] .hm{--hm-h:#FF8DA1;--hm-1:#7FD69A;--hm-2:#8DC1F2}
+.hm{border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);--hm-h:var(--mtw);--hm-1:var(--ink);--hm-2:var(--tyz)}
+.hm .hm-nm{margin:12px 12px 6px}
+.hm-nm small{display:block;font-weight:400;font-size:14px}
 .hm-tabs{position:sticky;top:var(--mth-stick,0px);z-index:2;display:flex;border-bottom:1px solid var(--line);border-radius:14px 14px 0 0;background:var(--paper)}
 .hm-tabs button{flex:1;min-height:44px;border:0;background:none;color:var(--muted);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .hm-tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent,#14213D)}

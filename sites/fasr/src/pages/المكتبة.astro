@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import { books, url, ar, tafsirMeta } from '../lib/data';
+import { url, ar, tafsirMeta } from '../lib/data';
+import { allBooks as books } from '../lib/irab-books';
 const KIND: Record<string, string> = { gharib: 'كتب الغريب', gharib_modern: 'كتب الغريب المعاصرة', lexicon: 'المعاجم', irab: 'كتب الإعراب', tafsir: 'التفاسير اللغوية', maani: 'معاني القرآن' };
 const groups = new Map<string, [string, (typeof books)[string]][]>();
 for (const [id, b] of Object.entries(books).sort((a, b) => (a[1].death ?? 9999) - (b[1].death ?? 9999))) {
@@ -17,7 +18,7 @@ const shelves = [
 ---
 <Base title="المكتبة" section="library">
   <h1>المكتبة</h1>
-  <nav class="lib-nav" aria-label="أقسام المكتبة"><a href="#tafsir">كتب التفسير</a><a href="#lugha">كتب اللغة والغريب والإعراب</a><a href={`${url.home()}../أفنان/كتاب/#r2`}>أصول التفسير وقواعده (في أفنان)</a></nav>
+  <nav class="lib-nav" aria-label="أقسام المكتبة"><a href="#tafsir">كتب التفسير</a><a href="#lugha">كتب اللغة والغريب</a><a href="#irab">كتب الإعراب</a><a href={`${url.home()}../أفنان/كتاب/#r2`}>أصول التفسير وقواعده (في أفنان)</a></nav>
   <p id="tf-last" hidden></p>
   <h2 id="tafsir" class="lib-h">كتب التفسير</h2>
   <p class="meta">{ar(tafsirMeta.books.length)} تفسيرًا تقرؤها متصلة من أول السورة أو من أي آية.</p>
@@ -40,7 +41,7 @@ const shelves = [
   <h2 id="lugha" class="lib-h">كتب اللغة والغريب والإعراب</h2>
   <p class="meta">الكتب التي يُنقل عنها في فسر، مرتبة بوفيات مؤلفيها. يُنقل متن المؤلف فقط، دون حواشي المحقق.</p>
   {[...groups].map(([kind, list]) => (
-    <section class="sect" style="margin-top:var(--space-6)">
+    <section class="sect" id={kind} style="margin-top:var(--space-6);scroll-margin-top:130px">
       <h3>{KIND[kind] ?? kind}</h3>
       <ul class="fihris">
         {list.map(([id, b]) => <li><a href={url.book(id)}><b>{b.title}</b><span>{b.author}</span><span class="meta">{b.death ? `ت ${ar(b.death)}هـ` : ''}</span></a></li>)}

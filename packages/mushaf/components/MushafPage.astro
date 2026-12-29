@@ -24,7 +24,8 @@ const lines = page.l.map((L: MushafLine) => {
   });
   return { ...L, k, q, sj };
 });
-const short = (q: number) => (q - 1) % 8 ? quarterLabel(q) : `الجزء ${ar((q - 1) / 8 + 1)}`;
+// الهامش ضيق: النجمة وحدها للأرباع، واسمها في رأس الصفحة وعند الوقوف عليها، ويُكتب أول الحزب وأول الجزء في سطرين
+const short = (q: number) => (q - 1) % 4 ? null : (q - 1) % 8 ? ['الحزب', ar((q - 1) / 4 + 1)] : ['الجزء', ar((q - 1) / 8 + 1)];
 const h = pageHead(p, firstSurah, juzStart, pageOfAyah);
 ---
 <article class={`pg${current ? ' cur' : ''}`} data-p={p} data-sn={h.name} data-j={h.juz}>
@@ -36,7 +37,7 @@ const h = pageHead(p, firstSurah, juzStart, pageOfAyah);
       return <div class={`ln${L.c ? ' c' : ''}`}>
         {L.k.map((t: any) => <span class={t.mk ? 'mk' : 'w'} data-a={t.a} data-w={t.w} data-p={p}>{t.g}</span>)}
         {(L.q || L.sj) && <span class={`ms-dm${p % 2 ? ' ms-r' : ''}`} aria-hidden="true">
-          {L.q ? <span title={quarterLabel(L.q)}><b>۞</b><small>{short(L.q)}</small></span> : null}
+          {L.q ? <span title={quarterLabel(L.q)}><b>۞</b>{short(L.q) && <small>{short(L.q)![0]}<br />{short(L.q)![1]}</small>}</span> : null}
           {L.sj ? <span title="موضع سجدة"><b>۩</b><small>سجدة</small></span> : null}
         </span>}
       </div>;

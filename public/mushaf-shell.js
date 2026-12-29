@@ -167,7 +167,7 @@
       if (ln.classList.contains('c')) sum += parseFloat(getComputedStyle(ln).columnGap || 0) * (k - 1);
       worst = Math.max(worst, sum / ln.clientWidth);
     });
-    if (worst > 0) fr.style.fontSize = (W / 14 / worst * (H.classList.contains('mf') && SEC !== 'hub' ? 0.905 : 0.965)) + 'px';
+    if (worst > 0) fr.style.fontSize = (W / 14 / worst * 0.965) + 'px';
   }
   const fitAll = () => { if (!X) spread.querySelectorAll('.pg').forEach((pg) => { if (pg.offsetParent) fit(pg); }); };
   addEventListener('resize', fitAll);
@@ -183,7 +183,7 @@
   function marks(pg) {
     if (!data || pg.dataset.msm || C.marks === false || (X?.marks && !X.marks())) return;
     pg.dataset.msm = '1';
-    if (pg.querySelector('.ms-dm')) return; // مرسومة في الصفحة نفسها (مثابة)
+    const own = pg.querySelector('.ms-dm'); // مرسومة في الصفحة نفسها (مثابة)
     const n = +pg.dataset.p, add = (ln, html) => {
       if (!ln) return;
       let m = ln.querySelector(':scope > .ms-dm');
@@ -194,9 +194,13 @@
     for (const [k, name, qp, s, a] of data.q) {
       const w = pg.querySelector(`.w[data-k="${s}:${a}:1"], .w[data-w="${s}:${a}:1"]`) || (qp === n ? pg.querySelector(`:is(.frame, .pf) .w[data-a="${s}:${a}"]`) : null);
       if (!w) continue;
-      const lab = (k - 1) % 8 ? name : `الجزء ${ar((k - 1) / 8 + 1)}`;
-      add(w.closest('.ln'), `<span title="${name}"><b>۞</b><small>${lab}</small></span>`);
+      if (w.textContent.trim().length > 1) w.classList.add('ms-qw'); // النجمة ملتصقة بالكلمة في خط الصفحة: تُفصل عنها
+      if (own) continue;
+      // الهامش ضيق: النجمة وحدها للأرباع، ويُكتب أول الحزب وأول الجزء في سطرين (مثل MushafPage.astro)
+      const lab = (k - 1) % 4 ? '' : `<small>${(k - 1) % 8 ? `الحزب<br>${ar((k - 1) / 4 + 1)}` : `الجزء<br>${ar((k - 1) / 8 + 1)}`}</small>`;
+      add(w.closest('.ln'), `<span title="${name}"><b>۞</b>${lab}</span>`);
     }
+    if (own) return;
     for (const k of SAJDA) {
       const ws = pg.querySelectorAll(`:is(.frame, .pf) .w[data-a="${k}"], .frame .w[data-k^="${k}:"]`);
       if (ws.length && (ws[0].dataset.k || pageOf(...k.split(':').map(Number)) <= n)) add(ws[ws.length - 1].closest('.ln'), '<span title="موضع سجدة"><b>۩</b><small>سجدة</small></span>');
@@ -370,11 +374,49 @@
   // ---------- وضع التركيز ----------
   const fbtn = bar.querySelector('[data-t="focus"]');
   const chrome = D.createElement('style'); chrome.textContent = `.ms-focus :is(${C.chrome}){display:none!important}`; D.head.append(chrome);
+  // على الكمبيوتر: الوجهان وحدهما بارتفاع الشاشة، وعلامة الخروج ظاهرة، والشريطان يظهران إذا قرب المؤشر من طرف الشاشة
+  const fx0 = D.createElement('button'); fx0.type = 'button'; fx0.className = 'ms-fexit'; fx0.textContent = '✕';
+  fx0.title = 'الخروج من وضع التركيز'; fx0.setAttribute('aria-label', fx0.title); fx0.onclick = () => setFocus(false); D.body.append(fx0);
+  const focused = () => H.classList.contains('ms-focus');
+  const visible = (e) => e.offsetParent !== null;
+  // عرض الوجه الذي يجعل خمسة عشر سطرًا بارتفاع الشاشة، فلا يتغير الحجم بين صفحة قصيرة وتامة
+  let sizing = 0;
+  function focusSize() {
+    if (!focused() || !spread || !visible(spread) || H.classList.contains('ms-zoom')) return;
+    const refit = () => { if (!X) fitAll(); else if (typeof window.fit === 'function') spread.querySelectorAll('.pg').forEach((g) => { if (g.querySelector('.frame')) window.fit(g); }); };
+    const pg = [...spread.querySelectorAll('.pg')].find((g) => visible(g) && g.querySelector('.ln')); if (!pg) return;
+    const fr = pg.querySelector('.frame, .pf'), hm = spread.classList.contains('hm-on');
+    const n = spread.classList.contains('ms-vert') || hm ? 1 : [...spread.querySelectorAll(':scope > .pg')].filter(visible).length;
+    const cs = getComputedStyle(spread), room = (spread.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (hm ? 340 : 0)) / n;
+    H.classList.add('ms-fm'); // القياس بلا مدّ الوجه إلى طول الشاشة
+    let w = Math.min(room, 600);
+    const rows = +pg.dataset.p <= 2 ? 11 : 15; // الفاتحة وأول البقرة ثمانية أسطر، فتُكبَّر
+    for (let i = 0; i < 4; i++) {
+      H.style.setProperty('--ms-fw', `${Math.floor(w)}px`); refit();
+      const k = pg.offsetHeight / (mthBox(pg).height || 1), line = Math.max(0, ...[...fr.querySelectorAll('.ln:not(.hdr):not(.bsm):not(.sh):not(.bs)')].map((l) => mthBox(l).height)) * k;
+      const rest = pg.offsetHeight - fr.clientHeight + 16, high = innerHeight / (pg.getBoundingClientRect().height / pg.offsetHeight || 1);
+      if (!line) break;
+      w = Math.max(Math.min(300, room), Math.min(room, w * (high - rest - 6) / (rows * line)));
+    }
+    H.style.setProperty('--ms-fw', `${Math.floor(w)}px`); refit();
+    H.classList.remove('ms-fm');
+  }
+  const focusSoon = () => { if (!focused()) return; cancelAnimationFrame(sizing); sizing = requestAnimationFrame(focusSize); };
+  addEventListener('resize', focusSoon);
+  if (spread) { new ResizeObserver(focusSoon).observe(spread); new MutationObserver(focusSoon).observe(spread, { childList: true }); }
+  let barT = 0;
+  const showBars = (ms) => { H.classList.add('ms-fui'); clearTimeout(barT); barT = setTimeout(function hide() {
+    if (D.querySelector('.ms-bar:hover, .mf-tools:hover, .ms-bar :focus-visible, .ms-fx.open')) { barT = setTimeout(hide, 800); return; }
+    H.classList.remove('ms-fui');
+  }, ms); };
+  addEventListener('mousemove', (e) => { if (focused() && (e.clientY > innerHeight - 90 || e.clientY < 60)) showBars(1200); }, { passive: true });
   function setFocus(on) {
     H.classList.toggle('ms-focus', on); fbtn.setAttribute('aria-pressed', String(on));
     if (on && H.requestFullscreen && D.fullscreenEnabled && !D.fullscreenElement) H.requestFullscreen().catch(() => {});
     if (!on && D.fullscreenElement) D.exitFullscreen().catch(() => {});
-    setTimeout(fitAll, 60);
+    if (on) { closeFx(true); scrollTo(0, 0); showBars(3000); }
+    else { clearTimeout(barT); H.classList.remove('ms-fui'); H.style.removeProperty('--ms-fw'); if (docked()) openFx(); }
+    setTimeout(() => { fitAll(); focusSize(); }, 60);
   }
   fbtn.addEventListener('click', () => setFocus(!H.classList.contains('ms-focus')));
   D.addEventListener('fullscreenchange', () => { if (!D.fullscreenElement && H.classList.contains('ms-focus')) setFocus(false); });
@@ -382,7 +424,7 @@
   // ---------- الفهرس ----------
   const DOCK = matchMedia('(min-width: 1400px)');
   // مع لوحة الآية عمودًا ثابتًا (mathaba-panel = dock) لا يُثبَّت الفهرس عمودًا ثانيًا
-  const docked = () => DOCK.matches && localStorage.getItem('mathaba-fihris') !== '0' && localStorage.getItem('mathaba-panel') !== 'dock';
+  const docked = () => DOCK.matches && !H.classList.contains('ms-focus') && localStorage.getItem('mathaba-fihris') !== '0' && localStorage.getItem('mathaba-panel') !== 'dock';
   // الفهرس المثبّت يبدأ تحت رأس الموقع ما دام ظاهرًا (والرأس الملتصق يبقى فوقه)،
   // وتحت شريط القسم الملتصق إن كان للقسم شريط (data-ms-top، كشريط مكنز)
   let raf = 0;
@@ -402,7 +444,7 @@
     D.body.classList.remove('ms-docked'); H.classList.remove('ms-fxon'); back.hidden = true;
     setTimeout(fitAll, 60);
   }
-  const userToggle = (open) => { if (DOCK.matches) localStorage.setItem('mathaba-fihris', open ? '1' : '0'); open ? openFx() : closeFx(true); };
+  const userToggle = (open) => { if (DOCK.matches && !focused()) localStorage.setItem('mathaba-fihris', open ? '1' : '0'); open ? openFx() : closeFx(true); };
   lbl.addEventListener('click', () => userToggle(!fx.classList.contains('open')));
   $('.ms-close').onclick = () => userToggle(false);
   back.onclick = () => closeFx(true);

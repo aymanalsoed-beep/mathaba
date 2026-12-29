@@ -15,15 +15,20 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 /* علامات الهامش: الربع (۞) والسجدة، في الهامش الخارجي كما في المصحف المطبوع */
 .ms-on .pg { padding-inline: 34px; }
 .ms-on .ln { position: relative; }
-.ms-dm { position: absolute; inset-inline-end: -36px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; align-items: center; width: 28px; pointer-events: none; }
-.ms-dm.ms-r { inset-inline-end: auto; inset-inline-start: -36px; }
-.ms-dm > span { display: flex; flex-direction: column; align-items: center; line-height: 1; }
-.ms-dm b { font-family: 'hafs', "KFGQPC Hafs", "Amiri Quran", serif; font-weight: 400; font-size: 22px; color: var(--ms-gold); line-height: 1; }
-.ms-dm small { font-size: 9px; font-weight: 700; color: var(--ms-muted); white-space: nowrap; margin-top: 1px; }
+/* الكلمة لا تنضغط: في فسر وأفنان (min-width: 0) كان السطر يُضغط فيكبر الخط وتتداخل الكلمات */
+.pg .ln > .w, .pg .ln > .mk { flex-shrink: 0; }
+.ms-dm { position: absolute; inset-inline-end: -43px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; align-items: center; width: 28px; pointer-events: none; }
+.ms-dm.ms-r { inset-inline-end: auto; inset-inline-start: -43px; }
+/* نجمة الربع داخل السطر: خط الصفحة يقرّبها من الحرف الأول حتى تدخل فيه (kern)، فيُلغى التقريب */
+.ms-qw { font-kerning: none; }
+.ms-qw::first-letter { margin-inline-end: .06em; }
+.ms-dm > span { pointer-events: auto; cursor: help; display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.ms-dm b { font-family: 'hafs', "rw-hafs", "KFGQPC Hafs", "Amiri Quran", serif; font-weight: 400; font-size: 22px; color: var(--ms-gold); line-height: 1; }
+.ms-dm small { font-size: 9px; font-weight: 700; color: var(--ms-muted); white-space: nowrap; margin-top: 3px; text-align: center; line-height: 1.15; }
 @media (max-width: 640px) {
   .ms-on .pg { padding-inline: 20px; }
-  .ms-dm { inset-inline-end: -22px; width: 18px; } .ms-dm.ms-r { inset-inline-start: -22px; }
-  .ms-dm b { font-size: 15px; } .ms-dm small { font-size: 7px; white-space: normal; text-align: center; max-width: 22px; }
+  .ms-dm { inset-inline-end: -27px; width: 18px; } .ms-dm.ms-r { inset-inline-start: -27px; }
+  .ms-dm b { font-size: 15px; } .ms-dm small { display: none; }
 }
 :is(.frame, .pf) .ms-flash { animation: ms-flash 2.2s ease-out; }
 .w.mt-ret { animation: ms-flash 4s ease-out; }
@@ -97,7 +102,7 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 .ms-tabs button { border-radius: 999px; }
 .ms-tabs button[aria-selected="true"] { background: var(--ms-ink); color: var(--ms-surface); }
 .ms-list { flex: 1; overflow-y: auto; margin-inline: -14px; padding: 0 6px 16px; overscroll-behavior: contain; }
-.ms-r { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 7px 10px; border-radius: 8px; text-decoration: none; color: var(--ms-ink); }
+.ms-r:not(.ms-dm) { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 7px 10px; border-radius: 8px; text-decoration: none; color: var(--ms-ink); }
 .ms-r:hover { background: var(--ms-mark); }
 .ms-m { font-weight: 700; font-size: 16px; }
 .ms-s { grid-column: 1; font-size: 13px; color: var(--ms-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -144,9 +149,26 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 .spread.ms-vert .pg { display: flex; }
 
 /* وضع التركيز */
-.ms-focus main { padding-top: 8px; }
-.ms-focus .ms-bar { opacity: .55; transition: opacity .2s; }
-.ms-focus .ms-bar:hover, .ms-focus .ms-bar:focus-within { opacity: 1; }
+.ms-fexit { display: none; }
+.ms-focus body { padding-block: 0 !important; min-height: 0; background: var(--page, var(--ms-bg)); }
+.ms-focus body > :is(.ymn-top, .ymn-foot, header, footer:not(.lens), p, .legend), .ms-focus .mf-path > :is(header, footer, p, h1, h2, .taaruf, .mbar), .ms-focus :is(.ms-top, .ms-resume, .remind) { display: none !important; }
+.ms-focus .mf-path { padding-block: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; box-sizing: border-box; }
+.ms-focus .spread { padding-block: 0 !important; margin-block: 0 !important; }
+.ms-focus.ms-on:not(.ms-zoom) .spread .pg { width: var(--ms-fw, min(50%, 600px)); max-width: none; flex: none; }
+.ms-focus .spread.hm-on > .hm { flex: 0 1 520px; min-width: 300px; }
+.ms-focus .hm { max-height: calc(100dvh / var(--ui-z, 1)); overflow-y: auto; }
+.ms-focus .pg { border-block: 0; box-shadow: none; padding-block: 8px; }
+.ms-focus .pg :is(.frame, .pf) { min-height: 0; }
+.ms-focus .pg-h { flex-wrap: nowrap; white-space: nowrap; font-size: 13px; } .ms-focus .pg-h small { display: none; }
+.ms-focus:not(.ms-fm) .spread .pg { min-height: calc(100dvh / var(--ui-z, 1)); }
+.ms-focus:not(.ms-fm) .pg:is([data-p="1"], [data-p="2"]) :is(.frame, .pf) { justify-content: center; gap: 10px; }
+.ms-fm .spread .pg { align-self: flex-start; }
+.ms-focus .ms-bar { transition: transform .2s, visibility .2s; }
+.ms-focus:not(.ms-fui) .ms-bar { transform: translateY(110%); visibility: hidden; }
+.ms-focus .mf-tools { position: fixed; top: 0; inset-inline: 0; z-index: 14; margin: 0 !important; padding: 8px 64px; background: var(--ms-bg); border-bottom: 1px solid var(--ms-line); transition: transform .2s, visibility .2s; }
+.ms-focus:not(.ms-fui) .mf-tools { transform: translateY(-110%); visibility: hidden; }
+.ms-focus .ms-fexit { display: grid; place-items: center; position: fixed; top: 12px; left: 12px; z-index: 16; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--ms-ink); color: var(--ms-bg); font: 700 17px/1 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; opacity: .75; }
+.ms-focus .ms-fexit:is(:hover, :focus-visible), .ms-fui .ms-fexit { opacity: 1; }
 
 /* بطاقة خطوات التثبيت */
 .ms-inst-d { border: 1px solid var(--ms-line); border-radius: 16px; padding: 20px 22px; max-width: min(460px, calc(92vw / var(--ui-z, 1))); background: var(--ms-bg); color: var(--ms-ink); direction: rtl; }

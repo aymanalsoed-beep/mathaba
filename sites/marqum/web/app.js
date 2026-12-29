@@ -85,6 +85,7 @@ function lineHTML(L, glyph, rw) {
     if (glyph) {
       if (!w.g) continue;               // كلمة ليست في مصحف حفص، أو موصولة بما قبلها في خط الصفحة
       if (S.diff) cls.push(diffClass(w, 1));
+      if (sc && w.v && w.v[sc] && w.g.length > 1) cls.push('ms-qw'); // نجمة الربع تُفصل عن الحرف الأول (mushaf-shell.css)
       h += `<span class="${cls.join(' ')}" data-i="${w.i}">${w.g}${inner}</span>`;
     } else {
       let t = textOf(w, rw);

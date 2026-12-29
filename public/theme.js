@@ -105,7 +105,7 @@
   setInterval(autoNight, 60000);
   if (DARK.addEventListener) DARK.addEventListener('change', autoNight);
   var CSS =
-    '.mth-cp{font:15px/1.6 Zain,system-ui,sans-serif;text-align:start;color:#0F172A}' +
+    '.mth-cp{font:15px/1.6 "IBM Plex Sans Arabic",Zain,system-ui,sans-serif;text-align:start;color:#0F172A}' +
     '.mth-cp p{margin:2px 6px 6px;color:#475569;font-size:13px}' +
     '.mth-cp b{display:block;margin:8px 6px 4px;color:#475569;font-size:13px}' +
     '.mth-cp .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px}' +

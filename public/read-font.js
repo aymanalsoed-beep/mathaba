@@ -249,7 +249,7 @@
   var digits = '٠١٢٣٤٥٦٧٨٩';
   var arNum = function (n) { return String(n).replace(/\d/g, function (c) { return digits[c]; }); };
   var CSS =
-    '.mth-pn{font:15px/1.6 Zain,system-ui,sans-serif;text-align:start;color:#0F172A}' +
+    '.mth-pn{font:15px/1.6 "IBM Plex Sans Arabic",Zain,system-ui,sans-serif;text-align:start;color:#0F172A}' +
     '.mth-pn p{margin:2px 6px 6px;color:#475569;font-size:13px}' +
     '.mth-pn b{display:block;margin:8px 6px 2px;color:#475569;font-size:13px}' +
     '.mth-rf-r{display:flex;align-items:center;gap:6px;margin:0 6px 6px}.mth-rf-r span{flex:1;color:#475569;font-size:14px}' +

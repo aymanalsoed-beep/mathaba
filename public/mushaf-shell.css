@@ -127,7 +127,7 @@ body.ms-has-bar { padding-bottom: calc(64px + var(--ms-bottom, 0px)); }
 
 /* الضغط على المصحف (mushaf-tap.js): زر الضغطة وقائمته، وبطاقة الكلمة، والتحديد، ولوحة الآية في الأقسام */
 .ms-b.mt-b { width: auto; min-width: 44px; padding: 0 8px; font: inherit; font-size: 14px; font-weight: 700; }
-.mt-menu, .mt-card, .mt-tip, .mt-selbar, .mt-toast, .mt-sheet { direction: rtl; color: var(--ms-ink); font-family: Zain, 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+.mt-menu, .mt-card, .mt-tip, .mt-selbar, .mt-toast, .mt-sheet { direction: rtl; color: var(--ms-ink); font-family: 'IBM Plex Sans Arabic', Zain, system-ui, sans-serif; }
 .mt-menu { position: fixed; z-index: 40; width: 240px; padding: 6px; background: var(--ms-bg); border: 1px solid var(--ms-line); border-radius: 12px; box-shadow: 0 10px 30px rgba(15, 23, 42, .18); }
 .mt-menu > button, .mt-menu > a, .mt-menu > label { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; text-decoration: none; }
 .mt-menu > :is(button, a, label):hover { background: var(--ms-mark); }

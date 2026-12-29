@@ -55,7 +55,7 @@
 .ms-sm button[aria-pressed="true"] { background: var(--ms-ink); color: var(--ms-bg); border-color: var(--ms-ink); }
 /* تلوين نتائج البحث في المصحف، يبقى حتى يُمسح، وشريطه أعلى الصفحة */
 :is(.frame, .pf, #spread, #mushaf) .w.ms-hit { background: rgba(250, 204, 21, .45); border-radius: 4px; box-shadow: 0 0 0 1px rgba(202, 138, 4, .35); }
-.ms-find { position: fixed; z-index: 31; top: 64px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; background: var(--ms-ink, #0f172a); color: var(--ms-bg, #fff); border-radius: 999px; padding: 3px 6px 3px 4px; font: 13px Zain, 'IBM Plex Sans Arabic', system-ui, sans-serif; box-shadow: 0 4px 14px rgba(15, 23, 42, .25); }
+.ms-find { position: fixed; z-index: 31; top: 64px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; background: var(--ms-ink, #0f172a); color: var(--ms-bg, #fff); border-radius: 999px; padding: 3px 6px 3px 4px; font: 13px 'IBM Plex Sans Arabic', Zain, system-ui, sans-serif; box-shadow: 0 4px 14px rgba(15, 23, 42, .25); }
 .ms-find[hidden] { display: none; }
 .ms-find-t { padding: 0 8px; white-space: nowrap; }
 .ms-find button { border: 0; background: none; color: inherit; font: inherit; font-size: 16px; width: 28px; height: 26px; border-radius: 999px; cursor: pointer; }

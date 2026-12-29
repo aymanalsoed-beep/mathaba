@@ -656,7 +656,7 @@
     let d = D.getElementById('ms-keys');
     if (!d) {
       d = D.createElement('dialog'); d.id = 'ms-keys';
-      d.style.cssText = 'border:1px solid #e2e0da;border-radius:12px;padding:16px 20px;max-width:min(440px,92vw);font:16px/1.7 Zain,system-ui,sans-serif;direction:rtl;color:#0F172A';
+      d.style.cssText = 'border:1px solid #e2e0da;border-radius:12px;padding:16px 20px;max-width:min(440px,92vw);font:16px/1.7 "IBM Plex Sans Arabic",Zain,system-ui,sans-serif;direction:rtl;color:#0F172A';
       d.innerHTML = `<h2 style="margin:0 0 8px;font-size:20px">اختصارات لوحة المفاتيح</h2>
         <table style="border-collapse:collapse">${KEYS.map(([k, t]) => `<tr><td style="padding:4px 10px;border-bottom:1px solid #e2e0da"><kbd style="font-family:'IBM Plex Sans Arabic',sans-serif;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:6px;padding:0 6px">${k}</kbd></td><td style="padding:4px 10px;border-bottom:1px solid #e2e0da">${t}</td></tr>`).join('')}</table>
         <p style="color:#475569;font-size:14px">توقفها أو تشغّلها من الإعدادات.</p><form method="dialog"><button class="ms-btn">إغلاق</button></form>`;

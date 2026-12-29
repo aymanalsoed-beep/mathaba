@@ -586,10 +586,13 @@ function readHash() {
   if (m) { S.lay = m[1]; S.page = +m[2]; if (m[3] && RW[+m[3]]) S.rw = +m[3]; if (m[4]) S.pend = +m[4]; return true; }
   return false;
 }
+const plainSurah = n => n.replace(/[\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/g, '').replace(/^ال عمران$/, 'آل عمران');
 async function init() {
   const t = store.get('theme'); if (t) document.documentElement.dataset.theme = t;
   drawLogo();
   META = await fetch('data/meta.json').then(r => r.json());
+  // أسماء السور في البيانات بضبط المصحف، وعلاماته لا ترسمها خطوط الواجهة فتتقطع الكلمة: تُعرض مجرّدة
+  META.surahs.forEach(s => { s.name = plainSurah(s.name); });
   META.riwayat.forEach(r => RW[r.id] = r);
   META.count_systems.forEach(c => CSI[c.id] = c);
   KI = META.count_systems.findIndex(c => c.id === 6);

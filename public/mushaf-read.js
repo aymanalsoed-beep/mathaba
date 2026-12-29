@@ -14,7 +14,7 @@
   const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const css = D.createElement('link'); css.rel = 'stylesheet'; css.href = `${ROOT}mushaf-read.css`; D.head.append(css);
   const canTf = !S.X; // مرقوم ومكنز يرسمان مصحفهما بأنفسهما (روايات وطبقات)، فلا عرض تفسير ولا تكبير فيهما
-  const bottomPad = () => (S.bar.offsetHeight || 60) + (D.querySelector('.ms-strip')?.offsetHeight || 0);
+  const bottomPad = () => (S.bar.offsetHeight || 60);
 
   // ---------- الشريط العلوي العائم ----------
   const top = D.createElement('div');
@@ -49,6 +49,7 @@
   const hz = () => { const r = H.getBoundingClientRect().width, b = mthBox(H).width; return b ? r / b : 1; }; // نسبة تكبير الواجهة في القياس (read-font.js)
   const headH = () => Math.max(0, ...[...D.querySelectorAll('header.hdr, .mth-bar, [data-ms-top]')].map((h) => h.getBoundingClientRect())
     .filter((r) => r.top <= 4 && r.bottom > 0 && r.bottom < innerHeight / 3).map((r) => r.bottom));
+  tt.addEventListener('click', () => { if (!H.classList.contains('mf')) S.bar.querySelector('.ms-label').click(); }); // الاسم يفتح الفهرس (وعلى الجوال من mushaf-full.js)
   const S0 = S.bar.querySelector('.ms-label span');
   new MutationObserver(topLabel).observe(S0, { childList: true, characterData: true, subtree: true });
   S.bar.querySelector('[data-t="mark"]').addEventListener('click', () => setTimeout(topLabel, 0));
@@ -280,6 +281,8 @@
     <div class="ms-rd-books" hidden><h3>التفاسير <small class="ms-muted">اختر واحدًا أو أكثر</small></h3><div class="ms-chips"><p class="ms-muted">…</p></div></div>` : ''}
     <h3>التمرير والتصفح</h3>
     ${S.canVertical ? `<div class="ms-row"><span>أسلوب التنقل بين الصفحات</span><div class="ms-seg" data-k="scroll"><button type="button" data-v="h">أفقي</button><button type="button" data-v="v">عمودي</button></div></div>` : ''}
+    <div class="ms-row"><span>الضغط على المصحف</span><div class="ms-seg" data-k="tap"><button type="button" data-v="a">الآية</button><button type="button" data-v="w">الكلمة</button></div></div>
+    <div class="ms-row"><span>آيات للنسخ والمشاركة</span><button type="button" class="ms-btn" data-pick>حدّد آيات</button></div>
     <div class="ms-row"><span>لوحة الآية <small class="ms-muted">(العمود على الشاشات العريضة)</small></span><div class="ms-seg" data-k="panel"><button type="button" data-v="tap">بالضغط</button><button type="button" data-v="dock">عمود ثابت</button></div></div>
     <label class="ms-row"><span>التمرير التلقائي</span><input type="checkbox" class="ms-sw" data-k="auto"></label>
     <label class="ms-row ms-rng"><span>سرعته</span><input type="range" min="1" max="4" step="0.5" data-k="speed"><output data-o="speed"></output></label>
@@ -294,7 +297,7 @@
   const pct = (z) => `${ar(Math.round(z * 100))}٪`;
   function sheetSync() {
     const seg = (k, v) => sheet.querySelectorAll(`.ms-seg[data-k="${k}"] button`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
-    seg('view', tf.on ? 'tf' : 'm'); seg('scroll', S.vertical() ? 'v' : 'h'); seg('panel', get('mathaba-panel', 'tap'));
+    seg('view', tf.on ? 'tf' : 'm'); seg('scroll', S.vertical() ? 'v' : 'h'); seg('panel', get('mathaba-panel', 'tap')); seg('tap', D.querySelector('.mt-menu [data-m][aria-checked="true"]')?.dataset.m);
     const bk = sheet.querySelector('.ms-rd-books'); if (bk) bk.hidden = !tf.on;
     const q = (k) => sheet.querySelector(`[data-k="${k}"]`);
     q('auto').checked = auto.on; q('hide').checked = hideOn();
@@ -315,10 +318,12 @@
     } catch { box.innerHTML = '<p class="ms-muted">تعذّر تحميل فهرس التفاسير.</p>'; }
   }
   sheet.addEventListener('click', (e) => {
+    if (e.target.closest('[data-pick]')) { sheet.close(); D.querySelector('.mt-menu [data-sel]')?.click(); return; }
     const sb = e.target.closest('.ms-seg button');
     if (sb && !sb.disabled) {
       const k = sb.parentElement.dataset.k, v = sb.dataset.v;
       if (k === 'view' && (v === 'tf') !== tf.on) { tfOn(v === 'tf'); drawBooks(); }
+      if (k === 'tap') D.querySelector(`.mt-menu [data-m="${v}"]`)?.click(); // زر الضغطة (mushaf-tap.js)
       if (k === 'scroll') S.setVertical(v === 'v');
       if (k === 'panel') { put('mathaba-panel', v === 'dock' ? 'dock' : null); dispatchEvent(new Event('mathaba:panel-mode')); }
       return sheetSync();

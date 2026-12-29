@@ -1,6 +1,6 @@
 // إطار عرض المصحف المشترك في مثابة وأقسامها: يُركَّب على صفحة مصحف أي قسم دون أن يغيّر بياناتها.
-// يضيف: الشريط السفلي (السابق، السورة والجزء والصفحة، التالي، العلامة، التمرير العمودي، التركيز)،
-// وفهرس المصحف على اليسار (السور، الأجزاء، الأحزاب، العلامات، واذهب إلى صفحة أو آية)،
+// يضيف: الشريط السفلي صفًا واحدًا (الاستماع، ومزلاج الصفحات تحته السورة والجزء والصفحة، والفهرس، ومعها على الحاسوب التقليب والعلامة والتركيز والإعدادات)،
+// وفهرس المصحف (السور، الأجزاء، الأحزاب بأرباعها، العلامات، واذهب إلى صفحة أو آية): على اليسار، وعلى الجوال لوح تحت اسم السورة،
 // و«أكمل من حيث توقفت»، والعلامات، ووضع التركيز، وعلامات الأرباع (۞) والسجدة في الهامش،
 // والتقليب الفوري (mode: 'swap')، والتمرير العمودي، ووجهين متقابلين على الجوال بالعرض، وزر التثبيت.
 // الإعداد في window.MSHELL قبل تحميله:
@@ -85,28 +85,23 @@
   ui.innerHTML = `
   <div class="ms-resume" hidden><span>أكمل من حيث توقفت: <b></b></span><a class="ms-btn" href="#">انتقل</a><button type="button" class="ms-x" aria-label="إخفاء">✕</button></div>
   <nav class="ms-bar" aria-label="التنقل في المصحف">
-    <button type="button" class="ms-b" data-t="find" title="البحث في الآيات (/)" aria-label="البحث في الآيات">${svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4')}</button>
+    <button type="button" class="ms-b ms-lb" data-t="listen" hidden></button>
     <button type="button" class="ms-b" data-go="prev" aria-label="الصفحة السابقة">${svg('M9 5l7 7-7 7')}</button>
-    <button type="button" class="ms-label" aria-expanded="false" title="فهرس المصحف">${svg('M4 6h16M4 12h16M4 18h10')}<span></span></button>
+    <div class="ms-st-sl"><input type="range" min="1" max="${C.max}" step="1" aria-label="اسحب للانتقال بين الصفحات"><output></output></div>
     <button type="button" class="ms-b" data-go="next" aria-label="الصفحة التالية">${svg('M15 5l-7 7 7 7')}</button>
+    <button type="button" class="ms-label" aria-expanded="false" title="فهرس المصحف">${svg('M4 6h16M4 12h16M4 18h10')}<small>الفهرس</small><span hidden></span></button>
     <span class="ms-sep"></span>
     <button type="button" class="ms-b" data-t="mark" aria-pressed="false" title="علامة على هذه الصفحة" aria-label="علامة على هذه الصفحة">${svg('M6 3h12v18l-6-4-6 4z')}</button>
     ${swap && C.vertical ? `<button type="button" class="ms-b" data-t="scroll" style="display:none" aria-pressed="false" title="تمرير الصفحات عموديًا" aria-label="تمرير الصفحات عموديًا">${svg('M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5')}</button>` : ''}
     <button type="button" class="ms-b" data-t="focus" aria-pressed="false" title="وضع التركيز" aria-label="وضع التركيز">${svg('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button>
     <button type="button" class="ms-b" data-t="read" title="إعدادات القراءة" aria-label="إعدادات القراءة">${svg('M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4')}</button>
-    <button type="button" class="ms-b" data-t="strip" aria-pressed="true" title="شريط التنقل السريع بين السور والآيات والأجزاء" aria-label="شريط التنقل السريع">${svg('M3 8h18v8H3zM8 8v8M16 8v8')}</button>
   </nav>
-  <div class="ms-strip" aria-label="التنقل السريع">
-    <div class="ms-st-tabs" role="tablist"><button type="button" role="tab" data-st="p" aria-selected="true">الصفحات</button><button type="button" role="tab" data-st="s" aria-selected="false">السور</button><button type="button" role="tab" data-st="a" aria-selected="false">الآيات</button><button type="button" role="tab" data-st="j" aria-selected="false">الأجزاء</button></div>
-    <div class="ms-st-row" role="list"></div>
-    <div class="ms-st-sl"><input type="range" min="1" max="${C.max}" step="1" aria-label="اسحب للانتقال بين الصفحات"><output></output></div>
-  </div>
   <div class="ms-back" hidden></div>
   <aside class="ms-fx" aria-label="فهرس المصحف" aria-hidden="true">
     <div class="ms-fx-h"><h2>فهرس المصحف</h2>
       ${C.install ? `<button type="button" class="ms-inst" hidden>${svg('M12 3v12M7 10l5 5 5-5M5 21h14')}ثبّت التطبيق</button>` : ''}
       <button type="button" class="ms-close" aria-label="إغلاق الفهرس">✕</button></div>
-    <form class="ms-go"><input type="search" autocomplete="off" placeholder="ابحث في الآيات، أو صفحة (٤٢)، أو آية (٢:٢٥٥)" aria-label="ابحث في نص الآيات أو اذهب إلى صفحة أو آية"><button class="ms-btn" type="submit">اذهب</button></form>
+    <form class="ms-go"><input type="search" autocomplete="off" enterkeyhint="go" placeholder="سورة، أو نص آية، أو ٢:٢٥٥، أو رقم صفحة" aria-label="ابحث في نص الآيات أو اذهب إلى صفحة أو آية"><button class="ms-btn" type="submit">اذهب</button></form>
     <div class="ms-tabs" role="tablist">
       <button type="button" role="tab" data-tab="s" aria-selected="true">السور</button><button type="button" role="tab" data-tab="j">الأجزاء</button><button type="button" role="tab" data-tab="q">الأحزاب</button><button type="button" role="tab" data-tab="m">العلامات</button>
     </div>
@@ -126,6 +121,8 @@
 
   // ---------- بيانات الفهرس (السور والأجزاء والأرباع) ----------
   let data = null, tab = 's';
+  const SMALL = matchMedia('(max-width: 899px)');
+  let seek = false; // الانتقال في القائمة إلى موضع القارئ: عند فتح الفهرس أو تغيير تبويبه، لا مع الكتابة
   const dataP = fetch(C.fihris).then((x) => x.json()).then((d) => (data = d));
   const surahOfPage = (n) => { let s = 1; for (const x of data.s) if (x[3] <= n) s = x[0]; return s; };
   const juzOfPage = (n) => { let j = 1; for (const x of data.j) if (x[1] <= n) j = x[0]; return j; };
@@ -393,14 +390,14 @@
   hdrH(); addEventListener('resize', hdrH); addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(hdrH); }, { passive: true });
   function openFx() {
     fx.classList.add('open'); fx.setAttribute('aria-hidden', 'false'); lbl.setAttribute('aria-expanded', 'true');
-    D.body.classList.toggle('ms-docked', docked()); back.hidden = docked();
+    D.body.classList.toggle('ms-docked', docked()); back.hidden = docked(); H.classList.add('ms-fxon'); seek = true;
     dataP.then(renderFx).catch(() => { list.innerHTML = '<p class="ms-muted">تعذّر تحميل الفهرس.</p>'; });
     setTimeout(fitAll, 60);
   }
   function closeFx(force) {
     if (!force && docked()) return; // المثبّت بجانب المصحف يبقى
     fx.classList.remove('open'); fx.setAttribute('aria-hidden', 'true'); lbl.setAttribute('aria-expanded', 'false');
-    D.body.classList.remove('ms-docked'); back.hidden = true;
+    D.body.classList.remove('ms-docked'); H.classList.remove('ms-fxon'); back.hidden = true;
     setTimeout(fitAll, 60);
   }
   const userToggle = (open) => { if (DOCK.matches) localStorage.setItem('mathaba-fihris', open ? '1' : '0'); open ? openFx() : closeFx(true); };
@@ -430,21 +427,34 @@
     const row = (pg, main, sub, k) => `<a class="ms-r" href="${pageUrl(pg)}${k ? `#${k}` : ''}" data-p="${pg}"${k ? ` data-k="${k}"` : ''}><span class="ms-m">${main}</span><span class="ms-s">${sub}</span><span class="ms-p">${ar(pg)}</span></a>`;
     let h = '';
     if (v.length > 1 && !/^\d/.test(v)) return renderAyat(v, row);
-    if (tab === 's') h = data.s.filter((x) => !v || strip(x[1]).includes(v) || String(x[0]) === v)
-      .map(([n, name, ayat, pg, m]) => row(pg, `<i class="ms-n">${ar(n)}</i> ${name}`, `${m ? 'مدنية' : 'مكية'} · ${ar(ayat)} آية`, X ? `${n}:1` : '')).join('');
-    else if (tab === 'j') h = data.j.map(([j, pg, s, a, t]) => row(pg, `الجزء ${ar(j)}`, `${nm(s)} ${ar(a)}: <q>${t}</q>`, `${s}:${a}`)).join('');
-    else if (tab === 'q') h = data.q.map(([n, name, pg, s, a, t]) => (n % 8 === 1 ? `<h3 class="ms-g">الجزء ${ar((n - 1) / 8 + 1)}</h3>` : '') +
-      row(pg, `<b class="ms-hz">۞</b> ${name}`, `${nm(s)} ${ar(a)}: <q>${t}</q>`, `${s}:${a}`)).join('');
+    const cur = (on) => (on ? ' aria-current="true"' : ''), [cs] = firstOf(p), cq = data.q.reduce((n, x) => (x[2] <= p ? x[0] : n), 1);
+    const cell = (pg, k, n, main, sub, on) => `<a class="ms-r ms-c" href="${pageUrl(pg)}${k ? `#${k}` : ''}" data-p="${pg}"${k ? ` data-k="${k}"` : ''}${cur(on)}><i class="ms-n">${ar(n)}</i><span class="ms-m">${main}</span><span class="ms-s">${sub}</span><span class="ms-p">${ar(pg)}</span></a>`;
+    if (tab === 's') {
+      // رقم صفحة، أو سورة:آية: موضعه أول النتائج
+      const am = v.match(/^(\d+)\s*[:：/،,.\s]\s*(\d+)$/), pn = /^\d+$/.test(v) && +v >= 1 && +v <= max ? +v : 0;
+      if (am && data.s[am[1] - 1] && am[2] >= 1 && am[2] <= data.s[am[1] - 1][2]) h = row(pageOf(+am[1], +am[2]), `${nm(am[1])} ${ar(am[2])}`, 'اذهب إلى الآية', `${+am[1]}:${+am[2]}`);
+      else if (pn) h = row(pn, `الصفحة ${ar(pn)}`, `${nm(surahOfPage(pn))} · الجزء ${ar(juzOfPage(pn))}`);
+      const ss = data.s.filter((x) => !v || strip(x[1]).includes(v) || String(x[0]) === v);
+      if (ss.length) h += `<div class="ms-g2">${ss.map(([n, name, ayat, pg, m]) => cell(pg, X ? `${n}:1` : '', n, name, `${m ? 'مدنية' : 'مكية'} · ${ar(ayat)} آية`, n === cs)).join('')}</div>`;
+    } else if (tab === 'j') h = data.j.map(([j, pg, s, a, t]) => cell(pg, `${s}:${a}`, j, `<q>${t}</q>`, `${nm(s)} ${ar(a)}`, j === juzOfPage(p))).join('');
+    else if (tab === 'q') for (let i = 0; i < 60; i++) {
+      const [z, ...qs] = data.q.slice(i * 4, i * 4 + 4), [n, , pg, s, a, t] = z;
+      h += `${i % 2 ? '' : `<h3 class="ms-g">الجزء ${ar(i / 2 + 1)}</h3>`}<div class="ms-hb"${cur(cq >= n && cq < n + 4)}>${cell(pg, `${s}:${a}`, i + 1, `<q>${t}</q>`, `${nm(s)} ${ar(a)}`)}<div class="ms-qs">${qs.map((x, k) =>
+        `<a class="ms-r ms-qt" href="${pageUrl(x[2])}#${x[3]}:${x[4]}" data-p="${x[2]}" data-k="${x[3]}:${x[4]}"${cur(cq === x[0])} title="${nm(x[3])} ${ar(x[4])}: ${x[5]}">${['¼ الربع', '½ النصف', '¾ ثلاثة أرباع'][k]}<span class="ms-p">${ar(x[2])}</span></a>`).join('')}</div></div>`;
+    }
     else {
       const m = marksList(), l = store.get('mathaba-last', null);
       const hs = store.get('mathaba-hist', []);
       h = (hs.length ? `<h3 class="ms-g">آخر قراءاتي</h3>${hs.slice(0, 10).map((x) => row(x.p, `سورة ${x.sn}`, ago(x.t))).join('')}`
         : l ? `<h3 class="ms-g">آخر قراءة</h3>${row(l.p, l.sn ? `سورة ${l.sn}` : 'الصفحة', 'آخر صفحة قرأتها')}` : '') + '<h3 class="ms-g">علاماتك</h3>' +
         (m.length ? m.map((x) => row(x.p, x.sn ? `سورة ${x.sn}` : 'الصفحة', new Date(x.t).toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long' }))).join('')
-          : '<p class="ms-muted">لا علامات بعد. اضغط زر العلامة في الشريط السفلي لتضع علامة على الصفحة.</p>');
+          : '<p class="ms-muted">لا علامات بعد. اضغط زر العلامة لتضع علامة على الصفحة.</p>');
     }
     list.innerHTML = h || '<p class="ms-muted">لا نتائج.</p>';
-    if (tab === 'q') ring();
+    if (tab === 'q' && !SMALL.matches) ring(); // على الجوال القائمة وحدها
+    // يفتح الفهرس عند موضع القارئ
+    if (seek && !v) { const c = tab === 'q' && !SMALL.matches ? null : list.querySelector('[aria-current]'); list.scrollTop = c ? c.offsetTop - list.clientHeight / 3 : 0; }
+    seek = false;
   }
   // حلقة الأحزاب: شعار مثابة نفسه (بلا تغيير في شكله) فهرسًا فوق قائمة الأحزاب. السن الأول في الأعلى للحزب الأول
   // ثم مع عقارب الساعة؛ يضيء حزب الصفحة الحالية، والضغط على موضع (أو السحب ثم الرفع) ينقل المصحف إلى حزبه.
@@ -614,7 +624,7 @@
   }, true);
   new MutationObserver(() => { clearTimeout(paintFind.t); paintFind.t = setTimeout(paintFind, 80); }).observe(spread || D.body, { childList: true, subtree: true });
   paintFind();
-  fx.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; renderFx(); }));
+  fx.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; q.value = ''; seek = true; renderFx(); }));
   q.addEventListener('input', () => { if (tab !== 's' && q.value) tab = 's'; renderFx(); });
   list.addEventListener('click', (e) => { const r = e.target.closest('.ms-r'); if (!r) return; e.preventDefault(); goTo(+r.dataset.p, r.dataset.k); });
   $('.ms-go').addEventListener('submit', async (e) => {
@@ -710,66 +720,52 @@
   dataP.then(label).catch(() => {});
   label(); remember(); marksAll();
   if (vertical) { sbtn?.setAttribute('aria-pressed', 'true'); enterV(); } else if (!X) prefetch();
-  // زر البحث في الشريط السفلي: يفتح الفهرس ومؤشر الكتابة في مربع البحث
-  bar.querySelector('[data-t="find"]').addEventListener('click', () => { openFx(); setTimeout(() => q.focus(), 80); });
-  // ---------- شريط التنقل السريع (فوق الشريط السفلي) ----------
-  // «الصفحات»: مزلاج يُسحب بين صفحات المصحف، وفوقه رقم الصفحة واسم سورتها وجزؤها، وعند الإفلات ينتقل إليها.
-  // وصف أفقي يُسحب يمينًا ويسارًا: السور، أو آيات السورة الحالية، أو الأجزاء؛ والحالي في وسطه مميَّز، والضغط ينقل إليه.
-  // يُخفى ويُظهر بزره في الشريط، ويُحفظ ذلك (mathaba-strip)، وتنسيقه في public/mushaf-strip.css.
+  // ---------- مزلاج الصفحات في الشريط ----------
+  // تحته السورة والجزء والصفحة، ووقت السحب بطاقة فوقه فيها أول آية من الصفحة، وعند الإفلات ينتقل إليها. تنسيقه في public/mushaf-strip.css.
   {
     const css = D.createElement('link'); css.rel = 'stylesheet'; css.href = `${ROOT}mushaf-strip.css`; D.head.append(css);
-    const st = $('.ms-strip'), row = st.querySelector('.ms-st-row'), btn = bar.querySelector('[data-t="strip"]');
-    let mode = localStorage.getItem('mathaba-strip-m') || 'p', drawn = '', sliding = false;
-    const sl = st.querySelector('.ms-st-sl input'), out = st.querySelector('.ms-st-sl output');
-    // فوق المزلاج: الصفحة وسورتها وجزؤها، وتحتها أول آية في الصفحة (من فهرس البحث، يُحمَّل عند أول سحب)
-    let first = null;
+    const box = bar.querySelector('.ms-st-sl'), sl = box.querySelector('input'), out = box.querySelector('output');
+    let sliding = false, first = null; // first: أوائل الآيات من فهرس البحث، تُحمَّل عند أول سحب
     const tell = (n) => {
+      sl.style.setProperty('--v', `${((n - 1) / (max - 1)) * 100}%`);
       if (!data) { out.textContent = `ص${ar(n)}`; return; }
-      const [s, a] = firstOf(n), t = first?.get(`${s}:${a}`);
-      out.innerHTML = `<b>ص${ar(n)} · ${data.s[s - 1][1]} · ج${ar(juzOfPage(n))}</b>${t ? `<small>${t.split(' ').slice(0, 7).join(' ')}${t.split(' ').length > 7 ? '…' : ''}</small>` : ''}`;
+      const [s, a] = firstOf(n), t = first?.get(`${s}:${a}`), txt = `${data.s[s - 1][1]} · ج${ar(juzOfPage(n))} · ص${ar(n)}`;
+      out.innerHTML = `<b>${txt}</b>${t ? `<small>${t.split(' ').slice(0, 7).join(' ')}${t.split(' ').length > 7 ? '…' : ''}</small>` : ''}`;
+      sl.setAttribute('aria-valuetext', txt);
     };
     sl.addEventListener('input', () => {
-      sliding = true; tell(+sl.value); st.classList.add('ms-sliding');
+      sliding = true; tell(+sl.value); box.classList.add('ms-sliding');
       if (!first) { first = new Map(); ayatP().then((r) => { for (const x of r) first.set(`${x[0]}:${x[1]}`, x[2]); if (sliding) tell(+sl.value); }).catch(() => { first = null; }); }
     });
-    sl.addEventListener('change', () => { sliding = false; st.classList.remove('ms-sliding'); if (+sl.value !== p) goTo(+sl.value); });
-    const on = () => localStorage.getItem('mathaba-strip') !== '0';
-    const place = () => H.style.setProperty('--ms-barh', `${bar.offsetHeight}px`);
-    new ResizeObserver(place).observe(bar);
-    function view() {
-      H.classList.toggle('ms-strip-on', on()); btn.setAttribute('aria-pressed', String(on())); place();
-    }
-    // السورة والآية في أول الصفحة الحالية
-    // (اسم السورة قد يكون في آخر الصفحة السابقة لأول آياتها، فتُؤخذ السورة من أول آية في الصفحة)
-    const here = () => firstOf(p);
-    function fill() {
-      if (!data || !on()) return;
-      const [s, a] = here(), j = juzOfPage(p);
-      st.querySelectorAll('[data-st]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.st === mode)));
-      st.dataset.mode = mode;
-      if (mode === 'p') { if (!sliding) { sl.value = String(p); tell(p); } return; }
-      const key = `${mode}|${mode === 'a' ? s : ''}`;
-      if (key !== drawn) {
-        drawn = key;
-        const chip = (cur, pg, k, txt, title) => `<a role="listitem" class="ms-st-c" href="${pageUrl(pg)}${k ? `#${k}` : ''}" data-p="${pg}"${k ? ` data-k="${k}"` : ''} data-cur="${cur}" title="${title}">${txt}</a>`;
-        row.innerHTML = mode === 's' ? data.s.map(([n, name, , pg]) => chip(n, pg, X ? `${n}:1` : '', `<i>${ar(n)}</i>${name}`, `سورة ${name}`)).join('')
-          : mode === 'j' ? data.j.map(([jj, pg, js, ja]) => chip(jj, pg, `${js}:${ja}`, `الجزء ${ar(jj)}`, `الجزء ${ar(jj)}`)).join('')
-          : Array.from({ length: data.s[s - 1][2] }, (_, i) => chip(i + 1, pageOf(s, i + 1), `${s}:${i + 1}`, ar(i + 1), `${data.s[s - 1][1]} ${ar(i + 1)}`)).join('');
-      }
-      const cur = mode === 's' ? s : mode === 'j' ? j : a;
-      row.querySelectorAll('[aria-current]').forEach((x) => x.removeAttribute('aria-current'));
-      const c = row.querySelector(`[data-cur="${cur}"]`);
-      if (c) { c.setAttribute('aria-current', 'true'); c.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }
-    }
-    st.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.st; localStorage.setItem('mathaba-strip-m', mode); fill(); }));
-    row.addEventListener('click', (e) => {
-      const a = e.target.closest('.ms-st-c'); if (!a) return;
-      e.preventDefault(); goTo(+a.dataset.p, a.dataset.k || null);
-    });
-    btn.addEventListener('click', () => { localStorage.setItem('mathaba-strip', on() ? '0' : '1'); view(); drawn = ''; fill(); });
-    addEventListener('mathaba:spread', fill);
+    sl.addEventListener('change', () => { sliding = false; box.classList.remove('ms-sliding'); if (+sl.value !== p) goTo(+sl.value); });
+    new ResizeObserver(() => H.style.setProperty('--ms-barh', `${bar.offsetHeight}px`)).observe(bar);
+    const fill = () => { if (!sliding) { sl.value = String(p); tell(p); } };
     const lb = label; label = function () { lb(); fill(); };
-    view(); dataP.then(fill).catch(() => {});
+    fill(); dataP.then(fill).catch(() => {});
+  }
+  // ---------- الاستماع ----------
+  // زر واحد في الشريط: يبدأ التلاوة من الصفحة ويوقفها. وصف القارئ (مشغّل مكنز #lens، أو شريط مثابة .lsn) لا يظهر إلا مع التلاوة
+  {
+    const b = bar.querySelector('[data-t="listen"]'), pl = D.getElementById('player'), hub = D.getElementById('lsn');
+    const paint = (on) => { b.innerHTML = `${svg(on ? 'M8 5v14M16 5v14' : 'M7 4l13 8-13 8z')}<small>${on ? 'إيقاف' : 'استماع'}</small>`; b.classList.toggle('on', on); b.setAttribute('aria-label', on ? 'أوقف التلاوة' : 'استمع من هذه الصفحة'); };
+    if (above && pl) {
+      const main = () => D.getElementById('plPlay'), on = () => main()?.getAttribute('aria-label') === 'إيقاف';
+      const show = (v) => { H.classList.toggle('ms-lsn', v); if (!v && above.classList.contains('open')) above.querySelector('.lens-tg')?.click(); };
+      const x = D.createElement('button'); x.type = 'button'; x.className = 'ms-lx'; x.textContent = '✕'; x.setAttribute('aria-label', 'أوقف التلاوة وأخفِ صف القارئ');
+      x.onclick = () => { if (on()) main().click(); show(false); };
+      const put = () => { const z = D.getElementById('lensBody'); if (z && !x.isConnected) above.insertBefore(x, z); };
+      const sync = () => { put(); paint(on()); if (on()) show(true); b.hidden = above.hidden; };
+      b.onclick = () => { if (on()) return x.onclick(); show(true); main()?.click(); };
+      new MutationObserver(sync).observe(pl, { childList: true });
+      new MutationObserver(sync).observe(above, { attributes: true, attributeFilter: ['hidden'] });
+      sync();
+    } else if (hub) {
+      const on = () => !hub.hidden, pp = D.getElementById('lsn-pp');
+      b.onclick = () => { const L = window.mathabaListen; if (!L) return; if (on()) L.stop(); else dataP.then(() => L.start(...firstOf(p))); };
+      const sync = () => paint(on());
+      new MutationObserver(sync).observe(hub, { attributes: true, attributeFilter: ['hidden'] });
+      b.hidden = !pp; sync();
+    }
   }
   // واجهة لسكربت إعدادات القراءة (public/mushaf-read.js): التمرير التلقائي، والتكبير، والمصحف مع التفسير، وإخفاء الأشرطة
   window.mathabaShell = {

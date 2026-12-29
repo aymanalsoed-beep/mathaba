@@ -113,24 +113,24 @@ html .tah-form { top: calc(var(--mth-stick, 64px) + 12px); max-height: calc(100v
    تُطبَّق هنا لأن هذا الملف يُحمَّل في مثابة وكل الأقسام. لون الخط --tab-line من لون القارئ (--accent)، وفي الشريط العلوي بلون كتابته. */
 :root { --tab-line: var(--accent, #E9B44C); }
 .ymn-top { --tab-line: var(--ymn-tab, var(--ymn-t)); }
-:is(.vbar .seg, .lenses, .levels, .subtabs, .srch-tabs, .ms-tabs, .mp-tabs, .ts-tabs) {
+:is(.vbar .seg, .lenses, .levels, .subtabs, .srch-tabs, .mp-tabs, .ts-tabs) {
   background: none !important; border-color: transparent !important; box-shadow: none !important; border-radius: 0 !important;
   display: flex; flex-wrap: wrap; gap: 2px 6px; padding: 0 !important; overflow: visible !important; }
 .ts-tabs { border-bottom: 0 !important; }
-:is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .ms-tabs button, .mp-tabs button:not(.mp-x),
+:is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .mp-tabs button:not(.mp-x),
     .ts-tabs .ts-tab, .mn-b, .ymn-top .ymn-s a) {
   position: relative; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
   padding: 6px 12px 10px !important; opacity: .78; font-weight: 500; cursor: pointer; text-decoration: none; flex: none; }
-:is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .ms-tabs button, .mp-tabs button:not(.mp-x),
+:is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .mp-tabs button:not(.mp-x),
     .ts-tabs .ts-tab, .mn-b, .ymn-top .ymn-s a):hover { opacity: 1; }
-:is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .ms-tabs button, .mp-tabs button,
+:is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .mp-tabs button,
     .ts-tabs .ts-tab):is([aria-selected="true"], [aria-pressed="true"]),
 :is(.mn-b, .ymn-top .ymn-s a)[aria-current] {
   opacity: 1; font-weight: 700; color: inherit !important; }
-:is(.vbar .seg button, .levels .level, .srch-tabs button, .ms-tabs button, .mp-tabs button, .ts-tabs .ts-tab):is([aria-selected="true"], [aria-pressed="true"]) { color: var(--ink, inherit) !important; }
+:is(.vbar .seg button, .levels .level, .srch-tabs button, .mp-tabs button, .ts-tabs .ts-tab):is([aria-selected="true"], [aria-pressed="true"]) { color: var(--ink, inherit) !important; }
 .lenses .lens[aria-selected="true"], .subtabs .lens[aria-selected="true"] { color: var(--ink, inherit) !important; }
 /* الخط الذهبي تحت المختار: مستدير الطرفين كالقوس */
-:is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .ms-tabs button, .mp-tabs button,
+:is(.vbar .seg button, .lenses .lens, .levels .level, .subtabs .lens, .srch-tabs button, .mp-tabs button,
     .ts-tabs .ts-tab):is([aria-selected="true"], [aria-pressed="true"])::after,
 :is(.mn-b, .ymn-top .ymn-s a)[aria-current]::after {
   content: ""; position: absolute; inset-inline: 4px; bottom: 0; height: 10px; pointer-events: none;
@@ -244,16 +244,11 @@ iframe { zoom: var(--ui-u, 1); }
   .mn-b.mn-b.mn-b.mn-b { font-size: 14px; padding: 4px 5px 9px !important; }
   .mn-l.mn-l.mn-l.mn-l > :is(a, button) { font-size: 15.5px; min-height: 40px; padding: 7px 12px !important; }
   .vbar .seg button { font-size: 14px; padding: 4px 10px 9px !important; }
-  /* الشريط السفلي وشريط الصفحات */
+  /* الشريط السفلي */
   .ms-on .ms-bar { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
-  .ms-on .ms-bar .ms-b { height: 36px; }
-  .ms-on .ms-bar .ms-b:has(svg) { width: 34px; }
-  .ms-on .ms-bar .ms-label { height: 36px; font-size: 13px; }
+  .ms-on .ms-bar .ms-b:not(.ms-lb) { height: 36px; }
+  .ms-on .ms-bar .ms-b:not(.ms-lb):has(svg) { width: 34px; }
   .ms-on .ms-bar svg { width: 18px; height: 18px; }
-  .ms-on .ms-strip button { font-size: 12px; }
-  .ms-on .ms-st-sl output { font-size: 12px; }
-  .ms-on .ms-fx { bottom: calc(var(--ms-bottom, 0px) + var(--ms-barh, 50px)); }
-  .ms-strip-on .ms-strip { padding-block: 3px; }
   /* رأس كل قسم وما فيه من قوائم مختصرة */
   .hdr-in, header.top.top, .site-h.site-h { padding-block: 5px; }
   .site-h .ctrls :is(select, .ib) { font-size: 13px; height: 36px; padding-block: 4px; }

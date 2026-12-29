@@ -30,7 +30,9 @@ BOOKS = {
              'source': 'https://app.turath.io/book/23584', 'edition': 'دار المنير ودار الفارابي، دمشق، ط١، ١٤٢٥هـ'},
 }
 TITLE = re.compile(r'<span[^>]*data-type="?title"?[^>]*>(.*?)</span>', re.S)
-KIND = {'اللغة': 'lugha', 'الإعراب': 'irab', 'الاعراب': 'irab', 'البلاغة': 'bayan', 'الفوائد': 'fawaid'}
+# عناوين كُتبت في سطرها بلا وسم («الإعراب:»)، فكان ما بعدها يُلحق بالباب الذي قبله
+BARE = re.compile(r'(?m)^[ \t]*(اللغة|الإعراب|الاعراب|الأعراب|البلاغة|الفوائد)[ \t]*:[ \t]*$')
+KIND = {'اللغة': 'lugha', 'الإعراب': 'irab', 'الاعراب': 'irab', 'الأعراب': 'irab', 'البلاغة': 'bayan', 'الفوائد': 'fawaid'}
 HARAKAT = re.compile(r'[\u064B-\u0652]')
 QUOTE = {'darwish': re.compile(r'\(([^()\n]{1,150})\)'), 'daas': re.compile(r'«([^«»\n]{1,40})»')}
 
@@ -96,6 +98,8 @@ def main(name, src):
     groups, cur, kind = [], None, None
     for pg in book['pages']:
         body = re.split(r'\n?_{5,}', pg.get('text') or '')[0]
+        if name == 'darwish':
+            body = BARE.sub(r'<span data-type="title">\1:</span>', body)
         vp = [int(str(pg.get('vol', 0)).translate(DIG) or 0), pg.get('page')]
         pos = 0
         for m in list(TITLE.finditer(body)) + [None]:

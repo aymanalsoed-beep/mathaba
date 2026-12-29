@@ -77,7 +77,9 @@ const at = (i: number) => { const g = (i / doors.length) * 2 * Math.PI; return `
   import * as CARD from '../lib/card.js';
   import * as VOC from '../lib/vocab.js'; // مستويات اللوحة: الكلمة والصفحة وعلوم السورة
   import { marqumFull } from '../lib/marqum-full.js'; // صفحة الآية داخل مصحف مرقوم: ما فيه كله عنها
+  import { maknazFull, setMarja } from '../lib/maknaz-full.js'; // ومثلها داخل مصحف مكنز
   import { ayahHasila, wordHasila, ayahParts, wordParts } from '../lib/hasila.js'; // «حصيلة مثابة»: آخر لوح للآية وآخر تبويب للكلمة
+  const FULL = { marqum: marqumFull, maknaz: maknazFull };
   const HASILA = ['hasila', 'حصيلة مثابة'];
   const LAQT = 'laqt';
   let surahSel = 0; // السورة المختارة في «علوم السورة» حين تكون في الصفحة أكثر من سورة
@@ -172,9 +174,18 @@ const at = (i: number) => { const g = (i / doors.length) * 2 * Math.PI; return `
     const text = [...c.querySelectorAll('p, li, h4, blockquote')].filter((x) => !x.parentElement.closest('p, li, blockquote')).map(tx).filter(Boolean).join('\n');
     return text.replace(/\s/g, '').length > 3 ? { text, cite: src.replace(/\s*·?\s*المصدر\s*\.?$/, '').replace(/[.\s]+$/, '') || `${n}، من قسم ${tabOf('word') === 'qiraat' ? 'مكنز' : 'فسر'} في مثابة` } : null;
   }
+  // داخل مصحف القسم لا يُحال القارئ إلى القسم الذي هو فيه: رابط واجهته يُحذف، وما يفتح موضعًا فيه يبقى بلا «في مكنز»
+  function ownLinks(root) {
+    if (!own) return;
+    root.querySelectorAll('a.more').forEach((x) => {
+      const h = x.getAttribute('href') || '';
+      if (h === site[own].home) x.remove();
+      else if (h.startsWith(site[own].home)) x.textContent = x.textContent.replace(` في ${site[own].name}`, '');
+    });
+  }
   async function renderLevel() {
     const { s, a, p } = cur, po = pickOpen, body = document.getElementById('panel-b'), t = tabOf(level), want = `${level}|${t}|${s}:${a}:${cur.w}`;
-    const done = (h) => { if (want === `${level}|${tabOf(level)}|${cur.s}:${cur.a}:${cur.w}`) body.innerHTML = h; };
+    const done = (h) => { if (want === `${level}|${tabOf(level)}|${cur.s}:${cur.a}:${cur.w}`) { body.innerHTML = h; ownLinks(body); } };
     if (level === 'word') body.dataset.word = cur.w; else delete body.dataset.word; // تبرز في بطاقة «شارك»
     body.innerHTML = loader();
     if (level === 'word' && t === HASILA[0]) {
@@ -228,16 +239,17 @@ const at = (i: number) => { const g = (i / doors.length) * 2 * Math.PI; return `
     dimDoors();
     const body = document.getElementById('panel-b');
     if (lens === LAQT) { renderLaqt(body, s, a); if (inlineAyah) history.replaceState(null, '', '#لقط'); return; }
-    // داخل مصحف مرقوم تُعرض بيانات مرقوم كلها عن الآية، فلا حاجة إلى «المزيد في مرقوم»
+    // داخل مصحف مرقوم أو مكنز يُعرض ما في القسم عن الآية كاملًا، فلا يُقال لمن هو في القسم «المزيد في» القسم نفسه
     const hasila = lens === ALL.id;
-    const whole = own === 'marqum' && lens === 'marqum' ? marqumFull : hasila ? (s, a, p) => ayahHasila(s, a, p, pickOpen) : null;
+    const whole = own && own === lens && FULL[own] ? FULL[own] : hasila ? (s, a, p) => ayahHasila(s, a, p, pickOpen) : null;
     const more = (x.link && !whole ? `<a class="more" href="${x.link.replace('{s}', s).replace('{a}', a).replace('{p}', p)}">المزيد في ${x.name} ←</a>` : '')
+      + (own === 'maknaz' && lens === own ? `<a class="more" href="${x.link.replace('{s}', s).replace('{a}', a)}">التحريرات والوقف وسماع الآية بالروايات ←</a>` : '')
       + (own ? `<a class="more others" href="${base}${s}/${a}/">ما في الأقسام الأخرى عن الآية ←</a>` : '');
     body.innerHTML = `<section class="site${hasila ? ' all hasila' : ''}" style="--c:${x.color}"><h3>${x.name} <small>${x.about}</small></h3>
       <div class="body">${whole ? loader() : fill[lens] ? '…' : ''}</div>${more}</section>`;
     if (whole) {
       const want = `${lens}|${s}:${a}`;
-      whole(s, a, p).then((h) => { if (want === `${lens}|${cur.s}:${cur.a}`) body.querySelector('.body').innerHTML = h || '<p class="muted">لا بيانات في مرقوم لهذه الآية بعد.</p>'; });
+      whole(s, a, p).then((h) => { if (want === `${lens}|${cur.s}:${cur.a}`) body.querySelector('.body').innerHTML = h || '<p class="muted">لا بيانات في هذا القسم لهذه الآية بعد.</p>'; });
     } else if (fill[lens]) {
       const want = `${lens}|${s}:${a}`;
       // «الكل» بترتيب الأقسام الذي اختاره القارئ في الإعدادات
@@ -254,6 +266,8 @@ const at = (i: number) => { const g = (i / doors.length) * 2 * Math.PI; return `
   panel.addEventListener('click', (e) => {
     const b = e.target.closest('[data-sura]');
     if (b) { surahSel = +b.dataset.sura; render(); }
+    const pm = e.target.closest('[data-mk-pm]');
+    if (pm) { setMarja(pm.dataset.mkPm); render(); }
   });
   document.addEventListener('mathaba:hasila', () => { pickOpen = true; render(); });
   document.addEventListener('toggle', (e) => { if (e.target.matches?.('#panel .hs-pick')) pickOpen = e.target.open; }, true);
@@ -380,7 +394,7 @@ const at = (i: number) => { const g = (i / doors.length) * 2 * Math.PI; return `
     if (b) b.textContent = on ? 'المزيد' : 'أقل';
   }
   function clampAll() {
-    if (own === 'marqum') return; // داخل مرقوم تُعرض بياناته كاملة
+    if (FULL[own]) return; // داخل مرقوم ومكنز تُعرض بياناتهما كاملة
     const root = document.getElementById('panel-b');
     root.querySelectorAll('.tf-t, p, li, blockquote').forEach((el) => {
       if (el.dataset.cl === 'clamp' || el.dataset.cl === 'open' || !el.offsetHeight) return;

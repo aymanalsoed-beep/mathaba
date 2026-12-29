@@ -82,6 +82,8 @@ for path in sorted(glob.glob(os.path.join(HERE, 'src', '*.txt'))):
             out[a][m[1].lower()].append(cur)
         elif ln.startswith('G '):
             group = ln[2:]
+            if '{' in group:
+                err('لا تُكتب الإحالة في العنوان')
         else:
             f = ln.split('|')
             if len(f) != 5 or f[0].strip() not in ('', *'rnjzl') or not f[1] or not f[3]:

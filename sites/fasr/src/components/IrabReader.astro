@@ -1,0 +1,180 @@
+---
+// قراءة كتاب من كتب الإعراب متصلًا في صفحته (pages/كتاب/[id]): السورة والآية، ثم كلام الكتاب مقطعًا بعد مقطع.
+// الموضع في الرابط: /كتاب/<الكتاب>/#<السورة>/<الآية>، ويُحفظ آخر موضع لكل كتاب (fasr-irab-pos).
+// النصوص من بيانات مثابة نفسها التي تقرؤها لوحة الكلمة: /data/tafseel و/data/jadwal-irab و/data/kutub …
+import '../styles/kutub.css';
+import { surahs, url, ar } from '../lib/data';
+import { IRAB_READ } from '../lib/irab-books';
+interface Props { id: string }
+const { id } = Astro.props;
+const cfg = { id, parts: IRAB_READ[id].parts, home: url.home(), surahs: surahs.map((s) => [s.name, s.ayat]) };
+---
+<div class="kutub ir" id="ir" data-cfg={JSON.stringify(cfg)}>
+  <div class="ku-bar ir-bar">
+    <select id="ir-s" class="ku-btn" aria-label="السورة">{surahs.map((s) => <option value={s.n}>{ar(s.n)}. {s.name}</option>)}</select>
+    <select id="ir-a" class="ku-btn" aria-label="الآية"></select>
+    <button type="button" class="ku-btn" data-act="smaller" aria-label="تصغير الخط">ا−</button>
+    <button type="button" class="ku-btn" data-act="bigger" aria-label="تكبير الخط">ا+</button>
+  </div>
+  <p class="ir-step"><button type="button" class="ku-btn" id="ir-prev" data-act="prev" hidden>المقطع السابق ↑</button></p>
+  <div id="ir-list" class="ku-pane"></div>
+  <p class="ir-step" id="ir-end"></p>
+</div>
+
+<script>
+  import { AR, esc, prefs } from '../lib/kutub-text';
+  type Item = [string | null, string, string[]];
+  type Val = Item[] | string;
+  type Part = { dir: string; f: string; t: string }; // مجلد البيانات، والحقل، وعنوانه
+  type P = { a: [number, number]; where: string; secs: [string, string][] };
+  const root = document.getElementById('ir')!, cfg = JSON.parse(root.dataset.cfg!) as { id: string; parts: Part[]; home: string; surahs: [string, number][] };
+  const $ = (id: string) => document.getElementById(id)!;
+  const sSel = $('ir-s') as HTMLSelectElement, aSel = $('ir-a') as HTMLSelectElement, list = $('ir-list'), prev = $('ir-prev'), end = $('ir-end');
+  const KEY = 'fasr-irab-pos';
+  const pos = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
+  let size = prefs.get().size ?? 19;
+
+  const paras = (t: string) => esc(t).split(/\n+/).filter((x) => x.trim()).map((x) => `<p>${x}</p>`).join('');
+  const items = (l: Item[]) => l.map((x) => `<p>${x[0] ? `<b class="ku-q">${esc(x[0])}</b>: ` : ''}${esc(x[1]).replace(/\n/g, '<br>')}</p>`).join('');
+  /** «التفصيل»: ## عنوان وجه، و**لفظ القرآن**، و※ تنبيه، و[١] إحالة إلى الحاشية */
+  const tafseel = (t: string, fn: [number, string][] = []) => {
+    const has = new Set(fn.map((x) => AR(x[0])));
+    const h = esc(t).replace(/\*\*([^*]+?)\*\*/g, '<b class="ku-q">$1</b>').replace(/\[([٠-٩]{1,3})\]/g, (m, n) => (has.has(n) ? `<sup class="ku-fn">(${n})</sup>` : m))
+      .split('\n').filter((x) => x.trim()).map((x) => (x.startsWith('## ') ? `<h4>${x.slice(3)}</h4>` : `<p${x.startsWith('※') ? ' class="ir-note"' : ''}>${x}</p>`)).join('');
+    return h + (fn.length ? `<div class="ku-notes">${fn.map(([n, x]) => `<p>(${AR(n)}) ${esc(x)}</p>`).join('')}</div>` : '');
+  };
+  const pg = (p: [number, number][]) => (p?.length ? `ج${AR(p[0][0])}/ص${AR(p[0][1])}${p.length > 1 ? `–${AR(p[p.length - 1][1])}` : ''}` : '');
+
+  const files = new Map<string, Promise<any>>();
+  function get(u: string) {
+    if (!files.has(u)) {
+      const job = fetch(u).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+      job.catch(() => files.delete(u)); // يُعاد الجلب في المحاولة التالية
+      files.set(u, job);
+    }
+    return files.get(u)!;
+  }
+  async function passages(s: number): Promise<P[]> {
+    const dirs = [...new Set(cfg.parts.map((x) => x.dir))];
+    const data = Object.fromEntries(await Promise.all(dirs.map(async (d) => [d, await get(`${cfg.home}../data/${d}/${s}.json`)])));
+    const by = new Map<number, P>();
+    for (const { dir, f, t } of cfg.parts) {
+      if (dir === 'tafseel') for (const [a, x] of Object.entries(data[dir].a) as [string, [string, string, [number, string][]?]][]) by.set(+a, { a: [+a, +a], where: AR(x[1]), secs: [['', tafseel(x[0], x[2])]] });
+      else for (const g of data[dir].g) {
+        const v = g[f] as Val | undefined; if (!v?.length) continue;
+        if (!by.has(g.a[0])) by.set(g.a[0], { a: g.a, where: pg(g.p), secs: [] });
+        by.get(g.a[0])!.secs.push([t, typeof v === 'string' ? paras(v) : items(v)]);
+      }
+    }
+    return [...by.values()].sort((x, y) => x.a[0] - y.a[0]);
+  }
+
+  let s = 1, ps: P[] = [], lo = 0, hi = 0, gen = 0, ayat: string[] = [], cur = '';
+  const name = () => cfg.surahs[s - 1][0];
+  function shell(i: number) {
+    const { a: [f, t], where, secs } = ps[i], el = document.createElement('section');
+    el.className = 'ir-p'; el.dataset.i = String(i); el.style.fontSize = `${size}px`;
+    const q = ayat.slice(f - 1, t).map((x, k) => `${esc(x)} <span class="ir-n">${AR(f + k)}</span>`).join(' ');
+    el.innerHTML = `<header class="ir-h"><a href="${cfg.home}آية/${s}/${f}/">${esc(name())}، ${f === t ? `الآية ${AR(f)}` : `الآيات ${AR(f)}–${AR(t)}`}</a><span class="meta">${esc(where)}</span></header>
+      <p class="ir-q">${q}</p><div class="ku-body">${secs.map(([h, x]) => (h ? `<h3>${h}</h3>` : '') + x).join('')}</div>`;
+    return el;
+  }
+  function edges() {
+    prev.hidden = lo === 0;
+    end.innerHTML = hi < ps.length ? '<button type="button" class="ku-btn" data-act="next">المقطع التالي ↓</button>'
+      : `<span class="meta">${ps.length ? 'تمّت' : 'لا كلام لهذا الكتاب على'} سورة ${esc(name())}.</span> ${s < 114 ? `<a class="ku-btn" href="#${s + 1}/1">سورة ${esc(cfg.surahs[s][0])} ←</a>` : ''}`;
+  }
+  // يكمل المقاطع ما دام آخر النص قريبًا من أسفل الشاشة
+  function more() {
+    while (hi < ps.length && end.getBoundingClientRect().top < innerHeight * 2) list.append(shell(hi++));
+    edges();
+  }
+  function mark(a: number) {
+    aSel.value = String(a);
+    if (cur === `${s}/${a}`) return;
+    cur = `${s}/${a}`;
+    history.replaceState(null, '', `#${cur}`);
+    try { localStorage.setItem(KEY, JSON.stringify({ ...pos(), [cfg.id]: cur })); } catch {}
+  }
+  async function open(ns: number, a: number) {
+    const me = ++gen;
+    s = ns; ps = []; lo = hi = 0;
+    sSel.value = String(s);
+    aSel.innerHTML = Array.from({ length: cfg.surahs[s - 1][1] }, (_, i) => `<option value="${i + 1}">${AR(i + 1)}</option>`).join('');
+    aSel.value = String(a); prev.hidden = true; end.innerHTML = '';
+    list.innerHTML = '<p class="meta">يُحمَّل النص…</p>';
+    try {
+      const [x, y] = await Promise.all([passages(s), get(`${cfg.home}data/ayat/${s}.json`).catch(() => [])]);
+      if (me !== gen) return;
+      ps = x; ayat = y;
+    } catch {
+      if (me === gen) list.innerHTML = '<p class="card-empty">تعذر تحميل النص الآن. <button type="button" class="ku-btn" data-act="retry">أعد المحاولة</button></p>';
+      return;
+    }
+    const i = ps.findIndex((x) => x.a[1] >= a);
+    lo = hi = i < 0 ? Math.max(0, ps.length - 1) : i;
+    list.innerHTML = '';
+    mark(ps[lo] ? Math.max(ps[lo].a[0], Math.min(a, ps[lo].a[1])) : 1);
+    more();
+    const y = list.getBoundingClientRect().top - bar.getBoundingClientRect().bottom;
+    if (y < 0) { scrollBy(0, y - 60); more(); } // تبدأ السورة الجديدة من أول مقطعها لا من موضع النزول القديم
+  }
+  let tick = 0;
+  addEventListener('scroll', () => {
+    if (tick) return;
+    tick = requestAnimationFrame(() => {
+      tick = 0;
+      if (!ps.length) return;
+      more();
+      const line = bar.getBoundingClientRect().bottom + 60;
+      let el: HTMLElement | undefined;
+      for (const x of list.children as HTMLCollectionOf<HTMLElement>) { if (x.getBoundingClientRect().top <= line) el = x; else break; }
+      if (!el) return;
+      const [f, t] = ps[+el.dataset.i!].a, now = +cur.split('/')[1];
+      if (now < f || now > t) mark(f);
+    });
+  }, { passive: true });
+  root.addEventListener('click', (e) => {
+    const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
+    if (act === 'next') { list.append(shell(hi++)); edges(); }
+    if (act === 'retry') open(s, +aSel.value);
+    if (act === 'prev') {
+      const first = list.firstElementChild!, y = first.getBoundingClientRect().top;
+      list.prepend(shell(--lo)); edges();
+      scrollBy(0, first.getBoundingClientRect().top - y); // يبقى ما كان يُقرأ في موضعه، والسابق فوقه
+    }
+    if (act === 'smaller' || act === 'bigger') {
+      size = Math.max(14, Math.min(30, size + (act === 'bigger' ? 1 : -1))); prefs.set({ size });
+      for (const x of list.children) (x as HTMLElement).style.fontSize = `${size}px`;
+    }
+  });
+  sSel.addEventListener('change', () => open(+sSel.value, 1));
+  aSel.addEventListener('change', () => open(s, +aSel.value));
+  const at = (h: string): [number, number] | null => { const m = /^#?(\d+)\/(\d+)$/.exec(h); return m && +m[1] >= 1 && +m[1] <= 114 && +m[2] >= 1 && +m[2] <= cfg.surahs[+m[1] - 1][1] ? [+m[1], +m[2]] : null; };
+  addEventListener('hashchange', () => { const x = at(location.hash); if (x && location.hash !== `#${cur}`) open(...x); });
+  // الشريط يلصق تحت رأس فسر
+  const hdr = document.querySelector<HTMLElement>('header.hdr'), bar = root.querySelector<HTMLElement>('.ir-bar')!;
+  const stick = () => { bar.style.top = `${hdr && getComputedStyle(hdr).position === 'sticky' ? hdr.offsetHeight : 0}px`; };
+  stick(); addEventListener('resize', stick); document.fonts?.ready.then(stick);
+  open(...(at(location.hash) ?? at(pos()[cfg.id] ?? '') ?? [1, 1] as [number, number]));
+</script>
+
+<style is:global>
+  .ir-card h1 { font-size: 26px; margin: 0; }
+  .ir-card summary { cursor: pointer; }
+  .ir .ir-bar { position: sticky; z-index: 5; background: var(--surface, #fff); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
+  .ir .ir-bar > .ku-btn { min-height: 44px; }
+  .ir #ir-s { flex: 0 1 260px; min-width: 0; }
+  .ir #ir-list { overflow-anchor: none; max-width: 860px; margin-inline: auto; }
+  .ir .ir-p { padding: var(--space-4) 0; border-bottom: 1px solid var(--line); }
+  .ir .ir-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--space-3); font-family: var(--font-sans); font-size: 16px; }
+  .ir .ir-h a { font-weight: 700; color: var(--accent-text); }
+  .ir .ir-q { font-family: var(--font-quran); font-size: 1.25em; line-height: 2.3; margin: var(--space-2) 0; }
+  .ir .ir-n { font-family: var(--font-sans); font-size: .6em; color: var(--ink-muted); }
+  .ir .ku-body h3, .ir .ku-body h4 { font-family: var(--font-sans); font-size: 1em; margin: var(--space-3) 0 var(--space-1); color: var(--accent-text); }
+  .ir .ku-body b.ku-q { font-weight: 400; font-size: 1.15em; }
+  .ir .ir-note { border-inline-start: 3px solid var(--line); padding-inline-start: var(--space-3); }
+  .ir .ir-step { text-align: center; margin: var(--space-3) 0; }
+  .ir .ir-step a.ku-btn { text-decoration: none; display: inline-block; }
+  @media (max-width: 720px) { .ir .ir-bar { flex-wrap: nowrap; gap: 6px; } .ir #ir-s { flex: 1 1 0; } }
+</style>

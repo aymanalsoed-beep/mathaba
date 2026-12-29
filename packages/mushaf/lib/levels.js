@@ -7,7 +7,7 @@ import { ROOT, balaghaFor, balaghaLink } from './words.js';
 const fasrData = (s) => getJSON(`${site.fasr.home}data/s/${s}.json`);
 const gharibOf = (s) => getJSON(`${ROOT}data/gharib/${s}.json`);
 const statsOf = (s) => getJSON(`${ROOT}data/stats/${s}.json`);
-const irabOf = (s) => getJSON(`${ROOT}data/irab/${s}.json`);
+const tafseelOf = (s) => getJSON(`${ROOT}data/tafseel/${s}.json`);
 const uslubOf = (s) => getJSON(`${ROOT}data/uslub/${s}.json`);
 const jadwalOf = (s) => getJSON(`${ROOT}data/jadwal/${s}.json`);
 const jadwalIrabOf = (s) => getJSON(`${ROOT}data/jadwal-irab/${s}.json`);
@@ -68,6 +68,10 @@ function itemsPane(d, g, list, key, what) {
   return (mine.length ? mine.map(bookItem).join('') : muted(`لم يُربط بهذه الكلمة بندٌ من ${what} في «${d.book.title}»، فانظر كلامه على ${g.a[0] === g.a[1] ? 'الآية' : 'الآيات'}.`)) +
     `<details${mine.length ? '' : ' open'}><summary>${what} في ${g.a[0] === g.a[1] ? 'الآية' : 'الآيات'} كله</summary>${list.map(bookItem).join('')}</details>` + jadwalCite(d, g);
 }
+// «التفصيل»: ## عنوان وجه، و**لفظ القرآن**، و[١] إحالة إلى حاشيته
+const tafseelHtml = (t, fn = []) => esc(t).replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>').split('\n').filter((x) => x.trim())
+  .map((x) => (x.startsWith('## ') ? `<p><b>${x.slice(3)}</b></p>` : `<p>${x}</p>`)).join('') +
+  (fn.length ? `<details><summary>الحواشي</summary>${fn.map(([n, x]) => `<p>[${ar(n)}] ${esc(x)}</p>`).join('')}</details>` : '');
 const parasOf = (t) => t.split('\n').map((x) => `<p>${esc(x)}</p>`).join('');
 
 // ---------- الكلمة ----------
@@ -153,14 +157,14 @@ export const WORD = {
     return srcs(list);
   },
   async irab(key, s, a) {
-    const [jd, dw, da, ir] = await Promise.all([jadwalIrabOf(s), kutubOf('darwish', 'irab', s), kutubOf('daas', 'irab', s), irabOf(s)]);
+    const [jd, dw, da, ir] = await Promise.all([jadwalIrabOf(s), kutubOf('darwish', 'irab', s), kutubOf('daas', 'irab', s), tafseelOf(s)]);
     const list = [];
     for (const [name, d] of [['الجدول', jd], ['الدرويش', dw], ['الدعاس', da]]) {
       const g = groupAt(d, a);
       if (g?.irab) list.push({ name, html: itemsPane(d, g, g.irab, key, 'الإعراب') });
     }
     const x = ir?.a?.[a];
-    if (x) list.push({ name: 'التفصيل', html: `<p class="muted">إعراب الآية كلها، ولا يُنقل هنا إلا أوله:</p><blockquote>${esc(x[0])}</blockquote>
+    if (x) list.push({ name: 'التفصيل', html: `<p class="muted">إعراب الآية كلها:</p>${tafseelHtml(x[0], x[2])}
       <p class="muted">${esc(ir.book?.title || '')}${ir.book?.author ? `، ${esc(ir.book.author)}` : ''}${x[1] ? `، ${esc(x[1])}` : ''}</p>` });
     if (!list.length) return muted('لم يُدخل إعراب هذه الآية بعد.');
     return srcs(list) + `<a class="more" href="${site.fasr.home}آية/${s}/${a}/">الإعراب في فسر ←</a>`;

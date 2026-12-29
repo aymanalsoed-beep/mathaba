@@ -4,6 +4,7 @@ import AyahText from '../../../components/AyahText.astro';
 import Crumbs from '../../../components/Crumbs.astro';
 import Naql from '../../../components/Naql.astro';
 import Tafseel from '../../../components/Tafseel.astro';
+import Jami from '../../../components/Jami.astro';
 import Balagha from '../../../components/Balagha.astro';
 import Uslub from '../../../components/Uslub.astro';
 import Hqsa from '../../../components/Hqsa.astro';
@@ -62,6 +63,8 @@ const pg = (p: [number, number]) => p[0] === p[1] ? `ص${ar(p[0])}` : `ص${ar(p[
           </tbody>
         </table>
       </details>
+
+      <Jami s={s} a={n} />
 
       <details class="card" open>
         <summary><h3>الإعراب</h3><span class="meta">(الإعراب المعتمد: التفصيل في إعراب آيات التنزيل{tafseel ? ` · ${pg(tafseel.pages)}` : ''})</span></summary>

@@ -1,0 +1,18 @@
+---
+// الإعراب الجامع لآية: أوجه الكتب الأربعة (content/jami، يولّده scripts/jami/build.py). لا يظهر إن لم تُجمع سورتها بعد.
+import fs from 'node:fs';
+import path from 'node:path';
+import { wordById } from '../lib/data';
+import { jamiHtml } from '../../../../packages/mushaf/lib/jami.js';
+interface Props { s: number; a: number }
+const { s, a } = Astro.props;
+const f = path.resolve(process.cwd(), 'content/jami', `${s}.json`);
+const html = fs.existsSync(f) ? jamiHtml(JSON.parse(fs.readFileSync(f, 'utf8')), s, a, (k: string) => wordById.get(k)!.t) : '';
+---
+{html && (
+  <details class="card" open id="الإعراب-الجامع">
+    <summary><h3>الإعراب الجامع</h3><span class="meta">أوجه الإعراب من الجدول والدرويش والدعاس والتفصيل</span></summary>
+    <Fragment set:html={html} />
+  </details>
+)}
+{html && <script>import '../../../../packages/mushaf/lib/jami.js';</script>}

@@ -194,8 +194,9 @@
     for (const [k, name, qp, s, a] of data.q) {
       const w = pg.querySelector(`.w[data-k="${s}:${a}:1"], .w[data-w="${s}:${a}:1"]`) || (qp === n ? pg.querySelector(`:is(.frame, .pf) .w[data-a="${s}:${a}"]`) : null);
       if (!w) continue;
-      const lab = (k - 1) % 8 ? name : `الجزء ${ar((k - 1) / 8 + 1)}`;
-      add(w.closest('.ln'), `<span title="${name}"><b>۞</b><small>${lab}</small></span>`);
+      // الهامش ضيق: النجمة وحدها للأرباع، ويُكتب أول الحزب وأول الجزء في سطرين (مثل MushafPage.astro)
+      const lab = (k - 1) % 4 ? '' : `<small>${(k - 1) % 8 ? `الحزب<br>${ar((k - 1) / 4 + 1)}` : `الجزء<br>${ar((k - 1) / 8 + 1)}`}</small>`;
+      add(w.closest('.ln'), `<span title="${name}"><b>۞</b>${lab}</span>`);
     }
     for (const k of SAJDA) {
       const ws = pg.querySelectorAll(`:is(.frame, .pf) .w[data-a="${k}"], .frame .w[data-k^="${k}:"]`);

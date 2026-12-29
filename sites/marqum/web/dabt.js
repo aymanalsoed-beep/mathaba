@@ -78,7 +78,7 @@
 
   const J = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   Promise.all([J('data/dabt_masahif.json'), J('data/meta.json'), J('data/dabt_hasanin.json').catch(() => null)]).then(([d, m, h]) => {
-    D = d; SURAH = m.surahs.map(s => s.name);
+    D = d; SURAH = m.surahs.map(s => s.name.replace(/[\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/g, '').replace(/^ال عمران$/, 'آل عمران'));
     if (h) HS = {book: h.book, author: h.author, by: Object.fromEntries(h.items.map(x => [x.name, x]))};
     $('#flt').hidden = false; draw();
     const id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);

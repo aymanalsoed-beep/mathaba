@@ -3,7 +3,7 @@
   --ink:#1B1F3B; --muted:#6B7088; --line:#DDE0E6;
   --farsh:#3FB8AB; --farsh-bg:rgba(63,184,171,.18);
   --usul:#C9973B; --usul-bg:rgba(201,151,59,.16);
-  --ui:"Zain",system-ui,sans-serif; --quran:"Amiri Quran","Amiri",serif;
+  --ui:"IBM Plex Sans Arabic","Zain",system-ui,sans-serif; --quran:"Amiri Quran","Amiri",serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -797,6 +797,9 @@ details.rwm[open]>summary{margin-bottom:8px}
 .hm-tabs{position:sticky;top:var(--mth-stick,0px);z-index:2;display:flex;border-bottom:1px solid var(--line);border-radius:14px 14px 0 0;background:var(--paper)}
 .hm-tabs button{flex:1;min-height:44px;border:0;background:none;color:var(--muted);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .hm-tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent,#14213D)}
+.hm-tabs svg{display:none}
+.hm-more{display:block;width:100%;margin:8px 0 2px;min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.hm-more[hidden]{display:none}
 .hm .pmseg{margin:10px 12px 4px}
 .hm [role=tabpanel]{padding:0 12px 14px}
 .hm [role=tabpanel][hidden]{display:none}

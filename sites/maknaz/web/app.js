@@ -1426,6 +1426,8 @@ const go = p => { location.hash = `#${S.view === 'jm' ? 'jm' : 'p'}/${Math.min(M
 
 async function init() {
   META = await getJSON('data/meta.json');
+  // «ال عمران» بلا مدّ و«المائـدة» بتطويل في البيانات
+  META.surahs.forEach(s => { s.name = s.name.replace(/\u0640/g, '').replace(/^ال عمران$/, 'آل عمران'); });
   // سكربتات التبويبات (المتون والتحضير…) بعد هذا الملف: قد تصل البيانات قبلها، فيُنتظر تمام الصفحة وإلا بقي التبويب فارغًا
   if (document.readyState === 'loading') await new Promise(ok => document.addEventListener('DOMContentLoaded', ok, {once: true}));
   const st = document.createElement('style');

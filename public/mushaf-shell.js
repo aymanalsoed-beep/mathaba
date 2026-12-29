@@ -57,6 +57,10 @@
   const spread = D.querySelector('.spread') || D.querySelector('.pg')?.parentElement;
   if (!spread) return;
   const max = C.max, base = C.base;
+  // ملء الشاشة أصلًا على الجوال واللوحي (mushaf-full.js): يُعلَّم الطريق إلى الوجه، ويُخفى ما حوله قبل أول رسم ما أمكن
+  spread.classList.add('mf-spread');
+  for (let e = spread.parentElement; e && e !== D.body; e = e.parentElement) e.classList.add('mf-path');
+  if (matchMedia('(max-width: 900px)').matches && localStorage.getItem('mathaba-full') !== '0' && (!X || X.active()) && getComputedStyle(spread).display !== 'none') H.classList.add('mf');
   const AR = '٠١٢٣٤٥٦٧٨٩';
   const ar = (n) => String(n).replace(/\d/g, (d) => AR[+d]);
   const en = (t) => String(t).replace(/[٠-٩]/g, (d) => AR.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
@@ -164,7 +168,7 @@
       if (ln.classList.contains('c')) sum += parseFloat(getComputedStyle(ln).columnGap || 0) * (k - 1);
       worst = Math.max(worst, sum / ln.clientWidth);
     });
-    if (worst > 0) fr.style.fontSize = (W / 14 / worst * 0.965) + 'px';
+    if (worst > 0) fr.style.fontSize = (W / 14 / worst * (H.classList.contains('mf') && SEC !== 'hub' ? 0.905 : 0.965)) + 'px';
   }
   const fitAll = () => { if (!X) spread.querySelectorAll('.pg').forEach((pg) => { if (pg.offsetParent) fit(pg); }); };
   addEventListener('resize', fitAll);
@@ -652,7 +656,7 @@
     let d = D.getElementById('ms-keys');
     if (!d) {
       d = D.createElement('dialog'); d.id = 'ms-keys';
-      d.style.cssText = 'border:1px solid #e2e0da;border-radius:12px;padding:16px 20px;max-width:min(440px,92vw);font:16px/1.7 Zain,system-ui,sans-serif;direction:rtl;color:#0F172A';
+      d.style.cssText = 'border:1px solid #e2e0da;border-radius:12px;padding:16px 20px;max-width:min(440px,92vw);font:16px/1.7 "IBM Plex Sans Arabic",Zain,system-ui,sans-serif;direction:rtl;color:#0F172A';
       d.innerHTML = `<h2 style="margin:0 0 8px;font-size:20px">اختصارات لوحة المفاتيح</h2>
         <table style="border-collapse:collapse">${KEYS.map(([k, t]) => `<tr><td style="padding:4px 10px;border-bottom:1px solid #e2e0da"><kbd style="font-family:'IBM Plex Sans Arabic',sans-serif;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:6px;padding:0 6px">${k}</kbd></td><td style="padding:4px 10px;border-bottom:1px solid #e2e0da">${t}</td></tr>`).join('')}</table>
         <p style="color:#475569;font-size:14px">توقفها أو تشغّلها من الإعدادات.</p><form method="dialog"><button class="ms-btn">إغلاق</button></form>`;
@@ -778,6 +782,8 @@
     track: (n) => { if (n === p) return; p = n; moved = true; if (!X) history.replaceState({ p: n }, '', pageUrl(n)); label(); remember(); },
   };
   const rd = D.createElement('script'); rd.src = `${ROOT}mushaf-read.js`; rd.defer = true; D.body.append(rd);
+  // ملء الشاشة وإظهار الأدوات بالضغط: بعد الشريط العلوي (mushaf-read.js)
+  rd.addEventListener('load', () => { const f = D.createElement('script'); f.src = `${ROOT}mushaf-full.js`; D.body.append(f); });
   // الضغط على المصحف (آية أو كلمة)، وبطاقة الكلمة، وتحديد الآيات: public/mushaf-tap.js
   const tap = D.createElement('script'); tap.type = 'module'; tap.src = `${ROOT}mushaf-tap.js`; D.body.append(tap);
 })();

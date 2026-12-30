@@ -6,8 +6,7 @@ const first = (k: string, n = 4) => (ayahText.get(k) ?? '').split(' ').slice(0, 
 export function GET() {
   const data = {
     // [رقم، اسم، عدد الآيات، صفحة البداية، مدنية؟]
-    // الاسم في surahs.json «ال عمران» بلا مدّ، وبيانات المصحف لا تُعدَّل، فيُصحَّح هنا لما يعرضه الفهرس والبطاقات
-    s: surahs.map((x) => [x.n, x.name.replace(/^ال عمران$/, 'آل عمران'), x.ayat, surahStart[x.n], madani.has(x.n) ? 1 : 0]),
+    s: surahs.map((x) => [x.n, x.name, x.ayat, surahStart[x.n], madani.has(x.n) ? 1 : 0]),
     // [الجزء، الصفحة، السورة، الآية، أوله]
     j: Array.from({ length: 30 }, (_, i) => { const k = quarters[i * 8]; const [s, a] = k.split(':').map(Number); return [i + 1, juzStart[i + 1], s, a, first(k)]; }),
     // [الربع، اسمه، الصفحة، السورة، الآية، أوله]

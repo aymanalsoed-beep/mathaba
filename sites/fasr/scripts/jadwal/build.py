@@ -20,10 +20,10 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..',
 FASR = os.path.join(ROOT, 'sites', 'fasr')
 OUT = os.path.join(FASR, 'content', 'jadwal')
 DIG = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
-TITLE = re.compile(r'<span[^>]*data-type="title"[^>]*data-level="(\d)"[^>]*>(.*?)</span>', re.S)
+TITLE = re.compile(r'<span(?=[^>]*data-type="title")(?:[^>]*?data-level="(\d)")?[^>]*>(.*?)</span>', re.S)
 HEAD2 = re.compile(r'\((\d+)\)\s*:\s*(?:آية|الآية|الآيات|الايات|آيه)\s*(\d+)(?:\s*(?:الي|إلى|الى|إلي|-)\s*(\d+))?')
 KIND = {'الإعراب': 'irab', 'الاعراب': 'irab', 'الأعراب': 'irab', 'لإعراب': 'irab', 'إعراب': 'irab', 'الصرف': 'sarf', 'البلاغة': 'bayan', 'لبلاغة': 'bayan', 'الفوائد': 'fawaid', 'فوائد': 'fawaid'}
-PLAIN_HEAD = re.compile(r'((?:^|\n)\s*(?:<p>)?\s*(?:الإعراب|الاعراب|الصرف|البلاغة|الفوائد)\s*:\s*(?:</p>)?\s*(?=\n|$))')
+PLAIN_HEAD = re.compile(r'((?:^|\n)\s*(?:<p>)?\s*(?:الإعراب|الاعراب|الصرف|البلاغة|الفوائد)[ \t]*:?[ \t]*(?:</p>)?\s*(?=\n|$))')
 HARAKAT = re.compile(r'[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]')
 
 
@@ -116,7 +116,9 @@ def index_groups(book_meta_idx):
             continue
         m = HEAD2.search(h['title'].translate(DIG))
         if m:
-            out.append((int(m.group(1)), int(m.group(2)), int(m.group(3) or m.group(2)), h['page']))
+            r = (int(m.group(1)), int(m.group(2)), int(m.group(3) or m.group(2)), h['page'])
+            # في ١٢/٢٢٥ طُبع في نسخة «تراث» نص النساء ١٠ مكان غافر ١٠، والإعراب بعده إعراب آية غافر
+            out.append((40, 10, 10, r[3]) if r == (4, 10, 10, 4777) else r)
     return out
 
 
@@ -134,8 +136,8 @@ def main(src, meta_src):
             hi += 1
         body = (pg.get('text') or '').split('_________')[0]
         vp = [int(str(pg.get('vol', 0)).translate(DIG) or 0), pg.get('page')]
-        toks = re.split(r'(<span id="aya-\d+">\s*</span>\s*﴿.*?﴾|<span[^>]*data-type="title"[^>]*>.*?</span>)', body, flags=re.S)
-        for t in toks:
+        toks = re.split(r'(<span id="aya-\d+">\s*</span>\s*(?:<span[^>]*>\s*)?﴿.*?﴾|<span[^>]*data-type="title"[^>]*>.*?</span>)', body, flags=re.S)
+        for ti, t in enumerate(toks):
             if not t:
                 continue
             if t.startswith('<span id="aya-'):
@@ -152,8 +154,15 @@ def main(src, meta_src):
                 continue
             m = TITLE.match(t)
             if m:
-                lv, v = int(m.group(1)), clean(m.group(2))
-                kind = KIND.get(v.rstrip(':.: ').strip()) if lv == 3 else None
+                # عناوين كثيرة في النسخة بلا data-level، وهي عناوين أبواب المقطع إن انفردت بسطرها،
+                # وإلا فهي كلمة «الإعراب» ونحوها في أثناء الكلام وُسمت خطأ
+                v = clean(m.group(2))
+                alone = re.search(r'(?:^|\n)\s*(?:<p>)?\s*(?:\(\^[٠-٩]+\))?\s*$', toks[ti - 1] if ti else '') and re.match(r'\s*(?:\(\^[٠-٩]+\))?\s*(?:</p>)?\s*(?:\n|$)', toks[ti + 1] if ti + 1 < len(toks) else '')
+                if not m.group(1) and not alone:
+                    if cur and kind:
+                        cur[kind].append(v)
+                    continue
+                kind = KIND.get(v.rstrip(':.: ').strip()) if int(m.group(1) or 3) == 3 else None
                 continue
             # بعض العناوين أسطر عادية بلا وسم: «الإعراب:»
             for seg in PLAIN_HEAD.split(t):
@@ -161,6 +170,9 @@ def main(src, meta_src):
                 if k2 and PLAIN_HEAD.fullmatch(seg):
                     kind = k2
                     continue
+                # مواضع سقط منها عنوان «الإعراب» ونصه بعد الآية مباشرة
+                if cur and kind is None and re.match(r'\s*(?:<p>)?\s*(?:\((?![\^٠-٩])|والمصدر|جملة|وجملة)', seg):
+                    kind = 'irab'
                 if cur and kind and seg.strip():
                     cur[kind].append(seg)
                     if vp not in cur['p']:

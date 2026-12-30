@@ -135,6 +135,12 @@ def clean_frag(f):
     return ' '.join(parts[-5:])
 
 
+# أحكام حكاها الداني عن غيره ثم ردّها، ولا يكشفها الاستخراج الآلي: (السورة، الآية، الكلمة، الحكم المستخرج) ← (الحكم، الملاحظة)
+FIX = {
+    (30, 25, 11, 'تام'): ('ليس بتمام', 'التمام محكيّ عن غيره، وردّه الداني بقوله: «وذلك خطأ».'),
+}
+
+
 def main():
     book = json.load(open(BOOK, encoding='utf-8'))
     sw = surah_words()
@@ -184,6 +190,7 @@ def main():
                 j, move = hit
                 back += not move
                 ku, k, _ = words[j]
+                grade, note = FIX.get((n, ku, k, grade), (grade, note))
                 key = (n, ku, k, quote)
                 if key in seen:
                     continue

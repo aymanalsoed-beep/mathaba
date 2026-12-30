@@ -32,6 +32,9 @@ BOOKS = {
 TITLE = re.compile(r'<span[^>]*data-type="?title"?[^>]*>(.*?)</span>', re.S)
 # عناوين كُتبت في سطرها بلا وسم («الإعراب:»)، فكان ما بعدها يُلحق بالباب الذي قبله
 BARE = re.compile(r'(?m)^[ \t]*(اللغة|الإعراب|الاعراب|الأعراب|البلاغة|الفوائد)[ \t]*:[ \t]*$')
+# صفحات ساقطة من نسخة «تراث» سقط معها عنوان المجموعة التالية: يُثبت العنوان في أول الصفحة التي بعد السقط
+# ٨/١٣٥-١٤٧ ساقطة (بقية فاطر ١١ إلى ٢٤)، وصفحة ١٤٨ تبدأ بلغة الآيات ٢٥ إلى ٢٨ وإعرابها
+LOST_HEAD = {('darwish', 8, 148): '[سورة فاطر (٣٥): الآيات ٢٥ الى ٢٨]'}
 KIND = {'اللغة': 'lugha', 'الإعراب': 'irab', 'الاعراب': 'irab', 'الأعراب': 'irab', 'البلاغة': 'bayan', 'الفوائد': 'fawaid'}
 HARAKAT = re.compile(r'[\u064B-\u0652]')
 QUOTE = {'darwish': re.compile(r'\(([^()\n]{1,150})\)'), 'daas': re.compile(r'«([^«»\n]{1,40})»')}
@@ -101,6 +104,8 @@ def main(name, src):
         if name == 'darwish':
             body = BARE.sub(r'<span data-type="title">\1:</span>', body)
         vp = [int(str(pg.get('vol', 0)).translate(DIG) or 0), pg.get('page')]
+        if (name, *vp) in LOST_HEAD:
+            body = f'<span data-type="title">{LOST_HEAD[(name, *vp)]}</span>\n' + body
         pos = 0
         for m in list(TITLE.finditer(body)) + [None]:
             seg = body[pos:m.start()] if m else body[pos:]

@@ -178,6 +178,9 @@ def main(src, meta_src):
         for f in ('irab', 'sarf', 'bayan', 'fawaid'):
             g[f] += b[f]
         g['p'] += [x for x in b['p'] if x not in g['p']]
+    # صفحة ١١/٢٥٠ ساقطة من نسخة «تراث» ومعها عنوان فاطر ٣-٤، فبقية إعرابهما ملحقة بمقطع الآية ٢
+    if (35, (2, 2)) in merged:
+        merged[35, (2, 2)]['a'] = [2, 4]
     groups = list(merged.values())
     by_s = {}
     unmatched = total = 0

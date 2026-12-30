@@ -40,6 +40,9 @@ def rng(x):
     return list(range(int(a), int(b or a) + 1))
 
 
+# نص آية وقع في نسخة الكتاب داخل نص آية قبلها، لأن رأسها لم يُعرف عنوانًا: (الكتاب، السورة، الآية) إلى الآية التي فيها النص
+JOINED = {('j', '9', '97'): '96'}
+
 words, text = {}, {}
 with open(CORE, encoding='utf-8') as f:
     next(f)
@@ -66,6 +69,9 @@ for path in sorted(glob.glob(os.path.join(HERE, 'src', '*.txt'))):
                 p = g['p']
                 for a in range(g['a'][0], g['a'][1] + 1):
                     src[k, str(a)] = (norm(' '.join((x[0] or '') + ' ' + x[1] for x in g.get('irab') or [])), [p[0][0], p[0][1], p[-1][1]])
+    for (k, js, ja), at in JOINED.items():
+        if js == s:
+            src[k, ja] = src[k, at]
     out, a, cur, group = {}, None, None, None
     for n, ln in enumerate(open(path, encoding='utf-8').read().split('\n'), 1):
         err = lambda m: bad.append(f'{s}.txt:{n}: {m}')

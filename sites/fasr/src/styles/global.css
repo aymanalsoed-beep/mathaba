@@ -71,6 +71,7 @@ button, input, select { font: inherit; color: inherit; }
 .crumbs span[aria-hidden] { opacity: .5; }
 
 /* البطاقات: خلاصة ثم تفصيل يُفتح */
+.card[id] { scroll-margin-top: 130px; }
 .card { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-4) var(--space-6); margin-bottom: var(--space-4); }
 details.card > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
 details.card > summary::-webkit-details-marker { display: none; }

@@ -66,7 +66,7 @@ const pg = (p: [number, number]) => p[0] === p[1] ? `ص${ar(p[0])}` : `ص${ar(p[
 
       <Jami s={s} a={n} />
 
-      <details class="card" open>
+      <details class="card" id="irab" open>
         <summary><h3>الإعراب</h3><span class="meta">(الإعراب المعتمد: التفصيل في إعراب آيات التنزيل{tafseel ? ` · ${pg(tafseel.pages)}` : ''})</span></summary>
         {tafseel ? (
           <Tafseel id={ayah.id} text={tafseel.text} footnotes={tafseel.footnotes} />

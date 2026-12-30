@@ -103,7 +103,8 @@ for path in sorted(glob.glob(os.path.join(HERE, 'src', '*.txt'))):
             near = ' '.join(src[k, b][0] for k in bk for b in ([at] if at else [str(int(a) + i) for i in (-1, 0, 1)]) if (k, b) in src)
             for w in re.split(r'[\s،]+', q):
                 # «الكوفيون» قد يرد «للكوفيين»، ونسبة القول قد تأتي في الآية التي قبله أو بعده
-                if w and w not in SKIP and norm(re.sub('^و?ال|ون$|ين$', '', w)) not in near:
+                # والمعطوف «وأبو السعود» يُبحث عنه بلا واو العطف
+                if w and not any(v in SKIP or norm(re.sub('^و?ال|ون$|ين$', '', v)) in near for v in (w, w[1:] if w[0] == 'و' else w)):
                     err(f'لا ذكر للقائل «{w}» في الكتب المعزو إليها')
             for w in re.findall(r'(?:«التفصيل»: |قال [^«]*: |أبو حيان: )«([^»]+)»', note):
                 if norm(w) not in hay:

@@ -477,7 +477,7 @@ const at = (i: number) => { const g = (i / doors.length) * 2 * Math.PI; return `
     if (lv) { level = lv.dataset.level; localStorage.setItem('mathaba-level', level); render(); return; }
     const tb = e.target.closest('[data-tab]');
     if (tb) { localStorage.setItem(`mathaba-level-${level}`, tb.dataset.tab); render(); return; }
-    const wd = e.target.closest('[data-word]');
+    const wd = e.target.closest('button[data-word]'); // الزر وحده: متن اللوح نفسه يحمل data-word
     if (wd) {
       const k = wd.dataset.word, [s, a] = k.split(':').map(Number);
       cur = { s, a, p: await pageOf(k), w: k }; level = 'word'; render();

@@ -171,7 +171,7 @@ export const WORD = {
     if (x) list.push({ name: 'التفصيل', html: `<p class="muted">إعراب الآية كلها:</p>${tafseelHtml(x[0], x[2])}
       <p class="muted">${esc(ir.book?.title || '')}${ir.book?.author ? `، ${esc(ir.book.author)}` : ''}${x[1] ? `، ${esc(x[1])}` : ''}</p>` });
     if (!list.length) return muted('لم يُدخل إعراب هذه الآية بعد.');
-    return srcs(list) + `<a class="more" href="${site.fasr.home}آية/${s}/${a}/">الإعراب في فسر ←</a>`;
+    return srcs(list) + `<a class="more" href="${site.fasr.home}آية/${s}/${a}/#${jami ? 'الإعراب-الجامع' : 'irab'}">الإعراب في فسر ←</a>`;
   },
   // اختيارات أصحاب كتب الوقف والابتداء في الكلمة، بلفظهم ومعزوّة، مرتبين بوفاة المؤلف (من مرقوم)
   async waqf(key, s) {

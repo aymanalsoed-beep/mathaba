@@ -3,6 +3,7 @@
 
 python3 -I sites/fasr/scripts/jami/read.py <السورة> <من> <إلى> [مجلد]
 كل آية: كلماتها مرقمة، ثم الجدول [J] والدرويش [D] والدعاس [S] والتفصيل [T]، بلا تشكيل ولا حواشي المراجع المجردة.
+وبعض إعراب الدعاس محفوظ في خانة lugha فيُعرض قبل إعرابه.
 وإن ذُكر مجلد قُسم الناتج فيه ملفات لا يزيد أحدها على 28 ألف بايت.
 """
 import json
@@ -33,7 +34,7 @@ for a in range(lo, hi + 1):
     for d, k in (('jadwal', 'J'), ('darwish', 'D'), ('daas', 'S')):
         for g in groups[d]:
             if g['a'][0] == a or (a == lo and g['a'][0] < a <= g['a'][1]):
-                out.append(f"[{k} {g['a'][0]}-{g['a'][1]}] " + ' ؛ '.join(plain((x[0] or '') + ': ' + x[1]) for x in g.get('irab') or []))
+                out.append(f"[{k} {g['a'][0]}-{g['a'][1]}] " + ' ؛ '.join(plain((x[0] or '') + ': ' + x[1]) for x in ((g.get('lugha') or []) if d == 'daas' else []) + (g.get('irab') or [])))
     t = tafseel.get(a)
     if t:
         x = re.sub(r'\[[٠-٩]+\]', '', plain(t['text']).split(': ', 1)[-1])

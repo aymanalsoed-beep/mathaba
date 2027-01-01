@@ -12,8 +12,9 @@
 الحكم: r رفع، n نصب، j جر، z جزم، l لا محل لها، أو فراغ إن لم يُنص عليه.
 الكتب: j الجدول، d الدرويش، s الدعاس، t التفصيل. و{6} كلمة من الآية نفسها، و{2:1-3} من آية أخرى في السورة، و{105:5:1} من سورة أخرى.
 
-ويفشل البناء إن كان كتابٌ معزوٌّ إليه لا كلام له على الآية، أو قائلٌ لا ذكر له في كلام الكتاب المعزو إليه،
+ويفشل البناء إن كان كتابٌ معزوٌّ إليه لا كلام له على الآية، أو قائلٌ لا ذكر له في كلام الكتاب المعزو إليه على الآية أو جارتيها،
 أو نقلٌ بين «» بعد «في التفصيل» أو «قال» ليس بلفظه، أو بقيت كلمة من الآية بلا إعراب.
+وإن سمّى الكتاب القائل في آية أبعد كُتب رقمها بعده، نحو: الأخفش@3، فيُبحث عنه فيها وحدها.
 """
 import glob
 import json
@@ -25,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 C = os.path.join(HERE, '..', '..', 'content')
 CORE = os.path.join(HERE, '..', '..', '..', '..', 'data', 'core', 'words.tsv')
 BOOKS = {'j': ('jadwal', 'الجدول'), 'd': ('darwish', 'الدرويش'), 's': ('daas', 'الدعاس'), 't': ('tafseel', 'التفصيل')}
-SKIP = {'وغيره', 'والجمهور', 'وابن', 'ابن', 'بعض', 'فيما', 'رُوي', 'عنه', 'على', 'قول', 'أبو'}
+SKIP = {'صاحب', 'وغيره', 'والجمهور', 'وابن', 'ابن', 'بعض', 'فيما', 'رُوي', 'عنه', 'على', 'قول', 'أبو'}
 
 
 def norm(t):
@@ -38,6 +39,9 @@ def rng(x):
     a, _, b = x.partition('-')
     return list(range(int(a), int(b or a) + 1))
 
+
+# نص آية وقع في نسخة الكتاب داخل نص آية قبلها، لأن رأسها لم يُعرف عنوانًا: (الكتاب، السورة، الآية) إلى الآية التي فيها النص
+JOINED = {}
 
 words, text = {}, {}
 with open(CORE, encoding='utf-8') as f:
@@ -65,6 +69,9 @@ for path in sorted(glob.glob(os.path.join(HERE, 'src', '*.txt'))):
                 p = g['p']
                 for a in range(g['a'][0], g['a'][1] + 1):
                     src[k, str(a)] = (norm(' '.join((x[0] or '') + ' ' + x[1] for x in g.get('irab') or [])), [p[0][0], p[0][1], p[-1][1]])
+    for (k, js, ja), at in JOINED.items():
+        if js == s:
+            src[k, ja] = src[k, at]
     out, a, cur, group = {}, None, None, None
     for n, ln in enumerate(open(path, encoding='utf-8').read().split('\n'), 1):
         err = lambda m: bad.append(f'{s}.txt:{n}: {m}')
@@ -82,12 +89,15 @@ for path in sorted(glob.glob(os.path.join(HERE, 'src', '*.txt'))):
             out[a][m[1].lower()].append(cur)
         elif ln.startswith('G '):
             group = ln[2:]
+            if '{' in group:
+                err('لا تُكتب الإحالة في العنوان')
         else:
             f = ln.split('|')
             if len(f) != 5 or f[0].strip() not in ('', *'rnjzl') or not f[1] or not f[3]:
                 err('سطر على غير الصيغة')
                 continue
             h, bk, q, t, note = f
+            q, _, at = q.partition('@')
             y = {'b': ''.join(k for k in BOOKS if k in bk), 't': t}
             for k in bk:
                 if (k, a) not in src:
@@ -96,10 +106,11 @@ for path in sorted(glob.glob(os.path.join(HERE, 'src', '*.txt'))):
                 if v:
                     y[k] = v
             hay = ' '.join(src[k, a][0] for k in bk if (k, a) in src)
-            near = ' '.join(src[k, b][0] for k in bk for b in (str(int(a) + i) for i in (-1, 0, 1)) if (k, b) in src)
+            near = ' '.join(src[k, b][0] for k in bk for b in ([at] if at else [str(int(a) + i) for i in (-1, 0, 1)]) if (k, b) in src)
             for w in re.split(r'[\s،]+', q):
                 # «الكوفيون» قد يرد «للكوفيين»، ونسبة القول قد تأتي في الآية التي قبله أو بعده
-                if w and w not in SKIP and norm(re.sub('^و?ال|ون$|ين$', '', w)) not in near:
+                # والمعطوف «وأبو السعود» يُبحث عنه بلا واو العطف
+                if w and not any(v in SKIP or norm(re.sub('^و?ال|ون$|ين$', '', v)) in near for v in (w, w[1:] if w[0] == 'و' else w)):
                     err(f'لا ذكر للقائل «{w}» في الكتب المعزو إليها')
             for w in re.findall(r'(?:«التفصيل»: |قال [^«]*: |أبو حيان: )«([^»]+)»', note):
                 if norm(w) not in hay:
